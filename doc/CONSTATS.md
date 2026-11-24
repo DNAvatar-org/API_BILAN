@@ -709,3 +709,24 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
   12,41 ; sortie 1b 28,48 → 19,08 → 11,69 (refroidit plus vite après le dégel, même raison). Snowballs ⛄ et 🏂 inchangées ; tout le
   Phanérozoïque, 1750 13,53 / 2000 14,26 / 2025 14,83 °C identiques à C46. La frise (graines) ne dépend pas des rampes.
 - **reste** : la fenêtre chaude 3,45–3,25 Ga n'a pas de forçage sourcé dans le modèle (montée régulière, pas de bosse).
+
+## C48 — La marge des calottes dans l'air de la terre libre : un artefact qui masquait un Protérozoïque trop froid (2026-11-24, diagnostic, code non retenu)
+- **constat** : l'Antarctique ne naît pas à l'EOT dans la chaîne (🏔 21,67 °C, glace 0), alors qu'il existe depuis 34 Ma. Le bilan
+  intégré de S_pol est erratique : la marge, dernière cellule gagnée, est lue dans l'air de la terre libre (colonne `marge`,
+  ❔ sans source) avec le cycle de la terre libre. Cette cellule a l'aire d'une case de la table, jusqu'à la moitié d'une calotte
+  naissante : fonte de 300 à 6 000 kg m⁻² an⁻¹ pour une Ts moyenne de −30 à −9 °C, quand le sommet ne fond pas. L'équilibre
+  plafonne à 0,001–0,004 et la calotte ne naît jamais. Dans un dôme continu, la bande de contact avec l'air libre n'a pas d'aire.
+- **essai** : toute surface couverte, marge comprise, lue sous l'air de la calotte (`glace = a > 0`, colonne `marge` supprimée ;
+  la boîte calotte suit déjà l'air de la bande pour une petite calotte, κ = 2uC/(πR)). Sondes : aEq de S_pol 0,22 (frise hyst2),
+  0,28–0,31 au 🏔 💫 (Oligocène 0,445, actuel 0,36) ; frises inchangées.
+- **mesures** (chaîne complète, 207 points) : à l'entrée de 🪸 (22,25 °C, bande polaire à +7 °C), deux calottes de montagne
+  naissent sur le socle à 2,6–3,5 km (aEq 0,04, Ts −16 à −26 °C, sans fonte) — physique. Le CO₂ prescrit tombe de 92 600 à
+  33 800 ppm au clic suivant : 6,55 °C, calottes sur tout le continent des bandes pol et mid (0,25), puis boule de neige à 1,3 Ga
+  (−53,6 °C) que les clics ne défont plus avant ⛄. Après 1c (40,6 °C, sans glace), 🪼 regèle (−51,9 °C, CO₂ 3 256 ppm) et la
+  chaîne reste en boule de neige jusqu'à 2025. HEAD : 16,38 / 11,61 / 🪼 18,32 sans glace.
+- **lecture** : un monde à 11–16 °C avec des terres à 69° et 3 km de relief porte des calottes ; HEAD ne restait libre de glace au
+  Protérozoïque et au Phanérozoïque que grâce à la marge chaude. Le défaut est en amont : le climat de base est trop froid dès que
+  le CO₂ baisse au Protérozoïque (C47) et à l'entrée de 🪼 (sonde frise 1c → 🪼 : 3,3 °C sans calotte). Aucune glaciation n'est
+  observée entre 2,2 et 0,72 Ga.
+- **décision** : code remis à v1.21.1 (la marge chaude reste, ❔ déclarée) tant que le climat de base du Protérozoïque et de 🪼 n'est
+  pas corrigé ; ensuite rejouer l'essai (deux lignes de `bilanCalotte` et `colonne`).

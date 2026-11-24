@@ -1,6 +1,7 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
-// Version 1.13.3
+// Version 1.13.4
+// - v1.13.4 (2026-11-24): clics de 🦠 aux dates des proxys archéens (plus de « fenêtre chaude »).
 // - v1.13.3 (2026-11-24): 🦠 sans ◀ sans source : sa rampe va vers la racine de 🪸 (continuité à 2,5 Ga).
 // - v1.13.2 (2026-11-18): CO₂ de 🪼 = PhanDA CO2_50 du Trémadocien (3 261 ppm), au lieu de 1 713 ppm ajustés au banc.
 // - v1.13.1 (2026-11-18): ⛄ et 🏂 portent le N₂O (N2O_1860) : la frise s'y arrêtait.
@@ -431,8 +432,8 @@ const timeline = [
         // Note: cloud_coverage, ocean_coverage, ice_coverage seront calculés dynamiquement
         '🕰': {
             'order': [{ '🕰': '💫', '🔺⏳': 531 }, { '🕰': '💫', '🔺⏳': 300 }, { '🕰': '💫', '🔺⏳': 700 }],
-            // Clics à 3 500 Ma, 3 200 Ma, puis 2 500 Ma (passage à 🪸) — durée totale 1 531 Ma. Calés sur les bords de la
-            //   fenêtre océan archéen 3,5 → 3,2 Ga (Blake et al. 2010, courbe de la littérature) : la montée et la descente.
+            // Clics à 3 500 Ma, 3 200 Ma, puis 2 500 Ma (passage à 🪸) — durée totale 1 531 Ma. Calés sur les dates des seules
+            //   températures mesurées de l'Archéen (roches de Barberton, Blake et al. 2010 ; Hren et al. 2009).
             // v-2026-09-24 : 1531/3 → 2 clics à 1/3 et 2/3 de la rampe. ⚠️ Avec 511, le 2ᵉ clic atteignait 100 % de la rampe
             //   (CO₂ de fin d'Archéen ≈ 5 800 ppm) et la Terre GELAIT à 3,0 Ga.
             '💫': {
