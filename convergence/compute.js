@@ -1,7 +1,8 @@
 // ============================================================================
 // File: API_BILAN/convergence/compute.js - Module de calcul de transfert radiatif
 // Desc: En français, dans l'architecture, je suis le module principal de calcul de transfert radiatif
-// Version 1.5.3
+// Version 1.6.0
+// - v1.6.0 (2026-11-24): 🔀 '⚖️' : CO₂ et CH₄ interpolés en ln (comme le CO₂ de PhanDA), les autres masses linéaires (C47).
 // - v1.5.3: 📜🧲🔬 = la plus lâche de l'époque et de la demandée (🔘🔬).
 // Date: [October 31, 2026]
 // logs :
@@ -59,6 +60,9 @@ function getMasses() {
     DATA['⚖️'] = base;
     return true;
 }
+
+/** Masses interpolées en ln le long d'une époque (🔀 '⚖️') : CO₂ et CH₄ (getEpochDateConfig). */
+const GAZ_SERRE_LN = ['⚖️🏭', '⚖️🐄'];
 
 /** Date courante, graine, voile, rayon, obliquité, états 🔁, images, interpolation 🔀, puis masses. L'époque est celle posée par
  *  CLICS (frise / passer) : getEpochDateConfig n'en change jamais — le passage est décidé par le clic. */
@@ -158,7 +162,14 @@ function getEpochDateConfig() {
             const endObj = interpolEnd[groupKey];
             const out = {};
             for (const subkey of Object.keys(endObj)) {
-                out[subkey] = EPOCH[subkey] + bary * (endObj[subkey] - EPOCH[subkey]);
+                // Gaz à effet de serre (CO₂, CH₄) : en ln, la convention de la courbe cyan (CO₂ de PhanDA interpolé en ln entre deux
+                // étages) et la forme des reconstructions (déclin du CO₂ à peu près log-linéaire au Précambrien, Krissansen-Totton et
+                // al. 2018) ; le forçage suit ln CO₂. En masse linéaire, sur 🪸 (CO₂ ÷ 22 en 1,8 Ga), la serre ne baissait presque pas
+                // au début, puis s'effondrait à la fin, sous un Soleil qui passe de 82 à 94 % : le Protérozoïque se réchauffait.
+                // Les autres masses : linéaires.
+                out[subkey] = GAZ_SERRE_LN.includes(subkey)
+                    ? EPOCH[subkey] * Math.pow(endObj[subkey] / EPOCH[subkey], bary)
+                    : EPOCH[subkey] + bary * (endObj[subkey] - EPOCH[subkey]);
             }
             if (groupKey === '⚖️') H['🔀⚖️'] = out;
             else if (groupKey === '📜') Object.assign(H, out);

@@ -1,6 +1,7 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
-// Version 1.13.2
+// Version 1.13.3
+// - v1.13.3 (2026-11-24): 🦠 sans ◀ sans source : sa rampe va vers la racine de 🪸 (continuité à 2,5 Ga).
 // - v1.13.2 (2026-11-18): CO₂ de 🪼 = PhanDA CO2_50 du Trémadocien (3 261 ppm), au lieu de 1 713 ppm ajustés au banc.
 // - v1.13.1 (2026-11-18): ⛄ et 🏂 portent le N₂O (N2O_1860) : la frise s'y arrêtait.
 // - v1.13.0 (2026-11-04): 📱 : 973 GtCO₂ mesurés en 2000 (🛢), puis chaque bouton multiplie la tranche précédente.
@@ -440,9 +441,9 @@ const timeline = [
             // Barycentre (📿💫+📿☄️)/maxTics → interpolation des params entre ▶ et ◀
             // 🔒 ☀️ n'est PAS dans 🔀 : luminosité calculée par Gough (1981) depuis la date, pas interpolée linéairement
             '🔀': ['⚖️'],   // v-2026-09-24 : '🌕' retiré — le flux intérieur sort du bilan d'énergie (geology/interieur.js)
-            '◀': {
-                '⚖️': { '⚖️💧': 1.3e21, '⚖️🏭': 3.5474e+16, '⚖️🐄': 2.1511e+14, '⚖️🫁': 0, '⚖️✈': 4.0e8, '⚖️💨': 3.8780e+18 }
-            }
+            // Pas de ◀ : la rampe va vers la racine de 🪸 (79,4 mbar de CO₂ des paléosols à 2,46 Ga, Kanzaki & Murakami 2015) — une
+            // atmosphère ne saute pas à une limite d'époque. L'ancien ◀ (CO₂ ≈ 5 800 ppm, O₂ 0, N₂ 1 PAL, sans source) faisait finir
+            // l'Archéen 16 K sous le début du Protérozoïque (doc/CONSTATS.md C47).
         },
         // 🧫 : 🦠 Archéen — océans anoxiques dominés par cyanobactéries procaryotes
         // (pas d'eucaryotes marins, DMSP producteurs quasi-absents). Knoll 2003, Falkowski 2004.

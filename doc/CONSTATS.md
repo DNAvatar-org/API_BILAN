@@ -694,3 +694,18 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
 - **reste** : la réponse solaire des nuages au réchauffement (~+1,0 W/m²/K, nuages bas qui perdent 2–2,5 %/K d'eau au seuil de pluie)
   dépasse la rétroaction nuageuse satellite (~+0,4) ; le Phanérozoïque chaud reste froid de 1,6 à 2,4 K (PhanDA) ; 🪸 trop chaud.
   Courbes Histoire régénérées.
+
+
+## C47 — CO₂ et CH₄ interpolés en logarithme le long d'une époque : le Protérozoïque se refroidit (2026-11-24)
+- **constat** : dans la chaîne de clics, le Protérozoïque (🪸) se réchauffait de 22,4 à 24,1 °C alors que les reconstructions le
+  refroidissent jusqu'à la glaciation sturtienne. Cause : `getEpochDateConfig` (🔀) interpolait les masses linéairement entre la
+  racine et ◀ (ou la racine suivante). Le forçage du CO₂ et du CH₄ suit ln(C) (Myhre et al. 1998, GRL 25:2715) : sur une chute
+  d'un facteur 100, la rampe linéaire garde presque tout l'effet de serre jusqu'au bout, pendant que le Soleil s'éclaircit
+  (Gough 1981). De plus, le ◀ de 🦠 visait une composition intermédiaire et non la racine de 🪸 : l'Archéen redescendait (15,1 °C)
+  avant de sauter à 22,4.
+- **correction** : `compute.js` (GAZ_SERRE_LN) : ⚖️🏭 et ⚖️🐄 interpolés en géométrique, C = C₀·(C₁/C₀)^bary ; les autres masses
+  restent linéaires. `configTimeline.js` : ◀ de 🦠 retiré, la rampe va à la racine de 🪸.
+- **mesures** (chaîne complète, 207 points) : Archéen 15,97 → 19,55 → 21,23 → 22,42 ; Protérozoïque 22,42 → 16,38 → 11,61 → 1a
+  12,41 ; sortie 1b 28,48 → 19,08 → 11,69 (refroidit plus vite après le dégel, même raison). Snowballs ⛄ et 🏂 inchangées ; tout le
+  Phanérozoïque, 1750 13,53 / 2000 14,26 / 2025 14,83 °C identiques à C46. La frise (graines) ne dépend pas des rampes.
+- **reste** : la fenêtre chaude 3,45–3,25 Ga n'a pas de forçage sourcé dans le modèle (montée régulière, pas de bosse).
