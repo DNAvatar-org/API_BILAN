@@ -1,7 +1,8 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
-// Version 2.22.0
+// Version 2.23.0
+// - v2.23.0 (2026-11-25): glace de mer des bandes pondérée par la part de mer de chaque latitude (C50).
 // - v2.22.0 (2026-11-18): EARTH.NUAGES.K_MER, T_MESURE_FRACTIONS — rétroaction de couverture des nuages bas (Klein 2017, C43).
 // - v2.21.0 (2026-11-17): CONV.SULFATE_FOND_NATUREL_KG et CONV.CCN_PANACHE_FRACTION — le sulfate industriel en panache (C39).
 // - v2.20.0 (2026-11-16): EARTH.OCEAN_PROFOND (C₀, γ de Geoffroy et al. 2013) — l'océan profond des tictimes (C37).
@@ -225,7 +226,7 @@ EARTH.orbiteCirculaire = function (eps_deg) {
  * pour ses terres et sa mer ({ N_pol: { terre, mer }, S_pol, … } ; les lecteurs les pondèrent par la terre et la mer libres de la
  * bande, MERIDIEN.surfacesBandes) :
  *   🍰📅🧊 = part de l'ANNÉE sous la glace — terre : moyenne des points de la bande pondérée par leur part de terre ; mer : g de
- *            saisons.js (moyenne des points) ;
+ *            saisons.js (moyenne des points pondérée par leur part de mer) ;
  *   🍰☀️🧊 = part de l'ÉNERGIE solaire annuelle de la bande qui tombe sur la glace, Σ_points w Σ_nœuds S f / Σ w S (w : part de
  *            terre de la latitude sur la terre, 1 sur la mer), moins la fin de
  *            saison de fonte où la glace de mer a fondu (mer libre) ;
@@ -260,8 +261,9 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
         tTerre /= pTerre;
         // Mer : part de l'année gelée de chaque latitude × concentration de sa glace (concentrationBanquise), moyenne des latitudes.
         var arcsM = saisons[b.cle].mer.arcs, tMer = 0;
-        for (j = 0; j < arcsM.length; j++) tMer += EARTH.concentrationBanquise(b, arcsM[j]) * arcsM[j].t;
-        temps[b.cle] = { terre: tTerre, mer: tMer / arcsM.length };
+        var pMer = 0;
+        for (j = 0; j < arcsM.length; j++) { tMer += arcsM[j].poids * EARTH.concentrationBanquise(b, arcsM[j]) * arcsM[j].t; pMer += arcsM[j].poids; }
+        temps[b.cle] = { terre: tTerre, mer: tMer / pMer };
     }
     DATA['🪩']['🍰📅🧊'] = temps;   // l'étendue de la glace qu'elle donne (MERIDIEN.etendueGlace) règle la glace sèche des tropiques
     var S = window.SAISONS, CK = window.CALOTTES.K, M = DATA['🪩🍰'], T0 = CONST.T0_WATER, n = CK.NOEUDS;
@@ -285,7 +287,7 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
             var E = 0, R = 0, tot = 0;
             for (j = 0; j < arcs.length; j++) {
                 pt = arcs[j];
-                var pw = SURFACES[s] === 'mer' ? 1 : pt.poids;   // poids de la latitude : sa part de terre (la mer, à poids égaux)
+                var pw = pt.poids;   // poids de la latitude : sa part de terre sur la terre, sa part de mer sur la mer
                 var cG = SURFACES[s] === 'mer' ? EARTH.concentrationBanquise(b, pt) : 1;   // glace de la mer gelée (le reste : mer libre)
                 var fF = foret[SURFACES[s]][j], aSecS = (1 - fF) * aSec + fF * M['🪩🍰🌳❄️'];
                 if (!(pt.lat in insolation)) insolation[pt.lat] = S.noeuds(o, pt.lat, n).map(function (v) { return sol * v; });   // [W/m²]

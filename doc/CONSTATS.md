@@ -776,3 +776,95 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
   - Miocène : l'orange est à 16,4 °C à 18 Ma contre 24,1 [21,4–26,3] pour PhanDA.
   - Protérozoïque : 6,2 °C à 1,3 Ga, sous la bande ±1σ de KT2018. Ce sont des calottes sur la terre polaire uniforme d'avant
     540 Ma (❔).
+
+## C50 — Mer pesée par sa part de mer, terre d'avant 540 Ma hors des pôles ; la banquise binaire rend le froid instable (2026-11-25)
+- **constat** : l'orange, comparée point par point à la cyan (200 points), est trop froide au Protérozoïque (1,3 Ga : 6,2 °C contre
+  12,8 [8,0–19,4] ; 1a : 6,6 contre [10,8–18,3]). Au Quaternaire, elle est trop chaude aux glaciaires (69 clics 🐾 sur 160 au-dessus
+  de la bande de Snyder) : les calottes du nord ne dépassent pas 0,04 de leur bande.
+- **corrections retenues** :
+  - **`physics/saisons.js` 2.13.0, `physics/physics.js` 2.23.0 :** chaque latitude de la mer pèse par sa part de mer (1 − sa part
+    de terre émergée), dans la part gelée g de la bande et dans la glace saisonnière. Jusqu'ici, la mer de 60–90° S était répartie
+    uniformément, donc pour moitié sur l'Antarctique. Banc DMG : les calottes du DMG seules refroidissent de −7,0 K au lieu de −9,9.
+  - **`physics/calottes.js` 1.23.0 :** avant 540 Ma, la terre de l'époque est d'abord dans les bandes tropicales et moyennes ; les
+    pôles ne portent que ce qui dépasse leur aire (⚫ sans océan : toute la planète). ❔ C'est une inférence, car aucune carte
+    n'existe :
+    - aucune glaciation n'est connue entre 2,2 et 0,72 Ga (Hoffman et al. 2017) ;
+    - Rodinia est reconstruite aux basses latitudes (Li et al. 2008) ;
+    - les pôles paléomagnétiques ne fixent pas Nuna (Meert & Santosh 2022).
+
+    Une terre polaire uniforme portait des calottes et refroidissait le Protérozoïque. Avec un bord plus froid, c'était une boule
+    de neige à 1,3 Ga.
+  - **`doc/equation.html` :** la carte du rebond décrivait encore l'orbite moyenne de C46 ; elle décrit maintenant la moyenne des
+    bilans de quatre orbites (C49).
+- **diagnostic : la banquise binaire rend le climat froid instable.**
+  - **Banc DMG** (🦣 frise ; CO₂ × 0,656, CH₄ × 0,5, calottes ICE-6G N_pol 0,39 / N_mid 0,15 / S_pol 0,41 ; cible −6,1 ± 0,4 K,
+    Tierney et al. 2020) :
+    - gaz seuls : −3,5 K ;
+    - calottes seules : −7,0 K ;
+    - les deux : boule de neige ;
+    - glace saisonnière figée à son état préindustriel : −1,9 et −2,6 K, les valeurs du PMIP.
+
+    La neige et la banquise saisonnières y ont un gain de 1,8 à l'infini, contre ~1,3–1,5 dans les modèles du PMIP.
+  - **Cycle de la banquise moderne** (🚂) : toute la mer de 60–90° gèle l'hiver (N 17, S 21,8 millions de km² ; NSIDC 1981–2010 :
+    ~12,4 au nord de 60° N, 18,5 au sud) et dégèle entièrement l'été (NSIDC : 6,3 et 3,0). Chaque latitude a une seule
+    température de mer, sans chaleur latente ni écart d'une longitude à l'autre : la glace bascule d'un coup.
+  - **Contrôle de Flanner et al. 2011 :** il passe au moderne. L'effet radiatif de la neige et de la banquise du nord vaut −4,2 W/m²
+    en moyenne hémisphérique, contre −4,6 à −2,2 mesurés. Le défaut est la croissance de la glace de mer de 30–60° en climat froid.
+  - **Rétroaction de la neige et de la banquise saisonnières** (état ×2 et ×½ CO₂ de 📱, albédo recalculé avec la glace de l'autre
+    état) : 0,33 W/m²/K au réchauffement (CMIP6 : 0,42 ± 0,1, Zelinka et al. 2020), 0,41 à −2 K, 0,53 à −4,3 K. Elle ne s'emballe
+    (~1,7) qu'au-dessous d'environ 7 °C, quand les mers des moyennes latitudes gèlent. Le DMG réel (7,4–7,9 °C) est à ce bord.
+  - **Amortissement par les nuages de l'effet de la banquise sur l'albédo au sommet :** 37 % dans le modèle (couverture de colonne
+    0,69 partout), contre 56 % sur l'Antarctique et 47 % sur l'Arctique mesurés par CERES (Alkama et al. 2020) ; 55 % sous la
+    couverture mesurée de la mer polaire (0,85). Brancher cette couverture sur l'albédo planétaire refroidit le préindustriel de
+    1,4 K et ne stabilise pas le DMG. L'état moderne compense : mer polaire libre l'été et peu nuageuse (co-albédo polaire 0,51
+    contre ~0,40–0,45 mesuré) ; T₂ −22,7 K contre −28 observé.
+  - **ΔF(T) d'un état glaciaire** (calottes du DMG, ~0,75 Ma) : plat entre 0 et 7 °C, avec λ ≈ 0,2 W/m²/K et une albédo qui gagne
+    1,7 W/m²/K, surtout par la glace de mer de 30–60°.
+- **essais écartés** (sondes, même jour ; chacun garde la physique mais n'y suffit pas) :
+  - **φ = ½ au bord, perte à la ligne d'échouage (Schoof 2007, A et C de MISMIP3d), terre émergée avant le plateau dans le rang**
+    (diffs dans `doc/essais/C50_versionX_*.patch`) :
+    - le bilan mesuré à S5 est reproduit (−4,03 contre −4,0 m d'eau par an) ;
+    - l'Antarctique naît à l'EOT (0,27 à 18 Ma) et ne déborde plus sur le plateau (0,33 à 2,58 Ma, 0,36 posé) ;
+    - les calottes du nord atteignent la taille du DMG vers 0,75 Ma (N_pol 0,44, N_mid 0,10) ;
+    - puis la chaîne bascule en boule de neige à 6,8 °C et y reste jusqu'en 2025.
+
+    Sans le bord à ½, la perte marine empêche la naissance à l'EOT : elle ne passait que par des plateaux posés sans perte.
+  - **Banquise thermodynamique** :
+    - enthalpie d'Eisenman & Wettlaufer 2009, sous le forçage de colonne du bilan méridien : la fonte d'été est trop forte
+      (~140 W/m²), ou la glace s'entretient par son albédo jusqu'à 48–51° ;
+    - persistance de la masse de Stefan, avec la chaleur océanique mesurée sous la glace (3–4 W/m², Krishfield & Perovich 2005 ;
+      25–35 W/m² l'hiver en mer de Weddell, Martinson & Iannuzzi 1998) et le bilan d'énergie de surface : plus de glace pérenne,
+      mais le banc DMG bascule dès les calottes seules ;
+    - croissance de Stefan avec flux océanique (Maykut & Untersteiner 1971) : même résultat.
+
+    Toute glace qui dure plus longtemps renforce la bascule. Sans banquise australe, les calottes seules ne refroidissent plus que
+    de −3,5 K : la glace de l'océan Austral est le principal amplificateur.
+  - **Autres pistes :**
+    - écart zonal des températures de mer (σ 1–3 K) : plus de glace d'hiver, jusqu'à 28,6 millions de km² au sud ;
+    - couche de mélange de 150 m : plus de glace ;
+    - chaleur océanique aux moyennes latitudes : sans effet ;
+    - transport d'énergie humide (la loi de Siler et al. 2018 déjà utilisée pour la neige) : Éocène +0,3 K, moderne +1,1 K, et un T₂ moderne déjà trop plat (−22,7
+      contre −28 observé) ;
+    - co-albédo de la mer polaire sous la nébulosité polaire : il ne force que les boîtes.
+- **mesures** (chaîne complète, 207 points, contre C49, HEAD) :
+  - **Protérozoïque :** 22,27 → 16,05 → 10,45 °C → 1a 11,36, dans la bande de KT2018 (C49 : 16,15 / 6,17 / 6,62) ; ⛄ et 🏂
+    inchangées.
+  - **Phanérozoïque :** à ±0,1 K (🪼 18,25, 🦕 20,92, 🐊 24,47).
+  - **🏔 :** 20,74 à 33,9 Ma, 17,13 à 17,9 Ma (C49 : 16,52), 13,47 à 2,58 Ma.
+  - **Quaternaire 🐾 :** 8,58–13,68, moyenne 11,50 (C49 : 8,55–13,64, 11,49) ; 72 clics sur 160 au-dessus de la bande de Snyder.
+  - **Actuel :** 1750 13,34 / 2000 14,12 / 2025 14,73 °C (C49 : 13,15 / 14,05 / 14,68 ; mesures 13,5, 14,26 et ≈ 14,9).
+  - **Point fixe de la stratosphère :** `convergence/calculations_flux.js` 1.12.1. À l'initialisation, une stratosphère qui oscille
+    avec l'albédo (le 109ᵉ clic 🐾 restait à 0,74 K d'écart en 10 transferts) est relaxée, par la moyenne des deux derniers
+    profils, vers le même point fixe.
+- **reste** :
+  - **La banquise :** il faut une glace de mer couplée à l'océan (chaleur latente, flux sous la glace, écart zonal) dont le gain en
+    climat froid soit celui des observations. Tant qu'elle manque, le bord des calottes mesuré au Groenland et la perte marine de
+    l'Antarctique ne peuvent pas entrer sans faire geler le DMG.
+  - **Le reste découle de ce défaut :**
+    - le Groenland fond à l'Holocène ;
+    - l'Antarctique déborde sur le plateau ;
+    - les glaciaires ont des calottes du nord trop petites.
+  - **Éocène (56 Ma) :** 24,5 °C, sous PhanDA (32,9) mais dans l'intervalle multi-méthodes d'Inglis et al. 2020 pour le Paléocène
+    terminal (26,3 [22,3–28,3]) : c'est un désaccord entre reconstructions.
+  - **Sortie de 1b trop chaude** (+11 K 7 Ma après la sortie) : la rampe de CO₂ de la config frontière, pas la physique ; la vitesse
+    de l'altération n'y entre pas.

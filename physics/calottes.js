@@ -150,13 +150,15 @@
 //       la calotte et terre libre de la bande mêlées selon la distance au bord, boîtes de la calotte calculée à T moyenne de bande
 //       linéarisée (réponse de North, colonnes linéaires entre T0 et T0 + 1 K), cycle indépendant de l'altitude ; ⚠️ vent et rugosité de la zone d'ablation du Groenland ouest pour toutes les
 //       calottes et terres ; un seul τ_b par bande ; avant la première carte (540 Ma) :
-//       la terre de l'époque (1 − 🍰🗻🌊) dans chaque bande, à la fois continent et terre émergée (❔ sans carte, pas de plateau
-//       continental distinct), répartie par classe de socle comme la terre émergée de toutes les bandes de la carte de 540 Ma, dans
+//       la terre de l'époque (1 − 🍰🗻🌊) dans les bandes tropicales et moyennes d'abord, aux pôles seulement ce qui dépasse leur aire (❔ sans carte :
+//       aucune glaciation entre 2,2 et 0,72 Ga, Hoffman et al. 2017 ; Rodinia aux basses latitudes, Li et al. 2008 ; Nuna sans données
+//       suffisantes, Meert & Santosh 2022), à la fois continent et terre émergée (❔ pas de plateau continental distinct), répartie par classe de socle comme la terre émergée de toutes les bandes de la carte de 540 Ma, dans
 //       la tranche du milieu de la bande (❔).
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
-// Version 1.22.0
+// Version 1.23.0
+// - v1.23.0 (2026-11-25): terre d'avant 540 Ma hors des pôles (C50).
 // - v1.22.0 (2026-11-25): air sur la glace mêlé de la terre libre au bord à la boîte calotte ; boîtes de la calotte calculée ;
 //   partie ancienne d'un clic sous la moyenne des bilans de quatre orbites (C49).
 // - v1.21.1 (2026-11-18): P − E nul au-delà du point critique de l'eau (plus de NaN à l'Hadéen chaud).
@@ -224,7 +226,7 @@
     /** Paléogéographie de la date courante (INTERIEUR.ageCourant) : { cle: cellules de la bande }, chaque bande { N, aire [part de
      *  la bande], lat [°], x = sin |φ|, socle [m] par cellule, cellules (indices des cellules non vides), continent, emerge }. Entre
      *  deux cartes de 5 Ma : aire interpolée, latitude et socle moyens des deux cartes pondérés par leurs aires (une cellule vide
-     *  n'existe pas à cette date). Avant la première carte : terre de l'époque (1 − 🍰🗻🌊), répartie par classe de socle comme la
+     *  n'existe pas à cette date). Avant la première carte : terre de l'époque (1 − 🍰🗻🌊) hors des pôles, répartie par classe de socle comme la
      *  terre émergée de la carte la plus ancienne, dans la tranche du milieu de la bande, à la latitude de ce milieu (❔). */
     // Réf : Scotese & Wright 2018, PALEOMAP PaleoDEMs (doi:10.5281/zenodo.5460860) — doc/equation.html#eq-calottes-bilan-integre
     function geographie() {
@@ -236,7 +238,12 @@
         for (const b of BANDES) {
             const aire = new Float64Array(N), lat = new Float64Array(N), socle = new Float64Array(N);
             if (avant) {
-                const c = 1 - window.DATA['📅']['🗻']['🍰🗻🌊'], deg = 180 / Math.PI;
+                // ❔ Sans carte, la terre de l'époque dans les bandes tropicales et moyennes seulement, à aire totale égale : aucune
+                // glaciation n'est connue entre 2,2 et 0,72 Ga (Hoffman et al. 2017), Rodinia est reconstruite aux basses latitudes
+                // (Li et al. 2008) ; les données ne suffisent pas pour Nuna (Meert & Santosh 2022).
+                // Les basses latitudes d'abord ; les pôles ne portent que la terre qui dépasse leur aire (⚫ sans océan : toute la planète).
+                const xPol = window.EARTH.ZONES.find((z) => z.cle === 'pol').x0, F = 1 - window.DATA['📅']['🗻']['🍰🗻🌊'], cBas = Math.min(1, F / xPol);
+                const c = b.zone === 'pol' ? (F - xPol * cBas) / (1 - xPol) : cBas, deg = 180 / Math.PI;
                 const lm = Math.asin((b.x0 + b.x1) / 2) * deg, l0 = Math.asin(b.x0) * deg, l1 = Math.asin(b.x1) * deg;
                 const j = Math.floor((lm - l0) / ((l1 - l0) / G.tranches));
                 for (let k = 0; k < K; k++) {
@@ -998,5 +1005,5 @@
 
     window.CALOTTES = { K: K, BANDES: BANDES, aireBande: aireBande, parts: parts, geographie: geographie, geometrie: geometrie, normale: normale, fonteJour: fonteJour, bilanPoint: bilanPoint,
         colonne: colonne, contexte: contexte, bilanCalotte: bilanCalotte, calculer: calculer, depuisConfig: depuisConfig,
-        engager: engager, socleEquilibre: socleEquilibre, rangBilan: rangBilan, nDomes: nDomes };
+        engager: engager, socleEquilibre: socleEquilibre, rangBilan: rangBilan, nDomes: nDomes, robustesse: robustesse, sommets: sommets, dome: dome, equilibre: equilibre };
 })();

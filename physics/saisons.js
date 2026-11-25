@@ -67,7 +67,8 @@
 //       pondérée par sa part de l'année g, au cycle de la fin du clic ; ⚠️ une seule dalle de glace par bande, à l'épaisseur
 //       moyenne de ses latitudes gelées ; ⚠️ mesures posées faute d'équation : couche de mélange, vitesse de l'air et part de la
 //       colonne d'air qu'elle advecte, effusivité du sol. Calendrier de Kepler et insolation d'une orbite : ceux de physics/orbite.js.
-// Version 2.12.0
+// Version 2.13.0
+// - v2.13.0 (2026-11-25): chaque latitude de la mer pèse par sa part de mer (glace de mer de la bande) (C50).
 // - v2.12.0 (2026-11-25): boîtes calotte et terre libre d'une bande pour une part de calotte donnée (pour, reponseBande).
 // - v2.11.0 (2026-11-02): orbite moyenne d'un intervalle (moyenne : circulaire, obliquité moyenne de La2004), lue par la part
 //   ancienne d'un clic ; l'orbite porte son obliquité hors de la solution (cle des caches).
@@ -494,6 +495,11 @@
             // par dichotomie. Puis g est la plus petite racine de r(g) = g'(g) − g, celle qu'atteint une mer partie sans glace :
             // balayage de [0, 1] jusqu'au premier changement de signe, puis dichotomie. (Une relaxation sur g oscille : une mer gelée a
             // l'impédance d'une terre, une mer libre celle de sa couche de mélange — la pente de g' dépasse −3.)
+            // Poids de chaque latitude dans la mer de la bande : sa part de mer, 1 − sa part de terre émergée (terreLatitudes), rapportée
+            // à la moyenne des points ; une bande toute terre ou toute mer, à poids égaux.
+            const fL = fT === 0 || fT === 1 ? pts.map(() => 1) : terreLatitudes(b, GEO[b.cle], fT);
+            const wM0 = fL.map((f) => Math.max(0, 1 - f)), sM = wM0.reduce((q, v) => q + v, 0);
+            const wM = fT === 0 || fT === 1 || sM === 0 ? pts.map(() => 1) : wM0.map((v) => v * pts.length / sM);
             const Tt = new Float64Array(window.CALOTTES.K.NOEUDS), ft = new Float64Array(window.CALOTTES.K.NOEUDS);   // tableaux de travail
             let n_eval = 0;
             const G = (g, h) => {
@@ -503,10 +509,10 @@
                 }
                 const m1 = mode(1, g, h), m2 = mode(2, g, h), cyc = cycle(mul(m1.mer, Fb.F1), mul(m2.mer, Fb.F2));
                 let tt = 0, th = 0;
-                for (const Tp of TmerP) {
+                TmerP.forEach((Tp, i) => {
                     const a = arc(Tp, cyc, Tf, Tt, ft);
-                    tt += a.t; th += a.t * epaisseurStefan(a.fdd);
-                }
+                    tt += wM[i] * a.t; th += wM[i] * a.t * epaisseurStefan(a.fdd);
+                });
                 const hN = tt === 0 ? 0 : th / tt;
                 return { h: h, d: hN - h, gN: tt / TmerP.length, m1: m1, m2: m2, cyc: cyc };
             };
@@ -552,7 +558,6 @@
             // f = 0 : la terre de la latitude est la mer ; f = p_L partout : la terre libre de la bande. Sens unique : la mer et la calotte
             // de la bande échangent avec la terre libre de la bande (système à trois boîtes ci-dessus).
             // Poids de chaque latitude dans la terre de la bande : sa part de terre ; une bande toute terre ou toute mer, à poids égaux.
-            const fL = fT === 0 || fT === 1 ? pts.map(() => 1) : terreLatitudes(b, GEO[b.cle], fT);
             const lat = (f, x) => {
                 const nuL = K.VENT_M_S * Cair / (2 * Math.PI * R * Math.sqrt(1 - x * x));   // [W m⁻² K⁻¹] ν_φ
                 const z = (n, mm) => {
@@ -572,7 +577,7 @@
             const cG = cycle(mul(mode(1, 1, h).mer, Fb.F1), mul(mode(2, 1, h).mer, Fb.F2)), nN = window.CALOTTES.K.NOEUDS;
             const mer = Object.assign({ T: Tmer, G1: m1.mer, G2: m2.mer, cycleGlace: cG,
                 arcs: pts.map((p, i) => Object.assign(arcPoint(p, TmerP[i], st.cyc, Tf),
-                    { Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) })) }, st.cyc);
+                    { poids: wM[i], Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) })) }, st.cyc);
             // Boîtes calotte et terre libre de la bande pour une calotte de part pC (le reste de l'état gardé : glace de mer, co-albédos
             // d'un m² de chaque surface, transport océanique) : la surface de la calotte change le co-albédo de la bande, dont la moyenne
             // répond par le modèle diffusif de North (reponseBande), et les parts des trois boîtes, donc leurs écarts et leurs cycles.

@@ -1,7 +1,8 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
-// Version 1.12.0
+// Version 1.12.1
+// - v1.12.1 (2026-11-25): Init : la stratosphère qui oscille avec l'albédo est relaxée (moyenne des deux derniers profils), même point fixe (C50).
 // - v1.12.0 (2026-11-17): tolérance = précision × pente MESURÉE du bilan (sécante entre deux évaluations), plus Planck seul (C41).
 // - v1.11.0 (2026-11-16): océan profond à deux couches (Geoffroy 2013) : un tictime cède γ_eff (T − T₀) à l'océan profond (C37).
 // - v1.10.0 (2026-11-16): chaque évaluation du solveur à stratosphère stable (transfertStratoStable) : plus de Δ en retard (C36).
@@ -580,14 +581,20 @@ async function computeRadiativeTransfer(callback) {
     // stratosphère grise isotherme (234 K sur 📱) : OLR faux de 8 W/m², albédo de 30,1 % au lieu de 32,5 %, puis une stratosphère qui
     // bouge de 20 à 40 K d'une évaluation à l'autre, et le solveur bâtissait ses crochets sur ces Δ périmés (doc/CONSTATS.md C32).
     // Coût : quelques transferts par calcul.
+    let ecartAvant = Infinity, relaxe = false;
     for (let k = 0; ; k++) {
         const avant = DATA['🫧']['🌡️🫧🛩'].slice();
         await window.calculateFluxForT0();
         if (window.ABORT_COMPUTE) { DATA['🧮']['🧮🛑'] = 'abort'; return null; }
         await respirer(callback, 'Init', 'stratosphère');
+        // Itération qui ne se contracte plus (la stratosphère et l'albédo se renvoient l'écart, oscillation) : on avance de la moitié
+        // du pas, moyenne des deux derniers profils — même point fixe, convergence garantie pour une oscillation d'ordre 2. Numérique.
+        const brut = Math.max(...DATA['🫧']['🌡️🫧🛩'].map((t, i) => Math.abs(t - avant[i])));
+        if (relaxe || brut >= ecartAvant) { relaxe = true; DATA['🫧']['🌡️🫧🛩'] = DATA['🫧']['🌡️🫧🛩'].map((t, i) => (t + avant[i]) / 2); }
+        ecartAvant = brut;
         window.ALBEDO.calculateAlbedo();
         await respirer(callback, 'Init', 'albédo');
-        const ecart = Math.max(...DATA['🫧']['🌡️🫧🛩'].map((t, i) => Math.abs(t - avant[i])));
+        const ecart = brut;   // résidu du transfert (avant relaxation) : le point fixe est atteint quand le transfert ne bouge plus la couche
         if (ecart < STRATO_INIT_TOL_K) break;
         if (k + 1 >= STRATO_INIT_MAX) throw new Error('[computeRadiativeTransfer] Init : stratosphère sans point fixe après ' + STRATO_INIT_MAX
             + ' transferts (écart ' + ecart.toFixed(2) + ' K, ' + DATA['🫧']['🌡️🫧🛩'].map((t) => t.toFixed(1)).join('/') + ')');

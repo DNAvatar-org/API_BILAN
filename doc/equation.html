@@ -931,8 +931,12 @@ Licensed under Apache License 2.0 with Commons Clause.
             et le socle relaxe sans charge (carte suivante). ❔ Le plateau continental est rangé comme une terre au niveau de la mer ;
             ⚠️ pas de flottaison : une marge mince sur le plateau est comptée posée ; plateaux continentaux jusqu'à −1 000 m compris.
             ⚠️ Rang fixé sur un calcul (orbite de la fin du clic). ❔ Avant 540 Ma (pas de carte) : la terre de l'époque dans chaque
-            bande, à la fois continent et terre émergée, répartie par classe de socle comme la terre émergée de toutes les bandes de la
-            carte de 540 Ma, dans la tranche du milieu de la bande. ❔ Pics isolés et éclats des PaleoDEM (7 800 m à 63° S sur la carte de
+            bande tropicale et moyenne d'abord, aux pôles seulement ce qui dépasse leur aire (⚫ sans océan : toute la planète) — aucune glaciation n'est connue entre 2,2 et 0,72 Ga
+            (Hoffman et al. 2017), Rodinia est reconstruite aux basses latitudes (Li et al. 2008), les données paléomagnétiques ne
+            suffisent pas pour Nuna (Meert &amp; Santosh 2022) ; une terre polaire uniforme y portait des calottes et refroidissait le
+            Protérozoïque jusqu'à 6 °C, ou une boule de neige à 1,3 Ga quand le bord des calottes est plus froid —, à la fois continent
+            et terre émergée, répartie par classe de socle comme la terre émergée de toutes les bandes de la carte de 540 Ma, dans la
+            tranche du milieu de la bande. ❔ Pics isolés et éclats des PaleoDEM (7 800 m à 63° S sur la carte de
             30 Ma, sur 330 km²) : la règle de naissance les écarte quand leur dôme ne grandit pas, ils restent dans le rang et parmi les
             candidats d'une calotte posée. Sur 📱, le meilleur \(\bar B\) pose l'Antarctique sur un sommet à 64° S (cellule de 719 m),
             la marge mince sur les cellules polaires froides — un ordre de cellules, pas une géographie (à 🦣 : 86° S, 2 792 m).</p>
@@ -1066,12 +1070,11 @@ Licensed under Apache License 2.0 with Commons Clause.
             une calotte qui fond disparaît en un nombre fini de sous-pas ; l'orbite est celle de la date de départ puis d'arrivée de
             chaque sous-pas, jusqu'au bout du clic. Socle : solution exacte pour une charge qui varie linéairement sur le sous-pas,
             \(d(h) = L_N + (d - L)\,e^{-x} - (L_N - L)\,\frac{1 - e^{-x}}{x}\), \(x = h/\tau_b\). Avant : Euler implicite de la même loi
-            en pas qui doublent, l'état d'arrivée cherché entre l'état courant et l'équilibre sous l'orbite MOYENNE —
-            stable, un clic plus long avance plus loin, et le coût d'un clic de plusieurs millions d'années reste borné. L'orbite
-            moyenne de cet intervalle sur la précession et l'obliquité est circulaire, à l'obliquité moyenne de La2004 sur l'intervalle
-            (SAISONS.moyenne : 23,32° sur le Quaternaire ; avant −51 Ma, celle de l'époque) : un pas de plusieurs cycles orbitaux ne
-            tient pas l'orbite d'une seule date. ⚠️ C'est le bilan de l'orbite moyenne, pas la
-            moyenne des bilans (la fonte n'est pas linéaire).</p>
+            en pas qui doublent, l'état d'arrivée cherché entre l'état courant et l'équilibre de la MOYENNE DES BILANS de quatre orbites
+            espacées d'un quart de précession (5 750 ans, Berger 1978) au milieu de cet intervalle — stable, un clic plus long avance plus
+            loin, et le coût d'un clic de plusieurs millions d'années reste borné : un pas de plusieurs cycles orbitaux ne tient pas
+            l'orbite d'une seule date, et la fonte est convexe en insolation d'été (la moyenne des bilans, pas le bilan de l'orbite
+            moyenne). ⚠️ Quatre phases de la précession ; obliquité et excentricité du milieu.</p>
         <p>📖 Avec une Terre viscoélastique réaliste, les grands reculs qu'un socle amorti localement produit ne sont plus si marqués
             (Deblonde &amp; Peltier 1990) : le retard ne suffit pas à lui seul à déglacer une calotte dont l'équilibre reste englacé.</p>
         <p class="src">Le Meur &amp; Huybrechts 1996, Ann. Glaciol. 23:309 ; Haskell 1935, Physics 6:265 ; Mitrovica 1996, JGR
@@ -1199,7 +1202,8 @@ Licensed under Apache License 2.0 with Commons Clause.
             &amp; Huybers 2013 (tableau 1, avec leurs u et leur couche de mélange), rapportée à la colonne de 1 atm (1,038·10⁷) — la même
             valeur dans l'inertie et dans les couplages ν et κ, comme chez eux. Mer : couche de mélange
             (eau de mer TEOS-10) ; la mer de chaque latitude de la bande gèle sous 271,15 K ; la part de l'année gelée \(g\)
-            (moyenne des latitudes) porte une dalle de glace sur l'eau à son point de gel, d'impédance
+            (moyenne des latitudes, chacune pesée par sa part de mer, 1 − sa part de terre émergée : la mer d'une bande polaire est là
+            où la carte la met, pas sur le continent) porte une dalle de glace sur l'eau à son point de gel, d'impédance
             \(k_i q\coth(q h_i)\) (équation de la chaleur, Carslaw &amp; Jaeger 1959 : \(k_i/h_i\) mince, \(e_i\sqrt{i n\omega}\)
             épaisse), d'épaisseur de Stefan
             \(h_i = \sqrt{2 k_i\,\text{FDD}/(\rho_i L_f)}\), \(k_i\) = 2,24 W m⁻¹ K⁻¹ — chaque latitude a la sienne, moyennée sur la glace présente (⚠️ une seule dalle par bande) ;

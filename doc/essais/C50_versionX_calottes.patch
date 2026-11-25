@@ -1,0 +1,147 @@
+--- a/physics/calottes.js
++++ b/physics/calottes.js
+@@ -6,7 +6,9 @@
+ //           variables dont dépend le bilan d'un point. La marge d'une calotte avance d'abord là où le bilan du SOL NU (air libre, au
+ //           socle de la table, le plateau continental au niveau de la mer, sous l'orbite de la fin du clic) est le plus robuste :
+ //           les cellules sont rangées par ΔT*, le réchauffement que ce bilan supporte avant de s'annuler — l'ordre dans lequel un
+-//           refroidissement uniforme les englacerait, froides (haute latitude, socle haut) et enneigées d'abord. La calotte de
++//           refroidissement uniforme les englacerait, froides (haute latitude, socle haut) et enneigées d'abord —, la terre émergée
++//           avant le plateau continental (la neige tient sur la terre ; la glace ne gagne le plateau qu'en avançant depuis la côte,
++//           déjà épaisse). La calotte de
+ //           fraction a couvre, depuis son SOMMET et dans cet ordre, les cellules que son DÔME ATTEINT — un dôme de rayon R ne
+ //           couvre que des terres à moins de R de son sommet : la tranche d'une cellule est à la distance max(0, |φ − φ_sommet| −
+ //           2,5°) du sommet, et la cellule n'est gagnée que si le dôme qui la couvre a ce rayon (sinon la plus proche ; ❔ la portée est
+@@ -49,11 +51,12 @@
+ //           saisonnier de North et al. 1981 ; l'air de la bande qui traverse la calotte et que son albédo refroidit) — sa moyenne
+ //           annuelle (zone du bilan méridien, écart de la bande et écart de la calotte) plus T₂ (P₂(x) − ⟨P₂⟩_zone) pour la latitude du
+ //           point, et son cycle annuel, forcé par les harmoniques de l'insolation À LA DATE de chaque sous-pas (obliquité et
+-//           précession). L'AIR SUR LA GLACE va de la terre libre au bord à la boîte calotte vers l'intérieur : l'air entre par le
+-//           bord avec la terre libre et prend la température de la glace en avançant ; un anneau du dôme lit la part φ de la boîte
+-//           calotte, φ = sa distance moyenne au bord rapportée à celle du disque (R/3), plafonnée à 1 (❔ profil linéaire, saturé ;
+-//           contrôle 📖 : bilan de masse du transect K, Groenland ouest, van de Wal et al. 2012, ESSD 4:31 — ligne d'équilibre
+-//           1 553 m mesurée, le profil donne trop de fonte au bord). Les DEUX BOÎTES sont celles de la calotte calculée, pas de
++//           précession). L'AIR SUR LA GLACE va de l'air mêlé du bord à la boîte calotte vers l'intérieur : au bord se rencontrent
++//           l'air froid qui descend de la glace et celui de la terre libre qui y entre, mêlés à parts égales (la frontière de deux
++//           milieux de même transport est à leur moyenne) ; en avançant, l'air prend la température de la glace. Un anneau du dôme
++//           lit la part φ de la boîte calotte, φ = ½ + ½ × sa distance moyenne au bord rapportée à celle du disque (R/3), plafonnée
++//           à 1 (❔ profil linéaire, saturé ; contrôle 🎯 : bilan de masse du transect K, Groenland ouest, van de Wal et al. 2012,
++//           ESSD 4:31 — −4,0 m d'eau par an mesurés à S5, 490 m, −4,03 sous φ = ½ ; ⚠️ un seul transect). Les DEUX BOÎTES sont celles de la calotte calculée, pas de
+ //           l'état : sa surface change le co-albédo de la bande, dont la moyenne répond par le modèle diffusif de North, et les parts
+ //           des trois boîtes (SAISONS, pour) — une calotte qui grandit refroidit son air et efface la terre libre chaude qui la
+ //           bordait. Un sol nu lit la terre libre. ALTITUDE : une seule lecture de la colonne — au-dessus de
+@@ -136,8 +139,9 @@
+ //       d'un dôme de l'aire cumulée) ne voit pas la longitude ;
+ //       chaque cellule à sa latitude et à son socle moyens (❔ socle uniforme dans la cellule, centré sur sa moyenne et contenu
+ //       dans sa classe, pour la part que couvre la marge) ; ⚠️ rang des cellules fixé sur un calcul (orbite de la fin du clic) ;
+-//       ❔ le plateau continental est rangé comme une terre au niveau de la mer, et la glace qui le couvre est posée (⚠️ pas de
+-//       flottaison : une marge mince sur le plateau est comptée posée) ;
++//       ❔ le plateau continental est rangé comme une terre au niveau de la mer, après la terre émergée ; une marge sur le plateau
++//       perd sa glace à la ligne d'échouage (perteMarine, Schoof 2007 ; ⚠️ A et C de MISMIP3d, sans contrefort ; ❔ tout le pourtour
++//       est marin quand la dernière cellule gagnée est sous la mer) ;
+ //       ⚠️ l'écart du socle est porté par cellule : une cellule qui change de rang garde son écart, pas son enfoncement ; relief
+ //       du socle ignoré dans la loi plastique (il s'ajoute sous la glace) ; plateaux continentaux jusqu'au seuil du continent de la
+ //       table compris (PALEOGEO.socle_continent_m, −1 000 m) ;
+@@ -158,7 +162,8 @@
+ //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
+ //       par bande et par date.
+ // Version 1.23.0
+-// - v1.23.0 (2026-11-25): terre d'avant 540 Ma hors des pôles (C50).
++// - v1.23.0 (2026-11-25): air du bord mêlé à parts égales ; perte à la ligne d'échouage (Schoof 2007) ; terre émergée avant le plateau ;
++//   terre d'avant 540 Ma hors des pôles (C50).
+ // - v1.22.0 (2026-11-25): air sur la glace mêlé de la terre libre au bord à la boîte calotte ; boîtes de la calotte calculée ;
+ //   partie ancienne d'un clic sous la moyenne des bilans de quatre orbites (C49).
+ // - v1.21.1 (2026-11-18): P − E nul au-delà du point critique de l'eau (plus de NaN à l'Hadéen chaud).
+@@ -207,6 +212,12 @@
+         LAMBDA_SUR_LARGEUR: 3000 / 1350,
+         MEMOIRE_ANS: 1e5,        // [an] fin d'un clic intégrée en Heun ; avant, Euler implicite en pas doublés (coût borné)
+         QUART_PRECESSION_ANS: 5750,   // [an] quart de la période climatique de la précession, ~23 ka (Berger 1978)
++        // Ligne d'échouage (Schoof 2007) : n de Glen, ⚠️ A et C de l'expérience idéalisée MISMIP3d (Pattyn et al. 2013, J. Glaciol.
++        // 59:410 : A = 10⁻²⁵ Pa⁻³ s⁻¹, glace vers −15 °C ; C = 10⁷ Pa m^(−1/3) s^(1/3), frottement de Weertman d'exposant m = 1/3).
++        GLEN_N: 3,               // [-] Glen 1955 (Cuffey & Paterson 2010, § 3.3)
++        GLEN_A: 1e-25,           // [Pa⁻³ s⁻¹]
++        SCHOOF_C: 1e7,           // [Pa m^(−1/3) s^(1/3)]
++        SCHOOF_M: 1 / 3,         // [-]
+         PLAGE_RANG_K: 40         // [K] plage de la recherche de ΔT* (rang des cellules), 10 bissections : 0,08 K — numérique
+     };
+     // Bandes : chaque zone d'EARTH.ZONES (bornes en sin φ, la seule définition) dans chaque hémisphère (h, signe de la latitude) ;
+@@ -333,9 +344,9 @@
+             const P3 = u0 + m + u1, P5 = u0 * u0 + u0 * m + u0 * u1 + u1 * m + u1 * u1;
+             H[i] = 2 * C * (2 / 3 * R * P3 - 2 / 5 * P5) / ((r0 + r1) * (Math.sqrt(u0) + Math.sqrt(u1)));
+             f[i] = c / w;
+-            // Part de l'air de la boîte calotte dans l'anneau [r0, r1] : sa distance moyenne au bord, R − (2/3)(r1² + r0 r1 + r0²)/(r1 + r0),
+-            // rapportée à celle du disque, R/3 (l'air entre par le bord avec la terre libre), plafonnée à 1 au-delà.
+-            phi[i] = Math.min(1, 3 * (R - 2 / 3 * (r1 * r1 + r0 * r1 + r0 * r0) / (r1 + r0)) / R);
++            // Part de l'air de la boîte calotte dans l'anneau [r0, r1] : ½ au bord (air de la glace et de la terre libre mêlés), puis
++            // ½ × sa distance moyenne au bord, R − (2/3)(r1² + r0 r1 + r0²)/(r1 + r0), rapportée à celle du disque, R/3 ; plafonnée à 1.
++            phi[i] = Math.min(1, 0.5 + 1.5 * (R - 2 / 3 * (r1 * r1 + r0 * r1 + r0 * r0) / (r1 + r0)) / R);
+             couvertes.push(i);
+             S += c;
+         }
+@@ -349,9 +360,37 @@
+      *  borne basse le seuil du continent de la table, PALEOGEO.socle_continent_m) ; la part couverte la plus haute a pour moyenne
+      *  m + w (1 − f), m quand la cellule est couverte. */
+     function socleCouvert(gb, i, f) {
++        const [m, w] = socleClasse(gb, i);
++        return m + w * (1 - f);
++    }
++    /** [m] Socle au BORD de la part f couverte d'une cellule (son point le plus bas) : m + w (1 − 2f), même socle uniforme. */
++    function socleBord(gb, i, f) {
++        const [m, w] = socleClasse(gb, i);
++        return m + w * (1 - 2 * f);
++    }
++    /** [m, w] socle moyen et demi-largeur de la cellule i dans sa classe (socleCouvert). */
++    function socleClasse(gb, i) {
+         const G = window.PALEOGEO, B = G.socle_bornes_m, k = i % nClasses(), m = gb.socle[i];
+         const bas = k === 0 ? G.socle_continent_m : B[k - 1], w = k === B.length ? m - bas : Math.min(B[k] - m, m - bas);
+-        return m + w * (1 - f);
++        return [m, w];
++    }
++
++    /** [kg m⁻² an⁻¹] Perte de la calotte g à sa LIGNE D'ÉCHOUAGE, par m² de calotte, quand sa marge (la dernière cellule gagnée,
++     *  au bord de sa part couverte) est sur un socle sous la mer : flux de glace à travers la ligne d'échouage d'une calotte
++     *  marine sans contrefort, q = [A (ρ_i g)^(n+1) (1 − ρ_i/ρ_w)^n / (4^n C)]^(1/(m+1)) h_g^((m+n+3)/(m+1)) (Schoof 2007, JGR
++     *  112:F03S28, éq. 29), h_g = (ρ_w/ρ_i) d l'épaisseur qui flotte sur la profondeur d du socle, sur tout le pourtour des N dômes
++     *  (⚠️ la marge sur le socle de sa dernière cellule : tout le pourtour est marin ou rien), divisé par l'aire de la calotte.
++     *  Profondeur : socle déchargé au bord moins l'écart porté e de la cellule, enfoncé de l'Airy de h_g lui-même (❔ la flexion
++     *  de la lithosphère étale la charge du bord : local). La glace qui passe la ligne d'échouage part à la mer (plate-forme qui
++     *  fond ou vêle). Sur un socle émergé, aucune perte. */
++    // Réf : Schoof 2007, J. Geophys. Res. 112:F03S28 ; Pattyn et al. 2013, J. Glaciol. 59:410 (A, C, m) — doc/equation.html#eq-calottes-ligne-echouage
++    function perteMarine(g, bande, geo, e) {
++        const k = g.couvertes[g.couvertes.length - 1], rI = window.CONST.RHO_GLACE, rW = window.CONST.RHO_EAU_MER;
++        const d = Math.max(0, e[k] - socleBord(geo, k, g.f[k])) / (1 - isostasie() * rW / rI);
++        const n = K.GLEN_N, m = K.SCHOOF_M, gr = window.DATA['📅']['🍎'];
++        const q = Math.pow(K.GLEN_A * Math.pow(rI * gr, n + 1) * Math.pow(1 - rI / rW, n) / (Math.pow(4, n) * K.SCHOOF_C), 1 / (m + 1))
++            * Math.pow(rW / rI * d, (m + n + 3) / (m + 1));                                                 // [m² s⁻¹]
++        return rI * q * window.CONST.AN_TROPIQUE_JOURS * window.CONV.SECONDS_PER_DAY * 2 / g.R;   // pourtour N 2πR sur l'aire N πR²
+     }
+ 
+     /** Charge d'équilibre d'Airy [m], moyenne de chaque cellule : (ρ_i/ρ_m) f H (0 hors de la calotte). */
+@@ -539,14 +578,17 @@
+             B += w * mp.B; acc += w * mp.accumulation; fonte += w * mp.fonte; Ts += w * col.Ts; z += w * zk; lat += w * geo.lat[k];
+             H += w * g.H[k]; poids += w; pdd += w * mp.pdd; mN += w * mp.mNeige; mG += w * mp.mGlace; sS += w * mp.sS; sA += w * mp.sA;
+         }
+-        return { B: B / poids, accumulation: acc / poids, fonte: fonte / poids, Ts: Ts / poids, z: z / poids, lat: lat / poids,
++        const marin = a === 0 ? 0 : perteMarine(g, bande, geo, e);
++        B -= marin * poids;
++        return { B: B / poids, accumulation: acc / poids, fonte: fonte / poids, marin: marin, Ts: Ts / poids, z: z / poids, lat: lat / poids,
+             H: H / poids, marge: g.R / 1000, pdd: pdd / poids, ddf_neige: mN / pdd, ddf_glace: mG / pdd, albedo: sA / sS };
+     }
+ 
+     /** Cellules de la bande rangées par la ROBUSTESSE du bilan de leur SOL NU : ΔT*, le réchauffement que ce bilan supporte avant
+      *  de s'annuler (colonne libre au socle de la table, le plateau au niveau de la mer, sous l'orbite o ; B₀(T_s + ΔT) décroît
+      *  avec ΔT : bissection sur ±PLAGE_RANG_K). C'est l'ordre dans lequel un refroidissement uniforme englacerait les cellules —
+-     *  froides et enneigées d'abord ; hors de la plage, la plus froide d'abord. */
++     *  froides et enneigées d'abord ; hors de la plage, la plus froide d'abord —, la terre émergée avant le plateau continental (la
++     *  glace ne gagne le plateau qu'en avançant depuis la côte : une marge sur le plateau perd sa glace à la ligne d'échouage). */
+     function robustesse(bande, geo, c, o) {
+         const cols = c.colonnes(bande, geo), cyc = c.cycle(bande, o, 'terre'), ab = c.absorbe[bande.zone];
+         const dT = new Float64Array(geo.N), Ts = new Float64Array(geo.N);
+@@ -559,7 +601,7 @@
+             }
+             dT[k] = lo; Ts[k] = col.Ts;
+         }
+-        return geo.cellules.slice().sort((p, q) => (dT[q] - dT[p]) || (Ts[p] - Ts[q]));
++        return geo.cellules.slice().sort((p, q) => (emergee(q) - emergee(p)) || (dT[q] - dT[p]) || (Ts[p] - Ts[q]));
+     }
+ 
+     /** Anneaux d'un dôme né sur la cellule s : la marge gagne les cellules dans l'ordre de robustesse r, mais seulement celles
