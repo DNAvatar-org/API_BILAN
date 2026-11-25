@@ -67,7 +67,8 @@
 //       pondérée par sa part de l'année g, au cycle de la fin du clic ; ⚠️ une seule dalle de glace par bande, à l'épaisseur
 //       moyenne de ses latitudes gelées ; ⚠️ mesures posées faute d'équation : couche de mélange, vitesse de l'air et part de la
 //       colonne d'air qu'elle advecte, effusivité du sol. Calendrier de Kepler et insolation d'une orbite : ceux de physics/orbite.js.
-// Version 2.11.0
+// Version 2.12.0
+// - v2.12.0 (2026-11-25): boîtes calotte et terre libre d'une bande pour une part de calotte donnée (pour, reponseBande).
 // - v2.11.0 (2026-11-02): orbite moyenne d'un intervalle (moyenne : circulaire, obliquité moyenne de La2004), lue par la part
 //   ancienne d'un clic ; l'orbite porte son obliquité hors de la solution (cle des caches).
 // - v2.10.1 (2026-11-02): commentaires : R de κ est le rayon d'un des N dômes de la calotte.
@@ -402,6 +403,21 @@
      * latitudes), h_glace [m] épaisseur de Stefan moyenne de sa glace.
      * Réf : North, Cahalan & Coakley 1981, Rev. Geophys. Space Phys. 19:91 ; McKinnon, Stine & Huybers 2013, J. Climate 26:7852 ; Carslaw & Jaeger 1959, Conduction of Heat in Solids (Oxford University Press) — doc/equation.html#eq-cycle-saisonnier-calcule ; Stefan 1891, Ann. Phys. Chem. 42:269 — doc/equation.html#eq-mer-gelee
      */
+    /** [K par W/m²] Réponse moyenne d'une bande (x ∈ [x0, x1] d'un hémisphère) à un forçage uniforme sur elle seule, dans le modèle
+     *  diffusif de North (1981, éq. 7 : B T − D ∇·((1 − x²)∇T) = F) résolu en polynômes de Legendre : Σ_l (2l+1)/2 I_l² / ((x1 − x0)
+     *  (B + l(l+1) D)), I_l = ∫ P_l dx sur la bande ; l = 0 : la moyenne du globe. 40 modes (au-delà, < 10⁻⁴ de la somme). */
+    function reponseBande(b) {
+        const NCC = window.MERIDIEN.NORTH1981, L = 40;
+        const P = (x) => { const v = [1, x]; for (let l = 1; l < L + 1; l++) v.push(((2 * l + 1) * x * v[l] - l * v[l - 1]) / (l + 1)); return v; };
+        const p0 = P(b.x0), p1 = P(b.x1), dx = b.x1 - b.x0;
+        let s = dx * dx / 2 / dx / NCC.B;
+        for (let l = 1; l <= L; l++) {
+            const I = (p1[l + 1] - p1[l - 1] - p0[l + 1] + p0[l - 1]) / (2 * l + 1);
+            s += (2 * l + 1) / 2 * I * I / dx / (NCC.B + l * (l + 1) * NCC.D);
+        }
+        return s;
+    }
+
     function cycles(coA) {
         const D = window.DATA, NCC = window.MERIDIEN.NORTH1981, dT = window.MERIDIEN.ecarts();
         const F = forcage(date(window.INTERIEUR.ageCourant())), sol = soleil(), P = window.CALOTTES.parts(), GEO = window.CALOTTES.geographie();
@@ -557,7 +573,41 @@
             const mer = Object.assign({ T: Tmer, G1: m1.mer, G2: m2.mer, cycleGlace: cG,
                 arcs: pts.map((p, i) => Object.assign(arcPoint(p, TmerP[i], st.cyc, Tf),
                     { Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) })) }, st.cyc);
-            out[b.cle] = { calotte: Object.assign({ T: Tcal, G1: m1.calotte, G2: m2.calotte }, cC), terre: terre, mer: mer, glace: g, h_glace: h };
+            // Boîtes calotte et terre libre de la bande pour une calotte de part pC (le reste de l'état gardé : glace de mer, co-albédos
+            // d'un m² de chaque surface, transport océanique) : la surface de la calotte change le co-albédo de la bande, dont la moyenne
+            // répond par le modèle diffusif de North (reponseBande), et les parts des trois boîtes, donc leurs écarts et leurs cycles.
+            const E = P[b.cle].emerge, Rb = reponseBande(b), cache = new Map();
+            const pour = (pC) => {
+                const cle = pC.toFixed(6);
+                if (!cache.has(cle)) {
+                    const q = { C: pC, L: Math.max(0, E - pC), M: 1 - Math.max(E, pC) }, qA = q.L + q.M;
+                    const aBq = q.C * aC + q.L * aT + q.M * aM;
+                    const Tb = Tbande + Rb * (aBq - aB[b.cle]) * sol * Fb.S0;
+                    const kq = q.C === 0 ? 0 : 2 * K.VENT_M_S * Cair / (Math.PI * Math.sqrt(q.C * window.CALOTTES.aireBande(b) / (window.CALOTTES.nDomes(P[b.cle], q.C) * Math.PI)));
+                    const kpq = q.C === 0 || qA === 0 ? 0 : kq * q.C / qA;
+                    const Qq = b.zone === 'pol' && q.M > 0 ? K.PART_OCEAN_60 * NCC.D * (1 - b.x0 * b.x0) * 3 * -D['🧮']['🌡️🎱'] * b.x0 / (1 - b.x0) : 0;
+                    const tC = q.C === 0 || qA === 0 ? 0 : ((aC - aBq) * sol * Fb.S0 - Qq) / (NCC.B + kq / qA);
+                    const tA = qA === 0 ? 0 : -q.C * tC / qA;
+                    const rq = q.L > 0 ? distanceLibre(P[b.cle].rLibre, q.C / (q.C + q.L)) : 1;
+                    const uq = q.L === 0 || q.M === 0 ? 0 : ((aT - aM) * sol * Fb.S0 - Qq / q.M) / (NCC.B + kpq + nu / ((q.C + q.L) * rq) + nu * q.L / ((q.C + q.L) * rq * q.M));
+                    const modeq = (n) => {
+                        const w = n * omega, Dn = NCC.B + n * (n + 1) * NCC.D, r = Math.sqrt(w / 2);
+                        const ZT = [Dn + K.EFFUSIVITE_SOL * r, w * Cair + K.EFFUSIVITE_SOL * r], libre = [Dn, w * (Cmer + Cair)];
+                        const glace = () => {
+                            const s2 = h * r * eI / kI, e2 = Math.exp(2 * s2);
+                            const Zg = mul([eI * r, eI * r], div([e2 * Math.cos(2 * s2) + 1, e2 * Math.sin(2 * s2)], [e2 * Math.cos(2 * s2) - 1, e2 * Math.sin(2 * s2)]));
+                            return [(1 - g) * libre[0] + g * (Dn + Zg[0]), (1 - g) * libre[1] + g * (w * Cair + Zg[1])];
+                        };
+                        const ZM = g > 0 && h === 0 ? null : (g > 0 ? glace() : libre);
+                        return systeme(ZT, ZM, { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, q, kq, nu, rq);
+                    };
+                    const n1 = modeq(1), n2 = modeq(2);
+                    cache.set(cle, { calotte: { T: Tb + tC, G1: n1.calotte, G2: n2.calotte },
+                        terre: { T: qA === 0 ? Tb : Tb + tA + q.M / qA * uq, G1: n1.terre, G2: n2.terre } });
+                }
+                return cache.get(cle);
+            };
+            out[b.cle] = { calotte: Object.assign({ T: Tcal, G1: m1.calotte, G2: m2.calotte }, cC), terre: terre, mer: mer, glace: g, h_glace: h, pour: pour };
         }
         return out;
     }

@@ -1,6 +1,7 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
-// Version 1.13.4
+// Version 1.13.5
+// - v1.13.5 (2026-11-25): 🏔 : masses en rampe vers la racine de 🦣 (CO₂ de 732 à 282 ppm), au lieu de 732 ppm sur 31 Ma.
 // - v1.13.4 (2026-11-24): clics de 🦠 aux dates des proxys archéens (plus de « fenêtre chaude »).
 // - v1.13.3 (2026-11-24): 🦠 sans ◀ sans source : sa rampe va vers la racine de 🪸 (continuité à 2,5 Ga).
 // - v1.13.2 (2026-11-18): CO₂ de 🪼 = PhanDA CO2_50 du Trémadocien (3 261 ppm), au lieu de 1 713 ppm ajustés au banc.
@@ -1285,7 +1286,9 @@ const timeline = [
         '🕰': {
             'order': [{ '🕰': '💫', '🔺⏳': 16 }, { '🕰': '💫', '🔺⏳': 16 }],
             '💫': { '🔺🌡️💫': 0 },
-            '🔀': ['📜'],
+            // Masses vers la racine de 🦣 (CO₂ et CH₄ en ln, C47, comme la courbe cyan entre deux étages) : de 732 ppm à 33,9 Ma
+            //   à 282 ppm à 2,58 Ma (deux CO2_50 de PhanDA), ~450 ppm vers 18 Ma ; ❔ les étages intermédiaires de PhanDA ne sont pas lus.
+            '🔀': ['⚖️', '📜'],
             '◀': {
                 // 🌡️🧮 : graine du clic, la courbe cyan à ◀ (accesseur en fin de fichier).
                 '📜': { '🌡️🧮': null },

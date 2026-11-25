@@ -730,3 +730,49 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
   observée entre 2,2 et 0,72 Ga.
 - **décision** : code remis à v1.21.1 (la marge chaude reste, ❔ déclarée) tant que le climat de base du Protérozoïque et de 🪼 n'est
   pas corrigé ; ensuite rejouer l'essai (deux lignes de `bilanCalotte` et `colonne`).
+
+## C49 — L'Antarctique naît à l'EOT : air de la glace mêlé du bord à l'intérieur, boîtes de la calotte calculée, CO₂ de 🏔 en rampe (2026-11-25)
+- **constat** (suite de C48) : sans la marge chaude, la glace s'emballait, parce que trois choses étaient fausses ensemble.
+  1. **Marge :** « tout sous l'air de la calotte » (C48) est trop froid. Au transect K (Groenland ouest), il donne trop peu de
+     fonte, et au climat actuel les calottes du nord couvrent tout le continent polaire et la moitié des moyennes latitudes.
+     L'anneau de bord dans l'air de la terre libre, lui, était un artefact de taille de table (C48).
+  2. **Boîtes figées :** le bilan d'une calotte d'aire a se lisait dans les boîtes de l'état. Une calotte de 0,4 de la bande
+     était testée dans l'air d'un continent sans glace. Le refroidissement de son propre air, l'albédo de sa surface et la
+     disparition de la terre libre chaude n'agissaient qu'entre deux itérations du point fixe.
+  3. **CO₂ de 🏔 :** il restait à 732 ppm de 33,9 à 2,58 Ma, faute de 🔀 '⚖️'. Le Miocène tournait au CO₂ de l'EOT, juste
+     au-dessus du seuil de naissance de l'Antarctique (~750 ppm, DeConto & Pollard 2003).
+- **corrections** :
+  - **`physics/calottes.js` 1.22.0 :** l'air sur la glace va de la terre libre au bord à la boîte calotte vers l'intérieur.
+    φ d'un anneau = sa distance moyenne au bord / (R/3), plafonnée à 1. Un sol nu lit la terre libre. Les colonnes de la
+    calotte et de la terre libre sont lues à leurs boîtes décalées, linéaires entre T0 et T0 + 1 K.
+  - **`physics/saisons.js` 2.12.0 :** `pour(pC)` donne les boîtes calotte et terre libre d'une bande pour une part de calotte
+    pC, glace de mer et co-albédos gardés. La moyenne de bande répond à son co-albédo par le modèle diffusif de North
+    (`reponseBande`, Σ_l (2l+1)/2 I_l² / ((x1 − x0)(B + l(l+1)D)), 40 modes : 0,152 K par W/m² pour une bande polaire).
+  - **`convergence/compute.js` 1.6.1 :** la cible des masses est ◀ s'il la donne, sinon la racine suivante.
+  - **`configTimeline.js` 1.13.5 :** 🏔 en 🔀 ['⚖️', '📜'], soit 732 → 450 ppm à 17,9 Ma → 282 ppm à 2,58 Ma. Le Miocène
+    entre deux CO2_50 de PhanDA (❔ les étages intermédiaires ne sont pas lus).
+- **essais écartés** (sondes, même jour) :
+  - **φ = ¾ E(r²/R²)**, fetch isotrope sur un disque (3/4 au bord, 3π/8 au centre, moyenne 1), avec ou sans
+    κ = 3πuC/(8R) (chemin moyen de l'air 8R/(3π) au lieu de la corde πR/2) : boule de neige au premier clic 🐾, parce que le
+    nord couvre 0,80 + 0,48 de ses bandes à 13,7 °C. Le κ corrigé fait aussi échouer le point fixe de la stratosphère au
+    premier clic 🐾.
+  - **Marge linéaire seule, boîtes figées :** l'Antarctique reste à 0,02 de l'EOT au Pliocène, même parti de 0,4 sous
+    l'orbite moyenne.
+- **mesures** (chaîne complète, 207 points, contre C47/C48 (HEAD) :
+  - **Protérozoïque :** 22,32 → 16,15 → 6,17 °C → 1a 6,62 (HEAD 16,38 / 11,61 / 12,41) ; ⛄ et 🏂 inchangées.
+  - **Phanérozoïque :** à ±0,4 K (🪼 17,94, 🦕 21,13, 🐊 24,47).
+  - **🏔 :** 20,85 à 33,9 Ma, 16,52 à 17,9 Ma (Antarctique 0,39, 450 ppm ; HEAD 21,67 sans glace), 13,33 à 2,58 Ma
+    (Antarctique 0,48).
+  - **Quaternaire 🐾 :** 8,55–13,64, moyenne 11,49 (HEAD 9,33–13,76, 11,81).
+  - **Actuel :** 1750 13,15 / 2000 14,05 / 2025 14,68 °C (HEAD 13,53 / 14,26 / 14,83 ; mesures 14,26 et ≈14,9) : −0,2 K,
+    dans l'incertitude du moteur (±0,5 K).
+  - **Frise violette :** inchangée (±0,01 K).
+  - **Banc :** reprise d'un état sauvé (sauver.js / reprise.py du scratchpad), le même clic au centième en 77 s.
+- **reste** :
+  - Groenland : il recule à l'Holocène (0,05 → 0,016). Au transect K, la marge linéaire fond trop au bord (S5 : −6,4 m d'eau
+    par an contre −4,0 mesurés).
+  - Antarctique : il déborde sur le plateau continental (0,48 contre 0,36 posés) ; il manque la flottaison et la perte
+    marine (Schoof 2007).
+  - Miocène : l'orange est à 16,4 °C à 18 Ma contre 24,1 [21,4–26,3] pour PhanDA.
+  - Protérozoïque : 6,2 °C à 1,3 Ga, sous la bande ±1σ de KT2018. Ce sont des calottes sur la terre polaire uniforme d'avant
+    540 Ma (❔).

@@ -1,7 +1,8 @@
 // ============================================================================
 // File: API_BILAN/convergence/compute.js - Module de calcul de transfert radiatif
 // Desc: En français, dans l'architecture, je suis le module principal de calcul de transfert radiatif
-// Version 1.6.0
+// Version 1.6.1
+// - v1.6.1 (2026-11-25): 🔀 '⚖️' : cible des masses = ◀ s'il la donne, sinon la racine de l'époque suivante (🏔 garde son ◀ de graine).
 // - v1.6.0 (2026-11-24): 🔀 '⚖️' : CO₂ et CH₄ interpolés en ln (comme le CO₂ de PhanDA), les autres masses linéaires (C47).
 // - v1.5.3: 📜🧲🔬 = la plus lâche de l'époque et de la demandée (🔘🔬).
 // Date: [October 31, 2026]
@@ -144,15 +145,13 @@ function getEpochDateConfig() {
     H['🔀⚖️'] = {};
     if (interpolKeys.length) {
         if (interpolKeys.includes('🌕')) throw new Error('[getEpochDateConfig] 🔀 contient 🌕 (époque ' + EPOCH['📅'] + ') : le flux intérieur ne s\'interpole plus, il sort du bilan d\'énergie (geology/interieur.js)');
-        let interpolEnd = W['◀'];
-        if (interpolEnd === undefined) {
-            const nextEp = window.TIMELINE[H['👉'] + 1];
-            const endMasses = {};
-            for (const k of Object.keys(nextEp)) {
-                if (k.indexOf('⚖️') === 0 && (k in EPOCH)) endMasses[k] = nextEp[k];
-            }
-            interpolEnd = { '⚖️': endMasses };
+        // Cible des masses : celles que ◀ déclare, sinon la racine de l'époque suivante (une seule règle pour les deux cas).
+        const nextEp = window.TIMELINE[H['👉'] + 1];
+        const racineSuivante = {};
+        for (const k of Object.keys(nextEp)) {
+            if (k.indexOf('⚖️') === 0 && (k in EPOCH)) racineSuivante[k] = nextEp[k];
         }
+        const interpolEnd = Object.assign({ '⚖️': racineSuivante }, W['◀']);
         // bary ∈ [0,1] = temps écoulé / durée de l'époque, depuis 📜⏳ (la seule horloge). Avant 2026-10-14, hors 🏔, un
         // compte de tics / floor(durée / 1er pas) : 🪸 (3 × 600 Ma pour 1 780) atteignait les masses de ☃ au 2ᵉ clic, 580 Ma
         // trop tôt, sous un Soleil plus faible ; 🦣 et 1b de même.

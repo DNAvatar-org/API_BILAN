@@ -49,9 +49,14 @@
 //           saisonnier de North et al. 1981 ; l'air de la bande qui traverse la calotte et que son albédo refroidit) — sa moyenne
 //           annuelle (zone du bilan méridien, écart de la bande et écart de la calotte) plus T₂ (P₂(x) − ⟨P₂⟩_zone) pour la latitude du
 //           point, et son cycle annuel, forcé par les harmoniques de l'insolation À LA DATE de chaque sous-pas (obliquité et
-//           précession). La MARGE, le dernier anneau du dôme, est dans l'air de la TERRE LIBRE de sa bande qui la borde (❔ sans source :
-//           la zone d'ablation au bord de la calotte reçoit l'air de la terre libre voisine ; les cellules de la table n'ont pas de longitude) ; un sol nu
-//           aussi. ALTITUDE : une seule lecture de la colonne — au-dessus de
+//           précession). L'AIR SUR LA GLACE va de la terre libre au bord à la boîte calotte vers l'intérieur : l'air entre par le
+//           bord avec la terre libre et prend la température de la glace en avançant ; un anneau du dôme lit la part φ de la boîte
+//           calotte, φ = sa distance moyenne au bord rapportée à celle du disque (R/3), plafonnée à 1 (❔ profil linéaire, saturé ;
+//           contrôle 📖 : bilan de masse du transect K, Groenland ouest, van de Wal et al. 2012, ESSD 4:31 — ligne d'équilibre
+//           1 553 m mesurée, le profil donne trop de fonte au bord). Les DEUX BOÎTES sont celles de la calotte calculée, pas de
+//           l'état : sa surface change le co-albédo de la bande, dont la moyenne répond par le modèle diffusif de North, et les parts
+//           des trois boîtes (SAISONS, pour) — une calotte qui grandit refroidit son air et efface la terre libre chaude qui la
+//           bordait. Un sol nu lit la terre libre. ALTITUDE : une seule lecture de la colonne — au-dessus de
 //           la couche limite, l'air libre suit la loi adiabatique du profil du modèle (radiative/calculations.js, loiAdiabatique :
 //           sèche puis humide, Pierrehumbert 2010 éq. 2.33). SOUS LA CALOTTE, il part du sommet de l'inversion au niveau de la mer et
 //           la surface est sous l'inversion, T_inv = 0,67 T_s + 88,9 K (Jouzel & Merlivat 1984, JGR 89:11749, mesurée sur la surface
@@ -66,8 +71,8 @@
 //           cette mesure : l'inversion de J&M est celle d'une neige, très émissive, isolante et réfléchissante, qui ne reçoit
 //           presque rien du sol ni du soleil ; un sol nu conduit et stocke la chaleur et absorbe le soleil d'été. Sa surface suit
 //           l'air libre, parti de la boîte terre libre au niveau de la mer (❔ pas d'inversion propre à l'altitude sur un sol nu).
-//           Le bord d'une calotte est la dernière cellule gagnée, la moins favorable et la plus mince, dans l'air de la terre libre :
-//           c'est là qu'elle fond, ce qui borne sa taille ;
+//           Le bord d'une calotte est la dernière cellule gagnée, la moins favorable, la plus mince et la plus proche de l'air de
+//           la terre libre : c'est là qu'elle fond, ce qui borne sa taille ;
 //         · accumulation : l'humidité qu'APPORTENT les tourbillons des latitudes moyennes, pas la vapeur locale. Transport d'énergie
 //           humide en diffusion (Siler, Roe & Armour 2018, J. Climate 31:7481, éq. 1, 2, 5) sur le profil T(x) du bilan de North :
 //           F_q(x) = −(2π p_s/g) D (1 − x²) [1 − w(x)] dq/dx, q = HR · q*(T(x)) sur l'eau liquide (une seule phase, ❔ celle des
@@ -115,9 +120,10 @@
 //           constant à bilan constant, et l'aire de V est N^(1/5) fois celle d'un dôme de volume V, N pris à l'aire (point fixe en 4
 //           itérations, N^(1/5) varie peu). Heun en sous-pas bornés par τ_b et par le temps propre de la calotte,
 //           ρ_i max(H̄, tolérance) / max(accumulation, fonte), sur les MEMOIRE_ANS derniers ans du clic, jusqu'à sa fin (le
-//           forçage change à chaque sous-pas) ; avant, Euler implicite de la même loi en pas qui doublent sous l'orbite MOYENNE de
-//           cet intervalle (SAISONS.moyenne, circulaire à l'obliquité moyenne de La2004 : un pas de plusieurs cycles orbitaux ne
-//           tient pas l'orbite d'une date ; ⚠️ le bilan de l'orbite moyenne et non la moyenne des bilans), borné par l'équilibre de cette orbite (stable, un clic plus long avance plus loin) ; socle exact sous une charge linéaire sur chaque pas.
+//           forçage change à chaque sous-pas) ; avant, Euler implicite de la même loi en pas qui doublent sous la MOYENNE DES BILANS
+//           de quatre orbites espacées d'un quart de précession au milieu de cet intervalle (un pas de plusieurs cycles orbitaux ne
+//           tient pas l'orbite d'une date ; la fonte est convexe en insolation d'été ; ⚠️ quatre phases de la précession, obliquité et
+//           excentricité du milieu), borné par l'équilibre de ce bilan moyen (stable, un clic plus long avance plus loin) ; socle exact sous une charge linéaire sur chaque pas.
 //         · MASSE : ρ_i Σ V des calottes du pas (🧮⚖️🗻🧊, posée par physics/meridien.js), engagée avec elles (⚖️🗻🧊) ; c'est la
 //           glace continentale du partage de l'eau (h2o/calculations_h2o.js).
 //       Contrôles 🎯 (pas des entrées) : accumulation moyenne de l'Antarctique posé, 143 ± 4 kg m⁻² an⁻¹ (Arthern et al. 2006, JGR
@@ -141,7 +147,8 @@
 //       l'empreinte transportée de la calotte reçoit ce socle déchargé, ⚠️ relief propre de la carte remplacé ; ⚠️ l'aire
 //       antarctique posée est une entrée de τ ; Groenland fermé sur BedMachine v3, ⚠️ socle chargé uniforme ; ⚠️ marche de 80 à
 //       85 Ma : les reconstructions plus anciennes restent au niveau chargé) ; boîte calotte de la bande (moyenne et cycle) sur toute
-//       la calotte, terre libre de la bande sur son dernier anneau, cycle indépendant de l'altitude ; ⚠️ vent et rugosité de la zone d'ablation du Groenland ouest pour toutes les
+//       la calotte et terre libre de la bande mêlées selon la distance au bord, boîtes de la calotte calculée à T moyenne de bande
+//       linéarisée (réponse de North, colonnes linéaires entre T0 et T0 + 1 K), cycle indépendant de l'altitude ; ⚠️ vent et rugosité de la zone d'ablation du Groenland ouest pour toutes les
 //       calottes et terres ; un seul τ_b par bande ; avant la première carte (540 Ma) :
 //       la terre de l'époque (1 − 🍰🗻🌊) dans chaque bande, à la fois continent et terre émergée (❔ sans carte, pas de plateau
 //       continental distinct), répartie par classe de socle comme la terre émergée de toutes les bandes de la carte de 540 Ma, dans
@@ -149,7 +156,9 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
-// Version 1.21.1
+// Version 1.22.0
+// - v1.22.0 (2026-11-25): air sur la glace mêlé de la terre libre au bord à la boîte calotte ; boîtes de la calotte calculée ;
+//   partie ancienne d'un clic sous la moyenne des bilans de quatre orbites (C49).
 // - v1.21.1 (2026-11-18): P − E nul au-delà du point critique de l'eau (plus de NaN à l'Hadéen chaud).
 // - v1.21.0 (2026-11-16): neige des calottes : humidité conservée sur l'emprise, colonne au-dessus de la marge (C35).
 // - v1.20.0 (2026-11-02): part ancienne d'un clic sous l'orbite moyenne (SAISONS.moyenne), plus l'orbite d'une date par pas.
@@ -195,6 +204,7 @@
         // ⚠️ λ / largeur de la charge : 3 000 km pour les 1 350 km de la Fennoscandie (Schubert, Turcotte & Olson 2001, ch. 5), un seul cas
         LAMBDA_SUR_LARGEUR: 3000 / 1350,
         MEMOIRE_ANS: 1e5,        // [an] fin d'un clic intégrée en Heun ; avant, Euler implicite en pas doublés (coût borné)
+        QUART_PRECESSION_ANS: 5750,   // [an] quart de la période climatique de la précession, ~23 ka (Berger 1978)
         PLAGE_RANG_K: 40         // [K] plage de la recherche de ΔT* (rang des cellules), 10 bissections : 0,08 K — numérique
     };
     // Bandes : chaque zone d'EARTH.ZONES (bornes en sin φ, la seule définition) dans chaque hémisphère (h, signe de la latitude) ;
@@ -307,7 +317,7 @@
     // Réf : Nye 1952, Nature 169:529 ; Paterson 1972, Rev. Geophys. Space Phys. 10:885 — doc/equation.html#eq-calottes-bilan-integre
     function geometrie(a, bande, gb) {
         const N = nDomes(gb, a), Ab = aireBande(bande), A = a * Ab / N, R = Math.sqrt(A / Math.PI), C = plastique();
-        const f = new Float64Array(gb.N), H = new Float64Array(gb.N), couvertes = [];
+        const f = new Float64Array(gb.N), H = new Float64Array(gb.N), phi = new Float64Array(gb.N), couvertes = [];
         let S = 0;
         for (const i of gb.rang) {
             if (!(S < A)) break;
@@ -317,10 +327,13 @@
             const P3 = u0 + m + u1, P5 = u0 * u0 + u0 * m + u0 * u1 + u1 * m + u1 * u1;
             H[i] = 2 * C * (2 / 3 * R * P3 - 2 / 5 * P5) / ((r0 + r1) * (Math.sqrt(u0) + Math.sqrt(u1)));
             f[i] = c / w;
+            // Part de l'air de la boîte calotte dans l'anneau [r0, r1] : sa distance moyenne au bord, R − (2/3)(r1² + r0 r1 + r0²)/(r1 + r0),
+            // rapportée à celle du disque, R/3 (l'air entre par le bord avec la terre libre), plafonnée à 1 au-delà.
+            phi[i] = Math.min(1, 3 * (R - 2 / 3 * (r1 * r1 + r0 * r1 + r0 * r0) / (r1 + r0)) / R);
             couvertes.push(i);
             S += c;
         }
-        return { f: f, H: H, couvertes: couvertes, N: N, R: R, V: N * volumeDome(R) };
+        return { f: f, H: H, phi: phi, couvertes: couvertes, N: N, R: R, V: N * volumeDome(R) };
     }
 
     /** [m] Socle moyen de la part f d'une cellule que couvre la calotte (f = 0 : son point le plus haut). La marge gagne une
@@ -460,13 +473,23 @@
                 return { Ts: Ts, dI: (a.T - Ts) - (Ti0 - T0), rapport: PHYS.pSatEau(a.T) / psatI, p: a.p };
             };
         };
-        const air = montee(Tl0), psatL = PHYS.pSatEau(Tl0);
+        const air = montee(Tl0), psatL = PHYS.pSatEau(Tl0), air1 = montee(Tl0 + 1), psatL1 = PHYS.pSatEau(Tl0 + 1);
+        const lire = sous(Tc0), lire1 = sous(Tc0 + 1), bord = sous(Tl0), bord1 = sous(Tl0 + 1);
+        // Lecture à une boîte décalée de dT [K] : linéaire entre les colonnes parties de T0 et de T0 + 1 K (adiabatiques parallèles).
+        const decale = (u, u1, dT) => ({ Ts: u.Ts + dT * (u1.Ts - u.Ts), dI: u.dI + dT * (u1.dI - u.dI),
+            rapport: u.rapport + dT * (u1.rapport - u.rapport), p: u.p + dT * (u1.p - u.p) });
+        const libre = (z) => { const a = air(z); return { Ts: a.T, dI: 0, rapport: PHYS.pSatEau(a.T) / psatL, p: a.p }; };
+        const libre1 = (z) => { const a = air1(z); return { Ts: a.T, dI: 0, rapport: PHYS.pSatEau(a.T) / psatL1, p: a.p }; };
         return {
-            x: x, PmE: c.PmoinsE(x), lire: sous(Tc0), marge: sous(Tl0),
-            libre: (z) => {
-                const a = air(z);
-                return { Ts: a.T, dI: 0, rapport: PHYS.pSatEau(a.T) / psatL, p: a.p };
-            }
+            x: x, PmE: c.PmoinsE(x), lire: lire, libre: libre,
+            /** Sous la calotte, à la part phi de l'air de la boîte calotte (le reste : l'air de la terre libre qui entre par le bord),
+             *  boîtes calotte et terre libre décalées de dC et dL de celles de l'état (SAISONS : boîtes pour la calotte du calcul). */
+            glace: (z, phi, dC, dL) => {
+                const u = decale(lire(z), lire1(z), dC), v = decale(bord(z), bord1(z), dL), m = (p, q) => phi * p + (1 - phi) * q;
+                return { Ts: m(u.Ts, v.Ts), dI: m(u.dI, v.dI), rapport: m(u.rapport, v.rapport), p: m(u.p, v.p) };
+            },
+            /** Sol nu, terre libre décalée de dL. */
+            nu: (z, dL) => decale(libre(z), libre1(z), dL)
         };
     }
 
@@ -485,13 +508,15 @@
      */
     function bilanCalotte(a, bande, geo, c, e, o) {
         const g = geometrie(a, bande, geo);
-        const cols = c.colonnes(bande, geo), ab = c.absorbe[bande.zone], marge = g.couvertes[g.couvertes.length - 1];
+        const cols = c.colonnes(bande, geo), ab = c.absorbe[bande.zone];
+        // Boîtes de la bande sous CETTE calotte (sa surface : SAISONS, pour), écarts à celles de l'état.
+        const bx = c.saisons[bande.cle].pour(a), dC = bx.calotte.T - c.saisons[bande.cle].calotte.T, dL = bx.terre.T - c.saisons[bande.cle].terre.T;
         let B = 0, acc = 0, fonte = 0, Ts = 0, z = 0, lat = 0, H = 0, poids = 0, pdd = 0, mN = 0, mG = 0, sS = 0, sA = 0;
         const points = (a === 0 ? [geo.rang[0]] : g.couvertes).map((k) => {
             const w = a === 0 ? 1 : g.f[k] * geo.aire[k];   // aire nulle : le sommet seul, à son point le plus haut
             const zk = socleCouvert(geo, k, a === 0 ? 0 : g.f[k]) + (1 - isostasie()) * g.H[k] - e[k];
-            const glace = a > 0 && k !== marge;               // sous la calotte ; sa marge et un sol nu : la terre libre
-            return { k: k, w: w, zk: zk, glace: glace, col: glace ? cols[k].lire(zk) : (a > 0 ? cols[k].marge(zk) : cols[k].libre(zk)) };
+            const glace = a > 0;
+            return { k: k, w: w, zk: zk, glace: glace, phi: g.phi[k], col: glace ? cols[k].glace(zk, g.phi[k], dC, dL) : cols[k].nu(zk, dL) };
         });
         // Humidité CONSERVÉE : l'air entre dans la calotte par sa MARGE, à l'altitude de la marge, et y est soulevé — la calotte reçoit
         // toute la convergence de vapeur sur son emprise de la colonne au-dessus de sa marge, Σ P−E·aire × rapport_marge (Siler à
@@ -503,8 +528,8 @@
         let conv = 0, reparti = 0;
         for (const q of points) { const pme = Math.max(0, cols[q.k].PmE); conv += q.w * pme; reparti += q.w * pme * q.col.rapport; }
         const norme = conv === 0 ? 1 : rMarge * conv / reparti;
-        for (const { k, w, zk, glace, col } of points) {
-            const mp = bilanPoint(col.Ts, col.dI, c.cycle(bande, o, glace ? 'calotte' : 'terre'), c.insolation(o, bande.h * geo.lat[k]), ab, c.seb(col.p), cols[k].PmE, col.rapport * norme);
+        for (const { k, w, zk, glace, phi, col } of points) {
+            const mp = bilanPoint(col.Ts, col.dI, c.cycleGlace(bande, o, glace ? phi : 0, a), c.insolation(o, bande.h * geo.lat[k]), ab, c.seb(col.p), cols[k].PmE, col.rapport * norme);
             B += w * mp.B; acc += w * mp.accumulation; fonte += w * mp.fonte; Ts += w * col.Ts; z += w * zk; lat += w * geo.lat[k];
             H += w * g.H[k]; poids += w; pdd += w * mp.pdd; mN += w * mp.mNeige; mG += w * mp.mGlace; sS += w * mp.sS; sA += w * mp.sA;
         }
@@ -607,8 +632,11 @@
      *  calotte, qui ne le franchit pas. */
     // Réf : Weertman 1976, Nature 261:17 — doc/equation.html#eq-calottes-bilan-integre
     function equilibre(a0, bande, geo, c, e, o) {
+        return equilibreDe(a0, geo, (a) => bilanCalotte(a, bande, geo, c, e, o).B);
+    }
+    /** Le même pour un bilan intégré B(a) quelconque (moyenne des bilans de plusieurs orbites, partie ancienne d'un clic). */
+    function equilibreDe(a0, geo, B) {
         const cap = geo.continent;
-        const B = (a) => bilanCalotte(a, bande, geo, c, e, o).B;
         const a1 = Math.min(Math.max(a0, 0), cap);
         const N = 40, bords = [];
         let S = 0;
@@ -715,6 +743,15 @@
                 if (!cycles.has(cle)) cycles.set(cle, S.cycleDe(saisons[bande.cle][boite], S.forcage(o)[bande.cle]));
                 return cycles.get(cle);
             },
+            /** Cycle sous la calotte à la part phi de l'air de sa boîte (réponses G1, G2 mêlées à celles de la terre libre). */
+            cycleGlace: (bande, o, phi, a) => {
+                const cle = bande.cle + cleDate(o) + 'g' + phi.toFixed(4) + ':' + a.toFixed(6);
+                if (!cycles.has(cle)) {
+                    const bx = saisons[bande.cle].pour(a), C = bx.calotte, L = bx.terre, m = (p, q) => [phi * p[0] + (1 - phi) * q[0], phi * p[1] + (1 - phi) * q[1]];
+                    cycles.set(cle, S.cycleDe({ G1: m(C.G1, L.G1), G2: m(C.G2, L.G2) }, S.forcage(o)[bande.cle]));
+                }
+                return cycles.get(cle);
+            },
             /** [W/m²] Insolation moyenne de chaque nœud de l'année à la latitude latDeg (arrondie au degré, la résolution
              *  d'ORBITE), à la date o, Soleil de l'époque : référence + écarts des deux lignes de la table qui l'encadrent. */
             insolation: (o, latDeg) => {
@@ -781,8 +818,9 @@
      * ρ_i max(H̄, tolérance) / max(accumulation, fonte) — la tolérance du point fixe méridien ramenée en altitude,
      * MERIDIEN.TOLERANCE_K / Γ_s (gradient de surface de la colonne du sommet) : une calotte plus mince ne se voit pas, et le pas
      * ne se réduit pas sans fin quand elle fond ;
-     * avant, Euler implicite (même taux, à l'état d'arrivée et à son socle) sous l'orbite moyenne de cet intervalle
-     * (SAISONS.moyenne), en pas qui doublent depuis ce sous-pas, cherché entre l'état courant et l'équilibre sous cette orbite ; socle relaxé vers l'équilibre d'Airy
+     * avant, Euler implicite (même taux, à l'état d'arrivée et à son socle) sous la moyenne des bilans de quatre orbites de cet
+     * intervalle (un quart de précession d'écart), en pas qui doublent depuis ce sous-pas, cherché entre l'état courant et
+     * l'équilibre de ce bilan moyen ; socle relaxé vers l'équilibre d'Airy
      * d'une charge qui varie linéairement sur le pas (solution exacte de dd/dt = (L − d)/τ_b).
      * aEq : équilibre à socle d'Airy sous l'orbite de la fin du clic ; tau : temps de renouvellement au départ.
      * Hors d'un monde à océan (H2O.mondeOcean), pas de calotte : sansCalotte.
@@ -807,9 +845,13 @@
         // La2004, l'orbite de référence à l'obliquité de l'époque (physics/saisons.js).
         const orbite = (t) => window.SAISONS.date(ageFin + dureeAns - t);
         const oDepart = orbite(0), oFin = orbite(dureeAns);
-        // Part ancienne du clic (avant ses MEMOIRE_ANS derniers ans) : l'orbite moyenne sur la précession et l'obliquité de cet
-        // intervalle (SAISONS.moyenne) — un pas qui dure plusieurs de leurs cycles ne tient pas l'orbite d'une seule date.
-        const oMoyenne = window.SAISONS.moyenne(ageFin + dureeAns, ageFin + Math.min(dureeAns, K.MEMOIRE_ANS));
+        // Part ancienne du clic (avant ses MEMOIRE_ANS derniers ans) : un pas qui dure plusieurs cycles orbitaux ne tient pas l'orbite
+        // d'une seule date. Son bilan est la MOYENNE DES BILANS de quatre orbites espacées d'un quart de période de précession au
+        // milieu de l'intervalle — la fonte est convexe en insolation d'été : le bilan de l'orbite moyenne la sous-estimait. Hors de
+        // La2004, une seule orbite (celle de référence).
+        const milieu = ageFin + K.MEMOIRE_ANS + Math.max(0, dureeAns - K.MEMOIRE_ANS) / 2, vues = new Map();
+        for (let j = 0; j < 4; j++) { const o = window.SAISONS.date(milieu + (j - 1.5) * K.QUART_PRECESSION_ANS); vues.set(window.SAISONS.cle(o), o); }
+        const orbitesAnciennes = [...vues.values()];
         const res = {};
         let masseTotale = 0;
         for (const b of BANDES) {
@@ -869,27 +911,26 @@
             const prendre = (s) => { a = s.a; g = s.g; L = s.L; d = s.d; e = s.e; };
             // Sous-pas : τ_b et le temps propre de la calotte, épaisseur comptée au moins à la tolérance ; sans calotte, τ_b.
             const pasPropre = (mb) => Math.min(tauB, a === 0 ? Infinity : CONST.RHO_GLACE * Math.max(mb.H, tolZ) / Math.max(mb.accumulation, mb.fonte));
-            // Équilibre à socle d'Airy sous une orbite, cherché depuis l'état courant à la première lecture (cible des pas implicites,
-            // sous l'orbite moyenne) ; celui de l'orbite de la fin du clic déjà connu (la même avant −51 Ma).
-            const equilibres = new Map([[window.SAISONS.cle(oFin), aEq]]);
-            const equilibreA = (o) => {
-                const k = window.SAISONS.cle(o);
-                if (!equilibres.has(k)) equilibres.set(k, equilibre(a, b, gb, c, zero, o));
-                return equilibres.get(k);
-            };
             const ancien = Math.max(0, dureeAns - K.MEMOIRE_ANS);
             let t = 0, n = 0;
-            // Part ancienne du clic : Euler implicite en q sous l'orbite moyenne, q(a') = q + h dq/dt(a', socle d'arrivée), a' entre a
-            // et l'équilibre de l'orbite moyenne ; pas doublés.
-            let hAncien = pasPropre(bilanCalotte(a, b, gb, c, e, oMoyenne));
+            // Part ancienne du clic : Euler implicite en q sous le bilan moyen des orbites anciennes, q(a') = q + h dq/dt(a', socle
+            // d'arrivée), a' entre a et l'équilibre de ce bilan moyen (socle d'Airy) ; pas doublés.
+            const bilanAncien = (x, ex) => {
+                const m = { B: 0, H: 0, accumulation: 0, fonte: 0 };
+                for (const o of orbitesAnciennes) { const r = bilanCalotte(x, b, gb, c, ex, o); for (const k in m) m[k] += r[k] / orbitesAnciennes.length; }
+                return m;
+            };
+            let eqAncien = null;                                 // équilibre du bilan moyen, cherché au premier pas ancien
+            let hAncien = pasPropre(bilanAncien(a, e));
             while (t < ancien) {
                 const h = Math.min(hAncien, ancien - t), q0 = Math.pow(g.V, eq);
                 const G = (x) => {
                     const s = socleApres(x, h);
-                    return Math.pow(s.g.V, eq) - q0 - h * taux(x, s.g, bilanCalotte(x, b, gb, c, s.e, oMoyenne).B);
+                    return Math.pow(s.g.V, eq) - q0 - h * taux(x, s.g, bilanAncien(x, s.e).B);
                 };
                 const s0 = Math.sign(G(a));
-                let lo = a, hi = equilibreA(oMoyenne);
+                if (eqAncien === null) eqAncien = equilibreDe(a, gb, (x) => bilanAncien(x, zero).B);
+                let lo = a, hi = eqAncien;
                 for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (Math.sign(G(m)) === s0) lo = m; else hi = m; }
                 prendre(socleApres((lo + hi) / 2, h));
                 t += h; hAncien *= 2; n++;

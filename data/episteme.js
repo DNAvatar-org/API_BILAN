@@ -16,7 +16,8 @@
 //       Un 🎯 n'est un contrôle que si la mesure n'a fixé aucune entrée du calcul : celle qui a servi à ajuster un paramètre
 //       (D de North, η et λ du rebond) ou à choisir une forme (inversion hivernale des calottes), ou qui EST l'entrée
 //       (graine du clic frise), est 📖 pour cet usage ; la forme ainsi choisie est 🔧.
-// Version 1.15.2
+// Version 1.16.0
+// - v1.16.0 (2026-11-25): calottes : air mêlé selon la distance au bord, boîtes de la calotte calculée, moyenne orbitale des bilans.
 // - v1.15.2 (2026-11-04): 📱 : 973 GtCO₂ mesurés en 2000, référence 1 000 en 2025, facteurs des boutons (⚠️ choisis).
 // - v1.15.1 (2026-11-03): histoire:instrumental à l’échelle de Copernicus, pente des satellites après 2000 ; histoire:copernicus (courbe bleue).
 // - v1.15.0 (2026-11-03): cible iss:anomalies — températures mesurées HadCRUT5 sur la Terre ISS et leur popup.
@@ -242,6 +243,11 @@
         { cible: 'eq:eq-fonte-bilan-energie', ref: 'vandenBroeke2008', statut: '📡', usage: '📌', quoi: 'vent moyen à 10 m : 6,15 m/s, milieu des 5,0 / 6,4 / 7,3 m/s mesurés aux stations S5 / S6 / S9 (table 2)' },
         { cible: 'eq:eq-fonte-bilan-energie', ref: 'vandenBroeke2008', statut: '📡', usage: '📌', quoi: 'rugosité z₀ = 10⁻⁴ m, neige de mars à S5 et S6 (§ 3.1 ; 10⁻⁵ à S9, jusqu’à 2·10⁻² sur la glace rugueuse de fin d’été)' },
         { cible: 'eq:eq-fonte-bilan-energie', ref: null, statut: '❔', usage: '📌', quoi: 'vent et rugosité de la zone d’ablation du Groenland ouest appliqués à toutes les calottes et à toutes les terres où elles naissent' },
+        { cible: 'eq:eq-calottes-bilan-integre', ref: null, statut: '❔', usage: '🔧', quoi: 'air sur la glace : la part φ de la boîte calotte d’un anneau du dôme est sa distance moyenne au bord rapportée à celle du disque (R/3), plafonnée à 1 ; le reste, la terre libre. Profil linéaire saturé, retenu en regardant la chaîne : avec ½ ou ¾ d’air de calotte au bord (fetch isotrope), les calottes du nord couvrent leurs continents au premier clic 🐾 et la chaîne gèle' },
+        { cible: 'eq:eq-calottes-bilan-integre', ref: 'vandeWal2012', statut: '📡', usage: '🎯', quoi: 'bilan de masse du transect K (67° N) : ligne d’équilibre 1 553 m ; le profil retenu fond trop au bord (S5 −6,4 contre −4,0 m d’eau par an), ½ d’air de calotte au bord le reproduirait' },
+        { cible: 'eq:eq-calottes-bilan-integre', ref: 'north1981', statut: '⚛', usage: '📌', quoi: 'boîtes de la calotte calculée : sa surface change le co-albédo de la bande, dont la moyenne répond par le modèle diffusif (B, D de North), Σ_l (2l+1)/2 I_l² / ((x1 − x0)(B + l(l+1)D)) sur 40 modes ; parts des trois boîtes recalculées' },
+        { cible: 'eq:eq-calottes-bilan-integre', ref: null, statut: '❔', usage: '🔢', quoi: 'boîtes de la calotte calculée : glace de mer et co-albédos d’un m² de chaque surface gardés ; colonnes lues à leur boîte décalée, linéaires entre T0 et T0 + 1 K' },
+        { cible: 'eq:eq-calottes-bilan-integre', ref: 'berger1978', statut: '⚛', usage: '🔢', quoi: 'partie ancienne d’un clic : moyenne des bilans de quatre orbites espacées d’un quart de période de la précession (~23 ka), au milieu de l’intervalle — la fonte est convexe en insolation d’été ; ⚠️ obliquité et excentricité du milieu seulement' },
         { cible: 'eq:eq-fonte-bilan-energie', ref: 'andreas1987', statut: '❔', usage: '📌', quoi: 'rugosité thermique z_h = z₀ : vrai sur une neige lisse ; sur la glace rugueuse z_h ≪ z₀ (article non relu, cité par van den Broeke et al. 2008)' },
         { cible: 'eq:eq-fonte-bilan-energie', ref: 'calovGreve2005', statut: '⚛', usage: '📌', quoi: 'espérance sous une loi normale autour du cycle annuel en forme semi-analytique (éq. 6), autour d’un seuil T* = −(absorbé + c₀)/c₁ au lieu de 0 °C : glace nue c₁[σφ(m_g/σ) + m_g Φ(m_g/σ)], m_g = T − T*_glace ; neige, la même forme coupée au seuil de la neige sèche' },
         { cible: 'eq:eq-fonte-bilan-energie', ref: 'seguinotRogozhina2014', statut: '💻', usage: '📌', quoi: 'σ = 1,66 − 0,15 T K, écart-type des moyennes journalières sur le Groenland (éq. 3, r² = 0,79) : régression sur la réanalyse ERA-40, un modèle assimilé peu contraint par des stations à l\'intérieur de la calotte, pas une mesure directe ; σ n\'a pas d\'équation' },

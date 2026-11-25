@@ -977,9 +977,15 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p>Température d'un point : la boîte calotte de sa bande (carte « Cycle saisonnier calculé » : l'air qui traverse la calotte,
             refroidi par son albédo ; ⚠️ pas la terre de la latitude de sa cellule, que lisent la neige et la forêt) — sa moyenne annuelle plus
             \(T_2\,(P_2(x) - \langle P_2\rangle_z)\) pour la latitude du point, et son cycle annuel à la date de chaque sous-pas : la
-            moyenne et le cycle du même objet (❔ cycle indépendant de l'altitude). La MARGE, dernier anneau du dôme, est dans l'air de la
-            terre libre de la bande (❔ la zone d'ablation au bord d'une calotte reçoit l'air de la terre libre voisine ; sans source, les
-            cellules de la table n'ont pas de longitude), sous l'inversion de J&amp;M de cet air. Altitude, une seule lecture de la colonne :
+            moyenne et le cycle du même objet (❔ cycle indépendant de l'altitude). L'air sur la glace va de la terre libre au bord à la
+            boîte calotte vers l'intérieur : l'air entre par le bord et prend la température de la glace en avançant. Un anneau
+            \([r_0, r_1]\) du dôme de rayon \(R\) lit la part \(\varphi = \min\!\big(1,\; 3\,[R - \tfrac23 (r_1^2 + r_0 r_1 + r_0^2)/(r_1 + r_0)]/R\big)\)
+            de la boîte calotte (sa distance moyenne au bord rapportée à celle du disque, \(R/3\)) et \(1 - \varphi\) de la terre libre,
+            moyenne et cycle (❔ profil linéaire saturé ; 📖 transect K du Groenland ouest, van de Wal et al. 2012 : ce profil fond trop
+            au bord), sous l'inversion de J&amp;M de cet air. Les deux boîtes sont celles de la calotte calculée : sa surface change le
+            co-albédo de la bande, dont la moyenne répond par le modèle diffusif de North,
+            \(\delta \bar T_b = \delta F_b \sum_l \tfrac{2l+1}{2} I_l^2 / [(x_1 - x_0)(B + l(l+1)D)]\), \(I_l = \int_{x_0}^{x_1} P_l\,dx\),
+            et les parts des trois boîtes : une calotte qui grandit refroidit son air et efface la terre libre chaude qui la bordait. Altitude, une seule lecture de la colonne :
             au-dessus de la couche limite, l'air libre suit la loi adiabatique du profil du modèle (sèche puis humide, Pierrehumbert
             2010 éq. 2.33). SOUS LA CALOTTE, il monte depuis le sommet de l'inversion au niveau de la mer, et la surface est sous
             l'inversion de Jouzel &amp; Merlivat, \(T_{\text{inv}} = 0{,}67\,T_s + 88{,}9\) K, mesurée sur la surface enneigée de la
@@ -1119,7 +1125,7 @@ Licensed under Apache License 2.0 with Commons Clause.
             pression de la colonne, \(c_p\) et \(L_v\) des courbes du profil, humidité de surface du modèle (\(q_a = \text{HR}\,q^*(T_a)\)).
             Au niveau de la mer sur 📱 : \(c_0\) ≈ −72 W/m², \(c_1\) ≈ 21 W m⁻² K⁻¹ (5,5 mm d'eau par K·jour par le seul terme en T).</p>
         <p>Chaque jour s'écarte du cycle annuel \(T_k\) de la boîte de la bande que lit le point (24 nœuds de l'année) — la calotte, ou la
-            terre libre pour sa marge et un sol nu — selon une loi normale.
+            terre libre mêlée selon la distance au bord, et la terre libre pour un sol nu — selon une loi normale.
             Une glace nue fond dès que son bilan est positif : fonte attendue \(E[\max(0, Q)]/L_f\) en forme semi-analytique (celle des
             degrés-jours de Calov &amp; Greve 2005, éq. 6, ici autour du seuil \(T^*_{\text{glace}}\) au lieu de 0 °C ; Φ par l'erfc
             d'Abramowitz &amp; Stegun 7.1.26). Une NEIGE SÈCHE ne fond que le jour où son propre bilan, sous son albédo 🪩🍰❄️, atteint la
@@ -1168,7 +1174,7 @@ Licensed under Apache License 2.0 with Commons Clause.
             + temps restant) : orbite de 1950 plus l'écart des deux lignes \(j\), \(j+1\) de la table La2004 qui encadrent la date
             (carte de l'orbite), à la latitude du point, × Soleil de l'époque. La précession et l'obliquité entrent dans la fonte par
             deux flux distincts, chacun une fois : l'insolation absorbée \(S(t)\), et le cycle annuel de la boîte de la bande que lit le point
-            (calotte, ou terre libre pour sa marge et un sol nu), forcé lui aussi à la date. Un clic de 20 ka vaut quatre clics de 5 ka (ceux du chemin 🐾). ⚠️ T̄ et T₂ (solveur) restent ceux de la fin du clic.
+            (calotte et terre libre mêlées selon la distance au bord, ou terre libre pour un sol nu), forcé lui aussi à la date. Un clic de 20 ka vaut quatre clics de 5 ka (ceux du chemin 🐾). ⚠️ T̄ et T₂ (solveur) restent ceux de la fin du clic.
             \(A_{\text{sol}}\) : part absorbée au sol par une surface qui fond (neige mouillée, puis glace nue), donnée par le transfert
             solaire du modèle aux angles solaires de la zone, nuages et vapeur compris ; ❔ albédos de la glace de mer (0,70 froide,
             0,50 fondante) pris pour la neige mouillée et la glace nue d'une calotte. Albédo annuel de chaque calotte (lu par le
@@ -1236,7 +1242,7 @@ Licensed under Apache License 2.0 with Commons Clause.
             pondérée par leurs parts) : calotte \(\theta_C = (a_C - \bar a)S_0/(B + \kappa/(p_L + p_M))\), air hors calotte
             \(\theta_A = -p_C\,\theta_C/(p_L + p_M)\), terre libre moins mer libre
             \(\delta = (a_L - a_M)S_0/\big(B + \kappa' + \nu/((p_C + p_L)\,r) + \nu\,p_L/((p_C + p_L)\,r\,p_M)\big)\) (une bande sans terre libre
-            ou sans mer libre n'a pas d'écart terre–mer) ; ❔ troncature au mode P₁, co-albédo de chaque boîte constant sur l'année. Calculé à chaque itération du bilan méridien, forcé par les co-albédos de l'itération précédente ; lu par les calottes (température et cycle d'un point de calotte — la boîte calotte, ou la terre libre pour sa marge et un sol nu —, à la date de chaque sous-pas) et par la glace saisonnière
+            ou sans mer libre n'a pas d'écart terre–mer) ; ❔ troncature au mode P₁, co-albédo de chaque boîte constant sur l'année. Calculé à chaque itération du bilan méridien, forcé par les co-albédos de l'itération précédente ; lu par les calottes (température et cycle d'un point de calotte — la boîte calotte et la terre libre mêlées selon la distance au bord, la terre libre pour un sol nu —, à la date de chaque sous-pas) et par la glace saisonnière
             (neige des terres et glace de mer de chaque latitude ; la part gelée \(g\) de la mer est la seule, pour son aire, son albédo
             et sa masse dans le partage de l'eau), à la même température d'un point (SAISONS.temperaturePoint, la seule). ❔ Hors de La2004 (avant −51 Ma) : insolation d'une orbite circulaire à l'obliquité de l'époque.</p>
         <p>❔ Couche de mélange de 75 m : paramètre posé du modèle idéalisé de McKinnon et al. 2013 (tableau 1), ni mesure ni
