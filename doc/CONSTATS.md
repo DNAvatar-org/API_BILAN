@@ -888,10 +888,15 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
     ~+0,17. Sans la première, l'ECS serait ~3,0 K (Sherwood et al. 2020 : 2,6–3,9).
   - Mécanisme : le sommet du nuage bas est le seuil de pluie (LWC fixé), donc W = LWC²/(2Γ_ad), qui baisse de ~2 %/K quand Γ_ad
     croît. Colonnes de zone à leur température (essai) : le nuage marin s'amincit de −13 % aux moyennes latitudes et de −25 % sur
-    les mers polaires pour +6,5 K. Les satellites montrent l'inverse au-delà de ~40° : l'épaisseur optique des nuages bas y croît
-    avec T (Terai et al. 2016, Ceppi et al. 2017, par la phase). Les épaisseurs géométriques mesurées (Lu et al. 2021, CALIPSO :
-    souvent > 800 m) dépassent la profondeur au seuil de pluie du modèle (~250 m) : le sommet réel est l'inversion de la couche
-    limite, que le modèle n'a pas.
+    les mers polaires pour +6,5 K. Le SIGNE est celui des satellites : entre 40 et 70°, l'épaisseur optique des nuages bas ne
+    change pas ou diminue légèrement avec T (Terai et al. 2016, MODIS/ISCCP/PATMOS-X ; ce sont les modèles CMIP5 qui
+    l'augmentent à tort). C'est l'AMPLITUDE qui dépasse : la rétroaction des nuages bas marins quasi globale contrainte par les
+    satellites vaut 0,19 ± 0,12 W/m²/K à 90 % (Myers et al. 2021, fraction et épaisseur ; positive aux moyennes latitudes et pour
+    les stratocumulus, quasi nulle pour les alizés ; ECS ~3 K), contre ~0,6 dans le modèle (épaisseur ~0,4, fraction ~0,17).
+  - Indice dans la courbe orange : 1750 à 13,08 °C (cyan 13,5) et 1750 → 2025 = +1,73 K, un réchauffement trop fort.
+  - La fermeture du sommet au seuil de pluie est de la physique (rayon de bruine mesuré, 14 µm) ; la contrainte de Myers est
+    une analyse satellite × modèles. Selon la règle du projet (équation avant littérature), elle reste en place, et l'écart
+    est déclaré.
   - Conséquence : DMG trop froid. Le noyau d'albédo polaire est juste (Pistone et al. 2014, CERES : Arctique 0,48–0,52, 0,39 par
     unité de banquise ; modèle 0,50).
 - **essais écartés** (même jour ; `doc/essais/C51_modes_latente_parlatitude.patch`) :
@@ -903,5 +908,5 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
 - **en cours** : nuages par zone ISCCP-H 2010 (Young et al. 2018 ; rapports zone/globe des fractions, essai d'octobre repris,
   `doc/essais/C36_nuages_zonaux_isccp.patch`) : co-albédos 0,740 / 0,644 / 0,501 (cible North & Coakley 0,758 / 0,642 / 0,520),
   T₂ −26 ; le DMG ne gèle plus (FROID 67 : 14,85 → 5,94 °C, gaz −3,8 K, calottes −5,1 K) mais reste trop froid (cible −6,1).
-- **reste** : un nuage bas plafonné par l'inversion de la couche limite (entraînement, bruine) ; tant qu'il manque, l'ECS et le
-  DMG restent trop forts.
+- **reste** : l'amplitude de l'amincissement des nuages bas au réchauffement, à confronter à une contrainte observationnelle
+  globale ; tant qu'elle est trop forte, l'ECS et le DMG le sont aussi.
