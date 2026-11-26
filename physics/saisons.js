@@ -593,7 +593,9 @@
                 hist.push([gN, hN]);
                 if (hist.length === 3) {
                     const [u, v, w] = hist;
-                    g = Math.min(1, Math.max(0, aitken(u[0], v[0], w[0])));
+                    // Δ² gardé du côté de la racine déjà connu : g' > g en gPos, la racine est au-dessus (sinon l'extrapolation
+                    // ramène g sous gPos et la suite recommence sans jamais encadrer la racine).
+                    g = Math.min(gNeg === gNeg ? gNeg : 1, Math.max(gPos === gPos ? gPos : 0, aitken(u[0], v[0], w[0])));
                     h = Math.max(0, aitken(u[1], v[1], w[1]));
                     hist.length = 0;
                 } else { g = gN; h = hN; }

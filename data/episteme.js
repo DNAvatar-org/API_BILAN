@@ -415,6 +415,7 @@
         { cible: 'eq:eq-rayon-cristaux-glace', ref: 'king2013', statut: '⚠️', usage: '📌', quoi: '20–40 µm « de mémoire » : à relever dans l\'article' },
         { cible: 'eq:eq-population-nuages-bas', ref: null, statut: '❔', usage: '📌', quoi: 'continent : toutes les profondeurs également représentées (hypothèse de cycle de vie)' },
         { cible: 'eq:eq-population-nuages-bas', ref: 'woodHartmann2006', statut: '📡', usage: '📌', quoi: 'mer : eau liquide de loi Gamma de forme ≈ 1 (MODIS), scènes de 25 à 150 g/m²' },
+        { cible: 'eq:eq-population-nuages-bas', ref: 'woodHartmann2006', statut: '📡', usage: '🎚️', quoi: 'eau liquide moyenne des stratocumulus marins 58–72 g/m² (MODIS, table 2)' },
         { cible: 'eq:eq-population-nuages-bas', ref: null, statut: '❔', usage: '📌', quoi: 'mer : moyenne de la scène = eau au seuil de pluie' },
         { cible: 'eq:eq-population-nuages-bas', ref: 'king2013', statut: '📡', usage: '🎯', quoi: 'τ des stratocumulus marins ≈ 10–12, nuages sur terre souvent > 20' },
         { cible: 'eq:eq-couverture-partielle-dans-transfert', ref: null, statut: '❔', usage: '📌', quoi: 'recouvrement maximal-aléatoire (hypothèses standard)' },

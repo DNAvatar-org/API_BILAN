@@ -5,13 +5,9 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
-// Version 1.10.1
-// - v1.10.1 (2026-11-18): nuages moyens : τ × f_liq, la glace a précipité (C45).
-// - v1.10.0 (2026-11-18): effet direct des aérosols industriels (Kinne 2019, part anthropique de MACv2) (C44).
-// - v1.9.0 (2026-11-17): nuages moyens à leur phase (fLiqMoyen) : seules leurs gouttes répondent aux CCN (C40).
-// - v1.8.3 (2026-10-30): albédo de Rayleigh du ciel clair rapporté à la part visible du flux, dont il sature ; vapeur du PAR
-//   en ciel clair sur le seul visible qui atteint le sol.
-// Date: [October 30, 2026]
+// Version 1.11.0
+// - v1.11.0 (2026-11-26): eau des nuages bas marins mesurée (jauge LWP_MER, Wood & Hartmann 2006), plus le seuil de pluie (C52).
+// Date: [November 26, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -248,17 +244,28 @@
      *  · Continent : toutes les profondeurs de 0 au sommet également représentées (cycle de vie, ⚠️ déclaré) : u = (j + ½)/n.
      *  · Mer : eau liquide MESURÉE (MODIS, Wood & Hartmann 2006, J. Climate 19:1748) — dans une scène, LWP de loi Gamma de paramètre
      *    de forme ν ≈ 1 (fig. 11 : mode 0,6–1), donc exponentielle ; moyennes des scènes entre 25 et 150 g/m², rarement hors de là
-     *    (les nuages minces s'épaississent ou se dissipent vite, la bruine borne le haut). ⚠️ DÉCLARÉ : moyenne = eau au seuil de
-     *    pluie W_s (62 g/m² sur 📱 ; stratocumulus mesurés 58–72, leur table 2). Nuage adiabatique W ∝ u² : q au milieu de n
-     *    quantiles égaux, W/W_s = −ln(1 − q), u = √(W/W_s) — le dernier nœud dépasse le sommet (etatNuage). */
+     *    (les nuages minces s'épaississent ou se dissipent vite, la bruine borne le haut). Moyenne W̄ MESURÉE (jauge LWP_MER,
+     *    stratocumulus 58–72 g/m², leur table 2) : le seuil de pluie marque le début de la bruine, un stratocumulus qui bruine monte
+     *    jusqu'à l'inversion, son eau ne suit donc pas le seuil. Seule la part liquide reste (règle de Wegener–Bergeron–Findeisen
+     *    des nuages bas, calculations.js) : W̄ × τ_liq/τ au sommet du nuage adiabatique. Nuage adiabatique W ∝ u² : q au milieu de
+     *    n quantiles égaux, W = −W̄ ln(1 − q), u = √(W/W_s), W_s l'eau au seuil de pluie — au-delà du sommet : etatNuage. */
     // Réf : Wood & Hartmann 2006, J. Climate 19:1748 — doc/equation.html#eq-population-nuages-bas
     function profondeurs(pop, n) {
         const u = [];
+        const echelle = pop.marin ? eauMer(pop) : 0;
         for (let j = 0; j < n; j++) {
             const q = (j + 0.5) / n;
-            u.push(pop.marin ? Math.sqrt(-Math.log(1 - q)) : q);
+            u.push(pop.marin ? Math.sqrt(-Math.log(1 - q) * echelle) : q);
         }
         return u;
+    }
+    /** W̄/W_s d'une population marine : eau moyenne mesurée (part liquide) rapportée à l'eau du nuage adiabatique au seuil de pluie.
+     *  Sans gouttes (pas de tranche, ou condensat sans noyau de condensation : τ nul au sommet) : 0, etatNuage rend une épaisseur
+     *  nulle. */
+    function eauMer(pop) {
+        const t = pop.tranches, k = t.profondeur.length - 1;
+        if (t.tauSW[k] === 0) return 0;
+        return window.DATA['🎚️'].CLOUD_SW.LWP_MER * (t.tauLiq[k] / t.tauSW[k]) / pop.W;
     }
 
     /** Moyenne d'une grandeur sur les populations de nuages bas (RADIATIVE : océan et continent, chacune de poids p) ; dans

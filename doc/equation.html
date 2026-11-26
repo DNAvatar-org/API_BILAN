@@ -509,11 +509,14 @@ Licensed under Apache License 2.0 with Commons Clause.
     </div>
     <div class="eq X" id="eq-population-nuages-bas">
         <div class="titre"><span class="cl X">⚠️</span> Population de nuages bas</div>
-        <div class="f" data-tex="\bar\varepsilon = \frac{1}{5}\sum_{j=1}^{5}\left(1-e^{-D\,\tau_{\text{IR}}(u_j)}\right),\quad q_j = \frac{j-\frac12}{5},\quad u_j^{\text{terre}} = q_j,\quad u_j^{\text{mer}} = \sqrt{-\ln(1-q_j)}"></div>
+        <div class="f" data-tex="\bar\varepsilon = \frac{1}{5}\sum_{j=1}^{5}\left(1-e^{-D\,\tau_{\text{IR}}(u_j)}\right),\quad q_j = \frac{j-\frac12}{5},\quad u_j^{\text{terre}} = q_j,\quad u_j^{\text{mer}} = \sqrt{-\ln(1-q_j)\,\frac{\bar W\,\tau_{\text{liq}}/\tau}{W_s}}"></div>
         <p>Chaque nuage naît à la base et s'épaissit jusqu'à la pluie (u = 1). Sur continent, toutes les profondeurs sont supposées
             également représentées (hypothèse de cycle de vie déclarée). Sur mer, l'eau liquide est celle que mesure MODIS (Wood &amp;
-            Hartmann 2006) : loi exponentielle (Gamma de forme ≈ 1) dans la scène, de moyenne l'eau au seuil de pluie (⚠️ déclaré ;
-            scènes mesurées 25–150 g/m²) ; nuage adiabatique, W ∝ u², le dernier nœud dépasse le sommet (bruine). Nuages moyens :
+            Hartmann 2006) : loi exponentielle (Gamma de forme ≈ 1) dans la scène, de moyenne \(\bar W\) mesurée (jauge LWP_MER,
+            stratocumulus 58–72 g/m², leur table 2). Le seuil de pluie marque le début de la bruine, pas le sommet : un stratocumulus
+            qui bruine monte jusqu'à l'inversion, son eau ne suit pas le seuil \(W_s\). Seule la part liquide reste (\(\tau_{\text{liq}}/\tau\)
+            au sommet du nuage adiabatique, règle de Wegener–Bergeron–Findeisen des nuages bas) ; nuage adiabatique, W ∝ u², les nœuds
+            au-delà du sommet prolongent le profil (bruine). ⚠️ L'eau moyenne mesurée aujourd'hui vaut pour toutes les époques. Nuages moyens :
             mêmes populations, 3 nœuds. Contrôle : τ des stratocumulus marins MODIS ≈ 10–12 (King et al. 2013).</p>
         <p class="code">radiative/solaire.js → profondeurs, etatNuage, moyennePopulation</p>
     </div>

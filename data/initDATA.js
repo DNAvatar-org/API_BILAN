@@ -77,6 +77,8 @@
             CDNC_OCEAN_CM3: 89,              // [cm⁻³] valeur d'amorce, réinterpolée par tuning.js au chargement
             // Rayon effectif d'initiation de la pluie (sommet des nuages bas) — jauge mesurée 13–14 µm.
             R_EFF_PLUIE: 14e-6,              // [m] valeur d'amorce, réinterpolée par tuning.js au chargement
+            // Eau liquide moyenne des nuages bas marins (MODIS, Wood & Hartmann 2006) — jauge mesurée 58–72 g/m².
+            LWP_MER: 65e-3,                  // [kg/m²] valeur d'amorce, réinterpolée par tuning.js au chargement
             // Fractions de nuages bas / hauts (GEWEX 2024) — jauges FROID / CHAUD ; interpolées par tuning.js.
             F_BAS: 0.41,                     // [m²/m²]
             F_HAUT: 0.33                     // [m²/m²]

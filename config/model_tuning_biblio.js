@@ -26,6 +26,11 @@ window.TUNING_BIBLIO = {
             source: "Braga et al. 2021 ACP 21:14079 (13 um) ; Rosenfeld & Gutman 1994 ; Freud & Rosenfeld 2012 (14 um) — rayon effectif d'initiation de la pluie chaude.",
             effect_on_warming_when_increased: "negative"
         },
+        LWP_MER: {
+            value: 65e-3,
+            source: "Wood & Hartmann 2006 J. Climate 19:1748 (MODIS) table 2 — eau liquide des stratocumulus marins : 58-72 g/m2.",
+            effect_on_warming_when_increased: "negative"
+        },
         SULFATE_CCN_EXPONENT: {
             value: 0.22,
             source: "McCoy et al. 2018 ACP 18:2035 Table 1 — exposant a de CDNC proportionnel a (masse SO4)^a, mesure sur 19 regions : mediane 0.22, quartiles [0.11 , 0.29]. Forme : Boucher & Lohmann 1995 Tellus B 47:281.",

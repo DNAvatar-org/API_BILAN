@@ -910,3 +910,27 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
   T₂ −26 ; le DMG ne gèle plus (FROID 67 : 14,85 → 5,94 °C, gaz −3,8 K, calottes −5,1 K) mais reste trop froid (cible −6,1).
 - **reste** : l'amplitude de l'amincissement des nuages bas au réchauffement, à confronter à une contrainte observationnelle
   globale ; tant qu'elle est trop forte, l'ECS et le DMG le sont aussi.
+
+## C52 — Eau des nuages bas marins mesurée, plus le seuil de pluie ; les calottes du Quaternaire ne grandissent pas (2026-11-26)
+- **constat** : la population des nuages bas marins avait pour moyenne l'eau au seuil de pluie W_s(T), une hypothèse ⚠️
+  déclarée. Toute l'eau marine suivait donc W_s ∝ 1/Γ_ad, −2 %/K : c'est la rétroaction d'épaisseur de C51. Or le seuil de
+  Rosenfeld marque le DÉBUT de la bruine ; un stratocumulus qui bruine monte jusqu'à l'inversion, son eau ne suit pas le seuil.
+- **correction retenue** (`radiative/solaire.js` 1.11.0, `profondeurs` / `eauMer`) : sur mer, LWP exponentiel de moyenne W̄
+  MESURÉE, jauge FROID `LWP_MER` (stratocumulus MODIS 58–72 g/m², Wood & Hartmann 2006, table 2), multipliée par la part liquide
+  τ_liq/τ au sommet du nuage adiabatique (règle WBF des nuages bas) ; u = √(−ln(1−q) W̄/W_s). Continent inchangé. Coût nul.
+  - Condensat sans noyau (Hadéen, τ = 0 au sommet) : pas de nuage. Point fixe de la banquise de bande : Δ² d'Aitken borné par
+    l'encadrement déjà connu (🦕 S_pol, g ~ 0,003, ne convergeait pas en 200 itérations).
+- **mesuré, frise 🦣 (FROID 60)** : préindustriel 13,88 °C ; CO₂ × 2 : +3,62 K (C51 : +4,44, Sherwood et al. 2020 : 2,6–3,9) ;
+  DMG figé (ICE-6G, CO₂ et CH₄) 5,39 °C, soit −8,5 K (C51 : boule de neige à −51,6 °C).
+  - Jauges de FROID déplacées une à une : à température égale, l'ECS ne bouge presque pas ; elle suit l'état moyen (3,0 K à 21 °C).
+- **chaîne complète** (contre la bande ±1σ de la littérature : 86/198 points, C51 124/198) :
+  - Précambrien plus chaud : 1,3 Ga 14,86 °C (C51 11,14), 1a 15,62 (11,91), dans la bande.
+  - Phanérozoïque −1,3 à −1,7 K, Cénozoïque −2,6 à −4 K sous la bande (EOT 17,19 ; 17,9 Ma 15,69).
+  - Quaternaire : 🐾 10,43–13,81 °C (moyenne 11,98) ; les glaciaires sortent de la bande par le haut (+0,5 à +2,6 K).
+  - 1750 13,14 / 2000 14,11 / 2025 14,65 °C : 1750 → 2025 = +1,51 K (C51 +1,73).
+- **lecture** : dans les DEUX chaînes, la glace reste à 2,6–2,8 % de la surface d'un bout à l'autre du Quaternaire. Les calottes
+  du nord ne grandissent pas aux glaciaires. Avec C51, une ECS de 4,5 K faisait l'amplitude sans elles (erreur compensée) ; avec
+  une ECS mesurée, l'absence des calottes se voit. Le DMG figé avec les calottes ICE-6G descend à −8,5 K : quand elles sont là,
+  l'amplitude y est.
+- **essai écarté** : nuages par zone ISCCP-H sur C52 (copie `_api_zw`) : la chaîne finit en boule de neige (2025 à −50 °C).
+- **reste** : la croissance des calottes du nord au Quaternaire (bilan de masse) ; le Cénozoïque trop froid.

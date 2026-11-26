@@ -28,10 +28,10 @@ window.FINE_TUNING_BOUNDS = {
     // SUBTIL : 100 % = borne haute de chaque plage (pas de sens unique).
     // `explication` et `mesure` sont affichées par les pages scientifique et banc (pas par la visu).
     jauges: {
-        FROID: { logo: '☁️', titre: 'nuages bas : gouttes, épaisseur, fraction',
+        FROID: { logo: '☁️', titre: 'nuages bas : gouttes, épaisseur, eau, fraction',
             explication: 'Paramètres qui refroidissent TOUJOURS quand ils augmentent : plus de gouttes (nuages plus brillants, '
-                + 'Twomey), seuil de pluie plus grand (nuages bas plus épais), plus de nuages bas. 100 % = valeurs les plus CHAUDES '
-                + '(moins de gouttes, seuil 13 µm, 0,36 de nuages bas) : monter la jauge réchauffe.',
+                + 'Twomey), seuil de pluie plus grand (nuages bas continentaux plus épais), plus d\'eau dans les nuages bas marins, plus de nuages bas. 100 % = valeurs les plus CHAUDES '
+                + '(moins de gouttes, seuil 13 µm, 58 g/m² d\'eau marine, 0,36 de nuages bas) : monter la jauge réchauffe.',
             mesure: 'Bilan net à la graine, borne basse → haute (W/m²) : CDNC −10 à −11 ; seuil de pluie −5 à −6 ; nuages bas −5 à −6 '
                 + '(+3 sur ⛄ : nuages au-dessus de la glace). Jauge entière 0 → 100 % : +10 (🦠) à +21 (📱) W/m².' },
         CHAUD: { logo: '🌥', titre: 'nuages hauts et humidité',
@@ -92,6 +92,23 @@ window.FINE_TUNING_BOUNDS = {
             source: 'Braga et al. 2021 ACP 21:14079 (13 µm) ; Rosenfeld & Gutman 1994 Atmos. Res. 34:259 ; Freud & Rosenfeld 2012 GRL 39:L12803 (14 µm).',
             effect: 'negative',
             biblio_ref: 'R_EFF_PLUIE'
+        },
+        {
+            group: 'CLOUD_SW',
+            key: 'LWP_MER',
+            baryGroup: 'FROID',
+            // Eau liquide MOYENNE des nuages bas marins (radiative/solaire.js, profondeurs) : MODIS, Wood & Hartmann 2006
+            // (J. Climate 19:1748, table 2), stratocumulus 58–72 g/m². Le seuil de pluie (14 µm) marque le début de la bruine,
+            // pas le sommet d'un stratocumulus, qui monte jusqu'à l'inversion : l'eau de la scène est mesurée, pas calculée.
+            // Plus d'eau = nuages plus épais = plus froid : 100 % (le plus chaud) = 58 g/m².
+            min: 72e-3,
+            max: 58e-3,
+            default: 65e-3,
+            unit: 'kg/m²',
+            note: 'eau liquide moyenne des nuages bas marins',
+            source: 'Wood & Hartmann 2006 J. Climate 19:1748 (MODIS), table 2 : stratocumulus 58–72 g/m².',
+            effect: 'negative',
+            biblio_ref: 'LWP_MER'
         },
         {
             group: 'CLOUD_SW',
