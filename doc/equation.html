@@ -1280,14 +1280,21 @@ Licensed under Apache License 2.0 with Commons Clause.
     </div>
     <div class="eq P" id="eq-mer-gelee">
         <div class="titre"><span class="cl P">P</span> Mer gelée : la part mer de la glace saisonnière</div>
-        <div class="f" data-tex="t_{b,\text{mer}} = g_b = \frac{1}{N_X}\sum_i t_i,\qquad (g h)_b = \frac{1}{N_X}\sum_i t_i\,h_i,\qquad f_{\text{mer gelée}} = \frac{\sum_b f_b\,\text{mer}_b\,e_{b,\text{mer}}}{\sum_b f_b\,\text{mer}_b}"></div>
-        <p>La mer libre de chaque bande gèle latitude par latitude au cycle de sa boîte de mer, sous 271,15 K (carte « La glace
-            saisonnière… ») : \(g_b\) est la part de l'année de la glace de Stefan de la bande, la seule glace de mer — la même donne son
-            aire, son albédo, sa masse (🍰💧🧊, avec \((gh)_b\)) et l'impédance de la mer (carte « Cycle saisonnier calculé »). Elle pèse
-            dans l'albédo par sa part \(e_{b,\text{mer}}\) de l'énergie solaire, moins la fin de la saison de fonte où la banquise a fondu
-            sa masse (mer libre, carte « Albédo de la glace saisonnière »), et réfléchit sa part \(r_{b,\text{mer}}\) ; sur le globe,
-            l'océan libre gèle pendant la moyenne des bandes pondérée par leur mer libre. Aucune rampe sur T̄.</p>
-        <p class="code">physics.js → EARTH.glaceSaisonniere ; physics/saisons.js → SAISONS.cycles (glace, h_glace), arc, epaisseurStefan ;
+        <div class="f" data-tex="s_i Z_i(g_i, h_i)\,\hat T_i + \nu_\varphi\,(\hat T_i - \hat M_n) = s_i\,a_M S_n,\qquad g_i = t_i(g_i, h_i),\quad h_i = \sqrt{\frac{2 k_i\,\mathrm{FDD}_i}{\rho_i L_f}},\qquad g_b = \frac{\sum_i w_i\,g_i}{\sum_i w_i}"></div>
+        <p>La mer libre de chaque bande gèle LATITUDE PAR LATITUDE sous 271,15 K (carte « La glace saisonnière… »). Chaque latitude \(i\)
+            a sa propre part gelée de l'année \(g_i\), sa propre épaisseur de Stefan \(h_i\), donc sa propre impédance \(Z_i\) — couche de
+            mélange sur sa part libre, dalle de glace sur sa part gelée : une latitude libre garde le cycle amorti de l'eau, une latitude
+            gelée celui de sa glace. Elle échange avec la mer de sa bande \(\hat M_n\) par l'air qui fait le tour de la latitude,
+            \(\nu_\varphi = u\,C_{\text{air}}/(2\pi R\cos\varphi)\), à sa part de mer \(s_i\) — le couplage des terres de chaque latitude
+            (McKinnon et al. 2013). \(g_i\) est la plus petite racine (une mer partie sans glace), \(h_i\) le point fixe de Stefan. La mer
+            de la bande a la part gelée \(g_b\) et l'épaisseur moyenne de ses latitudes (poids \(w_i\) : leur part de mer), qui règlent
+            son impédance : point fixe de \((g_b, h_b)\), accéléré par Aitken, puis dichotomie sur \(g_b\) quand une latitude saute. ⚠️
+            Une latitude échange avec la moyenne de la mer de sa bande, pas avec ses voisines (la diffusion méridienne est dans \(Z\)).
+            \(g_b\) est la seule glace de mer : son aire, son albédo, sa masse (🍰💧🧊) et l'impédance de la mer (carte « Cycle saisonnier
+            calculé »). Elle pèse dans l'albédo par sa part \(e_{b,\text{mer}}\) de l'énergie solaire, moins la fin de la saison de fonte où
+            la banquise a fondu sa masse (mer libre, carte « Albédo de la glace saisonnière »), et réfléchit sa part
+            \(r_{b,\text{mer}}\). Aucune rampe sur T̄.</p>
+        <p class="code">physics.js → EARTH.glaceSaisonniere ; physics/saisons.js → SAISONS.cycles (impedanceMer, reponsePoint, glacePoint, resoudreGlace), arc, epaisseurStefan ;
             calculations_albedo.js → calculateAlbedo ; h2o/calculations_h2o.js → masseGlaceMer</p>
     </div>
     <div class="eq P" id="eq-inertie-calottes">

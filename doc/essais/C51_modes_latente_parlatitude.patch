@@ -1,0 +1,774 @@
+diff --git a/.publish-last b/.publish-last
+index ca44448..8974780 100644
+--- a/.publish-last
++++ b/.publish-last
+@@ -1 +1 @@
+-c90bf2bca7a58384a2db8e56de00706110a266c3
++1fecd307f7fa2033ce8195b5dcd06aa33bd8ea55
+diff --git a/physics/calottes.js b/physics/calottes.js
+index 7cde1a7..dda0ab5 100644
+--- a/physics/calottes.js
++++ b/physics/calottes.js
+@@ -488,7 +488,7 @@
+         const libre = (z) => { const a = air(z); return { Ts: a.T, dI: 0, rapport: PHYS.pSatEau(a.T) / psatL, p: a.p }; };
+         const libre1 = (z) => { const a = air1(z); return { Ts: a.T, dI: 0, rapport: PHYS.pSatEau(a.T) / psatL1, p: a.p }; };
+         return {
+-            x: x, PmE: c.PmoinsE(x), lire: lire, libre: libre,
++            x: x, PmE: c.PmoinsE(x, bande.h), lire: lire, libre: libre,
+             /** Sous la calotte, à la part phi de l'air de la boîte calotte (le reste : l'air de la terre libre qui entre par le bord),
+              *  boîtes calotte et terre libre décalées de dC et dL de celles de l'état (SAISONS : boîtes pour la calotte du calcul). */
+             glace: (z, phi, dC, dL) => {
+@@ -675,7 +675,7 @@
+      * Contexte d'un calcul des calottes : ce qui ne dépend ni de l'aire, ni du socle, ni de la date, et ses caches. saisons : boîtes
+      * calotte, terre libre et mer de chaque bande (SAISONS.cycles) ; absorbe = { pol, mid, trop } → { neige, glace } part de l'insolation absorbée au
+      * sol par une surface qui fond, et couverture : nuages bas et moyens du modèle (physics/meridien.js) — les deux, grandeurs de
+-     * travail de l'itération du bilan méridien. Le profil méridien (T̄ = 🧮🌡️, T₂ = 🌡️🎱), la pression, la masse molaire de l'air,
++     * travail de l'itération du bilan méridien. Le profil méridien (T̄ = 🧮🌡️, modes 🌡️🎱), la pression, la masse molaire de l'air,
+      * la gravité, le rayon et l'humidité de surface se lisent dans DATA. Renvoie les fonctions lues par bilanCalotte : P − E
+      * (Siler), bilan d'énergie de surface seb(p), colonnes des cellules d'une bande, cycle de la boîte du point (calotte, ou terre libre) et insolation des nœuds à
+      * une date.
+@@ -684,19 +684,19 @@
+     function contexte(saisons, absorbe) {
+         const D = window.DATA, CONST = window.CONST, PHYS = window.PHYS, S = window.SAISONS, CONV = window.CONV, dx = 1e-4;
+         // P − E [kg m⁻² an⁻¹] à x = sin |φ| (en-tête) : humidité de surface du modèle (jauge SUBTIL H2O_SURFACE_RH_01), q* sur l'eau
+-        // liquide de l'air de l'époque (ε = M_H₂O / M_air), pression et gravité de l'époque ; dq/dx = (dq*/dT) 3 T₂ x analytique, dF_q/dx
++        // liquide de l'air de l'époque (ε = M_H₂O / M_air), pression et gravité de l'époque ; dq/dx = (dq*/dT) dT/dx analytique (MERIDIEN.derivee, hémisphère h), dF_q/dx
+         // en différence centrée (F_q est lisse : une seule phase).
+         // Au-delà du point critique (PHYS.EAU.T_C, 647 K), l'eau ne condense plus (p_sat = +∞) : pas de pluie, pas de transport de
+         // chaleur latente par condensation — dq*/dx = 0 (sinon ∞/∞ : un Hadéen à 641 K dont l'équateur passe 647 K rendait NaN).
+-        const dqdx = (x) => {
+-            const T2 = D['🧮']['🌡️🎱'], T = D['🧮']['🧮🌡️'] + T2 * window.MERIDIEN.P2(x);
++        const dqdx = (x, h) => {
++            const T = D['🧮']['🧮🌡️'] + window.MERIDIEN.profil(h * x);
+             if (T >= PHYS.EAU.T_C) return 0;
+             const e = PHYS.pSatLiquide(T);
+             const ps = D['🫧']['🎈'] * CONV.STANDARD_ATMOSPHERE_PA, eps = CONST.M_H2O / D['🫧']['🧪'], den = ps - (1 - eps) * e;
+-            return D['🎚️'].H2O.H2O_SURFACE_RH_01 * eps * ps * e * PHYS.dLnPSatLiquide(T) / (den * den) * 3 * T2 * x;
++            return D['🎚️'].H2O.H2O_SURFACE_RH_01 * eps * ps * e * PHYS.dLnPSatLiquide(T) / (den * den) * h * window.MERIDIEN.derivee(h * x);
+         };
+-        const Fq = (x) => -2 * Math.PI * D['🫧']['🎈'] * CONV.STANDARD_ATMOSPHERE_PA / D['📅']['🍎'] * K.D_HUMIDE * (1 - x * x)
+-            * (1 - Math.exp(-x * x / (K.SIGMA_HADLEY * K.SIGMA_HADLEY))) * dqdx(x);   // [kg/s] vers le pôle
++        const Fq = (x, h) => -2 * Math.PI * D['🫧']['🎈'] * CONV.STANDARD_ATMOSPHERE_PA / D['📅']['🍎'] * K.D_HUMIDE * (1 - x * x)
++            * (1 - Math.exp(-x * x / (K.SIGMA_HADLEY * K.SIGMA_HADLEY))) * dqdx(x, h);   // [kg/s] vers le pôle de l'hémisphère h
+         // Bilan d'énergie d'une surface qui fond, T₀ = 0 °C, linéarisé en T_a autour de T₀ : Q = absorbé + c0 + c1 (T_a − T₀),
+         //   LW : d[ε(T) σ T⁴] avec ε = ε_clair (1 − n) + n, ε_clair = 1,24 (HR e*(T)/T)^(1/7) (Brutsaert 1975), nuages n noirs à T_a ;
+         //   H + LE : ρ C U [c_p (T_a − T₀) + L_v (HR q*(T_a) − q*(T₀))], C de Monin–Obukhov neutre, ρ = p M_air/(R T₀) au point ;
+@@ -730,7 +730,7 @@
+         const c = {
+             saisons: saisons, absorbe: absorbe, LOI: LOI,
+             // ∂F_q/∂x / (2π a²), a = rayon 📐 ; par an (année tropique)
+-            PmoinsE: (x) => -(Fq(x + dx) - Fq(x - dx)) / (2 * dx) / (2 * Math.PI * Math.pow(D['📜']['📐'] * 1000, 2)) * CONST.AN_TROPIQUE_JOURS * CONV.SECONDS_PER_DAY,
++            PmoinsE: (x, h) => -(Fq(x + dx, h) - Fq(x - dx, h)) / (2 * dx) / (2 * Math.PI * Math.pow(D['📜']['📐'] * 1000, 2)) * CONST.AN_TROPIQUE_JOURS * CONV.SECONDS_PER_DAY,
+             /** { c0 [W/m²], c1 [W m⁻² K⁻¹] } à la pression p [Pa] du point, sous les nuages bas et moyens de la colonne. */
+             seb: bilanSous(absorbe.couverture),
+             /** Le même sous la couverture n [m²/m²] (mer d'une zone : absorbe.mer, physics/meridien.js). */
+@@ -814,7 +814,7 @@
+      * réponse au forçage solaire), d'où vient la température des points de calotte, de leur marge et d'un sol nu (colonne) ; absorbe = { pol, mid, trop } →
+      * { neige, glace } part de l'insolation absorbée au sol par une surface qui fond, et couverture (nuages bas et moyens) — les deux
+      * de physics/meridien.js, à l'itération courante de son point fixe. Le reste se lit dans DATA : profil méridien du bilan de North
+-     * (T(x) = T̄ + T₂ P₂(x), 🧮🌡️ et 🌡️🎱), lu par le transport d'humidité de Siler (zonal) ; état d'où l'on part, porté d'un clic à
++     * (T(x) = T̄ + Σ T_l P_l(x), 🧮🌡️ et 🌡️🎱), lu par le transport d'humidité de Siler (zonal) ; état d'où l'on part, porté d'un clic à
+      * l'autre — calottes { cle: a } (🗻.🍰🗻🧊), socle { cle: [Δz par cellule, km] } (🗻.🔺📏🗻🧊), altitude du socle moins celle de
+      * son équilibre d'Airy sous la calotte a (négatif : resté plus bas, la calotte ayant pesé plus), et sommets { cle: cellule ou
+      * null } (🗻.📿🗻🧊), datés de 📅🗻🧊 ; le temps écoulé
+diff --git a/physics/meridien.js b/physics/meridien.js
+index 3e717a1..78eb353 100644
+--- a/physics/meridien.js
++++ b/physics/meridien.js
+@@ -63,12 +63,16 @@
+         T2_DEPART: -28.0
+     };
+     const ZONES = window.EARTH.ZONES;   // la table des zones de physics.js (même objet)
+-    /** Polynôme de Legendre P₂(x) = (3x² − 1)/2, le mode méridien du bilan de North (lu aussi par physics/calottes.js). */
++    const N_MODES = 12;  // modes de Legendre du profil, l = 1…N_MODES : T_l décroît comme l⁻³ (forçage par bandes, ~1/l ; réponse
++                         // 1/(B + l(l+1)D)) — au-delà de 12, < 0,05 K — numérique
++    /** Polynômes de Legendre P₀…P_n en x (récurrence de Bonnet). */
++    function legendre(x, n) {
++        const v = [1, x];
++        for (let l = 1; l < n; l++) v.push(((2 * l + 1) * x * v[l] - l * v[l - 1]) / (l + 1));
++        return v;
++    }
++    /** Polynôme de Legendre P₂(x) = (3x² − 1)/2 (lu par physics/calottes.js). */
+     const P2 = (x) => (3 * x * x - 1) / 2;
+-    const primP2 = (x) => (x * x * x - x) / 2;                       // ∫ P₂ dx
+-    /** ⟨P₂⟩ de la zone (moyenne sur sa surface, uniforme en x) : −0,375 / 0,2165 / 0,8080. */
+-    const P2_MOYEN = {};
+-    for (const z of ZONES) P2_MOYEN[z.cle] = (primP2(z.x1) - primP2(z.x0)) / (z.x1 - z.x0);
+ 
+     const N_X = 40;      // sous-intervalles en x par zone (intégrale de J)
+     const N_HEURES = 24; // angles horaires sur la journée éclairée
+@@ -76,22 +80,22 @@
+     const DEG = Math.PI / 180;
+ 
+     const _cacheJ = {};
+-    // Réf : North, Cahalan & Coakley 1981, Rev. Geophys. Space Phys. 19:91 (J_z de la solution à deux modes) — doc/equation.html#eq-bilan-energie-meridien ; insolation journalière : Berger 1978, J. Atmos. Sci. 35:2362 — doc/equation.html#eq-orbite-date
+-    /** Intégrales de l'insolation annuelle sur chaque zone, pour le Soleil actuel (astronomie.SOLAR_CONSTANT), par ε ; année en
+-     *  ORBITE.N_PAS longitudes égales (orbite circulaire) : { J: { zone: ∫ P₂(x) I(x) dx }, I: { zone: ∫ I(x) dx } } [W/m²]. */
++    // Réf : North, Cahalan & Coakley 1981, Rev. Geophys. Space Phys. 19:91 (projection du forçage sur les P_l) — doc/equation.html#eq-bilan-energie-meridien ; insolation journalière : Berger 1978, J. Atmos. Sci. 35:2362 — doc/equation.html#eq-orbite-date
++    /** Intégrales de l'insolation annuelle sur chaque zone de l'hémisphère nord (x = sin φ ≥ 0), pour le Soleil actuel
++     *  (astronomie.SOLAR_CONSTANT), par ε ; année en ORBITE.N_PAS longitudes égales (orbite circulaire : l'insolation annuelle est la
++     *  même aux deux hémisphères) : { J: { zone: [∫ P_l(x) I(x) dx, l = 0…N_MODES] }, I: { zone: ∫ I(x) dx } } [W/m²]. */
+     function integrales(eps) {
+         const cle = eps.toFixed(4);
+         if (cle in _cacheJ) return _cacheJ[cle];
+         const J = {}, Iz = {}, N = window.ORBITE.N_PAS, o = window.EARTH.orbiteCirculaire(eps);
+         for (const z of ZONES) {
+-            const dx = (z.x1 - z.x0) / N_X;
+-            let s = 0, sI = 0;
++            const dx = (z.x1 - z.x0) / N_X, s = new Array(N_MODES + 1).fill(0);
++            let sI = 0;
+             for (let i = 0; i < N_X; i++) {
+-                const x = z.x0 + (i + 0.5) * dx;
+-                const phi = Math.asin(x);
++                const x = z.x0 + (i + 0.5) * dx, phi = Math.asin(x), Pl = legendre(x, N_MODES);
+                 let I = 0;
+                 for (let d = 0; d < N; d++) I += window.astronomie.insolationJournaliere(o, 2 * Math.PI * d / N, phi);
+-                s += P2(x) * (I / N) * dx;
++                for (let l = 0; l <= N_MODES; l++) s[l] += Pl[l] * (I / N) * dx;
+                 sI += (I / N) * dx;
+             }
+             J[z.cle] = s;
+@@ -100,11 +104,9 @@
+         _cacheJ[cle] = { J: J, I: Iz };
+         return _cacheJ[cle];
+     }
+-    /** J_z = ∫_zone P₂(x) I(x) dx [W/m²] (integrales). */
+-    const integralesJ = (eps) => integrales(eps).J;
+     // Réf : Berger 1978, J. Atmos. Sci. 35:2362 — doc/equation.html#eq-orbite-date
+     /** Part de l'insolation annuelle du globe reçue par chaque zone, w_z = ∫_zone I dx / ∫₀¹ I dx (integrales) : le poids d'une zone
+-     *  dans la lumière que la planète réfléchit. */
++     *  dans la lumière que la planète réfléchit (chacune de ses deux bandes en reçoit la moitié). */
+     function poidsInsolation(eps) {
+         const I = integrales(eps).I, w = {};
+         let s = 0;
+@@ -113,6 +115,31 @@
+         return w;
+     }
+ 
++    // Réf : North, Cahalan & Coakley 1981, Rev. Geophys. Space Phys. 19:91 — doc/equation.html#eq-bilan-energie-meridien
++    /** [K] Profil méridien moins la moyenne du globe en x = sin φ (signé : φ < 0 au sud), Σ_l T_l P_l(x), T_l = DATA['🧮']['🌡️🎱'][l − 1]. */
++    function profil(x) {
++        const T = window.DATA['🧮']['🌡️🎱'], Pl = legendre(x, N_MODES);
++        let s = 0;
++        for (let l = 1; l <= N_MODES; l++) s += T[l - 1] * Pl[l];
++        return s;
++    }
++    /** [K] Dérivée du profil en x signé, Σ_l T_l P_l'(x), (1 − x²) P_l' = l (P_{l−1} − x P_l) (|x| < 1). */
++    function derivee(x) {
++        const T = window.DATA['🧮']['🌡️🎱'], Pl = legendre(x, N_MODES);
++        let s = 0;
++        for (let l = 1; l <= N_MODES; l++) s += T[l - 1] * l * (Pl[l - 1] - x * Pl[l]) / (1 - x * x);
++        return s;
++    }
++    /** [K] Moyenne du profil sur [a, b] en x signé (moyenne de surface) : Σ_l T_l [P_{l+1} − P_{l−1}]_a^b / ((2l + 1)(b − a)). */
++    function moyenneProfil(a, b) {
++        const T = window.DATA['🧮']['🌡️🎱'], Pa = legendre(a, N_MODES + 1), Pb = legendre(b, N_MODES + 1);
++        let s = 0;
++        for (let l = 1; l <= N_MODES; l++) s += T[l - 1] * (Pb[l + 1] - Pb[l - 1] - Pa[l + 1] + Pa[l - 1]) / (2 * l + 1);
++        return s / (b - a);
++    }
++    /** [K] Moyenne du profil sur la bande b (CALOTTES.BANDES : x ∈ [x0, x1] de l'hémisphère h). */
++    const moyenneBande = (b) => (b.h > 0 ? moyenneProfil(b.x0, b.x1) : moyenneProfil(-b.x1, -b.x0));
++
+     const _cacheMu = {};
+     /** Distribution annuelle de μ₀ PONDÉRÉE PAR L'ÉNERGIE reçue, par zone et par ε : N_MU classes { mu, poids }. */
+     function quadratureMu(eps) {
+@@ -186,12 +213,13 @@
+     const ITERATIONS_MAX = 100; // [-] itérations du point fixe : au-delà, il ne converge pas et le calcul s'arrête — numérique
+ 
+     // Réf : North, Cahalan & Coakley 1981, Rev. Geophys. Space Phys. 19:91 — doc/equation.html#eq-bilan-energie-meridien
+-    /** Écarts des zones à la moyenne [K], dT_z = T̄ − T_z = −T₂ ⟨P₂⟩_z, T₂ = DATA['🧮']['🌡️🎱'] : la seule lecture des écarts de
+-     *  zone (glace saisonnière, calottes, puits océaniques, cycle saisonnier). */
++    /** Écarts des zones à la moyenne [K], dT_z = T̄ − T_z, T_z la moyenne du profil sur les deux bandes de la zone (DATA['🧮']['🌡️🎱']) :
++     *  la seule lecture des écarts de zone (profils radiatifs des zones, glace saisonnière, puits océaniques). */
+     function ecarts() {
+-        const T2 = window.DATA['🧮']['🌡️🎱'];
+-        if (T2 === null) throw new Error("[MERIDIEN] T₂ (DATA['🧮']['🌡️🎱']) n'est pas posé : calcul lancé sans clic frise (MERIDIEN.depuisConfig)");
+-        return { pol: -T2 * P2_MOYEN.pol, mid: -T2 * P2_MOYEN.mid, trop: -T2 * P2_MOYEN.trop };
++        if (window.DATA['🧮']['🌡️🎱'] === null) throw new Error("[MERIDIEN] profil méridien (DATA['🧮']['🌡️🎱']) non posé : calcul lancé sans clic frise (MERIDIEN.depuisConfig)");
++        const dT = {};
++        for (const z of ZONES) dT[z.cle] = -(moyenneProfil(z.x0, z.x1) + moyenneProfil(-z.x1, -z.x0)) / 2;
++        return dT;
+     }
+ 
+     /**
+@@ -239,10 +267,13 @@
+     }
+ 
+     // Réf : North, Cahalan & Coakley 1981, Rev. Geophys. Space Phys. 19:91 (T₂ observé de l'hémisphère nord) — doc/equation.html#eq-bilan-energie-meridien
+-    /** Clic frise : T₂ repart de la condition initiale (NORTH1981.T2_DEPART), pas de l'état laissé par le calcul précédent ; la
+-     *  forêt des bandes (🗻.🍰🗻🌳) de zéro (le point fixe la pose à sa première itération, puis elle est portée d'un calcul à l'autre). */
++    /** Clic frise : le profil repart de la condition initiale — le gradient mesuré de l'hémisphère nord sur P₂ (NORTH1981.T2_DEPART),
++     *  les autres modes nuls —, pas de l'état laissé par le calcul précédent ; la forêt des bandes (🗻.🍰🗻🌳) de zéro (le point fixe la
++     *  pose à sa première itération, puis elle est portée d'un calcul à l'autre). */
+     function depuisConfig() {
+-        window.DATA['🧮']['🌡️🎱'] = NORTH1981.T2_DEPART;
++        const T = new Array(N_MODES).fill(0);
++        T[1] = NORTH1981.T2_DEPART;
++        window.DATA['🧮']['🌡️🎱'] = T;
+         const F = {};
+         for (const b of window.CALOTTES.BANDES) F[b.cle] = 0;
+         window.DATA['🗻']['🍰🗻🌳'] = F;
+@@ -280,12 +311,13 @@
+      */
+     function resoudre(colonne) {
+         const DATA = window.DATA, M = DATA['🪩🍰'];
+-        const J = integralesJ(DATA['📜']['⚾']);
++        const J = integrales(DATA['📜']['⚾']).J;
+         const Q = quadratureMu(DATA['📜']['⚾']);
+         // Soleil de l'époque rapporté à celui des intégrales J (astronomie.SOLAR_CONSTANT) : la constante s'y simplifie.
+         const echelle = DATA['☀️']['🧲☀️'] / window.astronomie.SOLAR_CONSTANT;
+         const tab = tableColonne(colonne, Q, window.SOLAIRE.facteurRayleigh(), window.SOLAIRE.colonneOzone());
+-        const L2 = 6 * NORTH1981.D + NORTH1981.B;
++        // Dénominateurs des modes, B + l(l+1) D (North et al. 1981, éq. 29).
++        const den = Array.from({ length: N_MODES }, (_, i) => NORTH1981.B + (i + 1) * (i + 2) * NORTH1981.D);
+         const w = poidsInsolation(DATA['📜']['⚾']);
+         const coAlbedo = {}, Rg = {};
+         // Part de l'insolation absorbée au sol par une neige sèche (🪩🍰❄️ : seuil de sa fonte), une neige mouillée (🪩🍰🧊) et une glace
+@@ -324,12 +356,9 @@
+                 const A = tab[b.zone].A;
+                 col[b.cle] = { calotte: 1 - A(lave + (1 - l) * alb[b.cle]), terre: 1 - A(lave + (1 - l) * sol), mer: 1 - A(lave + (1 - l) * eau) };
+             }
+-            const RgZ = {};
+-            for (const z of ZONES) RgZ[z.cle] = 0;
+-            for (const b of window.CALOTTES.BANDES) RgZ[b.zone] += RgB[b.cle] / 2;
+-            return { Rg: RgZ, colonnes: col };
++            return { Rg: RgB, colonnes: col };
+         };
+-        let calottes, saisons, colonnes, k = 0, d, dAvant = NaN, xAvant = NaN, g, pas = 1, xPos = NaN, xNeg = NaN;
++        let calottes, saisons, colonnes, k = 0, d, dAvant = NaN, xAvant = NaN, g, pas = 1, xPos = NaN, xNeg = NaN, coB = {}, RgBande = {};
+         DATA['🗻']['🧮🍰🗻🧊'] = DATA['🗻']['🍰🗻🧊'];              // le pas part des calottes portées (remplacé à la 1ʳᵉ itération)
+         // Le pas part sans glace saisonnière : elle n'a pas de mémoire d'un calcul à l'autre (remplacée à la 1ʳᵉ itération).
+         for (const cle of ['🍰📅🧊', '🍰☀️🧊', '🍰☀️🪩🧊']) {
+@@ -337,7 +366,7 @@
+             for (const b of window.CALOTTES.BANDES) DATA['🪩'][cle][b.cle] = { terre: 0, mer: 0 };
+         }
+         for (;;) {
+-            const x = DATA['🧮']['🌡️🎱'];                          // T₂ de l'itération (variable de travail du point fixe)
++            const xv = DATA['🧮']['🌡️🎱'], x = xv[1];               // profil de l'itération ; T₂ porte le point fixe
+             // Première itération : colonnes des calottes de départ, en neige sèche, sans glace saisonnière ; ensuite, celles de
+             // l'itération précédente.
+             if (k === 0) {
+@@ -346,10 +375,9 @@
+                 colonnes = surfaces(surfacesBandes(), neigeSeche).colonnes;
+             }
+             // Les trois boîtes de chaque bande (calotte, terre libre, mer libre : moyenne annuelle et réponse au forçage solaire) à ce
+-            // T₂ ; leur glace saisonnière, latitude par latitude (EARTH.glaceSaisonniere) ; puis les calottes continentales : un point
+-            // de calotte a la température de point (SAISONS.temperaturePoint) de la boîte calotte de sa bande, sa marge et un sol nu
+-            // celle de la terre libre, cycle à la date de chaque sous-pas
+-            // (physics/calottes.js). Tous lisent T₂ = x dans DATA.
++            // profil ; leur glace saisonnière, latitude par latitude (EARTH.glaceSaisonniere) ; puis les calottes continentales : un
++            // point de calotte a la température de point (SAISONS.temperaturePoint) de la boîte calotte de sa bande, sa marge et un sol
++            // nu celle de la terre libre, cycle à la date de chaque sous-pas (physics/calottes.js). Tous lisent le profil dans DATA.
+             saisons = window.SAISONS.cycles(colonnes);
+             window.EARTH.glaceSaisonniere(saisons, absorbe);
+             calottes = window.CALOTTES.calculer(saisons, absorbe);
+@@ -365,48 +393,64 @@
+             DATA['🗻']['🧮🪩🗻🧊'] = albPas;
+             const sf = surfaces(surfacesBandes(), albPas);
+             colonnes = sf.colonnes;
+-            let H = 0;
+-            for (const z of ZONES) {
+-                Rg[z.cle] = sf.Rg[z.cle];
+-                coAlbedo[z.cle] = 1 - tab[z.cle].A(Rg[z.cle]);
+-                H += coAlbedo[z.cle] * J[z.cle];
+-            }
+-            d = 5 * echelle * H / L2 - x;                           // [K] G(x) − x
++            // Co-albédo de chaque bande (transfert solaire de sa zone à son albédo de surface) et profil qu'il force : chaque mode,
++            // T_l = (2l+1)/2 (S/S_réf) Σ_b a_b ∫_b P_l I dx / (B + l(l+1) D) — la bande b de l'hémisphère h porte h^l ∫_zone P_l I dx.
++            RgBande = sf.Rg;
++            for (const b of window.CALOTTES.BANDES) coB[b.cle] = 1 - tab[b.zone].A(RgBande[b.cle]);
++            const G = den.map((dn, i) => {
++                const l = i + 1;
++                let s = 0;
++                for (const b of window.CALOTTES.BANDES) s += coB[b.cle] * Math.pow(b.h, l) * J[b.zone][l];
++                return (2 * l + 1) / 2 * echelle * s / dn;
++            });
++            d = G[1] - x;                                           // [K] G(x) − x sur T₂
++            let r = 0;                                              // [K] écart des autres modes
++            for (let i = 0; i < N_MODES; i++) if (i !== 1) r = Math.max(r, Math.abs(G[i] - xv[i]));
+             g = 1 + (d - dAvant) / (x - xAvant);                    // pente de G, sécante des deux derniers points (NaN à la première)
+             // Encadrement (itérations ≥ 1, mêmes colonnes de départ) : le dernier T₂ où G − x > 0 et le dernier où G − x < 0. Arrêt
+             // aussi quand il fait moins de TOLERANCE_K : G saute (une calotte change de branche), le point fixe est à son seuil, connu
+-            // à la tolérance près.
++            // à la tolérance près (les autres modes, qui sautent avec elle, sont alors à leur seuil).
+             if (k > 0) { if (d > 0) xPos = x; else xNeg = x; }
+             const encadre = Math.abs(xPos - xNeg);                 // NaN tant qu'un seul signe est vu
+-            if (d === 0 || (g < 1 && Math.abs(d) / (1 - Math.max(g, 0)) < TOLERANCE_K) || encadre < TOLERANCE_K) break;
++            if ((r < TOLERANCE_K && (d === 0 || (g < 1 && Math.abs(d) / (1 - Math.max(g, 0)) < TOLERANCE_K))) || encadre < TOLERANCE_K) break;
+             k++;
+             if (k === ITERATIONS_MAX) {
+-                throw new Error('[MERIDIEN] ' + DATA['📅']['📅'] + ' : point fixe glace ↔ gradient non convergé en ' + ITERATIONS_MAX
++                throw new Error('[MERIDIEN] ' + DATA['📅']['📅'] + ' : point fixe glace ↔ profil non convergé en ' + ITERATIONS_MAX
+                     + ' itérations à T̄ = ' + DATA['🧮']['🧮🌡️'].toFixed(3) + ' K — T₂ = ' + x.toFixed(4) + ' K, G(T₂) − T₂ = ' + d.toExponential(3)
+                     + ' K, pente estimée ĝ = ' + g.toFixed(3) + ', erreur estimée ' + (Math.abs(d) / (1 - Math.max(g, 0))).toExponential(3)
+-                    + ' K (tolérance ' + TOLERANCE_K + ' K ; ĝ ≥ 1 : pas de point fixe stable près de T₂)');
++                    + ' K, autres modes à ' + r.toExponential(3) + ' K (tolérance ' + TOLERANCE_K + ' K ; ĝ ≥ 1 : pas de point fixe stable près de T₂)');
+             }
+             dAvant = d; xAvant = x;
+-            // Racine encadrée : dichotomie (elle converge même quand G saute d'une itération à l'autre — une calotte qui change de
++            // T₂ : racine encadrée, dichotomie (elle converge même quand G saute d'une itération à l'autre — une calotte qui change de
+             // branche ; la sécante y tourne en rond). Sinon : pente négative, pas de Wegstein ; pente ≥ 1, x ← G(x) se traîne loin d'un
+             // point fixe instable (G − x garde son signe), le pas double dans le sens de la dérive jusqu'à encadrer la racine ; sinon
+-            // x ← G(x).
++            // x ← G(x). Les autres modes suivent G (itération simple) : ils portent les écarts entre hémisphères et la forme fine du profil.
+             pas = g >= 1 ? 2 * pas : 1;
+-            DATA['🧮']['🌡️🎱'] = encadre >= 0 ? (xPos + xNeg) / 2 : (g < 0 ? x + d / (1 - g) : x + pas * d);
++            // Racine encadrée : les autres modes avancent de moitié vers G — une latitude qui gèle ou dégèle les fait sauter, l'itération
++            // simple y oscillerait.
++            const suivant = encadre >= 0 ? G.map((v, i) => (v + xv[i]) / 2) : G.slice();
++            suivant[1] = encadre >= 0 ? (xPos + xNeg) / 2 : (g < 0 ? x + d / (1 - g) : x + pas * d);
++            DATA['🧮']['🌡️🎱'] = suivant;
+         }
+-        // Albédo planétaire au sommet (avant voile) : la lumière réfléchie par chaque zone, pondérée par l'insolation qu'elle reçoit,
+-        // A = Σ_z w_z (1 − a_z) ; et l'albédo de surface vu par le Soleil, Σ_z w_z Rg_z.
++        // Albédo planétaire au sommet (avant voile) : la lumière réfléchie par chaque bande, pondérée par l'insolation qu'elle reçoit
++        // (la moitié de celle de sa zone), A = Σ_b (w_z/2) (1 − a_b) ; et l'albédo de surface vu par le Soleil, Σ_b (w_z/2) Rg_b. Par
++        // zone : moyennes de ses deux bandes.
+         let A = 0, RgSoleil = 0;
+-        for (const z of ZONES) { A += w[z.cle] * (1 - coAlbedo[z.cle]); RgSoleil += w[z.cle] * Rg[z.cle]; }
+-        const diag = { coAlbedo: coAlbedo, Rg: Rg, A: A, RgSoleil: RgSoleil, poids: w, calottes: calottes, absorbe: absorbe, saisons: saisons,
++        for (const z of ZONES) { coAlbedo[z.cle] = 0; Rg[z.cle] = 0; }
++        for (const b of window.CALOTTES.BANDES) {
++            A += w[b.zone] / 2 * (1 - coB[b.cle]); RgSoleil += w[b.zone] / 2 * RgBande[b.cle];
++            coAlbedo[b.zone] += coB[b.cle] / 2; Rg[b.zone] += RgBande[b.cle] / 2;
++        }
++        const diag = { coAlbedo: coAlbedo, coAlbedoBandes: coB, Rg: Rg, A: A, RgSoleil: RgSoleil, poids: w, calottes: calottes, absorbe: absorbe, saisons: saisons,
+             colonnes: colonnes, iterations: k + 1, pente: g };
+         // T₂ et écarts de zone : lus dans DATA (accesseurs non énumérables, pas des copies).
+-        Object.defineProperty(diag, 'T2', { get: function () { return DATA['🧮']['🌡️🎱']; } });
++        Object.defineProperty(diag, 'T2', { get: function () { return DATA['🧮']['🌡️🎱'][1]; } });
+         Object.defineProperty(diag, 'dT', { get: function () { return ecarts(); } });
+         return diag;
+     }
+ 
+-    window.MERIDIEN = { TOLERANCE_K: TOLERANCE_K, NORTH1981: NORTH1981, P2: P2, P2_MOYEN: P2_MOYEN, integralesJ: integralesJ, quadratureMu: quadratureMu,
++    window.MERIDIEN = { TOLERANCE_K: TOLERANCE_K, NORTH1981: NORTH1981, N_MODES: N_MODES, P2: P2, legendre: legendre, profil: profil, derivee: derivee,
++        moyenneProfil: moyenneProfil, moyenneBande: moyenneBande, integrales: integrales, quadratureMu: quadratureMu,
+         poidsInsolation: poidsInsolation, tableColonne: tableColonne, ecarts: ecarts, surfacesBandes: surfacesBandes, surfacesZones: surfacesZones, moyenneBandes: moyenneBandes,
+         etendueGlace: etendueGlace,
+         depuisConfig: depuisConfig, resoudre: resoudre };
+diff --git a/physics/physics.js b/physics/physics.js
+index fb57619..0567f7d 100644
+--- a/physics/physics.js
++++ b/physics/physics.js
+@@ -315,7 +315,7 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
+                     // sa masse, ρ_i h de Stefan (SAISONS.epaisseurStefan, degrés-jours de gel de l'arc), tient la part
+                     // ρ_i h / m_G de la saison (m_G : fonte possible d'une glace nue) ; sur la part w qui reste, la glace a fondu et
+                     // la mer est libre (son albédo vient du bilan méridien, hors de la glace). Sans énergie de fonte, rien ne fond.
+-                    var neige = Math.max(0, c.PmoinsE(pt.x)) * gel, p = neige === 0 ? 0 : Math.min(1, neige / mN);
++                    var neige = Math.max(0, c.PmoinsE(pt.x, b.h)) * gel, p = neige === 0 ? 0 : Math.min(1, neige / mN);
+                     var w = SURFACES[s] === 'mer' && mG > 0 ? Math.max(0, 1 - p - CONST.RHO_GLACE * S.epaisseurStefan(pt.fdd) / mG) : 0;
+                     R += pw * cG * (aSecS * sF - (1 - fF) * (aSec - (p * M['🪩🍰🧊'] + (1 - p - w) * aSous)) * sFP);
+                     E -= pw * cG * w * sFP;
+diff --git a/physics/saisons.js b/physics/saisons.js
+index 44268dc..4e250c4 100644
+--- a/physics/saisons.js
++++ b/physics/saisons.js
+@@ -210,7 +210,7 @@
+      *  terre ou mer de la bande) : Tboite + T₂ (P₂(x) − ⟨P₂⟩_zone), le profil méridien du bilan de North dans la bande (sa moyenne de
+      *  bande est nulle), T₂ = DATA['🧮']['🌡️🎱']. La seule température d'un point : glace saisonnière (arcs) et calottes. */
+     // Réf : North, Cahalan & Coakley 1981, Rev. Geophys. Space Phys. 19:91 — doc/equation.html#eq-cycle-saisonnier-calcule
+-    const temperaturePoint = (Tboite, b, x) => Tboite + window.DATA['🧮']['🌡️🎱'] * (window.MERIDIEN.P2(x) - window.MERIDIEN.P2_MOYEN[b.zone]);
++    const temperaturePoint = (Tboite, b, x) => Tboite + window.MERIDIEN.profil(b.h * x) - window.MERIDIEN.moyenneBande(b);
+ 
+     const _trig = new Map();
+     /** sin θ_k, cos θ_k, sin 2θ_k, cos 2θ_k aux n nœuds de l'année, θ_k = 2π (k + ½)/n depuis l'équinoxe de printemps. */
+@@ -238,26 +238,48 @@
+     /**
+      * Arc gelé d'un point de température annuelle Tp [K] au cycle cyc = { a1, d1, r2, i2 } (annuel et semi-annuel), sous le seuil Tf
+      * [K] : T aux n = CALOTTES.K.NOEUDS nœuds de l'année (θ_k = 2π (k + ½)/n, les nœuds du bilan des calottes), écrite dans T, linéaire
+-     * entre deux nœuds ; f[k] = part gelée de l'intervalle du nœud k, [θ_k − π/n, θ_k + π/n]. Renvoie { t [-] part gelée de l'année,
+-     * fdd [°C·jour] degrés-jours de gel ∫ max(0, Tf − T) dt }. T et f : tableaux de travail de longueur n.
++     * entre deux nœuds ; f[k] = part gelée de l'intervalle du nœud k, [θ_k − π/n, θ_k + π/n]. dF [K] : chaleur latente de la glace,
++     * en degrés de la surface au-dessus du gel — la glace se forme quand T descend sous Tf et ne disparaît que quand T remonte au-dessus
++     * de Tf + dF (0 : la neige des terres, même seuil dans les deux sens). Renvoie { t [-] part gelée de l'année, fdd [°C·jour]
++     * degrés-jours de gel ∫ max(0, Tf − T) dt }. T et f : tableaux de travail de longueur n.
+      */
+-    function arc(Tp, cyc, Tf, T, f) {
++    function arc(Tp, cyc, Tf, T, f, dF) {
+         const n = T.length, demi = window.CONST.AN_TROPIQUE_JOURS / (2 * n);   // [jour] demi-nœud
+         temperaturesNoeuds(Tp, cyc, T);
+-        let t = 0, fdd = 0;
++        let fdd = 0, kMax = 0, uMin = Infinity;
+         for (let k = 0; k < n; k++) {
+             const v = T[k] - Tf, a = (T[(k + n - 1) % n] - Tf + v) / 2, b = (v + T[(k + 1) % n] - Tf) / 2;   // écarts aux bords du nœud
+-            const pa = gele(a, v), pb = gele(v, b);
+-            f[k] = (pa + pb) / 2;
+-            t += f[k] / n;
+-            fdd += demi * (pa * froid(a, v) + pb * froid(v, b));
++            fdd += demi * (gele(a, v) * froid(a, v) + gele(v, b) * froid(v, b));
++            if (T[k] > T[kMax]) kMax = k;
++            uMin = Math.min(uMin, a, v, b);
+         }
++        const uMax = Math.max(T[kMax] - Tf, (T[(kMax + n - 1) % n] + T[kMax]) / 2 - Tf, (T[kMax] + T[(kMax + 1) % n]) / 2 - Tf);
++        // Jamais sous le gel : pas de glace ; jamais au-dessus du seuil de fonte : glace toute l'année.
++        if (uMin >= 0 || uMax < dF) { const v = uMin >= 0 ? 0 : 1; f.fill(v); return { t: v, fdd: fdd }; }
++        // Parcours de l'année depuis le nœud le plus chaud (libre), demi-nœud par demi-nœud : la glace naît au passage sous 0 et
++        // disparaît au passage au-dessus de dF (écarts u = T − Tf, linéaires sur chaque demi-nœud).
++        let gelee = false, t = 0;
++        const demiGele = (x0, x1) => {
++            if (!gelee) {
++                if (x1 < 0 && x0 >= 0) { gelee = true; return x1 / (x1 - x0); }
++                return 0;
++            }
++            if (x1 >= dF && x0 < dF) { gelee = false; return (dF - x0) / (x1 - x0); }
++            return 1;
++        };
++        for (let j = 0; j < n; j++) {
++            const k = (kMax + j) % n, v = T[k] - Tf, a = (T[(k + n - 1) % n] - Tf + v) / 2, b = (v + T[(k + 1) % n] - Tf) / 2;
++            f[k] = j === 0 ? demiGele(v, b) / 2 : (demiGele(a, v) + demiGele(v, b)) / 2;
++        }
++        const k0 = kMax, v0 = T[k0] - Tf, a0 = (T[(k0 + n - 1) % n] - Tf + v0) / 2;
++        f[k0] += demiGele(a0, v0) / 2;
++        for (let k = 0; k < n; k++) t += f[k] / n;
+         return { t: t, fdd: fdd };
+     }
+     /** Arc gelé gardé d'un point de la bande ({ x, lat }) : { x, lat, T, f, t, fdd } (arc, tableaux neufs). */
+-    const arcPoint = (p, Tp, cyc, Tf) => {
++    const arcPoint = (p, Tp, cyc, Tf, dF) => {
+         const n = window.CALOTTES.K.NOEUDS, T = new Float64Array(n), f = new Float64Array(n);
+-        return Object.assign({ x: p.x, lat: p.lat, T: T, f: f }, arc(Tp, cyc, Tf, T, f));
++        return Object.assign({ x: p.x, lat: p.lat, T: T, f: f }, arc(Tp, cyc, Tf, T, f, dF));
+     };
+ 
+     /** Harmoniques { S0 [W/m²], F1, F2 [W/m², complexes] } de la moyenne de bande d'une série par pas, tirée de sommes cumulées P
+@@ -420,7 +442,7 @@
+     }
+ 
+     function cycles(coA) {
+-        const D = window.DATA, NCC = window.MERIDIEN.NORTH1981, dT = window.MERIDIEN.ecarts();
++        const D = window.DATA, NCC = window.MERIDIEN.NORTH1981;
+         const F = forcage(date(window.INTERIEUR.ageCourant())), sol = soleil(), P = window.CALOTTES.parts(), GEO = window.CALOTTES.geographie();
+         const Cair = K.PART_AIR * window.CONST.CP_AIR * D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA / D['📅']['🍎'];   // [J m⁻² K⁻¹] air couplé
+         const Cmer = window.CONST.RHO_EAU_MER * K.CP_EAU_MER * K.H_MELANGE_M;                                            // [J m⁻² K⁻¹]
+@@ -429,18 +451,13 @@
+         const an = window.CONST.AN_TROPIQUE_JOURS, jour = window.CONV.SECONDS_PER_DAY;
+         const omega = 2 * Math.PI / (an * jour);                                                               // [rad/s]
+         const R = D['📜']['📐'] * 1000;
+-        // Moyenne annuelle : écart de chaque bande à sa zone, mode P₁ (B + 2D) forcé par l'écart du co-albédo de la bande (moyenne
+-        // de ses colonnes calotte, terre libre et mer libre) à celui de la zone (moyenne de ses deux bandes de même aire) ; f₁ = (3/2) ∫ δF x dx.
++        // Co-albédo de chaque bande, moyenne de ses colonnes calotte, terre libre et mer libre : l'écart de chaque boîte s'y rapporte.
+         const SB = window.MERIDIEN.surfacesBandes();
+-        const aB = {}, aZ = { pol: 0, mid: 0, trop: 0 };
++        const aB = {};
+         for (const b of window.CALOTTES.BANDES) {
+             const s = SB[b.cle], c = coA[b.cle];
+             aB[b.cle] = s.calotte * c.calotte + s.terre * c.terre + s.mer * c.mer;
+-            aZ[b.zone] += aB[b.cle] / 2;
+         }
+-        let f1 = 0;
+-        for (const b of window.CALOTTES.BANDES) f1 += 1.5 * b.h * (aB[b.cle] - aZ[b.zone]) * sol * F[b.cle].S0 * (b.x1 * b.x1 - b.x0 * b.x0) / 2;
+-        const T1 = f1 / (NCC.B + 2 * NCC.D);
+         const out = {};
+         for (const b of window.CALOTTES.BANDES) {
+             const fT = P[b.cle].emerge, Fb = F[b.cle], aC = coA[b.cle].calotte, aT = coA[b.cle].terre, aM = coA[b.cle].mer;
+@@ -455,12 +472,12 @@
+             // impédance B) : calotte θ_C = (a_C − ā) S₀ / (B + κ/p_A), air hors calotte θ_A = −p_C θ_C / p_A, terre libre − mer libre
+             // u = (a_T − a_M) S₀ / (B + κ' + ν/((p_C + p_L) r) + ν p_L/((p_C + p_L) r p_M)). Une bande sans terre libre ou sans mer libre n'a pas d'écart terre–mer ; sans
+             // air (ν = κ = 0, ⚫) chaque boîte est à son équilibre radiatif.
+-            const Tbande = D['🧮']['🧮🌡️'] - dT[b.zone] + T1 * b.h * xm;
++            const Tbande = D['🧮']['🧮🌡️'] + window.MERIDIEN.moyenneBande(b);   // profil méridien moyen de la bande
+             // Bande polaire : la part de l'océan dans le transport qui y converge (tout ce qui passe 60° : F(1) = 0), F(x₀) =
+-            // −2πR² D (1 − x₀²) dT/dx, dT/dx = 3 T₂ x₀, par m² de bande 2πR² (1 − x₀) — Q [W/m² de bande] va à la MER seule (Q/p_M par m²
++            // −2πR² D (1 − x₀²) dT/dx vers le pôle (dérivée du profil à la limite de la bande, MERIDIEN.derivee), par m² de bande 2πR² (1 − x₀) — Q [W/m² de bande] va à la MER seule (Q/p_M par m²
+             // de mer), l'air de la bande en porte d'autant moins (−Q par m² partout) : somme nulle sur la bande. Sans mer, pas
+             // d'océan. Hors des pôles, le transport reste celui de la bande (⚠️ déclaré).
+-            const Q = b.zone === 'pol' && p.M > 0 ? K.PART_OCEAN_60 * NCC.D * (1 - b.x0 * b.x0) * 3 * -D['🧮']['🌡️🎱'] * b.x0 / (1 - b.x0) : 0;
++            const Q = b.zone === 'pol' && p.M > 0 ? K.PART_OCEAN_60 * NCC.D * (1 - b.x0 * b.x0) * -b.h * window.MERIDIEN.derivee(b.h * b.x0) / (1 - b.x0) : 0;
+             const thC = p.C === 0 || pA === 0 ? 0 : ((aC - aB[b.cle]) * sol * Fb.S0 - Q) / (NCC.B + kap / pA);
+             const thA = pA === 0 ? 0 : -p.C * thC / pA;
+             const rL = p.L > 0 ? distanceLibre(P[b.cle].rLibre, p.C / (p.C + p.L)) : 1;   // sans terre libre : sans objet
+@@ -469,86 +486,144 @@
+             const pts = points(b), Tf = window.EARTH.T_FREEZE_SEAWATER_K, TmerP = pts.map((q) => temperaturePoint(Tmer, b, q.x));
+             // Un harmonique n : impédances de la calotte et de la terre libre (⚠️ la même) et de la mer, système des trois boîtes ;
+             // réponse par W/m² d'insolation.
+-            const mode = (n, g, h) => {
++            // Impédance de la mer à l'harmonique n pour une part gelée g de l'année et une épaisseur h de sa glace : part libre, couche
++            // de mélange ; part gelée, dalle d'épaisseur h sur l'eau à son point de gel, flux / température de surface = k_i q coth(q h),
++            // q = √(i nω / κ_i), κ_i = k_i/(ρ_i c_i) — k_i q = e_i √(i nω) ; q h = s (1 + i), s = h √(nω / 2κ_i). Une mer jamais gelée
++            // n'a pas de glace (g = 0) ; une glace sans épaisseur (g > 0, h = 0) est une dalle infiniment conductrice : la mer reste à
++            // son point de gel (impédance infinie, null).
++            const impedanceMer = (n, g, h) => {
+                 const w = n * omega, Dn = NCC.B + n * (n + 1) * NCC.D, r = Math.sqrt(w / 2);   // √(i w) = √(w/2) (1 + i)
+-                const ZT = [Dn + K.EFFUSIVITE_SOL * r, w * Cair + K.EFFUSIVITE_SOL * r];
+                 const libre = [Dn, w * (Cmer + Cair)];
+-                // Glace : dalle d'épaisseur h sur l'eau à son point de gel, flux / température de surface = k_i q coth(q h),
+-                // q = √(i nω / κ_i), κ_i = k_i/(ρ_i c_i) — k_i q = e_i √(i nω) ; q h = s (1 + i), s = h √(nω / 2κ_i).
+-                // Une mer jamais gelée n'a pas de glace (g = 0).
+-                const glace = () => {
+-                    const s = h * r * eI / kI, e2 = Math.exp(2 * s);
+-                    const Zg = mul([eI * r, eI * r], div([e2 * Math.cos(2 * s) + 1, e2 * Math.sin(2 * s)], [e2 * Math.cos(2 * s) - 1, e2 * Math.sin(2 * s)]));
+-                    return [(1 - g) * libre[0] + g * (Dn + Zg[0]), (1 - g) * libre[1] + g * (w * Cair + Zg[1])];
+-                };
+-                // Glace sans épaisseur (aucune latitude gelée) : dalle infiniment conductrice, la mer reste à son point de gel
+-                // (impédance infinie, ZM null) ; la calotte et la terre échangent avec une mer à température fixe.
+-                const ZM = g > 0 && h === 0 ? null : (g > 0 ? glace() : libre);
+-                return systeme(ZT, ZM, { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, p, kap, nu, rL);
++                if (g === 0) return libre;
++                if (h === 0) return null;
++                const s = h * r * eI / kI, e2 = Math.exp(2 * s);
++                const Zg = mul([eI * r, eI * r], div([e2 * Math.cos(2 * s) + 1, e2 * Math.sin(2 * s)], [e2 * Math.cos(2 * s) - 1, e2 * Math.sin(2 * s)]));
++                return [(1 - g) * libre[0] + g * (Dn + Zg[0]), (1 - g) * libre[1] + g * (w * Cair + Zg[1])];
++            };
++            // Un harmonique n : impédances de la calotte et de la terre libre (⚠️ la même) et de la mer de la bande (sa part gelée g et
++            // l'épaisseur h de sa glace), système des trois boîtes ; réponse par W/m² d'insolation.
++            const mode = (n, g, h) => {
++                const w = n * omega, Dn = NCC.B + n * (n + 1) * NCC.D, r = Math.sqrt(w / 2);
++                const ZT = [Dn + K.EFFUSIVITE_SOL * r, w * Cair + K.EFFUSIVITE_SOL * r];
++                return systeme(ZT, impedanceMer(n, g, h), { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, p, kap, nu, rL);
+             };
+-            // Glace de mer, latitude par latitude (points de la bande, temperaturePoint de la mer). À g donné, l'épaisseur h est le point
+-            // fixe de G : h → cycle de la mer (annuel et semi-annuel) → arc gelé de chaque latitude → épaisseur de Stefan de chacune,
+-            // h_i = √(2 k_i FDD_i / (ρ_i L_f)), moyennée sur la glace présente (poids t_i ; sans glace, pas d'épaisseur) ; g' = moyenne
+-            // des t_i. G est croissante (une glace plus épaisse isole moins la mer, dont le cycle se creuse) : l'itération simple, partie
+-            // de h₀, monte ou descend sans le dépasser jusqu'au premier point fixe dans le sens de son pas. Quand sa pente est proche de 1
+-            // (une latitude à peine gelée), ce même point est encadré (pas doublés dans ce sens ; G(0) ≥ 0 borne la descente) puis pris
+-            // par dichotomie. Puis g est la plus petite racine de r(g) = g'(g) − g, celle qu'atteint une mer partie sans glace :
+-            // balayage de [0, 1] jusqu'au premier changement de signe, puis dichotomie. (Une relaxation sur g oscille : une mer gelée a
+-            // l'impédance d'une terre, une mer libre celle de sa couche de mélange — la pente de g' dépasse −3.)
++            // Glace de mer, LATITUDE PAR LATITUDE (points de la bande, temperaturePoint de la mer). Chaque latitude a sa propre part
++            // gelée g_i de l'année et sa propre épaisseur de Stefan h_i, donc sa propre impédance : une latitude libre garde le cycle
++            // amorti de sa couche de mélange, une latitude gelée celui de sa dalle. Elle échange avec la mer de sa bande par l'air qui
++            // fait le tour de la latitude — le couplage des terres de chaque latitude (lat, plus bas), McKinnon et al. 2013 à la part
++            // de mer s_i de la latitude et au cercle de la latitude, ν_φ = u C_air / (2π R cos φ) :
++            //   s_i Z_i T̂_i + ν_φ (T̂_i − M̂_n) = s_i a_M S_n,
++            // M̂_n le cycle de la mer de la bande. ⚠️ Comme pour la terre : la latitude échange avec la moyenne de la mer de sa bande,
++            // pas avec ses voisines (la diffusion méridienne est dans Z, B + n(n+1)D).
+             // Poids de chaque latitude dans la mer de la bande : sa part de mer, 1 − sa part de terre émergée (terreLatitudes), rapportée
+             // à la moyenne des points ; une bande toute terre ou toute mer, à poids égaux.
+             const fL = fT === 0 || fT === 1 ? pts.map(() => 1) : terreLatitudes(b, GEO[b.cle], fT);
+             const wM0 = fL.map((f) => Math.max(0, 1 - f)), sM = wM0.reduce((q, v) => q + v, 0);
+             const wM = fT === 0 || fT === 1 || sM === 0 ? pts.map(() => 1) : wM0.map((v) => v * pts.length / sM);
+-            const Tt = new Float64Array(window.CALOTTES.K.NOEUDS), ft = new Float64Array(window.CALOTTES.K.NOEUDS);   // tableaux de travail
+-            let n_eval = 0;
+-            const G = (g, h) => {
+-                if (++n_eval > K.GLACE_MAX) {
+-                    throw new Error('[SAISONS] ' + D['📅']['📅'] + ', ' + b.cle + ' : épaisseur de la glace de mer non convergée en ' + K.GLACE_MAX
+-                        + ' évaluations (g = ' + g + ', h = ' + h + ' m, mer ' + (Tmer - Tf).toFixed(3) + ' K au-dessus du gel)');
+-                }
+-                const m1 = mode(1, g, h), m2 = mode(2, g, h), cyc = cycle(mul(m1.mer, Fb.F1), mul(m2.mer, Fb.F2));
+-                let tt = 0, th = 0;
+-                TmerP.forEach((Tp, i) => {
+-                    const a = arc(Tp, cyc, Tf, Tt, ft);
+-                    tt += wM[i] * a.t; th += wM[i] * a.t * epaisseurStefan(a.fdd);
+-                });
+-                const hN = tt === 0 ? 0 : th / tt;
+-                return { h: h, d: hN - h, gN: tt / TmerP.length, m1: m1, m2: m2, cyc: cyc };
++            const sMer = fT === 0 || fT === 1 ? pts.map(() => 1 - fT) : wM0;              // part de mer de chaque latitude
++            const nuP = pts.map((q) => K.VENT_M_S * Cair / (2 * Math.PI * R * Math.sqrt(1 - q.x * q.x)));   // [W m⁻² K⁻¹] ν_φ
++            /** [K par W/m²] Réponse de la latitude i à l'harmonique n, sa mer à (g, h), la mer de la bande répondant mn (complexe). */
++            const reponsePoint = (i, n, g, h, mn) => {
++                const Z = impedanceMer(n, g, h), s = sMer[i], v = nuP[i];
++                if (Z === null) return [0, 0];
++                if (s === 0) return mn;
++                return div([s * aM * sol + v * mn[0], v * mn[1]], [s * Z[0] + v, s * Z[1]]);
+             };
+-            const fini = (a) => Math.abs(a.d) <= K.GLACE_TOL * Math.max(1, a.h + a.d);
+-            const etat = (g, h0) => {
+-                n_eval = 0;
+-                let a = G(g, h0);
+-                for (let it = 0; !fini(a); it++) {
+-                    if (it === K.GLACE_SIMPLE) {
+-                        const sens = Math.sign(a.d);
+-                        let pas = Math.abs(a.d), b2 = G(g, Math.max(0, a.h + 2 * sens * pas));
+-                        while (Math.sign(b2.d) === sens) { a = b2; pas *= 2; b2 = G(g, Math.max(0, a.h + 2 * sens * pas)); }
+-                        while (Math.abs(b2.h - a.h) > K.GLACE_TOL * Math.max(1, a.h)) {
+-                            const m = G(g, (a.h + b2.h) / 2);
+-                            if (Math.sign(m.d) === sens) a = m; else b2 = m;
++            const Tt = new Float64Array(window.CALOTTES.K.NOEUDS), ft = new Float64Array(window.CALOTTES.K.NOEUDS);   // tableaux de travail
++            // [K] Chaleur latente d'une glace d'épaisseur h, en degrés de la couche de mélange : ρ_i L_f h / C_mer. La glace ne fond que
++            // quand la chaleur que le cycle met dans la couche de mélange au-dessus du gel, C_mer (T − T_f), a fondu sa masse — 1 m de
++            // glace vaut ~1 K des 75 m de la couche ; la mer reste au gel tant qu'elle fond (bilan d'enthalpie de la colonne, Semtner
++            // 1976, modèle à zéro couche ; ⚠️ la chaleur passe par la couche de mélange, à son cycle d'eau libre).
++            const fonteLatente = (h) => window.CONST.RHO_GLACE * window.CONST.L_FUSION_GLACE * h / Cmer;
++            /**
++             * État de la glace d'une mer d'épaisseur et de part gelée inconnues, G(g, h) → { h, d = h' − h, gN = g' } : à g donné,
++             * l'épaisseur h est le point fixe de G — itération simple, puis, quand sa pente est proche de 1 (une latitude à peine
++             * gelée), encadrement (pas doublés dans ce sens ; G(0) ≥ 0 borne la descente) et dichotomie. Puis g est la plus petite racine
++             * de r(g) = g'(g) − g, celle qu'atteint une mer partie sans glace : balayage de [0, 1] jusqu'au premier changement de signe,
++             * puis dichotomie. (Une relaxation sur g oscille : une mer gelée a l'impédance d'une terre, une mer libre celle de sa couche
++             * de mélange.) Renvoie l'état à cette racine, avec son g.
++             */
++            const resoudreGlace = (G, quoi) => {
++                let n_eval = 0;
++                const Gc = (g, h) => {
++                    if (++n_eval > K.GLACE_MAX) {
++                        throw new Error('[SAISONS] ' + D['📅']['📅'] + ', ' + b.cle + quoi + ' : épaisseur de la glace de mer non convergée en ' + K.GLACE_MAX
++                            + ' évaluations (g = ' + g + ', h = ' + h + ' m, mer ' + (Tmer - Tf).toFixed(3) + ' K au-dessus du gel)');
++                    }
++                    return G(g, h);
++                };
++                const fini = (a) => Math.abs(a.d) <= K.GLACE_TOL * Math.max(1, a.h + a.d);
++                const etat = (g, h0) => {
++                    n_eval = 0;
++                    let a = Gc(g, h0);
++                    for (let it = 0; !fini(a); it++) {
++                        if (it === K.GLACE_SIMPLE) {
++                            const sens = Math.sign(a.d);
++                            let pas = Math.abs(a.d), b2 = Gc(g, Math.max(0, a.h + 2 * sens * pas));
++                            while (Math.sign(b2.d) === sens) { a = b2; pas *= 2; b2 = Gc(g, Math.max(0, a.h + 2 * sens * pas)); }
++                            while (Math.abs(b2.h - a.h) > K.GLACE_TOL * Math.max(1, a.h)) {
++                                const m = Gc(g, (a.h + b2.h) / 2);
++                                if (Math.sign(m.d) === sens) a = m; else b2 = m;
++                            }
++                            return b2;
+                         }
+-                        return b2;
++                        a = Gc(g, a.h + a.d);
++                    }
++                    return a;
++                };
++                // Mer sans glace d'abord (g = 0) ; son épaisseur amorce celle d'une mer en partie gelée.
++                const s0 = etat(0, 0);
++                let lo = 0, g = 0;
++                if (s0.gN > 0) {
++                    let hi = 1;
++                    for (let k = 1; k <= K.GLACE_BALAYAGE; k++) {
++                        const gk = k / K.GLACE_BALAYAGE;
++                        if (etat(gk, s0.h).gN - gk <= 0) { hi = gk; break; }
++                        lo = gk;
+                     }
+-                    a = G(g, a.h + a.d);
++                    while (hi - lo > K.GLACE_TOL) { const m = (lo + hi) / 2; if (etat(m, s0.h).gN - m > 0) lo = m; else hi = m; }
++                    g = (lo + hi) / 2;
+                 }
+-                return a;
++                return Object.assign(etat(g, s0.h), { g: g });
+             };
+-            // Mer sans glace d'abord (g = 0) ; son épaisseur amorce celle d'une mer en partie gelée.
+-            const s0 = etat(0, 0);
+-            let lo = 0, g = 0;
+-            if (s0.gN > 0) {
+-                let hi = 1;
+-                for (let k = 1; k <= K.GLACE_BALAYAGE; k++) {
+-                    const gk = k / K.GLACE_BALAYAGE;
+-                    if (etat(gk, s0.h).gN - gk <= 0) { hi = gk; break; }
+-                    lo = gk;
++            /** Glace de la latitude i, la mer de la bande répondant m1.mer et m2.mer : { g, h, cyc, a (arc) }. */
++            const glacePoint = (i, m1, m2) => resoudreGlace((g, h) => {
++                const cyc = cycle(mul(reponsePoint(i, 1, g, h, m1.mer), Fb.F1), mul(reponsePoint(i, 2, g, h, m2.mer), Fb.F2));
++                const a = arc(TmerP[i], cyc, Tf, Tt, ft, fonteLatente(h));
++                return { h: h, d: (a.t === 0 ? 0 : epaisseurStefan(a.fdd)) - h, gN: a.t, cyc: cyc };
++            }, ', latitude ' + pts[i].lat + '°');
++            // Mer de la bande : sa part gelée g et l'épaisseur h de sa glace (moyennes de ses latitudes pondérées par leur part de mer ;
++            // h sur la glace présente) règlent son impédance, donc le cycle M̂_n avec lequel chaque latitude échange ; point fixe de
++            // (g, h), parti d'une mer sans glace : itération simple, accélérée tous les trois pas par le Δ² d'Aitken sur chaque
++            // composante (la pente est proche de 1 quand la glace de la bande et celle de ses latitudes se renforcent). Dès que g' − g
++            // change de signe, la racine en g est encadrée : dichotomie (une latitude qui gèle ou dégèle fait sauter g', l'itération
++            // y oscillerait), h suivant g' ; arrêt quand l'encadrement fait moins de GLACE_TOL.
++            let g = 0, h = 0, m1, m2, glaces, gPos = NaN, gNeg = NaN;
++            const hist = [];
++            const aitken = (x0, x1, x2) => { const d = x2 - 2 * x1 + x0; return d === 0 ? x2 : x2 - (x2 - x1) * (x2 - x1) / d; };
++            for (let it = 0; ; it++) {
++                m1 = mode(1, g, h); m2 = mode(2, g, h);
++                glaces = pts.map((_, i) => glacePoint(i, m1, m2));
++                let tt = 0, th = 0;
++                glaces.forEach((q, i) => { tt += wM[i] * q.g; th += wM[i] * q.g * q.h; });
++                const gN = tt / pts.length, hN = tt === 0 ? 0 : th / tt;
++                if (Math.abs(gN - g) <= K.GLACE_TOL && Math.abs(hN - h) <= K.GLACE_TOL * Math.max(1, hN)) break;
++                if (gN > g) gPos = g; else if (gN < g) gNeg = g;
++                if (Math.abs(gPos - gNeg) <= K.GLACE_TOL) break;
++                if (it === K.GLACE_MAX) {
++                    throw new Error('[SAISONS] ' + D['📅']['📅'] + ', ' + b.cle + ' : glace de la mer de la bande non convergée en ' + K.GLACE_MAX
++                        + ' itérations (g ' + g + ' → ' + gN + ', h ' + h + ' → ' + hN + ' m)');
+                 }
+-                while (hi - lo > K.GLACE_TOL) { const m = (lo + hi) / 2; if (etat(m, s0.h).gN - m > 0) lo = m; else hi = m; }
+-                g = (lo + hi) / 2;
++                if (gPos === gPos && gNeg === gNeg) { g = (gPos + gNeg) / 2; h = hN; continue; }
++                hist.push([gN, hN]);
++                if (hist.length === 3) {
++                    const [u, v, w] = hist;
++                    g = Math.min(1, Math.max(0, aitken(u[0], v[0], w[0])));
++                    h = Math.max(0, aitken(u[1], v[1], w[1]));
++                    hist.length = 0;
++                } else { g = gN; h = hN; }
+             }
+-            const st = etat(g, s0.h), m1 = st.m1, m2 = st.m2, h = st.h;
++            const st = { cyc: cycle(mul(m1.mer, Fb.F1), mul(m2.mer, Fb.F2)) };
+             const cT = cycle(mul(m1.terre, Fb.F1), mul(m2.terre, Fb.F2)), cC = cycle(mul(m1.calotte, Fb.F1), mul(m2.calotte, Fb.F2));
+             // Terre de chaque latitude : sa part de terre f (terreLatitudes) règle son couplage à la mer de la bande — l'air qui fait le
+             // tour de la latitude passe une part f de son trajet sur la terre, ν_φ = u C_air / (2π R cos φ) — ; elle reçoit aussi ce que
+@@ -570,14 +645,19 @@
+             };
+             const terresLat = fL.map((f, i) => lat(f, pts[i].x));
+             const terre = Object.assign({ T: Tterre, G1: m1.terre, G2: m2.terre, latitudes: terresLat.map((l, i) => Object.assign({ x: pts[i].x, poids: fL[i] }, l)),
+-                arcs: pts.map((p, i) => Object.assign(arcPoint(p, temperaturePoint(terresLat[i].T, b, p.x), cycleDe(terresLat[i], Fb), window.CONST.T0_WATER), { poids: fL[i] })) }, cT);
++                arcs: pts.map((p, i) => Object.assign(arcPoint(p, temperaturePoint(terresLat[i].T, b, p.x), cycleDe(terresLat[i], Fb), window.CONST.T0_WATER, 0), { poids: fL[i] })) }, cT);
+             // Surface de la glace de mer : la dalle de glace sur l'eau à son point de gel (impédance de la mer toute gelée, g = 1, à
+             // l'épaisseur h), couplée à la terre — son propre cycle, sans la couche de mélange de la mer libre voisine ; lue pour la
+             // fonte de la glace (EARTH.glaceSaisonniere), aux nœuds de chaque point (Tglace).
+-            const cG = cycle(mul(mode(1, 1, h).mer, Fb.F1), mul(mode(2, 1, h).mer, Fb.F2)), nN = window.CALOTTES.K.NOEUDS;
+-            const mer = Object.assign({ T: Tmer, G1: m1.mer, G2: m2.mer, cycleGlace: cG,
+-                arcs: pts.map((p, i) => Object.assign(arcPoint(p, TmerP[i], st.cyc, Tf),
+-                    { poids: wM[i], Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) })) }, st.cyc);
++            // Surface de la glace de mer de chaque latitude : sa dalle seule (part gelée 1 à son épaisseur h_i), couplée à la mer de la
++            // bande — son propre cycle, sans la couche de mélange de la mer libre ; lue pour la fonte de la glace
++            // (EARTH.glaceSaisonniere), aux nœuds de chaque point (Tglace).
++            const nN = window.CALOTTES.K.NOEUDS;
++            const mer = Object.assign({ T: Tmer, G1: m1.mer, G2: m2.mer,
++                arcs: pts.map((p, i) => {
++                    const q = glaces[i], cG = cycle(mul(reponsePoint(i, 1, 1, q.h, m1.mer), Fb.F1), mul(reponsePoint(i, 2, 1, q.h, m2.mer), Fb.F2));
++                    return Object.assign(arcPoint(p, TmerP[i], q.cyc, Tf, fonteLatente(q.h)), { poids: wM[i], h: q.h, Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) });
++                }) }, st.cyc);
+             // Boîtes calotte et terre libre de la bande pour une calotte de part pC (le reste de l'état gardé : glace de mer, co-albédos
+             // d'un m² de chaque surface, transport océanique) : la surface de la calotte change le co-albédo de la bande, dont la moyenne
+             // répond par le modèle diffusif de North (reponseBande), et les parts des trois boîtes, donc leurs écarts et leurs cycles.
+@@ -590,21 +670,15 @@
+                     const Tb = Tbande + Rb * (aBq - aB[b.cle]) * sol * Fb.S0;
+                     const kq = q.C === 0 ? 0 : 2 * K.VENT_M_S * Cair / (Math.PI * Math.sqrt(q.C * window.CALOTTES.aireBande(b) / (window.CALOTTES.nDomes(P[b.cle], q.C) * Math.PI)));
+                     const kpq = q.C === 0 || qA === 0 ? 0 : kq * q.C / qA;
+-                    const Qq = b.zone === 'pol' && q.M > 0 ? K.PART_OCEAN_60 * NCC.D * (1 - b.x0 * b.x0) * 3 * -D['🧮']['🌡️🎱'] * b.x0 / (1 - b.x0) : 0;
++                    const Qq = b.zone === 'pol' && q.M > 0 ? K.PART_OCEAN_60 * NCC.D * (1 - b.x0 * b.x0) * -b.h * window.MERIDIEN.derivee(b.h * b.x0) / (1 - b.x0) : 0;
+                     const tC = q.C === 0 || qA === 0 ? 0 : ((aC - aBq) * sol * Fb.S0 - Qq) / (NCC.B + kq / qA);
+                     const tA = qA === 0 ? 0 : -q.C * tC / qA;
+                     const rq = q.L > 0 ? distanceLibre(P[b.cle].rLibre, q.C / (q.C + q.L)) : 1;
+                     const uq = q.L === 0 || q.M === 0 ? 0 : ((aT - aM) * sol * Fb.S0 - Qq / q.M) / (NCC.B + kpq + nu / ((q.C + q.L) * rq) + nu * q.L / ((q.C + q.L) * rq * q.M));
+                     const modeq = (n) => {
+                         const w = n * omega, Dn = NCC.B + n * (n + 1) * NCC.D, r = Math.sqrt(w / 2);
+-                        const ZT = [Dn + K.EFFUSIVITE_SOL * r, w * Cair + K.EFFUSIVITE_SOL * r], libre = [Dn, w * (Cmer + Cair)];
+-                        const glace = () => {
+-                            const s2 = h * r * eI / kI, e2 = Math.exp(2 * s2);
+-                            const Zg = mul([eI * r, eI * r], div([e2 * Math.cos(2 * s2) + 1, e2 * Math.sin(2 * s2)], [e2 * Math.cos(2 * s2) - 1, e2 * Math.sin(2 * s2)]));
+-                            return [(1 - g) * libre[0] + g * (Dn + Zg[0]), (1 - g) * libre[1] + g * (w * Cair + Zg[1])];
+-                        };
+-                        const ZM = g > 0 && h === 0 ? null : (g > 0 ? glace() : libre);
+-                        return systeme(ZT, ZM, { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, q, kq, nu, rq);
++                        const ZT = [Dn + K.EFFUSIVITE_SOL * r, w * Cair + K.EFFUSIVITE_SOL * r];
++                        return systeme(ZT, impedanceMer(n, g, h), { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, q, kq, nu, rq);
+                     };
+                     const n1 = modeq(1), n2 = modeq(2);
+                     cache.set(cle, { calotte: { T: Tb + tC, G1: n1.calotte, G2: n2.calotte },
+diff --git a/radiative/calculations.js b/radiative/calculations.js
+index cda10e5..920d347 100644
+--- a/radiative/calculations.js
++++ b/radiative/calculations.js
+@@ -393,8 +393,8 @@ const OZONE_FORME = (function () {
+  *     garde son énergie statique humide jusqu'à la tropopause (Held 1982, J. Atmos. Sci. 39:412, éq. 9) ;
+  *   · LATITUDES MOYENNES : le plus CHAUD de la parcelle et du gradient critique de l'ajustement barocline (Stone 1978, J. Atmos.
+  *     Sci. 35:561, éq. 4 : ∂T/∂φ = −H (θ₁ − θ₃)/(z₁ − z₃) cot φ, le gradient observé y colle en toutes saisons) inversé : la
+- *     stabilité dθ/dz = −(∂T/∂φ) tan φ / H, à l'interface σ = 0,6 (600 hPa chez Stone), ∂T/∂φ = 3 T₂ sin φ cos φ (mode P₂ du
+- *     bilan méridien, T₂ = 🧮 🌡️🎱) à la latitude centrale de la zone — Held 1982 §4 : la contrainte qui donne la plus grande
++ *     stabilité dθ/dz = −(∂T/∂φ) tan φ / H, à l'interface σ = 0,6 (600 hPa chez Stone), ∂T/∂φ du profil du
++ *     bilan méridien (🧮 🌡️🎱, MERIDIEN.derivee, moyenne des deux hémisphères) à la latitude centrale de la zone — Held 1982 §4 : la contrainte qui donne la plus grande
+  *     stabilité l'emporte ;
+  *   · PÔLES : la parcelle (❔ déclaré : au-delà de ~70° le critère de Stone perd sa signification, Stone 1978 §2).
+  * Chaque profil s'arrête à la stratosphère (min T_strato). Une moyenne de TEMPÉRATURES (pas de densités : C15) ; la vapeur suit
+@@ -403,7 +403,7 @@ const OZONE_FORME = (function () {
+  */
+ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
+     const LOI = loiAdiabatique(), PHYS = window.PHYS, CONST = window.CONST;
+-    const dT = window.MERIDIEN.ecarts(), T2 = window.DATA['🧮']['🌡️🎱'];
++    const dT = window.MERIDIEN.ecarts();
+     const Tc = PHYS.EAU.T_C, PAS = 100;
+     const ascension = (T0) => {                                     // profil de parcelle par pas de 100 m : { z, T, p }
+         const x0 = (T0 < Tc && T_s < Tc) ? Math.min(1, x_c0 * PHYS.pSatEau(T0) / PHYS.pSatEau(T_s)) : x_c0;
+@@ -430,7 +430,7 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
+         const TI = pts[iI].T, phi = Math.asin((zn.x0 + zn.x1) / 2);
+         const H = CONST.R_GAS * TI / (LOI.M_a * LOI.g);
+         const gSec = LOI.gammaSec(TI, 0), cp = LOI.g / gSec, kappa = CONST.R_GAS / (LOI.M_a * cp);
+-        const dTdPhi = 3 * T2 * Math.sin(phi) * Math.cos(phi);
++        const xc = Math.sin(phi), dTdPhi = Math.cos(phi) * (window.MERIDIEN.derivee(xc) - window.MERIDIEN.derivee(-xc)) / 2;   // vers le pôle, moyenne des deux hémisphères
+         const dThetaDz = -dTdPhi * Math.tan(phi) / H;
+         const gammaStone = gSec - Math.pow(pI / P_s, kappa) * dThetaDz;   // [K/m]
+         return { f: zn.f, T: (z) => Math.max(aZ(pts, z), T_strato, Ts - gammaStone * z), gammaStone: gammaStone };

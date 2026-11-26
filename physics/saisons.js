@@ -47,9 +47,10 @@
 //         · TEMPÉRATURE D'UN POINT de latitude x = sin |φ| (temperaturePoint, la seule) : sa boîte plus le profil méridien dans la
 //           bande, T₂ (P₂(x) − ⟨P₂⟩_zone), au cycle de sa boîte (annuel et semi-annuel) ; ARC GELÉ d'un point (arc) : ses nœuds de
 //           l'année (ceux du bilan des calottes) sous le seuil de gel, interpolés linéairement entre eux, et ses degrés-jours de gel ;
-//         · glace de mer : la mer de chaque latitude de la bande (N_X points) gèle sous 271,15 K ; g = part de l'année gelée,
-//           moyenne des latitudes, h = épaisseur de Stefan de chaque latitude moyennée sur la glace présente ; la SURFACE de la
-//           glace a son propre cycle, celui de la dalle seule (la mer toute gelée, g = 1, à l'épaisseur h) : sa fonte.
+//         · glace de mer : chaque latitude de la bande (N_X points) gèle sous 271,15 K avec SA part gelée g_i, SON épaisseur de
+//           Stefan h_i et donc SON impédance, échangeant avec la mer de la bande par l'air de son cercle (ν_φ, à sa part de mer) ;
+//           la mer de la bande a la moyenne g de ses latitudes et leur épaisseur moyenne h ; la SURFACE de la glace de chaque
+//           latitude a son propre cycle, celui de sa dalle seule (gelée toute l'année à h_i) : sa fonte.
 //       LU : par les calottes (physics/calottes.js : température d'un point de calotte = temperaturePoint de la boîte calotte de sa
 //       bande, celle de sa marge et d'un sol nu = temperaturePoint de la boîte terre libre, cycle à la date de chaque sous-pas ; ⚠️ les
 //       boîtes de la bande, pas encore la terre de la latitude de la cellule, terreDe)
@@ -64,17 +65,12 @@
 //       de la bande, à son milieu, et de chaque latitude pour sa terre ; ⚠️ part de terre des tranches de 5° que recouvre la cellule
 //       du point, uniforme en x dans chaque tranche, sans longitude : un continent et un archipel de même part ont le même été) ; ⚠️ n = 2 pour le mode
 //       semi-annuel ; co-albédo de chaque boîte constant sur l'année ; écart de la bande à sa zone tronqué au mode P₁ ; glace de mer
-//       pondérée par sa part de l'année g, au cycle de la fin du clic ; ⚠️ une seule dalle de glace par bande, à l'épaisseur
-//       moyenne de ses latitudes gelées ; ⚠️ mesures posées faute d'équation : couche de mélange, vitesse de l'air et part de la
+//       pondérée par sa part de l'année g, au cycle de la fin du clic ; ⚠️ chaque latitude de mer échange avec la mer moyenne de sa
+//       bande, pas avec ses voisines ; ⚠️ mesures posées faute d'équation : couche de mélange, vitesse de l'air et part de la
 //       colonne d'air qu'elle advecte, effusivité du sol. Calendrier de Kepler et insolation d'une orbite : ceux de physics/orbite.js.
-// Version 2.13.0
-// - v2.13.0 (2026-11-25): chaque latitude de la mer pèse par sa part de mer (glace de mer de la bande) (C50).
-// - v2.12.0 (2026-11-25): boîtes calotte et terre libre d'une bande pour une part de calotte donnée (pour, reponseBande).
-// - v2.11.0 (2026-11-02): orbite moyenne d'un intervalle (moyenne : circulaire, obliquité moyenne de La2004), lue par la part
-//   ancienne d'un clic ; l'orbite porte son obliquité hors de la solution (cle des caches).
-// - v2.10.1 (2026-11-02): commentaires : R de κ est le rayon d'un des N dômes de la calotte.
-// - v2.10.0 (2026-11-02): l'air traverse un des dômes de la calotte (CALOTTES.nDomes), pas une calotte d'un seul tenant.
-// Date: [November 2, 2026]
+// Version 2.14.0
+// - v2.14.0 (2026-11-26): glace de mer latitude par latitude : part gelée, épaisseur et impédance propres (C51).
+// Date: [November 26, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 
@@ -102,6 +98,7 @@
         GLACE_SIMPLE: 8,           // itérations simples de ce point fixe avant l'encadrement (pente proche de 1) — numérique
         GLACE_TOL: 1e-7,           // [-] précision sur la part gelée de l'année g, et résidu relatif sur l'épaisseur h — numérique
         GLACE_BALAYAGE: 20,        // pas du balayage de g ∈ [0, 1] avant la dichotomie — numérique
+        GLACE_TOL_BANDE: 1e-4,     // [-] résidu relatif sur l'épaisseur h de la mer de la bande (son impédance) — numérique
         N_X: 10,                   // latitudes de la bande, uniformes en x = sin φ, du forçage — numérique
         CACHE_LIGNES: 400          // lignes de la table La2004 gardées en cache (comme ORBITE) — numérique
     };
@@ -469,86 +466,139 @@
             const pts = points(b), Tf = window.EARTH.T_FREEZE_SEAWATER_K, TmerP = pts.map((q) => temperaturePoint(Tmer, b, q.x));
             // Un harmonique n : impédances de la calotte et de la terre libre (⚠️ la même) et de la mer, système des trois boîtes ;
             // réponse par W/m² d'insolation.
-            const mode = (n, g, h) => {
+            // Impédance de la mer à l'harmonique n pour une part gelée g de l'année et une épaisseur h de sa glace : part libre, couche
+            // de mélange ; part gelée, dalle d'épaisseur h sur l'eau à son point de gel, flux / température de surface = k_i q coth(q h),
+            // q = √(i nω / κ_i), κ_i = k_i/(ρ_i c_i) — k_i q = e_i √(i nω) ; q h = s (1 + i), s = h √(nω / 2κ_i). Une mer jamais gelée
+            // n'a pas de glace (g = 0) ; une glace sans épaisseur (g > 0, h = 0) est une dalle infiniment conductrice : la mer reste à
+            // son point de gel (impédance infinie, null).
+            const impedanceMer = (n, g, h) => {
                 const w = n * omega, Dn = NCC.B + n * (n + 1) * NCC.D, r = Math.sqrt(w / 2);   // √(i w) = √(w/2) (1 + i)
-                const ZT = [Dn + K.EFFUSIVITE_SOL * r, w * Cair + K.EFFUSIVITE_SOL * r];
                 const libre = [Dn, w * (Cmer + Cair)];
-                // Glace : dalle d'épaisseur h sur l'eau à son point de gel, flux / température de surface = k_i q coth(q h),
-                // q = √(i nω / κ_i), κ_i = k_i/(ρ_i c_i) — k_i q = e_i √(i nω) ; q h = s (1 + i), s = h √(nω / 2κ_i).
-                // Une mer jamais gelée n'a pas de glace (g = 0).
-                const glace = () => {
-                    const s = h * r * eI / kI, e2 = Math.exp(2 * s);
-                    const Zg = mul([eI * r, eI * r], div([e2 * Math.cos(2 * s) + 1, e2 * Math.sin(2 * s)], [e2 * Math.cos(2 * s) - 1, e2 * Math.sin(2 * s)]));
-                    return [(1 - g) * libre[0] + g * (Dn + Zg[0]), (1 - g) * libre[1] + g * (w * Cair + Zg[1])];
-                };
-                // Glace sans épaisseur (aucune latitude gelée) : dalle infiniment conductrice, la mer reste à son point de gel
-                // (impédance infinie, ZM null) ; la calotte et la terre échangent avec une mer à température fixe.
-                const ZM = g > 0 && h === 0 ? null : (g > 0 ? glace() : libre);
-                return systeme(ZT, ZM, { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, p, kap, nu, rL);
+                if (g === 0) return libre;
+                if (h === 0) return null;
+                const s = h * r * eI / kI, e2 = Math.exp(2 * s);
+                const Zg = mul([eI * r, eI * r], div([e2 * Math.cos(2 * s) + 1, e2 * Math.sin(2 * s)], [e2 * Math.cos(2 * s) - 1, e2 * Math.sin(2 * s)]));
+                return [(1 - g) * libre[0] + g * (Dn + Zg[0]), (1 - g) * libre[1] + g * (w * Cair + Zg[1])];
             };
-            // Glace de mer, latitude par latitude (points de la bande, temperaturePoint de la mer). À g donné, l'épaisseur h est le point
-            // fixe de G : h → cycle de la mer (annuel et semi-annuel) → arc gelé de chaque latitude → épaisseur de Stefan de chacune,
-            // h_i = √(2 k_i FDD_i / (ρ_i L_f)), moyennée sur la glace présente (poids t_i ; sans glace, pas d'épaisseur) ; g' = moyenne
-            // des t_i. G est croissante (une glace plus épaisse isole moins la mer, dont le cycle se creuse) : l'itération simple, partie
-            // de h₀, monte ou descend sans le dépasser jusqu'au premier point fixe dans le sens de son pas. Quand sa pente est proche de 1
-            // (une latitude à peine gelée), ce même point est encadré (pas doublés dans ce sens ; G(0) ≥ 0 borne la descente) puis pris
-            // par dichotomie. Puis g est la plus petite racine de r(g) = g'(g) − g, celle qu'atteint une mer partie sans glace :
-            // balayage de [0, 1] jusqu'au premier changement de signe, puis dichotomie. (Une relaxation sur g oscille : une mer gelée a
-            // l'impédance d'une terre, une mer libre celle de sa couche de mélange — la pente de g' dépasse −3.)
+            // Un harmonique n : impédances de la calotte et de la terre libre (⚠️ la même) et de la mer de la bande (sa part gelée g et
+            // l'épaisseur h de sa glace), système des trois boîtes ; réponse par W/m² d'insolation.
+            const mode = (n, g, h) => {
+                const w = n * omega, Dn = NCC.B + n * (n + 1) * NCC.D, r = Math.sqrt(w / 2);
+                const ZT = [Dn + K.EFFUSIVITE_SOL * r, w * Cair + K.EFFUSIVITE_SOL * r];
+                return systeme(ZT, impedanceMer(n, g, h), { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, p, kap, nu, rL);
+            };
+            // Glace de mer, LATITUDE PAR LATITUDE (points de la bande, temperaturePoint de la mer). Chaque latitude a sa propre part
+            // gelée g_i de l'année et sa propre épaisseur de Stefan h_i, donc sa propre impédance : une latitude libre garde le cycle
+            // amorti de sa couche de mélange, une latitude gelée celui de sa dalle. Elle échange avec la mer de sa bande par l'air qui
+            // fait le tour de la latitude — le couplage des terres de chaque latitude (lat, plus bas), McKinnon et al. 2013 à la part
+            // de mer s_i de la latitude et au cercle de la latitude, ν_φ = u C_air / (2π R cos φ) :
+            //   s_i Z_i T̂_i + ν_φ (T̂_i − M̂_n) = s_i a_M S_n,
+            // M̂_n le cycle de la mer de la bande. ⚠️ Comme pour la terre : la latitude échange avec la moyenne de la mer de sa bande,
+            // pas avec ses voisines (la diffusion méridienne est dans Z, B + n(n+1)D).
             // Poids de chaque latitude dans la mer de la bande : sa part de mer, 1 − sa part de terre émergée (terreLatitudes), rapportée
             // à la moyenne des points ; une bande toute terre ou toute mer, à poids égaux.
             const fL = fT === 0 || fT === 1 ? pts.map(() => 1) : terreLatitudes(b, GEO[b.cle], fT);
             const wM0 = fL.map((f) => Math.max(0, 1 - f)), sM = wM0.reduce((q, v) => q + v, 0);
             const wM = fT === 0 || fT === 1 || sM === 0 ? pts.map(() => 1) : wM0.map((v) => v * pts.length / sM);
+            const sMer = fT === 0 || fT === 1 ? pts.map(() => 1 - fT) : wM0;              // part de mer de chaque latitude
+            const nuP = pts.map((q) => K.VENT_M_S * Cair / (2 * Math.PI * R * Math.sqrt(1 - q.x * q.x)));   // [W m⁻² K⁻¹] ν_φ
+            /** [K par W/m²] Réponse de la latitude i à l'harmonique n, sa mer à (g, h), la mer de la bande répondant mn (complexe). */
+            const reponsePoint = (i, n, g, h, mn) => {
+                const Z = impedanceMer(n, g, h), s = sMer[i], v = nuP[i];
+                if (Z === null) return [0, 0];
+                if (s === 0) return mn;
+                return div([s * aM * sol + v * mn[0], v * mn[1]], [s * Z[0] + v, s * Z[1]]);
+            };
             const Tt = new Float64Array(window.CALOTTES.K.NOEUDS), ft = new Float64Array(window.CALOTTES.K.NOEUDS);   // tableaux de travail
-            let n_eval = 0;
-            const G = (g, h) => {
-                if (++n_eval > K.GLACE_MAX) {
-                    throw new Error('[SAISONS] ' + D['📅']['📅'] + ', ' + b.cle + ' : épaisseur de la glace de mer non convergée en ' + K.GLACE_MAX
-                        + ' évaluations (g = ' + g + ', h = ' + h + ' m, mer ' + (Tmer - Tf).toFixed(3) + ' K au-dessus du gel)');
-                }
-                const m1 = mode(1, g, h), m2 = mode(2, g, h), cyc = cycle(mul(m1.mer, Fb.F1), mul(m2.mer, Fb.F2));
-                let tt = 0, th = 0;
-                TmerP.forEach((Tp, i) => {
-                    const a = arc(Tp, cyc, Tf, Tt, ft);
-                    tt += wM[i] * a.t; th += wM[i] * a.t * epaisseurStefan(a.fdd);
-                });
-                const hN = tt === 0 ? 0 : th / tt;
-                return { h: h, d: hN - h, gN: tt / TmerP.length, m1: m1, m2: m2, cyc: cyc };
-            };
-            const fini = (a) => Math.abs(a.d) <= K.GLACE_TOL * Math.max(1, a.h + a.d);
-            const etat = (g, h0) => {
-                n_eval = 0;
-                let a = G(g, h0);
-                for (let it = 0; !fini(a); it++) {
-                    if (it === K.GLACE_SIMPLE) {
-                        const sens = Math.sign(a.d);
-                        let pas = Math.abs(a.d), b2 = G(g, Math.max(0, a.h + 2 * sens * pas));
-                        while (Math.sign(b2.d) === sens) { a = b2; pas *= 2; b2 = G(g, Math.max(0, a.h + 2 * sens * pas)); }
-                        while (Math.abs(b2.h - a.h) > K.GLACE_TOL * Math.max(1, a.h)) {
-                            const m = G(g, (a.h + b2.h) / 2);
-                            if (Math.sign(m.d) === sens) a = m; else b2 = m;
-                        }
-                        return b2;
+            /**
+             * État de la glace d'une mer d'épaisseur et de part gelée inconnues, G(g, h) → { h, d = h' − h, gN = g' } : à g donné,
+             * l'épaisseur h est le point fixe de G — itération simple, puis, quand sa pente est proche de 1 (une latitude à peine
+             * gelée), encadrement (pas doublés dans ce sens ; G(0) ≥ 0 borne la descente) et dichotomie. Puis g est la plus petite racine
+             * de r(g) = g'(g) − g, celle qu'atteint une mer partie sans glace : balayage de [0, 1] jusqu'au premier changement de signe,
+             * puis dichotomie. (Une relaxation sur g oscille : une mer gelée a l'impédance d'une terre, une mer libre celle de sa couche
+             * de mélange.) Renvoie l'état à cette racine, avec son g.
+             */
+            const resoudreGlace = (G, quoi) => {
+                let n_eval = 0;
+                const Gc = (g, h) => {
+                    if (++n_eval > K.GLACE_MAX) {
+                        throw new Error('[SAISONS] ' + D['📅']['📅'] + ', ' + b.cle + quoi + ' : épaisseur de la glace de mer non convergée en ' + K.GLACE_MAX
+                            + ' évaluations (g = ' + g + ', h = ' + h + ' m, mer ' + (Tmer - Tf).toFixed(3) + ' K au-dessus du gel)');
                     }
-                    a = G(g, a.h + a.d);
+                    return G(g, h);
+                };
+                const fini = (a) => Math.abs(a.d) <= K.GLACE_TOL * Math.max(1, a.h + a.d);
+                const etat = (g, h0) => {
+                    n_eval = 0;
+                    let a = Gc(g, h0);
+                    for (let it = 0; !fini(a); it++) {
+                        if (it === K.GLACE_SIMPLE) {
+                            const sens = Math.sign(a.d);
+                            let pas = Math.abs(a.d), b2 = Gc(g, Math.max(0, a.h + 2 * sens * pas));
+                            while (Math.sign(b2.d) === sens) { a = b2; pas *= 2; b2 = Gc(g, Math.max(0, a.h + 2 * sens * pas)); }
+                            while (Math.abs(b2.h - a.h) > K.GLACE_TOL * Math.max(1, a.h)) {
+                                const m = Gc(g, (a.h + b2.h) / 2);
+                                if (Math.sign(m.d) === sens) a = m; else b2 = m;
+                            }
+                            return b2;
+                        }
+                        a = Gc(g, a.h + a.d);
+                    }
+                    return a;
+                };
+                // Mer sans glace d'abord (g = 0) ; son épaisseur amorce celle d'une mer en partie gelée.
+                const s0 = etat(0, 0);
+                let lo = 0, g = 0;
+                if (s0.gN > 0) {
+                    let hi = 1;
+                    for (let k = 1; k <= K.GLACE_BALAYAGE; k++) {
+                        const gk = k / K.GLACE_BALAYAGE;
+                        if (etat(gk, s0.h).gN - gk <= 0) { hi = gk; break; }
+                        lo = gk;
+                    }
+                    while (hi - lo > K.GLACE_TOL) { const m = (lo + hi) / 2; if (etat(m, s0.h).gN - m > 0) lo = m; else hi = m; }
+                    g = (lo + hi) / 2;
                 }
-                return a;
+                return Object.assign(etat(g, s0.h), { g: g });
             };
-            // Mer sans glace d'abord (g = 0) ; son épaisseur amorce celle d'une mer en partie gelée.
-            const s0 = etat(0, 0);
-            let lo = 0, g = 0;
-            if (s0.gN > 0) {
-                let hi = 1;
-                for (let k = 1; k <= K.GLACE_BALAYAGE; k++) {
-                    const gk = k / K.GLACE_BALAYAGE;
-                    if (etat(gk, s0.h).gN - gk <= 0) { hi = gk; break; }
-                    lo = gk;
+            /** Glace de la latitude i, la mer de la bande répondant m1.mer et m2.mer : { g, h, cyc, a (arc) }. */
+            const glacePoint = (i, m1, m2) => resoudreGlace((g, h) => {
+                const cyc = cycle(mul(reponsePoint(i, 1, g, h, m1.mer), Fb.F1), mul(reponsePoint(i, 2, g, h, m2.mer), Fb.F2));
+                const a = arc(TmerP[i], cyc, Tf, Tt, ft);
+                return { h: h, d: (a.t === 0 ? 0 : epaisseurStefan(a.fdd)) - h, gN: a.t, cyc: cyc };
+            }, ', latitude ' + pts[i].lat + '°');
+            // Mer de la bande : sa part gelée g et l'épaisseur h de sa glace (moyennes de ses latitudes pondérées par leur part de mer ;
+            // h sur la glace présente) règlent son impédance, donc le cycle M̂_n avec lequel chaque latitude échange ; point fixe de
+            // (g, h), parti d'une mer sans glace : itération simple, accélérée tous les trois pas par le Δ² d'Aitken sur chaque
+            // composante (la pente est proche de 1 quand la glace de la bande et celle de ses latitudes se renforcent). Dès que g' − g
+            // change de signe, la racine en g est encadrée : dichotomie (une latitude qui gèle ou dégèle fait sauter g', l'itération
+            // y oscillerait), h suivant g' ; arrêt quand l'encadrement fait moins de GLACE_TOL.
+            let g = 0, h = 0, m1, m2, glaces, gPos = NaN, gNeg = NaN;
+            const hist = [];
+            const aitken = (x0, x1, x2) => { const d = x2 - 2 * x1 + x0; return d === 0 ? x2 : x2 - (x2 - x1) * (x2 - x1) / d; };
+            for (let it = 0; ; it++) {
+                m1 = mode(1, g, h); m2 = mode(2, g, h);
+                glaces = pts.map((_, i) => glacePoint(i, m1, m2));
+                let tt = 0, th = 0;
+                glaces.forEach((q, i) => { tt += wM[i] * q.g; th += wM[i] * q.g * q.h; });
+                const gN = tt / pts.length, hN = tt === 0 ? 0 : th / tt;
+                if (Math.abs(gN - g) <= K.GLACE_TOL && Math.abs(hN - h) <= K.GLACE_TOL_BANDE * Math.max(1, hN)) break;
+                if (gN > g) gPos = g; else if (gN < g) gNeg = g;
+                if (Math.abs(gPos - gNeg) <= K.GLACE_TOL) break;
+                if (it === K.GLACE_MAX) {
+                    throw new Error('[SAISONS] ' + D['📅']['📅'] + ', ' + b.cle + ' : glace de la mer de la bande non convergée en ' + K.GLACE_MAX
+                        + ' itérations (g ' + g + ' → ' + gN + ', h ' + h + ' → ' + hN + ' m)');
                 }
-                while (hi - lo > K.GLACE_TOL) { const m = (lo + hi) / 2; if (etat(m, s0.h).gN - m > 0) lo = m; else hi = m; }
-                g = (lo + hi) / 2;
+                if (gPos === gPos && gNeg === gNeg) { g = (gPos + gNeg) / 2; h = hN; continue; }
+                hist.push([gN, hN]);
+                if (hist.length === 3) {
+                    const [u, v, w] = hist;
+                    g = Math.min(1, Math.max(0, aitken(u[0], v[0], w[0])));
+                    h = Math.max(0, aitken(u[1], v[1], w[1]));
+                    hist.length = 0;
+                } else { g = gN; h = hN; }
             }
-            const st = etat(g, s0.h), m1 = st.m1, m2 = st.m2, h = st.h;
+            const st = { cyc: cycle(mul(m1.mer, Fb.F1), mul(m2.mer, Fb.F2)) };
             const cT = cycle(mul(m1.terre, Fb.F1), mul(m2.terre, Fb.F2)), cC = cycle(mul(m1.calotte, Fb.F1), mul(m2.calotte, Fb.F2));
             // Terre de chaque latitude : sa part de terre f (terreLatitudes) règle son couplage à la mer de la bande — l'air qui fait le
             // tour de la latitude passe une part f de son trajet sur la terre, ν_φ = u C_air / (2π R cos φ) — ; elle reçoit aussi ce que
@@ -571,13 +621,15 @@
             const terresLat = fL.map((f, i) => lat(f, pts[i].x));
             const terre = Object.assign({ T: Tterre, G1: m1.terre, G2: m2.terre, latitudes: terresLat.map((l, i) => Object.assign({ x: pts[i].x, poids: fL[i] }, l)),
                 arcs: pts.map((p, i) => Object.assign(arcPoint(p, temperaturePoint(terresLat[i].T, b, p.x), cycleDe(terresLat[i], Fb), window.CONST.T0_WATER), { poids: fL[i] })) }, cT);
-            // Surface de la glace de mer : la dalle de glace sur l'eau à son point de gel (impédance de la mer toute gelée, g = 1, à
-            // l'épaisseur h), couplée à la terre — son propre cycle, sans la couche de mélange de la mer libre voisine ; lue pour la
-            // fonte de la glace (EARTH.glaceSaisonniere), aux nœuds de chaque point (Tglace).
-            const cG = cycle(mul(mode(1, 1, h).mer, Fb.F1), mul(mode(2, 1, h).mer, Fb.F2)), nN = window.CALOTTES.K.NOEUDS;
-            const mer = Object.assign({ T: Tmer, G1: m1.mer, G2: m2.mer, cycleGlace: cG,
-                arcs: pts.map((p, i) => Object.assign(arcPoint(p, TmerP[i], st.cyc, Tf),
-                    { poids: wM[i], Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) })) }, st.cyc);
+            // Surface de la glace de mer de chaque latitude : sa dalle seule (part gelée 1 à son épaisseur h_i), couplée à la mer de la
+            // bande — son propre cycle, sans la couche de mélange de la mer libre ; lue pour la fonte de la glace
+            // (EARTH.glaceSaisonniere), aux nœuds de chaque point (Tglace).
+            const nN = window.CALOTTES.K.NOEUDS;
+            const mer = Object.assign({ T: Tmer, G1: m1.mer, G2: m2.mer,
+                arcs: pts.map((p, i) => {
+                    const q = glaces[i], cG = cycle(mul(reponsePoint(i, 1, 1, q.h, m1.mer), Fb.F1), mul(reponsePoint(i, 2, 1, q.h, m2.mer), Fb.F2));
+                    return Object.assign(arcPoint(p, TmerP[i], q.cyc, Tf), { poids: wM[i], h: q.h, Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) });
+                }) }, st.cyc);
             // Boîtes calotte et terre libre de la bande pour une calotte de part pC (le reste de l'état gardé : glace de mer, co-albédos
             // d'un m² de chaque surface, transport océanique) : la surface de la calotte change le co-albédo de la bande, dont la moyenne
             // répond par le modèle diffusif de North (reponseBande), et les parts des trois boîtes, donc leurs écarts et leurs cycles.
@@ -597,14 +649,8 @@
                     const uq = q.L === 0 || q.M === 0 ? 0 : ((aT - aM) * sol * Fb.S0 - Qq / q.M) / (NCC.B + kpq + nu / ((q.C + q.L) * rq) + nu * q.L / ((q.C + q.L) * rq * q.M));
                     const modeq = (n) => {
                         const w = n * omega, Dn = NCC.B + n * (n + 1) * NCC.D, r = Math.sqrt(w / 2);
-                        const ZT = [Dn + K.EFFUSIVITE_SOL * r, w * Cair + K.EFFUSIVITE_SOL * r], libre = [Dn, w * (Cmer + Cair)];
-                        const glace = () => {
-                            const s2 = h * r * eI / kI, e2 = Math.exp(2 * s2);
-                            const Zg = mul([eI * r, eI * r], div([e2 * Math.cos(2 * s2) + 1, e2 * Math.sin(2 * s2)], [e2 * Math.cos(2 * s2) - 1, e2 * Math.sin(2 * s2)]));
-                            return [(1 - g) * libre[0] + g * (Dn + Zg[0]), (1 - g) * libre[1] + g * (w * Cair + Zg[1])];
-                        };
-                        const ZM = g > 0 && h === 0 ? null : (g > 0 ? glace() : libre);
-                        return systeme(ZT, ZM, { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, q, kq, nu, rq);
+                        const ZT = [Dn + K.EFFUSIVITE_SOL * r, w * Cair + K.EFFUSIVITE_SOL * r];
+                        return systeme(ZT, impedanceMer(n, g, h), { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, q, kq, nu, rq);
                     };
                     const n1 = modeq(1), n2 = modeq(2);
                     cache.set(cle, { calotte: { T: Tb + tC, G1: n1.calotte, G2: n2.calotte },

@@ -868,3 +868,40 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
     terminal (26,3 [22,3–28,3]) : c'est un désaccord entre reconstructions.
   - **Sortie de 1b trop chaude** (+11 K 7 Ma après la sortie) : la rampe de CO₂ de la config frontière, pas la physique ; la vitesse
     de l'altération n'y entre pas.
+
+## C51 — Glace de mer latitude par latitude ; la sensibilité du modèle vient des nuages bas (2026-11-26)
+- **constat** : dans chaque bande, toutes les latitudes de mer prenaient le cycle saisonnier de la bande. Dès qu'une latitude
+  gelait, toute la bande prenait l'amplitude d'une glace ; une latitude gelée presque toute l'année gardait le petit cycle de l'eau
+  libre et ne fondait jamais (glace pérenne à 54–58° N avec les calottes du DMG).
+- **correction retenue** : `physics/saisons.js` 2.14.0 — chaque latitude de mer a sa part gelée g_i, son épaisseur de Stefan h_i
+  et donc son impédance ; elle échange avec la mer de sa bande par l'air de son cercle, ν_φ = u C_air/(2π R cos φ), à sa part de mer
+  (le couplage des terres de chaque latitude, McKinnon et al. 2013). La mer de la bande a la moyenne de ses latitudes ; point fixe
+  de (g, h) de la bande accéléré par Aitken, dichotomie sur g quand une latitude saute.
+  - Banc DMG (🦣 frise, calottes ICE-6G seules) : −6,7 → −5,85 K ; plus de glace pérenne aux moyennes latitudes.
+  - Chaîne complète : 1,3 Ga 11,14 (C50 10,45), 1a 11,91 (11,36), 17,9 Ma 16,20 (17,13), 🐾 9,16–13,84 (moyenne 11,30),
+    1750 13,08, 2000 14,13, 2025 14,81 °C ; le reste à ±0,1 K.
+- **diagnostic : l'ECS du modèle vaut ~4,5 K, et c'est l'épaisseur des nuages bas.** Frise 🦣, préindustriel 13,9 °C :
+  - CO₂ × 2 : +4,46 K ; CO₂ × ½ : −4,59 K (calottes immobiles : une ECS, pas une sensibilité du système Terre).
+  - Même doublement, colonne nuageuse vue par le Soleil figée au préindustriel : +2,39 K ; optique des nuages seule figée
+    (vapeur et fraction libres) : +2,97 K ; épaisseur figée, fraction libre : +2,68 K.
+  - L'épaisseur optique des nuages bas vaut donc ~+0,4 W/m²/K (modèles CMIP6 ~0 à +0,1), la fraction (Klein et al. 2017)
+    ~+0,17. Sans la première, l'ECS serait ~3,0 K (Sherwood et al. 2020 : 2,6–3,9).
+  - Mécanisme : le sommet du nuage bas est le seuil de pluie (LWC fixé), donc W = LWC²/(2Γ_ad), qui baisse de ~2 %/K quand Γ_ad
+    croît. Colonnes de zone à leur température (essai) : le nuage marin s'amincit de −13 % aux moyennes latitudes et de −25 % sur
+    les mers polaires pour +6,5 K. Les satellites montrent l'inverse au-delà de ~40° : l'épaisseur optique des nuages bas y croît
+    avec T (Terai et al. 2016, Ceppi et al. 2017, par la phase). Les épaisseurs géométriques mesurées (Lu et al. 2021, CALIPSO :
+    souvent > 800 m) dépassent la profondeur au seuil de pluie du modèle (~250 m) : le sommet réel est l'inversion de la couche
+    limite, que le modèle n'a pas.
+  - Conséquence : DMG trop froid. Le noyau d'albédo polaire est juste (Pistone et al. 2014, CERES : Arctique 0,48–0,52, 0,39 par
+    unité de banquise ; modèle 0,50).
+- **essais écartés** (même jour ; `doc/essais/C51_modes_latente_parlatitude.patch`) :
+  - profil de North à 12 modes (deux hémisphères) : juste en principe, mais T₁ s'emballe (−3,7 → −14 K) sous les calottes du
+    nord et le DMG gèle ;
+  - chaleur latente de la banquise (elle ne disparaît qu'à T_f + ρ_i L_f h/C_mer) : glace pérenne au nord, DMG gelé ; le
+    minimum d'été reste nul (pôle trop chaud) ;
+  - nébulosité polaire mesurée sur la seule courte longueur d'onde : préindustriel −1,9 K, DMG pire.
+- **en cours** : nuages par zone ISCCP-H 2010 (Young et al. 2018 ; rapports zone/globe des fractions, essai d'octobre repris,
+  `doc/essais/C36_nuages_zonaux_isccp.patch`) : co-albédos 0,740 / 0,644 / 0,501 (cible North & Coakley 0,758 / 0,642 / 0,520),
+  T₂ −26 ; le DMG ne gèle plus (FROID 67 : 14,85 → 5,94 °C, gaz −3,8 K, calottes −5,1 K) mais reste trop froid (cible −6,1).
+- **reste** : un nuage bas plafonné par l'inversion de la couche limite (entraînement, bruine) ; tant qu'il manque, l'ECS et le
+  DMG restent trop forts.
