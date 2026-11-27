@@ -630,7 +630,7 @@
             const mer = Object.assign({ T: Tmer, G1: m1.mer, G2: m2.mer,
                 arcs: pts.map((p, i) => {
                     const q = glaces[i], cG = cycle(mul(reponsePoint(i, 1, 1, q.h, m1.mer), Fb.F1), mul(reponsePoint(i, 2, 1, q.h, m2.mer), Fb.F2));
-                    return Object.assign(arcPoint(p, TmerP[i], q.cyc, Tf), { poids: wM[i], h: q.h, Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) });
+                    return Object.assign(arcPoint(p, TmerP[i], q.cyc, Tf), { poids: wM[i], partMer: sMer[i], h: q.h, Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) });
                 }) }, st.cyc);
             // Boîtes calotte et terre libre de la bande pour une calotte de part pC (le reste de l'état gardé : glace de mer, co-albédos
             // d'un m² de chaque surface, transport océanique) : la surface de la calotte change le co-albédo de la bande, dont la moyenne

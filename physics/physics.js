@@ -310,12 +310,12 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
                 tot += pw * sT;   // même ordre de sommation que E : sous une glace de toute l'année, E = tot exactement
                 E += pw * cG * sF;
                 if (liquide) {
-                    // Neige de l'année les jours de gel (P − E de Siler à la latitude du point), fondue d'abord ; puis la surface
+                    // Neige de l'année les jours de gel (eau qui tombe sur une surface gelée à la latitude du point, CALOTTES contexte.apport), fondue d'abord ; puis la surface
                     // découverte (Reeh 1991) : part p de la saison de fonte sous la neige. Sur la mer, la glace nue fond ensuite :
                     // sa masse, ρ_i h de Stefan (SAISONS.epaisseurStefan, degrés-jours de gel de l'arc), tient la part
                     // ρ_i h / m_G de la saison (m_G : fonte possible d'une glace nue) ; sur la part w qui reste, la glace a fondu et
                     // la mer est libre (son albédo vient du bilan méridien, hors de la glace). Sans énergie de fonte, rien ne fond.
-                    var neige = Math.max(0, c.PmoinsE(pt.x)) * gel, p = neige === 0 ? 0 : Math.min(1, neige / mN);
+                    var neige = Math.max(0, c.apport(b, pt.x)) * gel, p = neige === 0 ? 0 : Math.min(1, neige / mN);
                     var w = SURFACES[s] === 'mer' && mG > 0 ? Math.max(0, 1 - p - CONST.RHO_GLACE * S.epaisseurStefan(pt.fdd) / mG) : 0;
                     R += pw * cG * (aSecS * sF - (1 - fF) * (aSec - (p * M['🪩🍰🧊'] + (1 - p - w) * aSous)) * sFP);
                     E -= pw * cG * w * sFP;

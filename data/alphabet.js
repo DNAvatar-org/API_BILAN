@@ -226,7 +226,7 @@ const CHARS_DESC = {
     // Événements
     '⚗': 'Affiche les concentrations (action d\'interface — ce n\'est PAS une unité)',
     '💫': 'TicTime',
-    '🐾': 'Pas à pas — suivre les carottes de glace, 5 000 ans par clic',
+    '🐾': 'Pas à pas — suivre les carottes de glace, d\'un extremum de la courbe cyan au suivant',
     '🦘': 'Le saut — jusqu\'au dernier maximum glaciaire, puis l\'Holocène',
     '🛢': 'Émissions : la même quantité que la tranche précédente (en 2000, les émissions mesurées)',
     '⛽': 'Émissions : les trois quarts de la tranche précédente',

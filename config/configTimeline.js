@@ -179,13 +179,15 @@ const BASE_QUATERNAIRE_AGE = 2.58e6;   // [an avant AN_PRESENT]
 const DUREE_QUATERNAIRE_MA = (BASE_QUATERNAIRE_AGE - (window.AN_PRESENT - BASE_HOLOCENE_AN)) / 1e6;
 /** Séquence d'un chemin de 🦣 : les pas donnés [Ma], puis le dernier, ce qui reste jusqu'à la base de l'Holocène. */
 const CHEMIN_QUATERNAIRE = (cle, pas) => pas.concat([DUREE_QUATERNAIRE_MA - pas.reduce((t, d) => t + d, 0)]).map((d) => ({ '🕰': cle, '🔺⏳': d }));
-// Chemin 🐾 : un pas jusqu'à la plus vieille carotte de glace (EPICA Dome C, 800 ka), puis des pas de 5 ka — 8,2 dates par
-// période d'obliquité (41 ka), 3,8 à 4,6 par période de précession (19–23 ka), au-dessus de 2 (Nyquist) — jusqu'au dernier qui
-// reste dans 🦣 (15 ka) ; le clic suivant, plus court, finit à la base de l'Holocène. Dates des états 🔁 : CO2/scripts/quaternaire/
-// epica_etats.py les relit ici.
-const CAROTTES_AGE = 8e5;   // [an avant AN_PRESENT]
-const PAS_CAROTTES_AN = 5000;   // [an]
-const N_PAS_CAROTTES = Math.ceil((CAROTTES_AGE - (window.AN_PRESENT - BASE_HOLOCENE_AN)) / PAS_CAROTTES_AN) - 1;   // pas entiers dans 🦣
+// Chemin 🐾 : un pas jusqu'au seuil de la plus vieille carotte de glace (EPICA Dome C, 800 ka), un pas d'entrée, puis un clic par
+// date de DATES_CAROTTES_AN : les sommets et les creux de la courbe cyan (Snyder 2016), avec des points de raccord là où la courbe
+// s'écarte de plus de 1 K de la corde de deux extrema voisins ou quand le pas dépasse 25 ka — sortie de CO2/scripts/quaternaire/
+// dates_extrema.js, recopiée ici ; pas de 3 à 24 ka. Pendant un clic, la calotte suit l'orbite de chaque sous-pas et un climat
+// interpolé entre le départ et l'arrivée (physics/calottes.js). Le dernier date (15 ka) reste dans 🦣 ; le clic suivant finit à la
+// base de l'Holocène. Dates des états 🔁 : CO2/scripts/quaternaire/epica_etats.py les relit ici.
+const DATES_CAROTTES_AN = [8e5, 7.93e5, 7.9e5, 7.81e5, 7.64e5, 7.56e5, 7.48e5, 7.37e5, 7.23e5, 7.06e5, 6.89e5, 6.72e5, 6.69e5, 6.63e5, 6.49e5, 6.39e5, 6.25e5, 6.12e5, 5.9e5, 5.79e5, 5.69e5, 5.55e5, 5.42e5, 5.26e5, 5.18e5, 4.94e5, 4.77e5, 4.6e5, 4.44e5, 4.38e5, 4.29e5, 4.2e5, 4.09e5, 3.92e5, 3.78e5, 3.65e5, 3.46e5, 3.32e5, 3.13e5, 2.95e5, 2.87e5, 2.71e5, 2.62e5, 2.51e5, 2.36e5, 2.27e5, 2.16e5, 2e5, 1.84e5, 1.66e5, 1.48e5, 1.36e5, 1.23e5, 1.1e5, 1.01e5, 8.8e4, 8.1e4, 6.5e4, 5.4e4, 3.8e4, 2.2e4, 1.5e4];
+const CAROTTES_AGE = DATES_CAROTTES_AN[0];   // [an avant AN_PRESENT]
+const ENTREE_CAROTTES_AN = 5000;   // [an] pas d'entrée dans les carottes (805 → 800 ka) : le premier état mesuré a son propre clic
 // Masses de la racine de 🦣 (2,58 Ma), lues par sa ligne et par le premier état 🔁 du chemin 🐾 : avant les carottes (800 ka), aucune
 // mesure continue du CO₂ ; le premier pas de 🐾 garde celles de la racine jusqu'à 805 ka (❔), puis un pas de 5 ka entre dans 800 ka.
 const QUATERNAIRE_CO2_KG = 2.1742e15;   // [kg] CO₂ ≈ 282 ppm d'air sec : CO2_50 de PhanDA (Judd et al. 2024), Gélasien / Plaisancien
@@ -1326,8 +1328,9 @@ const timeline = [
             // à 🛖) :
             //   🐾 pas à pas — un pas de 2,58 Ma à 805 ka au CO₂ et au CH₄ de la racine (avant les carottes de glace, aucune mesure
             //      continue ; un état d'arrivée ne vaut que pour son pas : la glace ne s'équilibre pas 1,8 Ma sur le seul maximum glaciaire
-            //      de 800 ka), un pas de 5 ka jusqu'à 800 ka, puis des pas de 5 ka le long des carottes antarctiques (obliquité et
-            //      précession échantillonnées au-dessus de Nyquist) jusqu'à 15 ka, puis l'entrée dans l'Holocène : 160 clics. La courbe orange peut suivre les cycles de la courbe cyan (Snyder 2016) ;
+            //      de 800 ka), un pas de 5 ka jusqu'à 800 ka, puis un clic par sommet ou creux de la courbe cyan (Snyder 2016) le long des
+            //      carottes antarctiques (DATES_CAROTTES_AN, pas de 3 à 24 ka) jusqu'à 15 ka, puis l'entrée dans l'Holocène : 64 clics. La courbe
+            //      orange est calculée aux extrema de la cyan ;
             //   🦘 le saut — de 2,58 Ma au dernier maximum glaciaire (21 ka) en un clic, puis la déglaciation : 2 clics. L'Holocène
             //      arrive par la physique, calottes portées depuis un état glaciaire, sans la graine de 🛖.
             // Chaque chemin porte sa séquence (order) et ses états (🔁) ; 🕰.order, 🔁 et 🖼 sont des accesseurs vers le chemin joué
@@ -1341,167 +1344,71 @@ const timeline = [
             // l'orbite à la date (physics/orbite.js). AUCUN texte ici : le récit de chaque clic vit dans CO2/static/texts/epochs_alt2sec.js.
             '🛤': {
                 '🐾': {
-                    'order': CHEMIN_QUATERNAIRE('🐾', [(BASE_QUATERNAIRE_AGE - CAROTTES_AGE - PAS_CAROTTES_AN) / 1e6, PAS_CAROTTES_AN / 1e6]
-                        .concat(Array.from({ length: N_PAS_CAROTTES }, () => PAS_CAROTTES_AN / 1e6))),   // … puis 3,275 ka
+                    'order': CHEMIN_QUATERNAIRE('🐾', [(BASE_QUATERNAIRE_AGE - CAROTTES_AGE - ENTREE_CAROTTES_AN) / 1e6, ENTREE_CAROTTES_AN / 1e6]
+                        .concat(DATES_CAROTTES_AN.slice(1).map((t, k) => (DATES_CAROTTES_AN[k] - t) / 1e6))),   // … puis 3,275 ka
                     '🔁': [
                     { '⚖️🏭': QUATERNAIRE_CO2_KG, '⚖️🐄': QUATERNAIRE_CH4_KG },   // 805 ka : celles de la racine (aucune mesure avant 800 ka)
                     { '⚖️🏭': 1.5405e+15, '⚖️🐄': 1.1223e+12 },   // 800 ka : 199,6 ppm / 399 ppb — CO₂ interpolé (aucune mesure à ± 1 ka)
-                    { '⚖️🏭': 1.5953e+15, '⚖️🐄': 1.1926e+12 },   // 795 ka : 206,7 ppm / 424 ppb
+                    { '⚖️🏭': 1.6803e+15, '⚖️🐄': 1.3005e+12 },   // 793 ka : 217,7 ppm / 462 ppb
                     { '⚖️🏭': 1.8047e+15, '⚖️🐄': 1.4683e+12 },   // 790 ka : 233,8 ppm / 522 ppb
-                    { '⚖️🏭': 1.9975e+15, '⚖️🐄': 1.8547e+12 },   // 785 ka : 258,8 ppm / 659 ppb
-                    { '⚖️🏭': 1.9615e+15, '⚖️🐄': 1.7290e+12 },   // 780 ka : 254,1 ppm / 615 ppb
-                    { '⚖️🏭': 1.8507e+15, '⚖️🐄': 1.6315e+12 },   // 775 ka : 239,8 ppm / 580 ppb
-                    { '⚖️🏭': 1.7446e+15, '⚖️🐄': 1.7144e+12 },   // 770 ka : 226,0 ppm / 610 ppb
-                    { '⚖️🏭': 1.7556e+15, '⚖️🐄': 1.4454e+12 },   // 765 ka : 227,5 ppm / 514 ppb
-                    { '⚖️🏭': 1.7345e+15, '⚖️🐄': 1.2658e+12 },   // 760 ka : 224,7 ppm / 450 ppb
-                    { '⚖️🏭': 1.5596e+15, '⚖️🐄': 1.1884e+12 },   // 755 ka : 202,1 ppm / 422 ppb
-                    { '⚖️🏭': 1.4687e+15, '⚖️🐄': 1.1120e+12 },   // 750 ka : 190,3 ppm / 395 ppb
-                    { '⚖️🏭': 1.4520e+15, '⚖️🐄': 1.1954e+12 },   // 745 ka : 188,1 ppm / 425 ppb
-                    { '⚖️🏭': 1.4262e+15, '⚖️🐄': 1.1504e+12 },   // 740 ka : 184,8 ppm / 409 ppb
-                    { '⚖️🏭': 1.6579e+15, '⚖️🐄': 1.4683e+12 },   // 735 ka : 214,8 ppm / 522 ppb
-                    { '⚖️🏭': 1.6273e+15, '⚖️🐄': 1.5414e+12 },   // 730 ka : 210,9 ppm / 548 ppb
-                    { '⚖️🏭': 1.6361e+15, '⚖️🐄': 1.5189e+12 },   // 725 ka : 212,0 ppm / 540 ppb
-                    { '⚖️🏭': 1.6204e+15, '⚖️🐄': 1.1378e+12 },   // 720 ka : 210,0 ppm / 404 ppb
-                    { '⚖️🏭': 1.7470e+15, '⚖️🐄': 1.5733e+12 },   // 715 ka : 226,4 ppm / 559 ppb
-                    { '⚖️🏭': 1.7825e+15, '⚖️🐄': 1.6268e+12 },   // 710 ka : 231,0 ppm / 578 ppb
-                    { '⚖️🏭': 1.8101e+15, '⚖️🐄': 1.6643e+12 },   // 705 ka : 234,5 ppm / 592 ppb
-                    { '⚖️🏭': 1.8370e+15, '⚖️🐄': 1.6444e+12 },   // 700 ka : 238,0 ppm / 585 ppb
-                    { '⚖️🏭': 1.8457e+15, '⚖️🐄': 1.7824e+12 },   // 695 ka : 239,1 ppm / 634 ppb
-                    { '⚖️🏭': 1.8018e+15, '⚖️🐄': 1.5538e+12 },   // 690 ka : 233,5 ppm / 552 ppb
-                    { '⚖️🏭': 1.7219e+15, '⚖️🐄': 1.4317e+12 },   // 685 ka : 223,1 ppm / 509 ppb
-                    { '⚖️🏭': 1.7917e+15, '⚖️🐄': 1.3624e+12 },   // 680 ka : 232,1 ppm / 484 ppb
-                    { '⚖️🏭': 1.6271e+15, '⚖️🐄': 1.5688e+12 },   // 675 ka : 210,8 ppm / 558 ppb
-                    { '⚖️🏭': 1.4631e+15, '⚖️🐄': 1.2446e+12 },   // 670 ka : 189,6 ppm / 442 ppb
-                    { '⚖️🏭': 1.4386e+15, '⚖️🐄': 1.1645e+12 },   // 665 ka : 186,4 ppm / 414 ppb
-                    { '⚖️🏭': 1.4444e+15, '⚖️🐄': 1.0098e+12 },   // 660 ka : 187,2 ppm / 359 ppb
-                    { '⚖️🏭': 1.5235e+15, '⚖️🐄': 1.1167e+12 },   // 655 ka : 197,4 ppm / 397 ppb
-                    { '⚖️🏭': 1.4873e+15, '⚖️🐄': 1.1645e+12 },   // 650 ka : 192,7 ppm / 414 ppb
-                    { '⚖️🏭': 1.5093e+15, '⚖️🐄': 1.2067e+12 },   // 645 ka : 195,6 ppm / 429 ppb
-                    { '⚖️🏭': 1.4626e+15, '⚖️🐄': 1.0492e+12 },   // 640 ka : 189,5 ppm / 373 ppb
-                    { '⚖️🏭': 1.5021e+15, '⚖️🐄': 1.0154e+12 },   // 635 ka : 194,6 ppm / 361 ppb
-                    { '⚖️🏭': 1.5579e+15, '⚖️🐄': 1.0014e+12 },   // 630 ka : 201,9 ppm / 356 ppb
+                    { '⚖️🏭': 1.9597e+15, '⚖️🐄': 1.7618e+12 },   // 781 ka : 253,9 ppm / 626 ppb
+                    { '⚖️🏭': 1.6924e+15, '⚖️🐄': 1.5324e+12 },   // 764 ka : 219,3 ppm / 545 ppb
+                    { '⚖️🏭': 1.5819e+15, '⚖️🐄': 1.2179e+12 },   // 756 ka : 205,0 ppm / 433 ppb
+                    { '⚖️🏭': 1.4494e+15, '⚖️🐄': 1.1307e+12 },   // 748 ka : 187,8 ppm / 402 ppb
+                    { '⚖️🏭': 1.6241e+15, '⚖️🐄': 1.5178e+12 },   // 737 ka : 210,4 ppm / 540 ppb
+                    { '⚖️🏭': 1.6484e+15, '⚖️🐄': 1.5836e+12 },   // 723 ka : 213,6 ppm / 563 ppb
+                    { '⚖️🏭': 1.8215e+15, '⚖️🐄': 1.6924e+12 },   // 706 ka : 236,0 ppm / 602 ppb
+                    { '⚖️🏭': 1.7670e+15, '⚖️🐄': 1.5212e+12 },   // 689 ka : 229,0 ppm / 541 ppb
+                    { '⚖️🏭': 1.5119e+15, '⚖️🐄': 1.3044e+12 },   // 672 ka : 195,9 ppm / 464 ppb
+                    { '⚖️🏭': 1.4047e+15, '⚖️🐄': 1.0979e+12 },   // 669 ka : 182,0 ppm / 390 ppb
+                    { '⚖️🏭': 1.4778e+15, '⚖️🐄': 1.0801e+12 },   // 663 ka : 191,5 ppm / 384 ppb
+                    { '⚖️🏭': 1.5036e+15, '⚖️🐄': 1.1982e+12 },   // 649 ka : 194,8 ppm / 426 ppb
+                    { '⚖️🏭': 1.4575e+15, '⚖️🐄': 1.0492e+12 },   // 639 ka : 188,8 ppm / 373 ppb
                     { '⚖️🏭': 1.8251e+15, '⚖️🐄': 1.5218e+12 },   // 625 ka : 236,5 ppm / 541 ppb
-                    { '⚖️🏭': 1.9070e+15, '⚖️🐄': 1.6934e+12 },   // 620 ka : 247,1 ppm / 602 ppb
-                    { '⚖️🏭': 1.9640e+15, '⚖️🐄': 1.7398e+12 },   // 615 ka : 254,5 ppm / 618 ppb
-                    { '⚖️🏭': 1.9950e+15, '⚖️🐄': 1.6540e+12 },   // 610 ka : 258,5 ppm / 588 ppb
-                    { '⚖️🏭': 1.8665e+15, '⚖️🐄': 1.4571e+12 },   // 605 ka : 241,8 ppm / 518 ppb
-                    { '⚖️🏭': 1.7572e+15, '⚖️🐄': 1.5021e+12 },   // 600 ka : 227,7 ppm / 534 ppb
-                    { '⚖️🏭': 1.8241e+15, '⚖️🐄': 1.3596e+12 },   // 595 ka : 236,3 ppm / 483 ppb
+                    { '⚖️🏭': 1.9955e+15, '⚖️🐄': 1.7440e+12 },   // 612 ka : 258,5 ppm / 620 ppb
                     { '⚖️🏭': 1.9067e+15, '⚖️🐄': 1.2771e+12 },   // 590 ka : 247,1 ppm / 454 ppb
-                    { '⚖️🏭': 1.6257e+15, '⚖️🐄': 1.3361e+12 },   // 585 ka : 210,6 ppm / 475 ppb — CH₄ interpolé (aucune mesure à ± 1 ka)
-                    { '⚖️🏭': 1.8963e+15, '⚖️🐄': 1.5844e+12 },   // 580 ka : 245,7 ppm / 563 ppb
-                    { '⚖️🏭': 1.9383e+15, '⚖️🐄': 1.6920e+12 },   // 575 ka : 251,1 ppm / 602 ppb
-                    { '⚖️🏭': 1.9393e+15, '⚖️🐄': 1.6563e+12 },   // 570 ka : 251,3 ppm / 589 ppb
-                    { '⚖️🏭': 1.9237e+15, '⚖️🐄': 1.6180e+12 },   // 565 ka : 249,2 ppm / 575 ppb
-                    { '⚖️🏭': 1.7842e+15, '⚖️🐄': 1.3974e+12 },   // 560 ka : 231,2 ppm / 497 ppb
+                    { '⚖️🏭': 1.9382e+15, '⚖️🐄': 1.7096e+12 },   // 579 ka : 251,1 ppm / 608 ppb
+                    { '⚖️🏭': 1.9468e+15, '⚖️🐄': 1.6855e+12 },   // 569 ka : 252,2 ppm / 599 ppb
                     { '⚖️🏭': 1.7355e+15, '⚖️🐄': 1.5154e+12 },   // 555 ka : 224,9 ppm / 539 ppb
-                    { '⚖️🏭': 1.6076e+15, '⚖️🐄': 1.3051e+12 },   // 550 ka : 208,3 ppm / 464 ppb
-                    { '⚖️🏭': 1.6145e+15, '⚖️🐄': 1.1884e+12 },   // 545 ka : 209,2 ppm / 422 ppb
-                    { '⚖️🏭': 1.6180e+15, '⚖️🐄': 1.1308e+12 },   // 540 ka : 209,7 ppm / 402 ppb
-                    { '⚖️🏭': 1.5038e+15, '⚖️🐄': 1.2629e+12 },   // 535 ka : 194,8 ppm / 449 ppb
-                    { '⚖️🏭': 1.7130e+15, '⚖️🐄': 1.2531e+12 },   // 530 ka : 221,9 ppm / 446 ppb
-                    { '⚖️🏭': 1.8237e+15, '⚖️🐄': 1.4908e+12 },   // 525 ka : 236,3 ppm / 530 ppb
-                    { '⚖️🏭': 1.8999e+15, '⚖️🐄': 1.4740e+12 },   // 520 ka : 246,2 ppm / 524 ppb
-                    { '⚖️🏭': 1.8495e+15, '⚖️🐄': 1.4100e+12 },   // 515 ka : 239,6 ppm / 501 ppb
-                    { '⚖️🏭': 1.8284e+15, '⚖️🐄': 1.4810e+12 },   // 510 ka : 236,9 ppm / 526 ppb
-                    { '⚖️🏭': 1.8014e+15, '⚖️🐄': 1.5330e+12 },   // 505 ka : 233,4 ppm / 545 ppb
-                    { '⚖️🏭': 1.7805e+15, '⚖️🐄': 1.4130e+12 },   // 500 ka : 230,7 ppm / 502 ppb
-                    { '⚖️🏭': 1.8418e+15, '⚖️🐄': 1.4318e+12 },   // 495 ka : 238,6 ppm / 509 ppb
-                    { '⚖️🏭': 1.8949e+15, '⚖️🐄': 1.6221e+12 },   // 490 ka : 245,5 ppm / 577 ppb
-                    { '⚖️🏭': 1.7854e+15, '⚖️🐄': 1.5527e+12 },   // 485 ka : 231,3 ppm / 552 ppb
-                    { '⚖️🏭': 1.7508e+15, '⚖️🐄': 1.4317e+12 },   // 480 ka : 226,9 ppm / 509 ppb
-                    { '⚖️🏭': 1.8786e+15, '⚖️🐄': 1.3769e+12 },   // 475 ka : 243,4 ppm / 490 ppb
-                    { '⚖️🏭': 1.5898e+15, '⚖️🐄': 1.3009e+12 },   // 470 ka : 206,0 ppm / 462 ppb
-                    { '⚖️🏭': 1.5824e+15, '⚖️🐄': 1.2517e+12 },   // 465 ka : 205,0 ppm / 445 ppb
+                    { '⚖️🏭': 1.6061e+15, '⚖️🐄': 1.1476e+12 },   // 542 ka : 208,1 ppm / 408 ppb
+                    { '⚖️🏭': 1.8003e+15, '⚖️🐄': 1.5175e+12 },   // 526 ka : 233,3 ppm / 540 ppb
+                    { '⚖️🏭': 1.9009e+15, '⚖️🐄': 1.4233e+12 },   // 518 ka : 246,3 ppm / 506 ppb
+                    { '⚖️🏭': 1.8477e+15, '⚖️🐄': 1.4186e+12 },   // 494 ka : 239,4 ppm / 504 ppb
+                    { '⚖️🏭': 1.7979e+15, '⚖️🐄': 1.4697e+12 },   // 477 ka : 232,9 ppm / 522 ppb
                     { '⚖️🏭': 1.5848e+15, '⚖️🐄': 1.1715e+12 },   // 460 ka : 205,4 ppm / 416 ppb
-                    { '⚖️🏭': 1.5312e+15, '⚖️🐄': 1.2686e+12 },   // 455 ka : 198,4 ppm / 451 ppb
-                    { '⚖️🏭': 1.5813e+15, '⚖️🐄': 1.0717e+12 },   // 450 ka : 204,9 ppm / 381 ppb
-                    { '⚖️🏭': 1.5366e+15, '⚖️🐄': 1.2510e+12 },   // 445 ka : 199,1 ppm / 445 ppb
-                    { '⚖️🏭': 1.5512e+15, '⚖️🐄': 1.1321e+12 },   // 440 ka : 201,0 ppm / 402 ppb
-                    { '⚖️🏭': 1.6022e+15, '⚖️🐄': 1.0717e+12 },   // 435 ka : 207,6 ppm / 381 ppb
-                    { '⚖️🏭': 1.8716e+15, '⚖️🐄': 1.0921e+12 },   // 430 ka : 242,5 ppm / 388 ppb
-                    { '⚖️🏭': 2.0757e+15, '⚖️🐄': 1.5886e+12 },   // 425 ka : 268,9 ppm / 565 ppb
+                    { '⚖️🏭': 1.5590e+15, '⚖️🐄': 1.2629e+12 },   // 444 ka : 202,0 ppm / 449 ppb
+                    { '⚖️🏭': 1.6014e+15, '⚖️🐄': 1.1068e+12 },   // 438 ka : 207,5 ppm / 394 ppb
+                    { '⚖️🏭': 1.9110e+15, '⚖️🐄': 1.1814e+12 },   // 429 ka : 247,6 ppm / 420 ppb
                     { '⚖️🏭': 2.1063e+15, '⚖️🐄': 1.9213e+12 },   // 420 ka : 272,9 ppm / 683 ppb
-                    { '⚖️🏭': 2.0704e+15, '⚖️🐄': 1.8397e+12 },   // 415 ka : 268,2 ppm / 654 ppb
-                    { '⚖️🏭': 2.1507e+15, '⚖️🐄': 1.9899e+12 },   // 410 ka : 278,6 ppm / 707 ppb
-                    { '⚖️🏭': 2.1495e+15, '⚖️🐄': 1.8887e+12 },   // 405 ka : 278,5 ppm / 671 ppb
-                    { '⚖️🏭': 2.1623e+15, '⚖️🐄': 1.7154e+12 },   // 400 ka : 280,1 ppm / 610 ppb
-                    { '⚖️🏭': 2.0619e+15, '⚖️🐄': 1.6400e+12 },   // 395 ka : 267,1 ppm / 583 ppb
-                    { '⚖️🏭': 1.8971e+15, '⚖️🐄': 1.4674e+12 },   // 390 ka : 245,8 ppm / 522 ppb
-                    { '⚖️🏭': 1.8523e+15, '⚖️🐄': 1.5855e+12 },   // 385 ka : 240,0 ppm / 564 ppb
-                    { '⚖️🏭': 1.7664e+15, '⚖️🐄': 1.4564e+12 },   // 380 ka : 228,9 ppm / 518 ppb — CO₂ interpolé (aucune mesure à ± 1 ka)
-                    { '⚖️🏭': 1.6570e+15, '⚖️🐄': 1.2161e+12 },   // 375 ka : 214,7 ppm / 432 ppb
-                    { '⚖️🏭': 1.5731e+15, '⚖️🐄': 1.3783e+12 },   // 370 ka : 203,8 ppm / 490 ppb — CO₂ interpolé (aucune mesure à ± 1 ka)
+                    { '⚖️🏭': 2.1580e+15, '⚖️🐄': 1.9854e+12 },   // 409 ka : 279,6 ppm / 706 ppb
+                    { '⚖️🏭': 1.9920e+15, '⚖️🐄': 1.3931e+12 },   // 392 ka : 258,1 ppm / 495 ppb
+                    { '⚖️🏭': 1.7527e+15, '⚖️🐄': 1.2433e+12 },   // 378 ka : 227,1 ppm / 442 ppb
                     { '⚖️🏭': 1.5528e+15, '⚖️🐄': 1.2423e+12 },   // 365 ka : 201,2 ppm / 442 ppb
-                    { '⚖️🏭': 1.4629e+15, '⚖️🐄': 1.2085e+12 },   // 360 ka : 189,6 ppm / 430 ppb
-                    { '⚖️🏭': 1.6153e+15, '⚖️🐄': 1.1373e+12 },   // 355 ka : 209,3 ppm / 404 ppb
-                    { '⚖️🏭': 1.7002e+15, '⚖️🐄': 1.1673e+12 },   // 350 ka : 220,3 ppm / 415 ppb
-                    { '⚖️🏭': 1.5837e+15, '⚖️🐄': 1.0590e+12 },   // 345 ka : 205,2 ppm / 376 ppb
-                    { '⚖️🏭': 1.8412e+15, '⚖️🐄': 1.2749e+12 },   // 340 ka : 238,6 ppm / 453 ppb
-                    { '⚖️🏭': 2.2176e+15, '⚖️🐄': 1.6613e+12 },   // 335 ka : 287,3 ppm / 591 ppb
-                    { '⚖️🏭': 2.1109e+15, '⚖️🐄': 1.7968e+12 },   // 330 ka : 273,5 ppm / 639 ppb
-                    { '⚖️🏭': 2.0098e+15, '⚖️🐄': 1.7201e+12 },   // 325 ka : 260,4 ppm / 612 ppb
-                    { '⚖️🏭': 1.8878e+15, '⚖️🐄': 1.3776e+12 },   // 320 ka : 244,6 ppm / 490 ppb
-                    { '⚖️🏭': 1.9691e+15, '⚖️🐄': 1.7084e+12 },   // 315 ka : 255,1 ppm / 607 ppb
-                    { '⚖️🏭': 1.7679e+15, '⚖️🐄': 1.3228e+12 },   // 310 ka : 229,1 ppm / 470 ppb
-                    { '⚖️🏭': 1.8809e+15, '⚖️🐄': 1.3699e+12 },   // 305 ka : 243,7 ppm / 487 ppb
-                    { '⚖️🏭': 1.7574e+15, '⚖️🐄': 1.4126e+12 },   // 300 ka : 227,7 ppm / 502 ppb
+                    { '⚖️🏭': 1.5821e+15, '⚖️🐄': 1.0820e+12 },   // 346 ka : 205,0 ppm / 385 ppb
+                    { '⚖️🏭': 2.0821e+15, '⚖️🐄': 2.0102e+12 },   // 332 ka : 269,8 ppm / 715 ppb
+                    { '⚖️🏭': 1.8558e+15, '⚖️🐄': 1.5156e+12 },   // 313 ka : 240,4 ppm / 539 ppb
                     { '⚖️🏭': 1.6184e+15, '⚖️🐄': 1.4809e+12 },   // 295 ka : 209,7 ppm / 526 ppb
-                    { '⚖️🏭': 1.7570e+15, '⚖️🐄': 1.4993e+12 },   // 290 ka : 227,7 ppm / 533 ppb
-                    { '⚖️🏭': 1.7851e+15, '⚖️🐄': 1.3427e+12 },   // 285 ka : 231,3 ppm / 477 ppb
-                    { '⚖️🏭': 1.6033e+15, '⚖️🐄': 1.2787e+12 },   // 280 ka : 207,8 ppm / 455 ppb
-                    { '⚖️🏭': 1.4972e+15, '⚖️🐄': 1.3158e+12 },   // 275 ka : 194,0 ppm / 468 ppb
-                    { '⚖️🏭': 1.4717e+15, '⚖️🐄': 1.2615e+12 },   // 270 ka : 190,7 ppm / 448 ppb
-                    { '⚖️🏭': 1.7604e+15, '⚖️🐄': 1.1612e+12 },   // 265 ka : 228,1 ppm / 413 ppb
-                    { '⚖️🏭': 1.5956e+15, '⚖️🐄': 1.2624e+12 },   // 260 ka : 206,8 ppm / 449 ppb
-                    { '⚖️🏭': 1.5080e+15, '⚖️🐄': 1.1877e+12 },   // 255 ka : 195,4 ppm / 422 ppb
-                    { '⚖️🏭': 1.6570e+15, '⚖️🐄': 1.1651e+12 },   // 250 ka : 214,7 ppm / 414 ppb
-                    { '⚖️🏭': 1.9345e+15, '⚖️🐄': 1.4318e+12 },   // 245 ka : 250,7 ppm / 509 ppb
-                    { '⚖️🏭': 1.9133e+15, '⚖️🐄': 1.6529e+12 },   // 240 ka : 247,9 ppm / 588 ppb
-                    { '⚖️🏭': 1.8830e+15, '⚖️🐄': 1.3284e+12 },   // 235 ka : 244,0 ppm / 472 ppb — CO₂ interpolé (aucune mesure à ± 1 ka)
-                    { '⚖️🏭': 1.7326e+15, '⚖️🐄': 1.3104e+12 },   // 230 ka : 224,5 ppm / 466 ppb
-                    { '⚖️🏭': 1.5868e+15, '⚖️🐄': 1.4373e+12 },   // 225 ka : 205,6 ppm / 511 ppb
-                    { '⚖️🏭': 1.8562e+15, '⚖️🐄': 1.3888e+12 },   // 220 ka : 240,5 ppm / 494 ppb
-                    { '⚖️🏭': 1.8855e+15, '⚖️🐄': 1.5100e+12 },   // 215 ka : 244,3 ppm / 537 ppb
-                    { '⚖️🏭': 1.8807e+15, '⚖️🐄': 1.5651e+12 },   // 210 ka : 243,7 ppm / 556 ppb
-                    { '⚖️🏭': 1.8380e+15, '⚖️🐄': 1.3685e+12 },   // 205 ka : 238,2 ppm / 486 ppb
+                    { '⚖️🏭': 1.7678e+15, '⚖️🐄': 1.4369e+12 },   // 287 ka : 229,1 ppm / 511 ppb
+                    { '⚖️🏭': 1.5165e+15, '⚖️🐄': 1.2697e+12 },   // 271 ka : 196,5 ppm / 451 ppb
+                    { '⚖️🏭': 1.6187e+15, '⚖️🐄': 1.2832e+12 },   // 262 ka : 209,7 ppm / 456 ppb
+                    { '⚖️🏭': 1.5451e+15, '⚖️🐄': 1.1636e+12 },   // 251 ka : 200,2 ppm / 414 ppb
+                    { '⚖️🏭': 1.9004e+15, '⚖️🐄': 1.4083e+12 },   // 236 ka : 246,2 ppm / 501 ppb
+                    { '⚖️🏭': 1.6838e+15, '⚖️🐄': 1.4646e+12 },   // 227 ka : 218,2 ppm / 521 ppb
+                    { '⚖️🏭': 1.8751e+15, '⚖️🐄': 1.4149e+12 },   // 216 ka : 242,9 ppm / 503 ppb
                     { '⚖️🏭': 1.8724e+15, '⚖️🐄': 1.5902e+12 },   // 200 ka : 242,6 ppm / 565 ppb
-                    { '⚖️🏭': 1.7230e+15, '⚖️🐄': 1.4552e+12 },   // 195 ka : 223,2 ppm / 517 ppb
-                    { '⚖️🏭': 1.7851e+15, '⚖️🐄': 1.2424e+12 },   // 190 ka : 231,3 ppm / 442 ppb
-                    { '⚖️🏭': 1.5412e+15, '⚖️🐄': 1.3586e+12 },   // 185 ka : 199,7 ppm / 483 ppb
-                    { '⚖️🏭': 1.6030e+15, '⚖️🐄': 1.3248e+12 },   // 180 ka : 207,7 ppm / 471 ppb
-                    { '⚖️🏭': 1.5192e+15, '⚖️🐄': 1.3070e+12 },   // 175 ka : 196,8 ppm / 465 ppb
-                    { '⚖️🏭': 1.5173e+15, '⚖️🐄': 1.3023e+12 },   // 170 ka : 196,6 ppm / 463 ppb
-                    { '⚖️🏭': 1.5165e+15, '⚖️🐄': 1.1490e+12 },   // 165 ka : 196,5 ppm / 408 ppb
-                    { '⚖️🏭': 1.4393e+15, '⚖️🐄': 1.1757e+12 },   // 160 ka : 186,5 ppm / 418 ppb
-                    { '⚖️🏭': 1.5150e+15, '⚖️🐄': 1.1110e+12 },   // 155 ka : 196,3 ppm / 395 ppb
-                    { '⚖️🏭': 1.5601e+15, '⚖️🐄': 1.1800e+12 },   // 150 ka : 202,1 ppm / 420 ppb
-                    { '⚖️🏭': 1.5128e+15, '⚖️🐄': 1.0942e+12 },   // 145 ka : 196,0 ppm / 389 ppb
-                    { '⚖️🏭': 1.4876e+15, '⚖️🐄': 1.0614e+12 },   // 140 ka : 192,8 ppm / 377 ppb
-                    { '⚖️🏭': 1.6395e+15, '⚖️🐄': 1.1617e+12 },   // 135 ka : 212,4 ppm / 413 ppb
-                    { '⚖️🏭': 1.9907e+15, '⚖️🐄': 1.4692e+12 },   // 130 ka : 257,9 ppm / 522 ppb
-                    { '⚖️🏭': 2.1413e+15, '⚖️🐄': 1.7894e+12 },   // 125 ka : 277,4 ppm / 636 ppb
-                    { '⚖️🏭': 2.0991e+15, '⚖️🐄': 1.6372e+12 },   // 120 ka : 272,0 ppm / 582 ppb
-                    { '⚖️🏭': 2.1092e+15, '⚖️🐄': 1.3676e+12 },   // 115 ka : 273,3 ppm / 486 ppb
+                    { '⚖️🏭': 1.5350e+15, '⚖️🐄': 1.4270e+12 },   // 184 ka : 198,9 ppm / 507 ppb
+                    { '⚖️🏭': 1.4729e+15, '⚖️🐄': 1.2552e+12 },   // 166 ka : 190,8 ppm / 446 ppb
+                    { '⚖️🏭': 1.5112e+15, '⚖️🐄': 1.2257e+12 },   // 148 ka : 195,8 ppm / 436 ppb
+                    { '⚖️🏭': 1.5724e+15, '⚖️🐄': 1.1040e+12 },   // 136 ka : 203,7 ppm / 392 ppb
+                    { '⚖️🏭': 2.1438e+15, '⚖️🐄': 1.7123e+12 },   // 123 ka : 277,8 ppm / 609 ppb
                     { '⚖️🏭': 1.8916e+15, '⚖️🐄': 1.4116e+12 },   // 110 ka : 245,1 ppm / 502 ppb
-                    { '⚖️🏭': 1.8866e+15, '⚖️🐄': 1.6606e+12 },   // 105 ka : 244,4 ppm / 590 ppb
-                    { '⚖️🏭': 1.8947e+15, '⚖️🐄': 1.5007e+12 },   // 100 ka : 245,5 ppm / 534 ppb
-                    { '⚖️🏭': 1.8819e+15, '⚖️🐄': 1.2556e+12 },   //  95 ka : 243,8 ppm / 446 ppb
-                    { '⚖️🏭': 1.7704e+15, '⚖️🐄': 1.3061e+12 },   //  90 ka : 229,4 ppm / 464 ppb
-                    { '⚖️🏭': 1.8459e+15, '⚖️🐄': 1.2665e+12 },   //  85 ka : 239,2 ppm / 450 ppb
-                    { '⚖️🏭': 1.7841e+15, '⚖️🐄': 1.5158e+12 },   //  80 ka : 231,2 ppm / 539 ppb
-                    { '⚖️🏭': 1.8759e+15, '⚖️🐄': 1.2449e+12 },   //  75 ka : 243,1 ppm / 443 ppb
-                    { '⚖️🏭': 1.6450e+15, '⚖️🐄': 1.3227e+12 },   //  70 ka : 213,1 ppm / 470 ppb
+                    { '⚖️🏭': 1.8993e+15, '⚖️🐄': 1.5077e+12 },   // 101 ka : 246,1 ppm / 536 ppb
+                    { '⚖️🏭': 1.7104e+15, '⚖️🐄': 1.3815e+12 },   //  88 ka : 221,6 ppm / 491 ppb
+                    { '⚖️🏭': 1.7924e+15, '⚖️🐄': 1.5851e+12 },   //  81 ka : 232,2 ppm / 564 ppb
                     { '⚖️🏭': 1.5582e+15, '⚖️🐄': 1.2798e+12 },   //  65 ka : 201,9 ppm / 455 ppb
-                    { '⚖️🏭': 1.6997e+15, '⚖️🐄': 1.2111e+12 },   //  60 ka : 220,2 ppm / 431 ppb
-                    { '⚖️🏭': 1.6564e+15, '⚖️🐄': 1.3477e+12 },   //  55 ka : 214,6 ppm / 479 ppb
-                    { '⚖️🏭': 1.5746e+15, '⚖️🐄': 1.3330e+12 },   //  50 ka : 204,0 ppm / 474 ppb
-                    { '⚖️🏭': 1.6260e+15, '⚖️🐄': 1.3122e+12 },   //  45 ka : 210,7 ppm / 466 ppb
-                    { '⚖️🏭': 1.5463e+15, '⚖️🐄': 1.2091e+12 },   //  40 ka : 200,4 ppm / 430 ppb
-                    { '⚖️🏭': 1.5427e+15, '⚖️🐄': 1.2940e+12 },   //  35 ka : 199,9 ppm / 460 ppb
-                    { '⚖️🏭': 1.4618e+15, '⚖️🐄': 1.1074e+12 },   //  30 ka : 189,4 ppm / 394 ppb
-                    { '⚖️🏭': 1.4170e+15, '⚖️🐄': 1.0404e+12 },   //  25 ka : 183,6 ppm / 370 ppb
-                    { '⚖️🏭': 1.4804e+15, '⚖️🐄': 1.0368e+12 },   //  20 ka : 191,8 ppm / 369 ppb
+                    { '⚖️🏭': 1.6983e+15, '⚖️🐄': 1.3463e+12 },   //  54 ka : 220,1 ppm / 479 ppb
+                    { '⚖️🏭': 1.6115e+15, '⚖️🐄': 1.4932e+12 },   //  38 ka : 208,8 ppm / 531 ppb
+                    { '⚖️🏭': 1.4509e+15, '⚖️🐄': 1.0367e+12 },   //  22 ka : 188,0 ppm / 369 ppb
                     { '⚖️🏭': 1.7960e+15, '⚖️🐄': 1.3480e+12 }    //  15 ka : 232,7 ppm / 479 ppb
                     ]
                 },

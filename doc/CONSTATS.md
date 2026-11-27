@@ -934,3 +934,27 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
   l'amplitude y est.
 - **essai écarté** : nuages par zone ISCCP-H sur C52 (copie `_api_zw`) : la chaîne finit en boule de neige (2025 à −50 °C).
 - **reste** : la croissance des calottes du nord au Quaternaire (bilan de masse) ; le Cénozoïque trop froid.
+
+## C53 — Neige des surfaces gelées, marge lue au socle, climat du clic interpolé ; 🐾 aux extrema de la courbe cyan (2026-11-27)
+
+- **constat** (sonde instrumentée, frise 🦣, préindustriel figé) : le Groenland posé reçoit 71 kg m⁻² an⁻¹ contre 300 ± 24
+  (Bales 2009) à 337 ± 48 (Burgess 2010). Décomposition : P − E zonal 167 × r_marge 0,45 × gel 0,97. Deux causes physiques :
+  - r_marge était lu à la surface de glace de l'anneau de marge (1 110 m), pas au socle du bord où l'air commence à monter ;
+  - le P − E de Siler est une moyenne de la latitude, mer comprise : la glace perdait l'évaporation des mers libres.
+- **correction** :
+  - neige d'une surface gelée = P − E_gel = (P − E) + s E_mer (formule de transfert neutre de la fonte sur la part libre de la mer
+    de chaque latitude), pour les calottes et la neige saisonnière ;
+  - r_marge au socle du bord, air de la terre libre (Roe & Lindzen 2001) ;
+  - climat vu par la calotte interpolé dans le clic entre le départ (🌡️🗻🧊 porté) et l'arrivée : coût nul.
+- **frise** : Groenland 122 (ÉCART, ×2,5 trop peu), Antarctique 229 (précipitation mesurée 178–193, Behrangi 2016 : +20 %). Même
+  défaut aux deux pôles : le P − E de Siler, sans cellule polaire, est trop plat vers le pôle (trop sec à 55–65°, trop humide à
+  80–90°). Référence à poser : la précipitation mesurée par latitude (GPCP v2.3, Adler 2018) — téléchargement à faire.
+- **chemin 🐾** : 64 clics au lieu de 160, un par sommet ou creux de la cyan (proéminence ≥ 0,5 K), plus des raccords (corde > 1 K
+  ou pas > 25 ka) : CO2/scripts/quaternaire/dates_extrema.js → DATES_CAROTTES_AN ; epica_etats.py v1.3.0.
+- **chaîne complète** : 51 min (C52 : 65 min). 51/102 points dans la bande ±1σ (C52 86/198).
+  - Quaternaire : l'orange suit le sens de la cyan à chaque extremum, mais l'amplitude reste de 2 à 3 K contre 6 à 8 K :
+    interglaciaires −1 à −3,8 K sous la médiane, glaciaires +1 à +2,8 K au-dessus.
+  - la glace va de 3,2 à 3,7 % : les calottes du nord ne grandissent toujours pas aux glaciaires (neige trop faible aux latitudes
+    des calottes laurentidienne et fennoscandienne).
+  - Holocène 11,9 (cyan 14,0), 1750 12,18, 2000 13,17, 2025 13,68 °C : 1,1 K sous la cyan, plus de neige et de glace pérenne.
+- **reste** : la précipitation mesurée par latitude ; le Cénozoïque trop froid.

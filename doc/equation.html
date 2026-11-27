@@ -1071,7 +1071,10 @@ Licensed under Apache License 2.0 with Commons Clause.
             \(\rho_i \max(\bar H, h_{\text{tol}}) / \max(\text{accumulation}, \text{fonte})\), \(h_{\text{tol}}\) = la tolérance du point
             fixe méridien ramenée en altitude, 0,01 K / Γ_s (gradient de surface au sommet) — une calotte plus mince ne se voit pas, et
             une calotte qui fond disparaît en un nombre fini de sous-pas ; l'orbite est celle de la date de départ puis d'arrivée de
-            chaque sous-pas, jusqu'au bout du clic. Socle : solution exacte pour une charge qui varie linéairement sur le sous-pas,
+            chaque sous-pas, jusqu'au bout du clic, et le climat de la bande passe linéairement de celui du départ du clic (T̄ et T₂
+            du calcul qui a daté l'état porté) à celui de son arrivée, en écart de ses boîtes, \(\Delta\bar T + \Delta T_2\langle P_2\rangle\)
+            de sa zone (❔ uniforme dans la bande ; l'humidité apportée et les nuages restent ceux de l'arrivée) : un clic qui va d'un
+            extremum de la température à l'autre ne vit pas toute sa durée au climat de son arrivée. Socle : solution exacte pour une charge qui varie linéairement sur le sous-pas,
             \(d(h) = L_N + (d - L)\,e^{-x} - (L_N - L)\,\frac{1 - e^{-x}}{x}\), \(x = h/\tau_b\). Avant : Euler implicite de la même loi
             en pas qui doublent, l'état d'arrivée cherché entre l'état courant et l'équilibre de la MOYENNE DES BILANS de quatre orbites
             espacées d'un quart de précession (5 750 ans, Berger 1978) au milieu de cet intervalle — stable, un clic plus long avance plus
@@ -1088,34 +1091,43 @@ Licensed under Apache License 2.0 with Commons Clause.
     </div>
     <div class="eq P" id="eq-neige-des-calottes">
         <div class="titre"><span class="cl P">P</span> Neige des calottes : l'humidité qu'apportent les tourbillons</div>
-        <div class="f" data-tex="F_q(x) = -\frac{2\pi p_s}{g}\,D\,(1-x^2)\,[1-w(x)]\,\frac{dq}{dx},\quad q = \text{HR}\;q^*\big(T(x)\big),\quad P-E = -\frac{1}{2\pi a^2}\,\frac{dF_q}{dx},\quad w = e^{-x^2/0{,}3^2}"></div>
+        <div class="f" data-tex="F_q(x) = -\frac{2\pi p_s}{g}\,D\,(1-x^2)\,[1-w(x)]\,\frac{dq}{dx},\quad q = \text{HR}\;q^*\big(T(x)\big),\quad P-E = -\frac{1}{2\pi a^2}\,\frac{dF_q}{dx},\quad w = e^{-x^2/0{,}3^2},\quad P - E_{\text{gel}} = (P-E) + s\,\overline{(1-c\,f_k)\,\rho\,C\,U\,q^*(T_k)\,(1-\text{HR})}"></div>
         <p>L'eau qui tombe sur une calotte vient d'ailleurs : transport d'énergie humide vers les pôles en diffusion (Siler, Roe
             &amp; Armour 2018) sur le profil T(x) du bilan de North, D = 1,16·10⁶ m²/s (leur ajustement sur la température zonale
             de la réanalyse ERA-Interim), humidité relative de surface du modèle, \(q^*\) sur l'eau liquide (Murphy &amp; Koop sous le point triple, IAPWS au-dessus :
-            ❔ une seule phase, celle des modèles d'énergie humide usuels) et \(dq/dx\) analytique. Sur la glace la sublimation est négligée : la neige
-            de la calotte est l'humidité CONSERVÉE : l'air entre par la marge, à son altitude, et y est soulevé — la calotte reçoit la
-            convergence de vapeur de son emprise, \(\sum (P-E)\,A \times r_{\text{marge}}\), répartie entre ses points au prorata de
+            ❔ une seule phase, celle des modèles d'énergie humide usuels et de l'article) et \(dq/dx\) analytique. Ce P − E est une moyenne
+            de la latitude, mer comprise ; l'humidité relative de Siler et al. est celle des océans, « irréaliste sur les terres ». Sur
+            une surface GELÉE (calotte, neige des terres, banquise) tombe la précipitation de la latitude (❔ uniforme en longitude) et
+            presque rien ne s'évapore : \(P - E_{\text{gel}} = (P-E) + s\,E_{\text{mer}}\), \(s\) la part de mer de la latitude,
+            \(E_{\text{mer}}\) l'évaporation de sa part libre — moyenne des 24 nœuds de l'année de la formule de transfert neutre de la
+            fonte (C, U de van den Broeke et al. 2008 ; ❔ même rugosité sur la mer) à la surface de la mer du nœud, sur sa part sans glace,
+            air à l'humidité relative du moteur. ❔ La sublimation de la glace et l'évapotranspiration de la terre libre sont négligées
+            (sublimation mesurée : 7 % de la précipitation sur l'Antarctique, van Wessem et al. 2018 ; ~12 % sur le Groenland, Box
+            &amp; Steffen 2001). La neige de la calotte est l'humidité CONSERVÉE : l'air entre par le SOCLE DE SA MARGE (épaisseur
+            nulle, air de la terre libre) et y est soulevé — la vapeur plus basse que la surface de l'anneau de marge ne contourne pas
+            la calotte, elle tombe sur sa pente (Roe &amp; Lindzen 2001) ; la calotte reçoit la
+            convergence de vapeur de son emprise, \(\sum (P-E_{\text{gel}})\,A \times r_{\text{marge}}\), répartie entre ses points au prorata de
             \(r = p_{\text{sat}}(T_{\text{inv}}(z))/p_{\text{sat}}(T_{\text{inv}}(0))\) au sommet de l'inversion (Jouzel &amp; Merlivat 1984) :
-            intérieur sec, marges humides. Un point seul (sol sans glace) reçoit P − E × r, la colonne au-dessus de lui. Sur la part de
+            intérieur sec, marges humides. Un point seul (sol sans glace) reçoit \(P - E_{\text{gel}}\) × r, la colonne au-dessus de lui. Sur la part de
             l'année sous 0 °C seulement.</p>
         <p>❔ D ajusté avec l'humidité relative de leur modèle, appliqué à celle du moteur ; transport latent de la cellule de
             Hadley omis (négligeable au-delà de 40°) ; inversion de Jouzel &amp; Merlivat, mesurée en Antarctique, appliquée sous les calottes de
             toutes les bandes.</p>
-        <p>🎯 ÉCHEC : accumulation moyenne de l'Antarctique posé, 143 kg m⁻² an⁻¹ mesurés (Arthern et al. 2006) ; le modèle donne 47
-            sur l'Antarctique posé (S_pol au clic frise 📱, surface à −35,6 °C, altitude moyenne 2,06 km), trois fois moins, et 43 sur
-            la calotte nord posée. Cause candidate mesurée, hors du moteur (sonde à état figé) : conserver sur la calotte la
-            convergence d'humidité — la neige que l'altitude retire au plateau tombe sur les marges — donne 160 sur l'Antarctique posé
-            et 213 sur le Groenland ; mais les calottes du nord, trois fois plus nourries, couvrent alors tout leur continent dès
-            T̄ ≈ 12 °C au dernier maximum glaciaire figé, mesuré avec les trois boîtes par bande (11,81 °C) : la boucle entre une calotte
-            et l'air de sa bande n'est pas bornée.
-            Autres causes candidates, non tranchées — rien n'est calé : la réduction avec l'altitude, appliquée à un
-            P − E zonal qui ne connaît pas l'ascendance orographique des marges, où tombe l'essentiel de la neige réelle ; le P − E de
-            Siler, proportionnel à l'humidité relative du moteur (0,735 ; −8 % au plus si leur ajustement est à 0,8) et à \(q^*\) du
-            profil de North (T̄, T₂). Décomposition cellule par cellule à remesurer sur le dôme. Temps de renouvellement des calottes de
-            quelques milliers à quelques dizaines de milliers d'années (Antarctique de 📱 : 42,1 ka, 43,4 ka à 🦣 ; calotte nord posée :
-            2,4 ka), assez courts pour suivre l'orbite.</p>
-        <p class="src">Siler, Roe &amp; Armour 2018, J. Climate 31:7481, éq. 1, 2, 5, 6</p>
-        <p class="code">physics/calottes.js → calculer (PmoinsE), colonne, bilanPoint ; physics.js → PHYS.dLnPSatLiquide</p>
+        <p>🎯 Contrôles au clic frise de 🦣 (préindustriel figé, calottes posées) :
+            Groenland (calotte N_pol posée) 122 kg m⁻² an⁻¹ contre 300 ± 24 (Bales et al. 2009) à 337 ± 48 (Burgess et al. 2010)
+            mesurés — ÉCART, 2,5 fois trop peu ; Antarctique posé 229 contre 143 ± 4 d'accumulation nette (Arthern et al. 2006) et
+            178 à 193 de précipitation (CloudSat, ERA-Interim : Behrangi et al. 2016) — ÉCART, 20 % au-dessus de la précipitation
+            mesurée. Les deux écarts ont la même forme : le P − E de Siler, à diffusion constante et sans cellule polaire, est trop
+            plat vers le pôle — il sous-estime les rails de dépressions (55–65°) et surestime le plateau polaire (80–90°). Un dôme
+            étroit en longitude, comme le Groenland, intercepte aussi par ascendance orographique une part du flux de vapeur
+            plus grande que sa part d'aire, ce qu'un modèle zonal ne voit pas (Roe 2005). Rien n'est calé : la table mesurée de la
+            précipitation par latitude (GPCP, Adler et al. 2018) est la référence à poser.</p>
+        <p class="src">Siler, Roe &amp; Armour 2018, J. Climate 31:7481, éq. 1, 2, 5, 6 ; Roe &amp; Lindzen 2001, Clim. Dyn. 17:479 ;
+            van den Broeke et al. 2008, The Cryosphere 2:179 ; van Wessem et al. 2018, The Cryosphere 12:1479 ; Box &amp; Steffen 2001,
+            JGR 106:33965 ; Bales et al. 2009, JGR 114:D06116 ; Burgess et al. 2010, JGR 115:F02004 ; Arthern et al. 2006, JGR 111:D06107 ;
+            Behrangi et al. 2016, JGR Atmos. 121:4468 ; Roe 2005, Annu. Rev. Earth Planet. Sci. 33:645</p>
+        <p class="code">physics/calottes.js → contexte (PmoinsE, apport), colonne, bilanCalotte, bilanPoint ; physics/saisons.js → mer.arcs (partMer) ;
+            physics.js → EARTH.glaceSaisonniere, PHYS.dLnPSatLiquide</p>
     </div>
     <div class="eq P" id="eq-fonte-bilan-energie">
         <div class="titre"><span class="cl P">P</span> Fonte des calottes : bilan d'énergie de surface, jours stochastiques et regel</div>
