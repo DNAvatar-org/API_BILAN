@@ -444,6 +444,21 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
     };
 }
 
+// Part liquide du condensat, en MASSE, MESURÉE par satellite : Hu et al. 2010 (JGR 115:D00H34, éq. 1 et 4 ; CALIOP + IIR +
+// MODIS, 2008), f = 1/(1 + e^(−p)), p polynôme de degré 5 en T [°C] (température IIR du nuage) : 0,985 à −10 °C, 0,75 à
+// −20 °C, 0,09 à −30 °C. Au-dessus de 0 °C tout est liquide ; à T_TOUT_GLACE (−40 °C), la congélation homogène gèle tout
+// (le polynôme y vaut déjà 1e−9). Contrôle indépendant : CALIPSO-GOCCP, Li et al. 2017 (ACP 17:1847), > 75 % de liquide à
+// −10 °C aux hautes latitudes. — doc/equation.html#eq-phase-liquide-glace
+const HU2010_PATH = [7.6725, 1.0118, 0.1422, 0.0106, 3.39e-4, 3.95e-6];
+/** Part liquide du condensat à la température Tc [K]. */
+const fLiquide = (Tc) => {
+    if (Tc >= CONST.T0_WATER) return 1;
+    if (Tc <= window.EARTH.NUAGES.T_TOUT_GLACE) return 0;
+    const t = Tc - CONST.T0_WATER;
+    const p = HU2010_PATH.reduce((acc, a, k) => acc + a * Math.pow(t, k), 0);
+    return 1 / (1 + Math.exp(-p));
+};
+
 function profilAtmosphere(z_range) {
     const DATA = window.DATA;
     const CONST = window.CONST;
@@ -544,20 +559,6 @@ function profilAtmosphere(z_range) {
     // Nature 572:51) ; avec N de l'époque, LWC_pluie ∝ N et W ∝ N² (banc 2026-10-13 : 📱 10 °C sous 🚂). L'effet Twomey
     // (même eau, gouttes plus petites, τ plus grand) reste entier : r_eff prend N de l'époque (× rapport de CCN).
     const rCCN = window.ALBEDO.rapportCCN();
-    // Part liquide du condensat, en MASSE, MESURÉE par satellite : Hu et al. 2010 (JGR 115:D00H34, éq. 1 et 4 ; CALIOP + IIR +
-    // MODIS, 2008), f = 1/(1 + e^(−p)), p polynôme de degré 5 en T [°C] (température IIR du nuage) : 0,985 à −10 °C, 0,75 à
-    // −20 °C, 0,09 à −30 °C. Au-dessus de 0 °C tout est liquide ; à T_TOUT_GLACE (−40 °C), la congélation homogène gèle tout
-    // (le polynôme y vaut déjà 1e−9). Contrôle indépendant : CALIPSO-GOCCP, Li et al. 2017 (ACP 17:1847), > 75 % de liquide à
-    // −10 °C aux hautes latitudes. — doc/equation.html#eq-phase-liquide-glace
-    const HU2010_PATH = [7.6725, 1.0118, 0.1422, 0.0106, 3.39e-4, 3.95e-6];
-    /** Part liquide du condensat à la température Tc [K]. */
-    const fLiquide = (Tc) => {
-        if (Tc >= CONST.T0_WATER) return 1;
-        if (Tc <= N.T_TOUT_GLACE) return 0;
-        const t = Tc - CONST.T0_WATER;
-        const p = HU2010_PATH.reduce((acc, a, k) => acc + a * Math.pow(t, k), 0);
-        return 1 / (1 + Math.exp(-p));
-    };
     const nuagesBas = [
         { nom: 'océan', marin: true, poids: oc, k: N.K_MARTIN_OCEAN, nActuel: DATA['🎚️'].CLOUD_SW.CDNC_OCEAN_CM3 * 1e6 },
         { nom: 'continent', marin: false, poids: 1 - oc, k: N.K_MARTIN_CONTINENT, nActuel: N.CDNC_CONTINENT_CM3 * 1e6 }
@@ -784,6 +785,7 @@ window.RADIATIVE = {
     loiAdiabatique: loiAdiabatique,      // loi du gradient vertical (profil, temperatureAtZ, vapeur, colonne d'une calotte)
     gradientSurface: gradientSurface,    // [K/m] gradient de la parcelle de surface de la colonne moyenne
     colonneNuageuse: colonneNuageuse,    // τ_SW du nuage pour l'albédo (calculations_albedo), même condensat que l'IR
+    fLiquide: fLiquide,                  // part liquide du condensat (Hu et al. 2010), lue aussi par doc/js/donnees_nuages.js
     N_STRATES: N_STRATES                 // couches de la stratosphère (graine : calculateT0)
 };
 

@@ -38,6 +38,28 @@
         };
     });
 
+    T.carte('eq-phase-liquide-glace', () => {
+        const f = window.RADIATIVE.fLiquide, T0 = C.T0_WATER, tg = N.T_TOUT_GLACE - T0;
+        return {
+            titre: 'Part liquide du condensat : la loi satellitaire de Hu et al. 2010',
+            panneaux: [{
+                x: { min: -45, max: 5, titre: 'température du nuage [°C]' }, y: { min: 0, max: 1.05, titre: 'f_liq (masse)' },
+                series: [
+                    { type: 'vlignes', c: 7, nom: 'bornes du moteur : tout gelé (congélation homogène) / tout liquide', pts: [
+                        { v: tg, t: 'T_TOUT_GLACE ' + fr(tg) + ' °C' }, { v: 0, t: '0 °C' }] },
+                    { type: 'ligne', c: 1, nom: 'RADIATIVE.fLiquide (CALIOP + IIR + MODIS, 2008)', pts: T.courbe((t) => f(t + T0), -45, 5, 200) },
+                    { type: 'points', c: 2, forme: 'carre', nom: 'valeurs données par l’article', pts: [
+                        { x: -10, y: 0.985, t: '−10 °C : 0,985' }, { x: -20, y: 0.75, t: '−20 °C : 0,75' }, { x: -30, y: 0.09, t: '−30 °C : 0,09' }] },
+                    { type: 'points', c: 3, forme: 'losange', nom: '🎯 CALIPSO-GOCCP, hautes latitudes (Li et al. 2017)', pts: [
+                        { x: -10, y: 0.875, ey: [0.75, 1], t: '−10 °C : plus de 75 % de liquide' }] }
+                ]
+            }],
+            legende: 'La courbe est la fonction du moteur (' + fr(f(T0 - 10), 3) + ' à −10 °C, ' + fr(f(T0 - 20), 3) + ' à −20 °C, '
+                + fr(f(T0 - 30), 2) + ' à −30 °C) : elle redonne les valeurs de l’article. PASSE le contrôle indépendant : à −10 °C, '
+                + 'au-dessus des 75 % de liquide de CALIPSO-GOCCP. Sert aux nuages bas et moyens, à la température de leur niveau.'
+        };
+    });
+
     T.carte('eq-rayon-effectif-gouttes', () => {
         const r = (k, n) => (lwc) => 1e6 * Math.cbrt(3 * lwc * 1e-3 / (4 * Math.PI * C.RHO_WATER * k * n * 1e6));
         const oc = bornes('CDNC_OCEAN_CM3'), pl = bornes('R_EFF_PLUIE');
