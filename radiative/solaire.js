@@ -593,6 +593,11 @@
         populationHauts: populationHauts,
         nuageVisible: nuageVisible,
         etatNuage: etatNuage,
-        profondeurs: profondeurs
+        profondeurs: profondeurs,
+        // Tables et constantes du schéma, lues aussi par les graphiques de doc/equation.html (doc/js/donnees_solaire.js) :
+        // la même référence, aucune copie.
+        deltaEddington: deltaEddington,
+        CS99: CS99, OPTIQUE: OPTIQUE, AEROSOL: AEROSOL, AEROSOL_ANTH: AEROSOL_ANTH, O2: O2, OZONE: OZONE,
+        RAYLEIGH: RAYLEIGH, SIGMA_RELATIVE: SIGMA_RELATIVE
     };
 })();

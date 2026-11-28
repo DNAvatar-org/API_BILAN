@@ -245,6 +245,42 @@
       "dest": "pages/bilan_radiatif/API_BILAN/doc/equation.html"
     },
     {
+      "src": "doc/css/donnees.css",
+      "dest": "pages/bilan_radiatif/API_BILAN/doc/css/donnees.css"
+    },
+    {
+      "src": "doc/js/donnees_trace.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/doc/js/donnees_trace.js"
+    },
+    {
+      "src": "doc/js/donnees_bilan_interieur.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/doc/js/donnees_bilan_interieur.js"
+    },
+    {
+      "src": "doc/js/donnees_atmosphere.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/doc/js/donnees_atmosphere.js"
+    },
+    {
+      "src": "doc/js/donnees_nuages.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/doc/js/donnees_nuages.js"
+    },
+    {
+      "src": "doc/js/donnees_solaire.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/doc/js/donnees_solaire.js"
+    },
+    {
+      "src": "doc/js/donnees_surface.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/doc/js/donnees_surface.js"
+    },
+    {
+      "src": "doc/js/donnees_calottes.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/doc/js/donnees_calottes.js"
+    },
+    {
+      "src": "doc/js/donnees_poser.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/doc/js/donnees_poser.js"
+    },
+    {
       "src": "geology/calculations_geology.js",
       "dest": "pages/bilan_radiatif/API_BILAN/geology/calculations_geology.js"
     },

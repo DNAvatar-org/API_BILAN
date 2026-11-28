@@ -1,0 +1,115 @@
+/* File: API_BILAN/doc/css/donnees.css
+ * Desc: Figures des données sous les cartes de doc/equation.html (doc/js/donnees_trace.js). Chaque figure porte son propre fond,
+ *       clair ou sombre selon le système : lisible sur la modale sombre de CO2/index.html comme sur une page ouverte seule.
+ *       Couleurs : palette catégorielle validée (daltonisme, contraste) — 1 bleu = loi du moteur, 2 orange = mesure,
+ *       3 vert d'eau = contrôle 🎯, 7 violet = fourchette, 4 jaune et 8 rouge en renfort (8 : écart déclaré).
+ * Version 1.0.0
+ * Date: [November 28, 2026]
+ * Copyright 2026 DNAvatar.org - Arnaud Maignan
+ * Licensed under Apache License 2.0 with Commons Clause.
+ */
+
+.donnees {
+    color-scheme: light;
+    --fig-fond: #fcfcfb;
+    --fig-bord: #d9d8d3;
+    --fig-texte: #0b0b0b;
+    --fig-texte-2: #52514e;
+    --fig-grille: #e6e5e0;
+    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+    --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+    margin: 8px 0 6px;
+    padding: 8px 8px 6px;
+    background: var(--fig-fond);
+    color: var(--fig-texte);
+    border: 1px solid var(--fig-bord);
+    border-radius: 6px;
+    max-width: 560px;
+}
+@media (prefers-color-scheme: dark) {
+    .donnees {
+        color-scheme: dark;
+        --fig-fond: #141414;
+        --fig-bord: #303030;
+        --fig-texte: #f0efec;
+        --fig-texte-2: #c3c2b7;
+        --fig-grille: #2b2b2a;
+        --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+        --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
+    }
+}
+
+.donnees .titre-fig { font-weight: bold; font-size: 12px; margin-bottom: 2px; }
+.donnees .sous-titre-fig { font-size: 11.5px; color: var(--fig-texte-2); margin: 6px 0 0; }
+.donnees svg.trace { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Axes : discrets */
+.trace .grille { stroke: var(--fig-grille); stroke-width: 0.6; }
+.trace .cadre { fill: none; stroke: var(--fig-bord); stroke-width: 0.8; }
+.trace .grad { fill: var(--fig-texte-2); font-size: 10.5px; font-family: Verdana, Tahoma, sans-serif; }
+.trace .titre-axe { fill: var(--fig-texte-2); font-size: 10.5px; font-family: Verdana, Tahoma, sans-serif; }
+.trace .etiq { fill: var(--fig-texte); font-size: 10px; font-family: Verdana, Tahoma, sans-serif; }
+
+/* Marques */
+.trace .ligne { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.trace .ligne.tirets { stroke-dasharray: 5 3; stroke-width: 1.4; }
+.trace .aire { stroke: none; opacity: 0.22; }
+.trace .marque circle:not(.cible), .trace .marque rect:not(.cible), .trace .marque path {
+    stroke: var(--fig-fond); stroke-width: 1.5;
+}
+.trace .marque .barre-err { stroke-width: 1.4; }
+.trace .marque .intervalle { opacity: 0.55; stroke: none; }
+.trace .marque .barre { stroke: none; }
+.trace .marque .cible { fill: transparent; stroke: none; }
+.trace .marque:hover circle:not(.cible), .trace .marque:hover path { stroke: var(--fig-texte); }
+.trace .marque:hover .intervalle, .trace .marque:hover .barre { opacity: 0.9; }
+
+.trace .c1 { stroke: var(--s1); fill: var(--s1); } .trace .ligne.c1 { fill: none; }
+.trace .c2 { stroke: var(--s2); fill: var(--s2); } .trace .ligne.c2 { fill: none; }
+.trace .c3 { stroke: var(--s3); fill: var(--s3); } .trace .ligne.c3 { fill: none; }
+.trace .c4 { stroke: var(--s4); fill: var(--s4); } .trace .ligne.c4 { fill: none; }
+.trace .c5 { stroke: var(--s5); fill: var(--s5); } .trace .ligne.c5 { fill: none; }
+.trace .c6 { stroke: var(--s6); fill: var(--s6); } .trace .ligne.c6 { fill: none; }
+.trace .c7 { stroke: var(--s7); fill: var(--s7); } .trace .ligne.c7 { fill: none; }
+.trace .c8 { stroke: var(--s8); fill: var(--s8); } .trace .ligne.c8 { fill: none; }
+.trace .marque.c1 .barre-err { stroke: var(--s1); } .trace .marque.c2 .barre-err { stroke: var(--s2); }
+.trace .marque.c3 .barre-err { stroke: var(--s3); } .trace .marque.c7 .barre-err { stroke: var(--s7); }
+
+/* Légende : le texte reste dans l'encre du texte, l'échantillon porte la couleur */
+.legende-fig { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 12px;
+    font-size: 11px; color: var(--fig-texte-2); }
+.legende-fig li { display: flex; align-items: center; gap: 5px; }
+.legende-fig .ech { display: inline-block; flex: none; }
+.legende-fig .ech.trait { width: 16px; height: 0; border-top: 2px solid; }
+.legende-fig .ech.trait.tirets { border-top-style: dashed; }
+.legende-fig .ech.aplat { width: 14px; height: 9px; border-radius: 2px; opacity: 0.4; }
+.legende-fig .ech.aplat.plein { opacity: 0.75; }
+.legende-fig .ech.marque { width: 8px; height: 8px; border-radius: 50%; }
+.legende-fig .ech.marque.carre { border-radius: 1px; }
+.legende-fig .ech.marque.losange { border-radius: 1px; transform: rotate(45deg) scale(0.85); }
+.legende-fig .ech.c1 { border-color: var(--s1); background: var(--s1); }
+.legende-fig .ech.c2 { border-color: var(--s2); background: var(--s2); }
+.legende-fig .ech.c3 { border-color: var(--s3); background: var(--s3); }
+.legende-fig .ech.c4 { border-color: var(--s4); background: var(--s4); }
+.legende-fig .ech.c5 { border-color: var(--s5); background: var(--s5); }
+.legende-fig .ech.c6 { border-color: var(--s6); background: var(--s6); }
+.legende-fig .ech.c7 { border-color: var(--s7); background: var(--s7); }
+.legende-fig .ech.c8 { border-color: var(--s8); background: var(--s8); }
+.legende-fig .ech.trait { background: none; }
+
+.donnees figcaption { font-size: 11px; color: var(--fig-texte-2); margin-top: 5px; line-height: 1.45; }
+.donnees figcaption b { color: var(--fig-texte); }
+.donnees figcaption .ecart { color: var(--s8); font-weight: bold; }
+.donnees details { font-size: 11px; color: var(--fig-texte-2); margin-top: 4px; }
+.donnees summary { cursor: pointer; }
+.donnees table { border-collapse: collapse; margin-top: 3px; width: 100%; }
+.donnees td { border-top: 1px solid var(--fig-grille); padding: 2px 6px 2px 0; vertical-align: top; }
+.donnees td:first-child { color: var(--fig-texte); white-space: nowrap; }
+
+@media (max-width: 420px) {
+    .donnees { padding: 6px 4px 4px; }
+    .legende-fig { font-size: 10.5px; }
+}
+@media print {
+    .donnees { break-inside: avoid; }
+}
