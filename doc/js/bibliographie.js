@@ -3,13 +3,20 @@
 //       en deux parties lues dans ces mêmes liens : PHYSIQUE (au moins un usage entre dans le calcul) et OBSERVATIONS (la courbe
 //       cyan d'Histoire, ou une comparaison 🎯 seulement). Les thèmes du fichier restent, à l'intérieur de chaque partie.
 //       Chargé en fin de <body> (après les <article class="ref">).
-// Version 2.1.0
+// Version 2.2.0
 // - v2.0.0 (2026-10-25): parties Physique / Observations.
 // - v2.1.0 (2026-11-03): la carte des températures mesurées de la Terre en fond (CO2) (iss:) range ses sources en Observations.
+// - v2.2.0 (2026-11-28): liens externes ouverts dans un nouvel onglet (la page vit dans un iframe ; Springer & co refusent d'y être affichés).
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
 
 (function () {
+    // Liens vers l'extérieur (DOI, éditeurs) : nouvel onglet, en premier (indépendant des vérifications qui suivent). Ouverte dans la modale de CO2/index.html, la page est un iframe ; un
+    // lien suivi dans l'iframe y charge l'éditeur, et link.springer.com (comme d'autres) refuse d'être affiché dans un cadre.
+    document.querySelectorAll('a[href^="http"]').forEach((a) => {
+        a.target = '_blank';
+        a.rel = 'noopener';
+    });
     const R = window.EPISTEME_RENDU, E = window.EPISTEME;
     // Chaque référence citée par un lien doit exister ici, chaque statut et usage être connu : une faute de frappe dans
     // episteme.js crashe, visible.
