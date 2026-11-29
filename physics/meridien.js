@@ -82,6 +82,9 @@
     // co-albédo constant dans chaque zone ; même humidité relative à toutes les latitudes ; ❔ le transport océanique actuel à toute
     // époque ayant un océan (aucun sans océan), quels que soient ses continents et sa glace.
     const ARMOUR2019_D_M2_S = 0.96e6;   // [m² s⁻¹] Armour et al. 2019, diffusivité de l'énergie statique humide (transport atmosphérique)
+    // HR de h = c_p T + L_v q dans la loi : D_m a été ajusté sur ERA-Interim AVEC « fixed (80%) relative humidity » (Armour 2019, § 2c,
+    // suivant Hwang & Frierson 2010). D_m et cette HR sont une seule mesure : les découpler (jauge H2O_SURFACE_RH_01) fausse la loi.
+    const ARMOUR2019_HR = 0.8;
     /** Grille en x des trois zones, cellules d'égale largeur dans chaque zone (trop 30, mid 20, pol 10 : ~1/60 en x, un multiple
      *  des SAISONS.K.N_X = 10 latitudes de chaque bande : chaque latitude de la glace couvre 3, 2 ou 1 cellules, sans interpolation) :
      *  { x (centres), dx, bords (n + 1), zone (clé de chaque cellule) }. */
@@ -111,7 +114,7 @@
     function transportHumide() {
         const D = window.DATA, C = window.CONST, P = window.PHYS;
         const ps = D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA, g = D['📅']['🍎'], R = D['📜']['📐'] * 1000;
-        const eau = window.H2O.mondeOcean(), k = C.L_VAPORIZATION / C.CP_AIR * D['🎚️'].H2O.H2O_SURFACE_RH_01 * C.M_H2O / D['🫧']['🧪'] / ps;
+        const eau = window.H2O.mondeOcean(), k = C.L_VAPORIZATION / C.CP_AIR * ARMOUR2019_HR * C.M_H2O / D['🫧']['🧪'] / ps;
         return {
             D: ps / g * C.CP_AIR * ARMOUR2019_D_M2_S / (R * R),
             q: (T) => (eau ? k * P.pSatEau(T) : 0),                               // [K] (L_v/c_p) HR ε e*/p_s
