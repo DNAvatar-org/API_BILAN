@@ -32,7 +32,8 @@ et −3 % de Soleil (−51,9 °C) ; littérature −6 à −9 % (Voigt & Marotzk
 | D3 | air SATURÉ au-dessus de la banquise qui fond (flux latent mesuré 1,1 W/m² à SHEBA, Persson 2002 table 1 ; le modèle en mettait ~28) | albédo effectif banquise ~0,6 (SHEBA) ; seuil | codé (b1) : 📱 **14,09 °C**, banquise S 10,64 / N 12,08 ; albédo effectif banquise 0,80–0,83 → 0,75–0,78 ; **bascule −2/−3 %** (était −1/−2) ; 440,83 Ma gèle encore (−57 °C) |
 | D4 | palier de fusion de la surface de la banquise (une surface qui fond reste à 0 °C : le cycle harmonique de la dalle ne le peut pas, 📱 75° N n'est à 0 °C que ~45 j contre ~75 j à SHEBA) | albédo effectif ~0,6 | à faire |
 | A4 | profil par hémisphère (Gondwana : plus de moyenne N/S) | 441 Ma à 620 ppm ne gèle pas | à faire |
-| B | une seule diffusivité (Armour) dans saisons.js ; point fixe sans « encadre » | même branche pour deux graines | à faire |
+| B1 | une seule diffusivité : les boîtes saisonnières prennent la diffusivité effective du profil, D_Armour (1 + (L_v/c_p) HR dq*/dT) à T̄ (📱 ≈ 0,58), au lieu du D calé de North (0,649) | 📱 inchangé ; seuil | ✅ codé (b2) : 📱 14,08 °C ; −2 % 9,1 °C ; −3 % : état froid intermédiaire −25,4 °C (plus de saut direct à −52) |
+| B2 | point fixe sans « encadre » (X2) | même branche pour deux graines | à faire |
 | C | nuages : K_MER borné à son domaine mesuré ±3 K (⚠️ choix), LWP_MER resourcé (Greenwald 2018) | albédo 📱 0,29 ± 0,01 et OLR 240 ± 2 ensemble | à faire |
 | D | glace : albédos neige mouillée / glace nue de boule de neige, Stefan avec neige | Lebedev ±15 % ; SHEBA | à faire |
 | E | puits de vapeur inventé supprimé (X3), code mort | CC × RH ±2 % | à faire |

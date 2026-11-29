@@ -434,13 +434,14 @@
         let s = dx * dx / 2 / dx / NCC.B;
         for (let l = 1; l <= L; l++) {
             const I = (p1[l + 1] - p1[l - 1] - p0[l + 1] + p0[l - 1]) / (2 * l + 1);
-            s += (2 * l + 1) / 2 * I * I / dx / (NCC.B + l * (l + 1) * NCC.D);
+            s += (2 * l + 1) / 2 * I * I / dx / (NCC.B + l * (l + 1) * window.MERIDIEN.diffusiviteT());
         }
         return s;
     }
 
     function cycles(coA) {
         const D = window.DATA, NCC = window.MERIDIEN.NORTH1981, dT = window.MERIDIEN.ecarts();
+        const Dt = window.MERIDIEN.diffusiviteT();   // [W m⁻² K⁻¹] la diffusivité du profil, sur T (une seule loi de transport)
         const F = forcage(date(window.INTERIEUR.ageCourant())), sol = soleil(), P = window.CALOTTES.parts(), GEO = window.CALOTTES.geographie();
         const Cair = K.PART_AIR * window.CONST.CP_AIR * D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA / D['📅']['🍎'];   // [J m⁻² K⁻¹] air couplé
         const Cmer = window.CONST.RHO_EAU_MER * K.CP_EAU_MER * K.H_MELANGE_M;                                            // [J m⁻² K⁻¹]
@@ -460,7 +461,7 @@
         }
         let f1 = 0;
         for (const b of window.CALOTTES.BANDES) f1 += 1.5 * b.h * (aB[b.cle] - aZ[b.zone]) * sol * F[b.cle].S0 * (b.x1 * b.x1 - b.x0 * b.x0) / 2;
-        const T1 = f1 / (NCC.B + 2 * NCC.D);
+        const T1 = f1 / (NCC.B + 2 * Dt);
         /** Moyennes annuelles des trois boîtes de la bande b (calotte, terre libre, mer libre) et leurs constantes de couplage. */
         const boites = (b) => {
             const fT = P[b.cle].emerge, Fb = F[b.cle], aC = coA[b.cle].calotte, aT = coA[b.cle].terre, aM = coA[b.cle].mer;
@@ -512,7 +513,7 @@
             // n'a pas de glace (g = 0) ; une glace sans épaisseur (g > 0, h = 0) est une dalle infiniment conductrice : la mer reste à
             // son point de gel (impédance infinie, null).
             const impedanceMer = (n, g, h) => {
-                const w = n * omega, Dn = NCC.B + n * (n + 1) * NCC.D, r = Math.sqrt(w / 2);   // √(i w) = √(w/2) (1 + i)
+                const w = n * omega, Dn = NCC.B + n * (n + 1) * Dt, r = Math.sqrt(w / 2);   // √(i w) = √(w/2) (1 + i)
                 const libre = [Dn, w * (Cmer + Cair)];
                 if (g === 0) return libre;
                 if (h === 0) return null;
@@ -523,7 +524,7 @@
             // Un harmonique n : impédances de la calotte et de la terre libre (⚠️ la même) et de la mer de la bande (sa part gelée g et
             // l'épaisseur h de sa glace), système des trois boîtes ; réponse par W/m² d'insolation.
             const mode = (n, g, h) => {
-                const w = n * omega, Dn = NCC.B + n * (n + 1) * NCC.D, r = Math.sqrt(w / 2);
+                const w = n * omega, Dn = NCC.B + n * (n + 1) * Dt, r = Math.sqrt(w / 2);
                 const ZT = [Dn + K.EFFUSIVITE_SOL * r, w * Cair + K.EFFUSIVITE_SOL * r];
                 return systeme(ZT, impedanceMer(n, g, h), { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, p, kap, nu, rL);
             };
@@ -653,7 +654,7 @@
             const lat = (f, x) => {
                 const nuL = K.VENT_M_S * Cair / (2 * Math.PI * R * Math.sqrt(1 - x * x));   // [W m⁻² K⁻¹] ν_φ
                 const z = (n, mm) => {
-                    const wn = n * omega, Dn = NCC.B + n * (n + 1) * NCC.D, r = Math.sqrt(wn / 2);
+                    const wn = n * omega, Dn = NCC.B + n * (n + 1) * Dt, r = Math.sqrt(wn / 2);
                     return div([f * aT * sol + nuL * mm.mer[0] + f * kp * mm.calotte[0], nuL * mm.mer[1] + f * kp * mm.calotte[1]],
                         [f * (Dn + K.EFFUSIVITE_SOL * r + kp) + nuL, f * (wn * Cair + K.EFFUSIVITE_SOL * r)]);
                 };
@@ -690,7 +691,7 @@
                     const rq = q.L > 0 ? distanceLibre(P[b.cle].rLibre, q.C / (q.C + q.L)) : 1;
                     const uq = q.L === 0 || q.M === 0 ? 0 : ((aT - aM) * sol * Fb.S0 - Qq / q.M) / (NCC.B + kpq + nu / ((q.C + q.L) * rq) + nu * q.L / ((q.C + q.L) * rq * q.M));
                     const modeq = (n) => {
-                        const w = n * omega, Dn = NCC.B + n * (n + 1) * NCC.D, r = Math.sqrt(w / 2);
+                        const w = n * omega, Dn = NCC.B + n * (n + 1) * Dt, r = Math.sqrt(w / 2);
                         const ZT = [Dn + K.EFFUSIVITE_SOL * r, w * Cair + K.EFFUSIVITE_SOL * r];
                         return systeme(ZT, impedanceMer(n, g, h), { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, q, kq, nu, rq);
                     };

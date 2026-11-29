@@ -263,6 +263,13 @@
         const h = 1e-3, a = Math.max(0, x - h), b = Math.min(1, x + h);
         return 3 * window.DATA['🧮']['🌡️🎱'] * x + (reste(b) - reste(a)) / (b - a);
     }
+    /** [W m⁻² K⁻¹] Diffusivité EFFECTIVE sur la température du transport humide à T̄ (🧮🌡️) : D (1 + (L_v/c_p) HR dq* / dT) — la même
+     *  loi que le profil (Armour et al. 2019), lue par les boîtes saisonnières (physics/saisons.js) à la place du D calé de North 1981 :
+     *  une seule diffusivité dans le modèle (📱 ≈ 0,58, contre 0,649 chez North ; ~0,3 en climat froid, quand l'air porte peu d'eau). */
+    function diffusiviteT() {
+        const th = transportHumide();
+        return th.D * (1 + th.dq(window.DATA['🧮']['🧮🌡️']));
+    }
     /** [W/m², par unité de x] Transport ATMOSPHÉRIQUE d'énergie statique humide en x (vers le pôle positif) : −D (1 − x²) dh/dx,
      *  h/c_p = T + q(T) ; l'océan : oceanique(x). */
     function transport(x) {
@@ -653,7 +660,7 @@
         return diag;
     }
 
-    window.MERIDIEN = { TOLERANCE_K: TOLERANCE_K, NORTH1981: NORTH1981, P2: P2, P2_MOYEN: P2_MOYEN, GRILLE: GRILLE, ecart: ecart, pente: pente, transport: transport, oceanique: oceanique,
+    window.MERIDIEN = { TOLERANCE_K: TOLERANCE_K, NORTH1981: NORTH1981, P2: P2, P2_MOYEN: P2_MOYEN, GRILLE: GRILLE, ecart: ecart, pente: pente, transport: transport, oceanique: oceanique, diffusiviteT: diffusiviteT,
         profilHumide: profilHumide, integralesJ: integralesJ, quadratureMu: quadratureMu,
         poidsInsolation: poidsInsolation, tableColonne: tableColonne, ecarts: ecarts, surfacesBandes: surfacesBandes, surfacesZones: surfacesZones, moyenneBandes: moyenneBandes,
         etendueGlace: etendueGlace,
