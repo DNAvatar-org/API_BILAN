@@ -1784,7 +1784,7 @@
     <div class="title">European State of the Climate 2024</div>
     <div class="venue">C3S / WMO (2025)</div>
     <div class="doi"><a href="https://climate.copernicus.eu/esotc/2024">https://climate.copernicus.eu/esotc/2024</a></div>
-    <div class="used-in">Préindustriel 1850–1900 = 0,88 °C (écart mesuré par les jeux de stations) sous la moyenne 1991–2020 d’ERA5, 14,38 °C → <strong>13,5 °C</strong> : départ de la bande instrumentale de la cyan (<code>L.instrumental</code>, <code>CO2/static/histoire/litterature.js</code>).</div>
+    <div class="used-in">Préindustriel 1850–1900 = 0,88 °C (écart mesuré par les jeux de stations) sous la moyenne 1991–2020 d’ERA5, 14,38 °C → <strong>13,5 °C</strong> : départ de la bande instrumentale de la cyan (<code>L.instrumental</code>, <code>CO2/static/histoire/litterature.js</code>). ; 14,4 °C, le climat de la mesure GPCP 1991–2020 auquel la précipitation des surfaces gelées est rapportée (<code>API_BILAN/data/gpcp_precipitation.js</code>, <code>doc/equation.html</code>, neige des calottes).</div>
 </article>
 
 <article class="ref" id="copernicusGch2025" data-tags="modern gmst observations">
@@ -1874,7 +1874,7 @@
     <div class="title">Robust responses of the hydrological cycle to global warming</div>
     <div class="venue">Journal of Climate, 19(21):5686–5699 (2006)</div>
     <div class="doi"><a href="https://doi.org/10.1175/JCLI3990.1">10.1175/JCLI3990.1</a></div>
-    <div class="used-in">Vapeur de colonne ≈ +7 %/K (Clausius-Clapeyron à RH constante, confirmé par satellite) : justifie de CALCULER les fourchettes h2oVap par C-C faute de mesure paléo <code>API_BILAN/config/configTimeline.js</code>.</div>
+    <div class="used-in">Vapeur de colonne ≈ +7 %/K (Clausius-Clapeyron à RH constante, confirmé par satellite) : justifie de CALCULER les fourchettes h2oVap par C-C faute de mesure paléo <code>API_BILAN/config/configTimeline.js</code> ; réponse thermodynamique de la précipitation mesurée (GPCP) dans un autre climat, la neige des calottes (<code>API_BILAN/physics/calottes.js</code>, contexte.apport).</div>
 </article>
 
 <article class="ref" id="murphyKoop2005" data-tags="saturation-vapor-pressure ice liquid supercooled">
@@ -2306,7 +2306,7 @@
     <div class="title">Spatial variability of liquid water path in marine low cloud: The importance of mesoscale cellular convection</div>
     <div class="venue">J. Climate, 19(9):1748–1764 (2006)</div>
     <div class="doi"><a href="https://doi.org/10.1175/JCLI3702.1">10.1175/JCLI3702.1</a></div>
-    <div class="used-in">Lu dans le manuscrit de 2004 (atmos.washington.edu). Eau liquide des nuages bas marins (MODIS) : loi Gamma dans une scène, paramètre de forme ≈ 1 (fig. 11) ; moyennes des scènes entre 25 et 150 g/m² (stratocumulus 58–72, table 2). <code>API_BILAN/radiative/solaire.js</code> (profondeurs).</div>
+    <div class="used-in">Lu dans le manuscrit de 2004 (atmos.washington.edu). Eau liquide des nuages bas marins (MODIS) : loi Gamma dans une scène, paramètre de forme ≈ 1 (fig. 11) ; moyennes des scènes entre 25 et 150 g/m². Sa table 2 ne décrit que les 4 scènes d'exemple de la fig. 2 (LWP 59, 64, 85 et 92 g/m², pixels nuageux ; Pacifique NE et SE, août–octobre 2000) : aucune moyenne climatologique, la jauge LWP_MER (58–72 g/m²) n'y est pas mesurée. <code>API_BILAN/radiative/solaire.js</code> (profondeurs).</div>
 </article>
 <article class="ref" id="young2018" data-tags="clouds isccp zonal">
     <div class="cite-key">[young2018]</div>
@@ -2811,9 +2811,9 @@
     <div class="title">Insights into the zonal-mean response of the hydrologic cycle to global warming from a diffusive energy balance model</div>
     <div class="venue">J. Climate, 31:7481–7493 (2018)</div>
     <div class="doi"><a href="https://doi.org/10.1175/JCLI-D-18-0081.1">10.1175/JCLI-D-18-0081.1</a></div>
-    <div class="used-in">Transport d'énergie humide en diffusion, F = −(2π p_s/g) D (1 − x²) dh/dx (éq. 2), D = 1,16·10⁶ m²/s ajusté sur la
-        température zonale d'ERA-Interim, part de la cellule de Hadley w = e^(−x²/0,3²) (éq. 4–6) : P − E le long du profil méridien,
-        d'où la neige des calottes (<code>API_BILAN/physics/calottes.js</code>, calculer, bilanPoint) et la neige de l'année de la glace saisonnière (<code>API_BILAN/physics/physics.js</code>, EARTH.glaceSaisonniere).</div>
+    <div class="used-in">Transport d'énergie humide en diffusion d'un modèle zonal (éq. 2), P − E le long du profil méridien : la limite
+        qui fait poser la précipitation mesurée (GPCP) pour la neige des calottes — sans rails des dépressions ni contraste terre/mer
+        (<code>doc/equation.html</code>, neige des calottes).</div>
 </article>
 <article class="ref" id="arthern2006" data-tags="ice-sheet accumulation antarctica">
     <div class="cite-key">[arthern2006]</div>
@@ -3153,7 +3153,7 @@
     <div class="title">Orographic precipitation</div>
     <div class="venue">Annu. Rev. Earth Planet. Sci., 33:645–671 (2005)</div>
     <div class="doi"><a href="https://doi.org/10.1146/annurev.earth.33.092203.122541">10.1146/annurev.earth.33.092203.122541</a></div>
-    <div class="used-in">Précipitation orographique concentrée sur le versant au vent : limite déclarée d’un P − E zonal sur un dôme étroit (<code>doc/equation.html</code>, neige des calottes).</div>
+    <div class="used-in">Précipitation orographique concentrée sur le versant au vent : limite déclarée d’une précipitation moyenne de la latitude sur un dôme étroit (<code>doc/equation.html</code>, neige des calottes).</div>
 </article>
 <article class="ref" id="bales2009" data-tags="greenland accumulation ice-core">
     <div class="cite-key">[bales2009]</div>
@@ -3201,7 +3201,7 @@
     <div class="title">The Global Precipitation Climatology Project (GPCP) monthly analysis (new version 2.3) and a review of 2017 global precipitation</div>
     <div class="venue">Atmosphere, 9(4):138 (2018)</div>
     <div class="doi"><a href="https://doi.org/10.3390/atmos9040138">10.3390/atmos9040138</a></div>
-    <div class="used-in">Précipitation mesurée par latitude : la table de référence pour la neige des calottes (<code>doc/equation.html</code>, neige des calottes).</div>
+    <div class="used-in">Précipitation mesurée par latitude, climatologie 1991–2020, terre et mer séparées (<code>API_BILAN/data/gpcp_precipitation.js</code>, engendré par <code>data/sources/gpcp_precipitation.py</code>) : la neige des calottes et la neige de l'année de la glace saisonnière (<code>API_BILAN/physics/calottes.js</code>, contexte.apport ; <code>doc/equation.html</code>, neige des calottes).</div>
 </article>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ -->

@@ -3,7 +3,8 @@
 //       grandeur, et comment il se dit en clair. Rien que des définitions — aucun DOM, aucune image, aucun
 //       chemin de fichier. C'est ce qui me rend chargeable par n'importe quel hôte de l'API, y compris un
 //       banc sans interface. Le rendu (lexique HTML, pictos PNG, logos) vit dans CO2/static/compute/alphabet_render.js.
-// Version 2.6.4
+// Version 2.7.0
+// - v2.7.0 (2026-11-28): 〰️, profil (reste du profil méridien hors P₂, 🧮 🌡️🎱〰️).
 // - v2.6.4 (2026-11-04): ⛽ 🛢 🪾 : facteurs de la tranche précédente ; × (facteur).
 // - v2.6.3 (2026-11-03): ⌊, plancher (🧲🔬⌊).
 // - v2.6.2 (2026-10-31): 🧫, biosphère marine (part de la boucle CLAW moderne).
@@ -72,6 +73,7 @@ const CHARS = {
     POWER: '🔋',    // Puissance : batterie (Watts)
     SUN_ORIGIN: '☀️', // Soleil
     GEOMETRY_ORIGIN: '🎱', // Géometrie : boule de billard
+    PROFIL: '〰️',   // Profil : ce qu'une grandeur a de plus que son mode principal (le reste du profil méridien hors P₂)
     SPECTRAL: '🌈', // Spectre : arc-en-ciel
     ATMOSPHERE: '🫧', // Atmosphère : vent
     CONFIG: '📜',   // Config : parchemin
@@ -168,7 +170,6 @@ const CHARS = {
 //
 // PRÉFIXES (v-2026-09-23) — ils ne portent pas d'unité, ils la laissent au caractère qui suit :
 //     🔺…  variation : 🔺⚖️🏭 = Δ kg          🧮…  valeur courante du calcul : 🧮🌡️ = K
-//     🔁…  imposé par l'état de cycle : 🔁⚖️ = objet { ⚖️… : kg }
 // Le LIEU vient APRÈS l'unité, jamais avant : ⚖️🌊🏭, donc 🔺⚖️🌊🏭 (et non 🌊🔺⚖️🏭, renommée
 // ce jour avec 🌳🔺⚖️🏭 → 🔺⚖️🌳🏭 : leur 1ᵉʳ caractère était un lieu, et la page 🔎 affichait
 // « unité inconnue »). ⚾ porte sa propre unité (degré), comme 🍎 ou 🧪.
@@ -209,6 +210,7 @@ const CHARS_DESC = {
     '🫧': 'Atmosphère',
     '☀️': 'Soleil',
     '🎱': 'Géometrie',
+    '〰️': 'Profil (reste hors du mode principal)',
     '🌈': 'Spectre',
     // Calculs
     '🧮': 'Calculs O(🧲🔬x🔬🌈x🔬🫧)',

@@ -33,6 +33,10 @@
       "dest": "pages/bilan_radiatif/API_BILAN/co2/calculations_co2.js"
     },
     {
+      "src": "config/clics_cyan.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/config/clics_cyan.js"
+    },
+    {
       "src": "config/configTimeline.js",
       "dest": "pages/bilan_radiatif/API_BILAN/config/configTimeline.js"
     },
@@ -371,6 +375,14 @@
     {
       "src": "data/paleogeo_zones.js",
       "dest": "pages/bilan_radiatif/API_BILAN/data/paleogeo_zones.js"
+    },
+    {
+      "src": "data/gpcp_precipitation.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/gpcp_precipitation.js"
+    },
+    {
+      "src": "data/trenberth_caron_oht.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/trenberth_caron_oht.js"
     },
     {
       "src": "physics/calottes.js",

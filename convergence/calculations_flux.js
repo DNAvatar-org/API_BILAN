@@ -1,7 +1,8 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
-// Version 1.12.1
+// Version 1.13.0
+// - v1.13.0 (2026-11-28): calottes du clic en prédicteur-correcteur (CALOTTES.predire / corriger) : le bilan redevient une fonction de T (C54).
 // - v1.12.1 (2026-11-25): Init : la stratosphère qui oscille avec l'albédo est relaxée (moyenne des deux derniers profils), même point fixe (C50).
 // - v1.12.0 (2026-11-17): tolérance = précision × pente MESURÉE du bilan (sécante entre deux évaluations), plus Planck seul (C41).
 // - v1.11.0 (2026-11-16): océan profond à deux couches (Geoffroy 2013) : un tictime cède γ_eff (T − T₀) à l'océan profond (C37).
@@ -567,6 +568,7 @@ async function computeRadiativeTransfer(callback) {
     // Même grille verticale qu’aux pas Search (v1.2.47) ; vapeur C–C à T courante sans branche Init
     // (les cycles ci‑dessus peuvent laisser 🍰🫧💧≈0 : itération Init/précip ou précip feedback × 🔺⏳ long).
     window.ATM.updateAtmosphereHeightFromCurrentT();
+    window.CALOTTES.predire();   // calottes du clic : prédicteur au climat du départ, figé dès cet état résolu (physics/calottes.js)
     const phaseBeforeFirstFlux = DATA['🧮']['🧮⚧'];
     DATA['🧮']['🧮⚧'] = 'Search';
     H2O._lastH2OParamsCache = null;
@@ -830,6 +832,21 @@ async function computeRadiativeTransfer(callback) {
         window.CONVERGENCE_DEBUG = { bins: DATA['🧮']['🔬🌈'], step: DATA['🧮']['🧮🔄☀️'], delta: DATA['🧲']['🔺🧲'] };
         callback('convergenceRefresh', null);
 
+        // Prédicteur des calottes convergé (|Δ| ≤ tol) : correcteur — la calotte est intégrée à nouveau au climat interpolé du départ
+        // jusqu'à cette température, au prochain état résolu (même T), puis figée ; la recherche repart de là, comme après l'Init.
+        if (Math.abs(DATA['🧲']['🔺🧲']) <= DATA['🧮']['🧲🔬'] && window.CALOTTES.corriger()) {
+            innerConverged = false;
+            DATA['🧮']['🧮🛑'] = null;
+            DATA['🧮']['🧮⚧'] = 'Search';
+            DATA['🧮']['🧮☯'] = 0;
+            delete DATA['🧮']['🧮🌡️🔽'];
+            delete DATA['🧮']['🧮🌡️🔼'];
+            dernierPointRecherche = null;
+            dichoSameDirCount = 0;
+            lastDichoSign = 0;
+            DATA['🧮']['🧮🔄☀️']++;
+            continue;
+        }
         // Arrêt quand |Δ| ≤ tol.
         if (Math.abs(DATA['🧲']['🔺🧲']) <= DATA['🧮']['🧲🔬']) {
             innerConverged = true;
@@ -1191,6 +1208,7 @@ async function computeRadiativeTransfer(callback) {
     avancerOceanProfond(DATA['🧮']['🧮🌡️']);   // l'océan profond à la fin du clic, d'où part le suivant
     return true;
     } finally {
+        window.CALOTTES.liberer();
         if (apiDbg) console.groupEnd();
     }
 }
@@ -1206,7 +1224,7 @@ CONVERGE.computeRadiativeTransfer = computeRadiativeTransfer; // async (RAF yiel
 // l'océan de magma (INTERIEUR.avancer). L'état de DATA est rendu tel qu'il était.
 async function olrNetA(T_K) {
     const DATA = window.DATA;
-    const save = { T: DATA['🧮']['🧮🌡️'], Tp: DATA['🧮']['🧮🌡️⏮'], Tf: DATA['🧮']['🧮🌡️🚩'], T2: DATA['🧮']['🌡️🎱'] };
+    const save = { T: DATA['🧮']['🧮🌡️'], Tp: DATA['🧮']['🧮🌡️⏮'], Tf: DATA['🧮']['🧮🌡️🚩'], T2: DATA['🧮']['🌡️🎱'], r: DATA['🧮']['🌡️🎱〰️'] };
     const pin = (T) => { DATA['🧮']['🧮🌡️'] = T; DATA['🧮']['🧮🌡️⏮'] = T; DATA['🧮']['🧮🌡️🚩'] = T; };
     const preparer = () => {
         window.ATM.calculateAtmosphereComposition();
@@ -1223,7 +1241,7 @@ async function olrNetA(T_K) {
         return OLR - Sabs;
     } finally {
         pin(save.T); DATA['🧮']['🧮🌡️⏮'] = save.Tp; DATA['🧮']['🧮🌡️🚩'] = save.Tf;
-        DATA['🧮']['🌡️🎱'] = save.T2;   // le point fixe méridien repart du T₂ d'avant la sonde
+        DATA['🧮']['🌡️🎱'] = save.T2; DATA['🧮']['🌡️🎱〰️'] = save.r;   // le point fixe méridien repart du profil d'avant la sonde
         preparer();
     }
 }
@@ -1248,7 +1266,7 @@ async function probeOLRvsCO2AtFixedT(T_C, co2Grid) {
     const grid = (Array.isArray(co2Grid) && co2Grid.length)
         ? co2Grid.slice()
         : [0.1, 0.3, 1, 3, 10, 30].map(fac => epCo2_0 * fac);
-    const save = { T: DATA['🧮']['🧮🌡️'], Tp: DATA['🧮']['🧮🌡️⏮'], Tf: DATA['🧮']['🧮🌡️🚩'], T2: DATA['🧮']['🌡️🎱'] };
+    const save = { T: DATA['🧮']['🧮🌡️'], Tp: DATA['🧮']['🧮🌡️⏮'], Tf: DATA['🧮']['🧮🌡️🚩'], T2: DATA['🧮']['🌡️🎱'], r: DATA['🧮']['🌡️🎱〰️'] };
     const pinT = () => { DATA['🧮']['🧮🌡️'] = T_K; DATA['🧮']['🧮🌡️⏮'] = T_K; DATA['🧮']['🧮🌡️🚩'] = T_K; };
     const f = (v, n) => Number.isFinite(v) ? v.toFixed(n) : '—';
     const rows = [];
@@ -1292,7 +1310,7 @@ async function probeOLRvsCO2AtFixedT(T_C, co2Grid) {
         // Restauration : rendre à la timeline son CO₂ baseline + re-prep pour laisser DATA cohérent
         EP['⚖️🏭'] = epCo2_0;
         window.COMPUTE.getMasses();
-        DATA['🧮']['🧮🌡️'] = save.T; DATA['🧮']['🧮🌡️⏮'] = save.Tp; DATA['🧮']['🧮🌡️🚩'] = save.Tf; DATA['🧮']['🌡️🎱'] = save.T2;
+        DATA['🧮']['🧮🌡️'] = save.T; DATA['🧮']['🧮🌡️⏮'] = save.Tp; DATA['🧮']['🧮🌡️🚩'] = save.Tf; DATA['🧮']['🌡️🎱'] = save.T2; DATA['🧮']['🌡️🎱〰️'] = save.r;
         window.ATM.calculateAtmosphereComposition();
         window.ATM.updateAtmosphereHeightFromCurrentT();
         window.H2O._lastH2OParamsCache = null;

@@ -17,6 +17,7 @@
 
 window.ENGINE_SCRIPTS = [
     'config/model_tuning_biblio.js',
+    'config/clics_cyan.js',      // séquences de clics des époques de la courbe cyan (CO2/scripts/histoire/clics_cyan.py)
     'config/configTimeline.js',
     '../CO2/static/histoire/litterature.js',   // la courbe cyan : graine 🌡️🧮 et fourchette tC (accesseurs de configTimeline)
     '../CO2/static/histoire/point_modele.js',  // un point des courbes du modèle d'Histoire (banc headless, banc de l'index)
@@ -61,6 +62,8 @@ window.ENGINE_SCRIPTS = [
     'data/isccp_h_2010.js',        // sa référence mesurée (ISCCP-H 2010) ; ses classes de nuages hauts : une entrée (solaire.js)
     'data/controles_mesures.js',   // contrôles 🎯 de la Terre actuelle (CERES EBAF, eau précipitable) : jamais lus par le calcul
     'data/paleogeo_zones.js',   // paléogéographie zonale (PaleoDEM Scotese & Wright 2018), lue par physics/calottes.js
+    'data/gpcp_precipitation.js', // précipitation mesurée par latitude, terre et mer (GPCP v2.3), lue par physics/calottes.js
+    'data/trenberth_caron_oht.js', // transport océanique mesuré par latitude (Trenberth & Caron 2001), lu par physics/meridien.js
     'physics/calottes.js',      // calottes continentales (profil plastique + bilan de masse)
     'physics/saisons.js',       // cycle annuel calculé des terres et des mers par bande (North 1981) : diagnostic de meridien.js
     'physics/meridien.js',   // bilan méridien (North 1981) : utilise SOLAIRE.albedoMu, lu par calculations_albedo

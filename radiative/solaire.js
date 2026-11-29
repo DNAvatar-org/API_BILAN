@@ -5,9 +5,9 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
-// Version 1.11.0
-// - v1.11.0 (2026-11-26): eau des nuages bas marins mesurée (jauge LWP_MER, Wood & Hartmann 2006), plus le seuil de pluie (C52).
-// Date: [November 26, 2026]
+// Version 1.12.0
+// - v1.12.0 (2026-11-29): nuages moyens sans vapeur saturée propre (leur vapeur est celle de la colonne) ; LWP_MER ❔.
+// Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -242,11 +242,12 @@
 
     /** Profondeurs relatives u des n nœuds d'une population de nuages bas (u = 1 : sommet, seuil de pluie), chaque nœud de poids 1/n.
      *  · Continent : toutes les profondeurs de 0 au sommet également représentées (cycle de vie, ⚠️ déclaré) : u = (j + ½)/n.
-     *  · Mer : eau liquide MESURÉE (MODIS, Wood & Hartmann 2006, J. Climate 19:1748) — dans une scène, LWP de loi Gamma de paramètre
-     *    de forme ν ≈ 1 (fig. 11 : mode 0,6–1), donc exponentielle ; moyennes des scènes entre 25 et 150 g/m², rarement hors de là
-     *    (les nuages minces s'épaississent ou se dissipent vite, la bruine borne le haut). Moyenne W̄ MESURÉE (jauge LWP_MER,
-     *    stratocumulus 58–72 g/m², leur table 2) : le seuil de pluie marque le début de la bruine, un stratocumulus qui bruine monte
-     *    jusqu'à l'inversion, son eau ne suit donc pas le seuil. Seule la part liquide reste (règle de Wegener–Bergeron–Findeisen
+     *  · Mer : FORME de l'eau liquide mesurée (MODIS, Wood & Hartmann 2006, J. Climate 19:1748) — dans une scène, LWP de loi Gamma
+     *    de paramètre de forme ν ≈ 1 (fig. 11 : mode 0,6–1), donc exponentielle ; moyennes des scènes entre 25 et 150 g/m², rarement
+     *    hors de là (les nuages minces s'épaississent ou se dissipent vite, la bruine borne le haut). Moyenne W̄ ❔ SANS mesure
+     *    climatologique (jauge LWP_MER, 58–72 g/m², ⚠️ déclarée) : leur table 2 ne décrit que 4 scènes d'exemple de 256 km, LWP 59,
+     *    64, 85 et 92 g/m² moyennés sur les pixels nuageux, Pacifique NE et SE, août–octobre 2000. Le seuil de pluie marque le
+     *    début de la bruine, un stratocumulus qui bruine monte jusqu'à l'inversion, son eau ne suit donc pas le seuil. Seule la part liquide reste (règle de Wegener–Bergeron–Findeisen
      *    des nuages bas, calculations.js) : W̄ × τ_liq/τ au sommet du nuage adiabatique. Nuage adiabatique W ∝ u² : q au milieu de
      *    n quantiles égaux, W = −W̄ ln(1 − q), u = √(W/W_s), W_s l'eau au seuil de pluie — au-delà du sommet : etatNuage. */
     // Réf : Wood & Hartmann 2006, J. Climate 19:1748 — doc/equation.html#eq-population-nuages-bas
@@ -259,7 +260,7 @@
         }
         return u;
     }
-    /** W̄/W_s d'une population marine : eau moyenne mesurée (part liquide) rapportée à l'eau du nuage adiabatique au seuil de pluie.
+    /** W̄/W_s d'une population marine : eau moyenne de la jauge LWP_MER (part liquide) rapportée à l'eau du nuage adiabatique au seuil de pluie.
      *  Sans gouttes (pas de tranche, ou condensat sans noyau de condensation : τ nul au sommet) : 0, etatNuage rend une épaisseur
      *  nulle. */
     function eauMer(pop) {
@@ -391,14 +392,20 @@
     /**
      * Nuages d'une colonne du profil (RADIATIVE.colonneNuageuse), une fois par colonne : états des populations de nuages bas
      * (N_POPULATION profondeurs par population) et moyens (N_POPULATION_MOYENS), nuages hauts (populationHauts) ; leur diffus ne
-     * dépend pas de μ₀ et sert à tous les angles solaires de la colonne. Bas et moyens : extinction τ_c + k·w_saturé,
-     * diffusion τ_c(1 − a_b), asymétrie g_b ; hauts : cristaux seuls, quasi pas de vapeur au-dessus de l'enclume.
+     * dépend pas de μ₀ et sert à tous les angles solaires de la colonne. Bas : extinction τ_c + k·w_saturé (l'air saturé du nuage
+     * remplace la vapeur moyenne de sa tranche, colonneNuageuse), diffusion τ_c(1 − a_b), asymétrie g_b ; moyens : τ_c seul, leur
+     * vapeur est celle de la colonne ; hauts : cristaux seuls, quasi pas de vapeur au-dessus de l'enclume.
      * Réf : Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452 ; Chou & Suarez 1999, NASA TM-104606 vol. 15 — doc/equation.html#eq-delta-eddington ; doc/equation.html#eq-schema
      */
     function nuagesColonne(colonne) {
         if (_nuages.has(colonne)) return _nuages.get(colonne);
         // fLiq : nuages moyens, la part liquide de leur température (colonne.fLiqMoyen) — la glace a précipité : le nuage garde
         // τ × f_liq, ses gouttes et leur rayon (radiative/calculations.js, C45) ; null = les tranches du nuage bas telles quelles.
+        // Vapeur des moyens : w_saturé = 0. Le niveau σ_MOYEN n'a pas d'épaisseur dans le partage de la vapeur (wSousMoyen + wDessus
+        // = W, colonneNuageuse) : la vapeur de l'air du nuage y est déjà comptée. Le w_saturé des tranches est celui de la parcelle
+        // BASSE (sa température, sa pression) : 0,53 g/cm² à 📱, 14 % de W en plus. ⚠️ Négligé : l'excès de saturation (sur l'eau
+        // liquide) de l'air du nuage moyen sur la vapeur moyenne de son niveau, (1 − R̄)·w_sat·d sur sa profondeur d héritée —
+        // 0,04 g/cm² à 📱 (535 hPa, 258,7 K, R̄ 0,43, d 263 m), 0,06 W/m² de réfléchi.
         const populations = (n, fLiq) => {
             const out = [];
             for (const pop of colonne.populations) {

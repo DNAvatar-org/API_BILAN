@@ -3,14 +3,8 @@
 //       quelles clés dedans (KEYS, lu par initDATA.js pour construire DATA), ce que chacune veut dire (DESC)
 //       et par quelle formule elle est obtenue (FORM). Que des définitions : je documente le calcul, donc je
 //       pars avec lui — au même titre que la bibliographie. Le lexique HTML vit dans CO2/static/compute/dico_render.js.
-// Version 2.10.0
-// - v2.10.0 (2026-11-17): 📜🔘🔬, la précision sur T demandée par l'appelant (api.run precisionK).
-// - v2.9.0 (2026-11-16): 🧲🌊🔽 (flux de l'océan profond) et 🧮.🌡️🌊 (sa température).
-// Date: [November 4, 2026]
-// logs :
-// - v2.8.8: 📜🔺⚖️🏭⏮, l’émission de la tranche précédente de 📱.
-// - v2.8.7: 📜🧲🔬 dit son unité (K) et le plancher de l’époque (🧲🔬⌊).
-// - v2.8.6: formules : une calotte est N dômes égaux, N = nombre effectif des morceaux connexes de la carte (🍰🗻🧊, 🔺📏🗻🧊).
+// Version 2.11.0 — 📜🔺⚖️🐄 et 📜🔺🧫 (écarts portés par les clics) ; 🔁⚖️ et 🔁📝 retirés.
+// Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -20,7 +14,7 @@
 // ============================================================================
 const KEYS = {
     // Configuration de date / Événements
-    '📜': ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺🌡️💫', '🔺🍰⚽', '🔺⚖️🏭', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮', '⚾', '🔁⚖️', '🔁📝', '🖼', '🌙', '🔘🕰', '🔺⏳', '🔘🔬', '🧲🔬', '🌡️🧮', '🧫'],
+    '📜': ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺🌡️💫', '🔺🍰⚽', '🔺⚖️🏭', '🔺⚖️🐄', '🔺🧫', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮', '⚾', '🖼', '🌙', '🔘🕰', '🔺⏳', '🔘🔬', '🧲🔬', '🌡️🧮', '🧫'],
     // '📅' : pas un groupe de clés — DATA['📅'] est l'époque courante, TIMELINE[📜👉] (accesseur, data/initDATA.js).
     // Masses
     '⚖️': ['⚖️💧', '⚖️🫧', '⚖️🏭', '⚖️🐄', '⚖️🫁', '⚖️✈', '⚖️💨'],
@@ -33,7 +27,7 @@ const KEYS = {
     // Flux (W/m²) ; ΔF = convention affichage (climate.js), pas calcul T
     '🧲': ['🧲☀️🔽', '🧲🌕🔽', '🧲🌊🔽', '🧲🌑🔼', '🧲🌈🔼', '🧲🪩🔼', '🔺🧲'],
     // Convergence
-    '🧮': ['🧮🌡️', '🧮⚧', '🧮☯', '🧲🔬', '🔬🌈', '🔬🫧', '🧮🔄☀️', '🧮🔄🌊', '🌡️🎱', '🌡️🌊'],
+    '🧮': ['🧮🌡️', '🧮⚧', '🧮☯', '🧲🔬', '🔬🌈', '🔬🫧', '🧮🔄☀️', '🧮🔄🌊', '🌡️🎱', '🌡️🎱〰️', '🌡️🌊'],
     // Soleil
     '☀️': ['🧲☀️', '🧲☀️🎱', '🔋☀️'],
     // Noyau
@@ -64,18 +58,18 @@ const DESC = {
         '🔘🕰': 'Bouton cliqué (☄️ ou 💫)',
         '🔺⏳': 'Durée du dernier clic joué dans l’époque (Ma) — le 🔺⏳ de son entrée de 🕰.order, ou de l’action de la tranche sur 📱 ; 0 avant le premier',
         '🔺🍰⚽': 'Cumul voile SW stratosphérique (fraction, 🌋)',
-        '🔺⚖️🏭': 'Cumul CO₂ injecté par événements 📱 🌈 ⛽ 🛢 🪾 (kg)',
+        '🔺⚖️🏭': 'CO₂ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🏭 de chaque entrée de 🕰.order jouée (l’écart des masses mesurées entre le départ et l’arrivée du clic, config/clics_cyan.js), ou les émissions de 📱 (🌈 ⛽ 🛢 🪾) — getMasses l’ajoute à la racine',
+        '🔺⚖️🐄': 'CH₄ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🐄 de chaque entrée de 🕰.order jouée — getMasses l’ajoute à la racine',
+        '🔺🧫': 'Biosphère marine ajoutée depuis l’entrée dans l’époque, cumulée : le 🔺🧫 de chaque entrée de 🕰.order jouée (🦕 : la boucle CLAW moderne au premier clic du Jurassique supérieur)',
         '🔺⚖️🏭⏮': 'CO₂ émis par la tranche précédente de 📱 (kg), que multiplie le bouton suivant (🌈 ⛽ 🛢 🪾, CLICS.trancheActive) ; après la tranche mesurée de 2000, la référence qu’elle passe',
         '🔺⚖️🌊🏭': 'CO₂ injecté absorbé par l’océan (kg, Henry/Revelle)',
         '🔺⚖️🌳🏭': 'CO₂ injecté stocké par les forêts (kg, fertilisation)',
         '⚾': 'Obliquité ε que le calcul utilise (°) : celle de l’orbite à la date (La2004, de −51 Ma à aujourd’hui), sinon celle que l’époque déclare (EPOCH[⚾]) — lue par le bilan méridien, la glace saisonnière, les boîtes saisonnières et les calottes',
-        '🔁⚖️': 'Masses imposées par l’état de cycle courant (🕰.🔁, ex. glaciaire/interglaciaire)',
-        '🔁📝': 'Pourquoi de l’état de cycle courant (texte alt2sec de l’événement)',
         '🖼': 'Texture de la planète imposée (suite 🕰.🖼 parcourue par les tics ; sinon déduite de la date)',
         '🌙': 'Carte de nuit superposée (🕰.🌙) — lumières des villes côté ombre',
         '🔘🔬': 'Précision sur T demandée par l’appelant (K) : api.run({ precisionK }) ; 0 = la plus fine que l’époque permet',
         '🧲🔬': 'Précision du calcul sur T (K) : la plus lâche de celle de l’époque (EPOCH.🧲🔬) et de la demandée (🔘🔬). Convertie en flux par la pente du bilan que mesure le solveur (sécante entre deux évaluations, bornée par Planck) ; la tolérance ne descend pas sous le plancher de l’époque, 🧲🔬⌊ (computeToleranceWm2)',
-        '🧫': 'Biosphère marine du clic (part de la boucle CLAW moderne, 1 = 📱) : celle de l’époque (EPOCH.🧫), ou de son état 🔁 daté quand il en porte une (🦕 à 151,9 Ma) — module la part DMS du sulfate efficace (ALBEDO.rapportCCN) ; posée par getEpochDateConfig',
+        '🧫': 'Biosphère marine du clic (part de la boucle CLAW moderne, 1 = 📱) : celle de l’époque (EPOCH.🧫) plus le cumul 🔺🧫 des clics joués — module la part DMS du sulfate efficace (ALBEDO.rapportCCN) ; posée par getEpochDateConfig',
     },
     '☀️': {
         '🧲☀️': 'Flux solaire moyen de l’année à 1 UA (W/m²) : Soleil de l’âge courant, orbite elliptique comprise',
@@ -160,7 +154,8 @@ const DESC = {
         '🔬🫧': 'Résolution atm. (🔺z)',
         '🧮🔄☀️': 'Cycle radiatif (crossings 0°C/T_boil)',
         '🧮🔄🌊': 'Cycle eau (0=init, 1+=après crossing)',
-        '🌡️🎱': 'T₂ : coefficient de P₂ du profil méridien T(x) = T̄ + T₂ P₂(x) (K) — état du point fixe glace ↔ gradient, posé par MERIDIEN.resoudre à chaque calcul d’albédo, remis à −28,0 K (condition initiale) au clic frise ; écarts de zone dT_z = −T₂ ⟨P₂⟩_z lus par MERIDIEN.ecarts()',
+        '🌡️🎱': 'T₂ : coefficient de P₂ du profil méridien T(x) = T̄ + T₂ P₂(x) + r(x) (K) — variable du point fixe glace ↔ profil, posé par MERIDIEN.resoudre à chaque calcul d’albédo, remis à −28,0 K (condition initiale) au clic frise ; profil en un point lu par MERIDIEN.ecart(x), écarts de zone par MERIDIEN.ecarts()',
+        '🌡️🎱〰️': 'r(x) : reste du profil méridien hors P₂ (K), un nombre par cellule de MERIDIEN.GRILLE (trop 30, mid 22, pol 8, en x = sin φ) — posé par MERIDIEN.resoudre avec T₂, remis à 0 au clic frise',
         '🌡️🌊': 'Température de l’océan profond (K), portée d’un clic à l’autre : posée à T au clic frise (équilibre), avancée à chaque tictime d’une époque à océan (convergence/calculations_flux.js)',
     },
     '🌕': {
@@ -188,7 +183,7 @@ const DESC = {
         '🍰🗻🌍': 'Terres basses : terre émergée moins les hautes terres',
         '🍰🗻🧊': 'Calottes : part de chaque bande (S/N × pol/mid/trop) sous calotte permanente (état porté d\'un clic à l\'autre)',
         '📅🗻🧊': 'Date de cet état des calottes et de leur socle (années avant 2025)',
-        '🌡️🗻🧊': 'Climat de la date de cet état : { T, T2 } [K], température moyenne et coefficient de P₂ du calcul qui l\'a daté — climat de départ du clic suivant pour les calottes',
+        '🌡️🗻🧊': 'Climat de la date de cet état : { T [K], dT: { trop, mid, pol } [K] }, température moyenne et écarts des zones du calcul qui l\'a daté — climat de départ du clic suivant pour les calottes',
         '🧮🍰🗻🧊': 'Calottes du pas de calcul courant (avancées depuis 🍰🗻🧊), engagées en fin de convergence ; 0 dans chaque bande hors d’un monde à océan',
         '🔺📏🗻🧊': 'Socle des calottes : altitude moins celle de son équilibre d’Airy sous la calotte portée, dans chacune des 48 cellules de chaque bande (6 tranches de latitude de 5° × 8 classes de socle, data/paleogeo_zones.js ; indice tranche · 8 + classe) (km ; négatif = resté plus bas, la glace ayant pesé plus) — porté avec 🍰🗻🧊',
         '🧮🔺📏🗻🧊': 'Socle des calottes du pas de calcul courant, engagé en fin de convergence',
@@ -244,7 +239,8 @@ const FORM = {
         '🔬🫧': 'Résolution atmosphérique',
         '🧮🔄☀️': 'Cycle radiatif (nombre de crossings 0°C/T_boil)',
         '🧮🔄🌊': 'Cycle eau (0=après init, 1+=après crossing)',
-        '🌡️🎱': 'T₂ = 5 (S/S_réf) Σ_z J_z coA_z / (6D + B) (North, Cahalan & Coakley 1981, éq. 32), point fixe avec la glace et les calottes : itération simple x ← G(x) sans relaxation tant que la pente ĝ de G (sécante des deux derniers points) est positive et < 1 ; pas de Wegstein x ← x + (G(x) − x)/(1 − ĝ) quand elle est négative (Wegstein 1958 : une calotte qui répond par un saut) ; pas doublé quand ĝ ≥ 1 (x ← G(x) se traîne loin d’un point fixe instable), x ← x + 2ᵏ (G(x) − x), dans le sens de la dérive jusqu’à encadrer la racine ; racine encadrée (dernier T₂ où G(x) − x > 0, dernier où G(x) − x < 0, itérations ≥ 1) : dichotomie, x ← milieu de l’encadrement (elle converge même quand G saute d’une itération à l’autre) ; arrêt quand |G(x) − x| / (1 − max(ĝ, 0)) < 0,01 K, ĝ < 1 (une pente négative ne réduit pas l’erreur), ou quand l’encadrement fait moins de 0,01 K (G saute : une calotte change de branche, le point fixe est à son seuil), crash au-delà de 100 itérations — physics/meridien.js',
+        '🌡️🎱〰️': 'r = δ − T₂ P₂, δ le profil de l’énergie statique humide diffusée (MERIDIEN.profilHumide : −d/dx[D (1 − x²) dh/dx] + B T = I a − dF_o/dx − λ, h/c_p = T + (L_v/c_p) HR ε e*/p_s, D = (p_s/g) c_p D_m/R², D_m = 0,96·10⁶ m²/s d’Armour et al. 2019 (transport atmosphérique), F_o transport océanique mesuré (Trenberth & Caron 2001, MERIDIEN.oceanique), B de North 1981, moyenne tenue à T̄ ; volumes finis sur la GRILLE, Picard sur q*, Thomas), aux co-albédos de l’itération du point fixe — physics/meridien.js',
+        '🌡️🎱': 'T₂ = 5 ∫₀¹ δ P₂ dx, δ le profil humide aux co-albédos de l’itération (MERIDIEN.profilHumide), point fixe avec la glace et les calottes : itération simple x ← G(x) sans relaxation tant que la pente ĝ de G (sécante des deux derniers points) est positive et < 1 ; pas de Wegstein x ← x + (G(x) − x)/(1 − ĝ) quand elle est négative (Wegstein 1958 : une calotte qui répond par un saut) ; pas doublé quand ĝ ≥ 1 (x ← G(x) se traîne loin d’un point fixe instable), x ← x + 2ᵏ (G(x) − x), dans le sens de la dérive jusqu’à encadrer la racine ; racine encadrée (dernier T₂ où G(x) − x > 0, dernier où G(x) − x < 0, itérations ≥ 1) : dichotomie, x ← milieu de l’encadrement (elle converge même quand G saute d’une itération à l’autre) ; arrêt quand |G(x) − x| / (1 − max(ĝ, 0)) < 0,01 K, ĝ < 1 (une pente négative ne réduit pas l’erreur), ou quand l’encadrement fait moins de 0,01 K (G saute : une calotte change de branche, le point fixe est à son seuil), crash au-delà de 100 itérations — physics/meridien.js',
         '🌡️🌊': 'T₀ ← (C₀ T₀ + γ Δt T)/(C₀ + γ Δt), à la fin d’un tictime ; T₀ = T à la fin d’un clic frise ou hors d’un monde à océan (H2O.mondeOcean)',
         '🧮🌡️🚩': 'T° initiale (T0)'
     },
@@ -304,7 +300,7 @@ const FORM = {
             + '→ 1,4e21 kg (EAU_ACCRETEE_KG, un océan) ≈ 0,3 m → 7,4 m → 178 m → 4,3 km d’eau globale : facteur 0,03 → 0,74 → 1 → 1 (glace partout, '
             + 'albédo 0,775, ≈ −97 °C sans atmosphère).',
         '🍰📅🧊': 'Bande b, moyenne de ses N_X = 10 latitudes (SAISONS.points, uniformes en sin φ ; sur les terres, pondérée par leur part de terre) de la part gelée de l’arc de chaque point (SAISONS.arc : T aux 24 nœuds de l’année = SAISONS.temperaturePoint — boîte + T₂ (P₂(x) − ⟨P₂⟩_zone) — au cycle annuel ET semi-annuel de sa boîte, la terre de sa latitude sur les terres (SAISONS.cycles, terre.latitudes), linéaire entre deux nœuds), sous 273,15 K pour les terres (CONST.T0_WATER) ; mer : moyenne des latitudes de c × part gelée de l’arc sous 271,15 K au cycle de la boîte de mer libre (la seule glace de mer), c = concentration de la banquise (EARTH.concentrationBanquise : NSIDC aire/étendue de l’hémisphère, 1 à une latitude gelée toute l’année) — EARTH.glaceSaisonniere, à chaque itération du bilan méridien (zéro au départ de son point fixe)',
-        '🍰☀️🪩🧊': 'Σ_points λ Σ_nœuds S f α / Σ_points λ Σ_nœuds S (λ part de terre de la latitude sur les terres, concentration de la banquise EARTH.concentrationBanquise au numérateur sur la mer ; points : N_X latitudes de la bande, SAISONS.points ; nœuds de l’année des calottes ; S insolation du nœud à la latitude du point, à la date ; f part gelée du nœud, SAISONS.arc) ; α = f_F 🪩🍰🌳❄️ + (1 − f_F) [α_sec (1 − P) + (p 🪩🍰🧊 + (1 − p − w) α_sous) P], f_F = forêt de la latitude du point sur les terres (ALBEDO.poserForet), 0 sur la mer, α_sec = ALBEDO.albedoGlaceSeche, P = Φ((T − T*_sec)/σ) probabilité qu’une neige sèche atteigne la fusion sous son albédo (CALOTTES.fonteJour : σ de Seguinot & Rogozhina 2014, T*_sec du bilan d’énergie d’une neige sèche, CALOTTES.contexte) ; T : air du nœud — sur les terres, l’air de la terre de sa latitude au point, sans palier ; sur la mer, la surface de la dalle de glace seule, au plus 0 °C (Maykut & Untersteiner 1971), p = min(1, neige / fonte possible) (P − E de Siler les jours de gel), w = max(0, 1 − p − ρ_i h / m_G) sur la mer (m_G fonte possible d’une glace nue, h épaisseur de Stefan du point : SAISONS.epaisseurStefan ; w = 0 sur les terres), α_sous = 🪩🍰🏊 sur la mer, 🪩🍰🌍 sur les terres ; hors d’un monde à océan P = 0 — EARTH.glaceSaisonniere',
+        '🍰☀️🪩🧊': 'Σ_points λ Σ_nœuds S f α / Σ_points λ Σ_nœuds S (λ part de terre de la latitude sur les terres, concentration de la banquise EARTH.concentrationBanquise au numérateur sur la mer ; points : N_X latitudes de la bande, SAISONS.points ; nœuds de l’année des calottes ; S insolation du nœud à la latitude du point, à la date ; f part gelée du nœud, SAISONS.arc) ; α = f_F 🪩🍰🌳❄️ + (1 − f_F) [α_sec (1 − P) + (p 🪩🍰🧊 + (1 − p − w) α_sous) P], f_F = forêt de la latitude du point sur les terres (ALBEDO.poserForet), 0 sur la mer, α_sec = ALBEDO.albedoGlaceSeche, P = Φ((T − T*_sec)/σ) probabilité qu’une neige sèche atteigne la fusion sous son albédo (CALOTTES.fonteJour : σ de Seguinot & Rogozhina 2014, T*_sec du bilan d’énergie d’une neige sèche, CALOTTES.contexte) ; T : air du nœud — sur les terres, l’air de la terre de sa latitude au point, sans palier ; sur la mer, la surface de la dalle de glace seule, au plus 0 °C (Maykut & Untersteiner 1971), p = min(1, neige / fonte possible) (précipitation mesurée GPCP de la latitude sur la terre ou la mer, à l’échelle de la vapeur de l’époque, CALOTTES contexte.apport, les jours de gel), w = max(0, 1 − p − ρ_i h / m_G) sur la mer (m_G fonte possible d’une glace nue, h épaisseur de Stefan du point : SAISONS.epaisseurStefan ; w = 0 sur les terres), α_sous = 🪩🍰🏊 sur la mer, 🪩🍰🌍 sur les terres ; hors d’un monde à océan P = 0 — EARTH.glaceSaisonniere',
         '🍰☀️🧊': 'Σ_points λ Σ_nœuds S f (1 − w P) / Σ_points λ Σ_nœuds S (λ part de terre de la latitude sur les terres ; sur la mer 1, et la concentration de la banquise EARTH.concentrationBanquise au numérateur) : S insolation de chaque nœud de l’année (les 24 des calottes) à la latitude du point, à la date (SAISONS.noeuds : orbite de 1950 + écart de la date ; hors La2004, orbite circulaire de l’époque) × Soleil de l’époque ; f part gelée du nœud (SAISONS.arc) ; sur la mer, w part de la saison de fonte où la glace a fondu sa masse de Stefan (mer libre), P probabilité de fonte du nœud (formule de 🍰☀️🪩🧊) — EARTH.glaceSaisonniere',
         '🧮🪩🍰🧊': '[océan libre × ⟨r_b,mer⟩ + terres libres × ⟨r_b,terre⟩] / [océan libre × ⟨e_b,mer⟩ + terres libres × ⟨e_b,terre⟩], r = 🪩.🍰☀️🪩🧊, e = 🪩.🍰☀️🧊, ⟨⟩ moyennes des bandes pondérées par leur mer et leur terre libres (MERIDIEN.moyenneBandes) ; null sans glace saisonnière — calculateAlbedo',
         '_contribution_nuages': 'contribution_nuages = albedo × (1 - 🍰🪩⛅) + α_nuageux × 🍰🪩⛅ ; α_nuageux = 🪩🍰⛅ + (1−🪩🍰⛅)²·albedo/(1 − 🪩🍰⛅·albedo) (🪩🍰⛅ calculée, DATA)'
@@ -315,7 +311,7 @@ const FORM = {
         '🍰🗻🌍': '1 − 🍰🗻🌊 − 🍰🗻🏔',
         '🍰🗻🧊': 'Clic frise : EPOCH.🗻.🍰🗻🧊 (aires sourcées) ; clic time : dV/dt = a A_bande B̄(a, socle 🔺📏🗻🧊) / ρ_i (plafond : le continent de la bande), V = N (8π/15) C R^(5/2), N dômes plastiques égaux de l’aire de la calotte, R = √(a A_bande / (N π)), N = CALOTTES.nDomes (PALEOGEO.n_morceaux : nombre effectif des morceaux connexes de la carte à la part a / continent du continent, linéaire entre deux parts et deux cartes ; 1 à aire nulle et avant 540 Ma), C = √(2τ / (ρ_i g (1 − ρ_i/ρ_m))), τ = PALEOGEO.tau_Pa ; la calotte couvre, depuis son sommet (🗻.📿🗻🧊) et dans l’ordre de robustesse (ΔT* du bilan du sol nu), les cellules que son dôme atteint ; la marge gagne une cellule par son haut : la part couverte f d’une cellule de socle moyen m est à m + w (1 − f), w = min(haut − m, m − bas) dans les bornes de sa classe (classe du haut : m − bas ; classe du bas : bas = PALEOGEO.socle_continent_m, −1 000 m, le seuil du continent de la table), le sommet nu d’une calotte d’aire nulle au point le plus haut de sa cellule (socleCouvert) ; sommets candidats : dans chaque tranche, la cellule de terre émergée la plus robuste ; une calotte naît (aire nulle) sur le premier candidat, dans l’ordre de robustesse, dont le dôme grandit (son équilibre depuis l’aire nulle couvre les min(2, longueur du rang) premières cellules de son dôme : sa cellule et la suivante, sa seule cellule quand le continent n’en a qu’une), sinon sur le plus robuste ; une calotte posée par la config prend le candidat du meilleur B̄ à son aire ; une calotte qui existe garde son sommet ; équilibre (premier zéro de B̄ sur le chemin) lu aux 40 pas de la grille et aux bords des cellules du dôme ; portée : la tranche d’une cellule est à max(0, |φ − φ_sommet| − 2,5°) du sommet, et la cellule n’est gagnée que si le dôme qui la couvre a ce rayon, √((S + aire)/π), S + aire l’aire cumulée, sans N (sinon la plus proche) — CALOTTES.rangBilan, dome ; intégrée en q = V^(1/5) sous le climat du clic interpolé de son départ (🌡️🗻🧊) à son arrivée, dq/dt = (π/5)((8π/15) C)^(−4/5) N^(1/5) B̄/ρ_i (l’aire d’un volume est N^(1/5) fois celle d’un dôme unique, N lu à l’aire, point fixe) : Heun en sous-pas (τ_b, temps propre ρ_i max(H̄, h_tol)/max(accumulation, fonte)) sur les 100 derniers ka du clic, l’orbite à la date de chaque sous-pas ; Euler implicite en pas qui doublent plus tôt dans le clic — physics/calottes.js',
         '📅🗻🧊': 'Âge de l\'état 🍰🗻🧊 et 🔺📏🗻🧊 (années avant 2025) : ▶ de l\'époque au clic frise, date du calcul ensuite',
-        '🌡️🗻🧊': 'Clic frise : null ; fin de convergence : CALOTTES.engager ← { T: 🧮🌡️, T2: 🌡️🎱 } ; lu par CALOTTES.calculer : le climat vu par la calotte au temps t du clic est celui de l\'arrivée décalé de (1 − t/Δt)(ΔT̄ + ΔT₂ ⟨P₂⟩ de la zone de la bande)',
+        '🌡️🗻🧊': 'Clic frise : null ; fin de convergence : CALOTTES.engager ← { T: 🧮🌡️, dT: MERIDIEN.ecarts() } ; lu par CALOTTES.calculer : le climat vu par la calotte au temps t du clic est celui de l\'arrivée décalé de (1 − t/Δt)(ΔT̄ − ΔdT de la zone de la bande)',
         '🧮🍰🗻🧊': 'Même intégration sur Δt = 📅🗻🧊 − âge courant — posé par MERIDIEN.resoudre à chaque itération de son point fixe, lu par CALOTTES.engager',
         '🔺📏🗻🧊': 'Clic frise : 0 ; clic time : dd/dt = ((ρ_i/ρ_m) H − d)/τ_b par cellule, τ_b = 4π η / (ρ_m g λ), η = 1e21 Pa·s, λ = (3 000/1 350) × 2 √(A_continent/π) (rayon du dôme unique qui couvrirait le continent de la bande, sans N), g = 📅.🍎 ; 🔺📏🗻🧊 = −(d − (ρ_i/ρ_m) H)/1000 ; hors d’un monde à océan (pas de calotte), relaxation sans charge depuis l’enfoncement porté, d(t) = (L₀ + e₀) e^(−t/τ_b) (CALOTTES.sansCalotte)',
         '🧮🔺📏🗻🧊': 'Même intégration sur Δt = 📅🗻🧊 − âge courant — posé par MERIDIEN.resoudre à chaque itération de son point fixe, lu par CALOTTES.engager',

@@ -71,7 +71,7 @@ CONST.K_GLACE = 2.24;  // [W/(m·K)] conductivité thermique de la glace Ih au p
 // cristaux des nuages (radiative/calculations.js) et la masse des calottes (physics/calottes.js, h2o/calculations_h2o.js).
 CONST.RHO_GLACE = 917;  // [kg/m³]
 // Deux années, deux grandeurs : l'année TROPIQUE règle le cycle des saisons (calendrier de l'orbite, ω des trois boîtes (calotte, terre libre, mer libre),
-// P − E et fonte par an, temps de rebond du socle) ; l'année JULIENNE compte les âges (convention de l'UAI : intérieur).
+// précipitation et fonte par an, temps de rebond du socle) ; l'année JULIENNE compte les âges (convention de l'UAI : intérieur).
 CONST.AN_TROPIQUE_JOURS = 365.2422;  // [jour] année tropique moyenne (365,24219 j, Laskar 1986)
 CONST.AN_JULIEN_JOURS = 365.25;      // [jour] année julienne
 CONST.T_BOIL = 373.15;  // [K] Ébullition eau 1 atm (K)
@@ -207,7 +207,7 @@ EARTH.orbiteCirculaire = function (eps_deg) {
 // albédo, atteint la fusion), à l'air du nœud : sur la terre, l'air de la terre de sa latitude au point ; sur la mer, la
 // surface de la dalle de glace seule (Tglace de SAISONS.cycles : la couche de mélange de la mer libre voisine n'amortit pas la surface
 // d'une banquise) avec son palier de fusion, au plus 0 °C (❔ 🔧 forme choisie en regardant le co-albédo polaire) — neige mouillée 🪩🍰🧊
-// sur la part de la saison de fonte que couvre la neige de l'année (P − E de Siler, Roe & Armour 2018 les jours de gel, contre la
+// sur la part de la saison de fonte que couvre la neige de l'année (précipitation mesurée GPCP de la latitude, CALOTTES contexte.apport, les jours de gel, contre la
 // fonte possible : Reeh 1991), puis ce qu'elle découvre : glace nue à mares de fonte 🪩🍰🏊 (Perovich et al. 2002, JGR 107:8044,
 // SHEBA) sur la mer — jusqu'à ce que la fonte possible d'une glace nue ait fondu sa masse de Stefan, ρ_i h : la mer est alors libre
 // pour le reste de la saison —, le sol 🪩🍰🌍 sur la terre. Sur la terre, la forêt de chaque latitude (ALBEDO.poserForet :
@@ -315,7 +315,7 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
                     // sa masse, ρ_i h de Stefan (SAISONS.epaisseurStefan, degrés-jours de gel de l'arc), tient la part
                     // ρ_i h / m_G de la saison (m_G : fonte possible d'une glace nue) ; sur la part w qui reste, la glace a fondu et
                     // la mer est libre (son albédo vient du bilan méridien, hors de la glace). Sans énergie de fonte, rien ne fond.
-                    var neige = Math.max(0, c.apport(b, pt.x)) * gel, p = neige === 0 ? 0 : Math.min(1, neige / mN);
+                    var neige = c.apport(b, pt.x, SURFACES[s], 0) * gel, p = neige === 0 ? 0 : Math.min(1, neige / mN);
                     var w = SURFACES[s] === 'mer' && mG > 0 ? Math.max(0, 1 - p - CONST.RHO_GLACE * S.epaisseurStefan(pt.fdd) / mG) : 0;
                     R += pw * cG * (aSecS * sF - (1 - fF) * (aSec - (p * M['🪩🍰🧊'] + (1 - p - w) * aSous)) * sFP);
                     E -= pw * cG * w * sFP;

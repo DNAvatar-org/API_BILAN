@@ -1,10 +1,8 @@
 // File: API_BILAN/config/model_tuning_biblio.js - Bibliographie et impact des reglages
 // Desc: En francais, dans l'architecture, je documente les coefficients de tuning, leurs sources et leur effet thermique signe.
-// Version 1.0.5
-// - v1.0.5 (2026-11-03): TOL_MIN_WM2 retiré (le plancher de tolérance est celui de chaque époque, 🧲🔬⌊).
-// - v1.0.4 (2026-10-30): HYSTERESIS retiré (la rampe de la mer gelée n'a plus de lecteur).
-// - v1.0.3 (2026-10-12): CLOUD_FRACTION_BASE / _INDEX_GAIN / OPTICAL_EFF_BASE → CDNC_OCEAN_CM3 (Bennartz 2007).
-// Date: [November 3, 2026]
+// Version 1.0.6
+// - v1.0.6 (2026-11-29): LWP_MER sans mesure climatologique (table 2 de Wood & Hartmann 2006 = 4 scènes d'exemple).
+// Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -28,7 +26,7 @@ window.TUNING_BIBLIO = {
         },
         LWP_MER: {
             value: 65e-3,
-            source: "Wood & Hartmann 2006 J. Climate 19:1748 (MODIS) table 2 — eau liquide des stratocumulus marins : 58-72 g/m2.",
+            source: "Sans mesure climatologique (extrapole) — Wood & Hartmann 2006 J. Climate 19:1748, doi:10.1175/JCLI3702.1, table 2 : 4 scenes d'exemple MODIS de 256 km, LWP 59, 64, 85 et 92 g/m2 (pixels nuageux, LWP > 5 g/m2 ; Pacifique NE et SE, aout-octobre 2000). La fourchette 58-72 g/m2 n'est pas dans l'article ; il mesure la forme exponentielle de l'eau dans une scene.",
             effect_on_warming_when_increased: "negative"
         },
         SULFATE_CCN_EXPONENT: {

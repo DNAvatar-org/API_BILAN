@@ -9,12 +9,8 @@
 //
 //       Temps : DATA['📜']['⏳'] = Ma écoulés dans l'époque courante, somme des 🔺⏳ des clics joués. C'est la
 //       seule horloge : getEpochDateConfig en tire la date (▶ ∓ ⏳), l'interface en fait window.infoTimeMa.
-// Version 1.6.0
-// - v1.6.0 (2026-11-16): passer garde la durée du clic qui fait passer (océan profond, C37).
-// - v1.5.0 (2026-11-04): 📱 : un bouton à facteur multiplie l'émission de la tranche précédente (📜🔺⚖️🏭⏮).
-// - v1.4.2 (2026-10-29): l'époque se pose par 📜👉 seul (DATA['📅'] en est l'accesseur) ; 🗿 reste écrit pour l'interface.
-// - v1.4.1 (2026-10-29): frise = T₂ du bilan méridien à sa condition initiale (MERIDIEN.depuisConfig).
-// Date: [November 4, 2026]
+// Version 1.7.0 — chaque entrée de 🕰.order porte ce qui change en son clic (🔺⚖️🏭, 🔺⚖️🐄, 🔺🧫), cumulé dans 📜.
+// Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
 'use strict';
@@ -22,7 +18,10 @@
 window.CLICS = (function () {
 
     /** État propre à une époque : remis à zéro à chaque changement d'époque (frise ou passage). */
-    const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮'];
+    const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🐄', '🔺🧫', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮'];
+    /** Ce qu'une entrée de 🕰.order peut changer en son clic, cumulé dans 📜 depuis l'entrée dans l'époque (getMasses, getEpochDateConfig) :
+     *  écarts de CO₂ et de CH₄ [kg] et de biosphère marine. Une entrée qui n'en porte pas ne les change pas. */
+    const DELTAS_CLIC = ['🔺⚖️🏭', '🔺⚖️🐄', '🔺🧫'];
 
     /** Tics de temps géologique : même effet (📿💫, voile de la racine 🍰⚽), boutons différents selon l'époque — dont les deux
      *  chemins du Quaternaire (🐾 pas à pas, 🦘 le saut). */
@@ -236,6 +235,7 @@ window.CLICS = (function () {
                     H['🔺🍰⚽'] = Math.min(0.95, H['🔺🍰⚽'] + cfg['🔺🍰⚽']);
                 }
             }
+            if (tranche === null) DELTAS_CLIC.forEach(function (k) { if (k in entree) H[k] += entree[k]; });
             H['🔘🕰'] = key;
             H['🔺⏳'] = entree['🔺⏳'];   // durée de ce clic (Ma), lue par l'interface (« ⛽ +25 a »)
             H['📿🕰'] += 1;               // clics joués dans l'époque (curseur de la séquence ; compte aussi ceux de 📱)

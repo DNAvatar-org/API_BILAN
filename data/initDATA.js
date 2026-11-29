@@ -4,13 +4,9 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
-// Version 1.10.5
-// - v1.10.5 (2026-11-17): 📜🔘🔬 et 🔘.🔘🔬, la précision demandée.
-// - v1.10.4 (2026-11-16): 🧮.🌡️🌊 = null jusqu'au premier calcul.
-// - v1.10.3 (2026-11-01): jauges FROID 61, CHAUD 53 (hauteur).
-// - v1.10.2 (2026-10-31): DATA['📜']['🧫'], biosphère marine du clic.
-// - v1.10.1 (2026-10-31): jauge FROID 62 (hauteur de 📱 avec les sections efficaces à la pression de la couche).
-// Date: [October 31, 2026]
+// Version 1.10.6
+// - v1.10.6 (2026-11-29): LWP_MER sans mesure climatologique (❔), Wood & Hartmann 2006 table 2 = 4 scènes d'exemple.
+// Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -77,7 +73,8 @@
             CDNC_OCEAN_CM3: 89,              // [cm⁻³] valeur d'amorce, réinterpolée par tuning.js au chargement
             // Rayon effectif d'initiation de la pluie (sommet des nuages bas) — jauge mesurée 13–14 µm.
             R_EFF_PLUIE: 14e-6,              // [m] valeur d'amorce, réinterpolée par tuning.js au chargement
-            // Eau liquide moyenne des nuages bas marins (MODIS, Wood & Hartmann 2006) — jauge mesurée 58–72 g/m².
+            // Eau liquide moyenne des nuages bas marins — jauge 58–72 g/m² sans mesure climatologique (❔) : la table 2 de Wood &
+            // Hartmann 2006 ne donne que 4 scènes d'exemple MODIS, 59–92 g/m² (config/fine_tuning_bounds.js).
             LWP_MER: 65e-3,                  // [kg/m²] valeur d'amorce, réinterpolée par tuning.js au chargement
             // Fractions de nuages bas / hauts (GEWEX 2024) — jauges FROID / CHAUD ; interpolées par tuning.js.
             F_BAS: 0.41,                     // [m²/m²]
@@ -145,6 +142,7 @@
     DATA['🗻']['🧮🪩🗻🧊'] = null;     // albédo annuel des calottes du pas, par bande (physics/meridien.js)
     DATA['🗻']['🍰🗻🌳'] = null;       // forêt des bandes, posée à chaque itération du bilan méridien (ALBEDO.poserForet)
     DATA['🧮']['🌡️🎱'] = null;         // T₂ du profil méridien, posé au clic frise (physics/meridien.js)
+    DATA['🧮']['🌡️🎱〰️'] = null;       // reste du profil méridien hors P₂ [K] aux cellules de MERIDIEN.GRILLE, posé au clic frise
     DATA['🧮']['🌡️🌊'] = null;         // T de l'océan profond, posée à la fin du premier calcul (clic frise)
     DATA['📜']['🔘🔬'] = null;         // précision demandée sur T (K), posée par api.prepare (config.precisionK)
     DATA['📜']['🧫'] = null;           // biosphère marine du clic, posée à chaque calcul (getEpochDateConfig, convergence/compute.js)

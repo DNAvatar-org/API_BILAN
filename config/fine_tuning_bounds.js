@@ -1,10 +1,8 @@
 // File: API_BILAN/config/fine_tuning_bounds.js - Bornes de fine-tuning min/max
 // Desc: En français, dans l'architecture, je définis les bornes d'essais (min, moyenne, max) pour calibrer sans sortir des plages visées.
-// Version 1.8.0
-// - v1.8.0 (2026-10-30): jauge HYSTERESIS retirée (sa cible, la rampe de la mer gelée, n'est lue par aucun module de physique).
-// - v1.7.0 (2026-10-13): FROID et CHAUD inversés — 100 % = le plus chaud (🔺, monter réchauffe) ; champ `sens` des jauges
-//   retiré (le sens est calculé : TUNING.sensJauge). Valeurs à 50 % inchangées.
-// Date: [October 30, 2026]
+// Version 1.8.1
+// - v1.8.1 (2026-11-29): source de LWP_MER : 4 scènes d'exemple de Wood & Hartmann 2006, aucune moyenne climatologique (❔).
+// Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -97,16 +95,19 @@ window.FINE_TUNING_BOUNDS = {
             group: 'CLOUD_SW',
             key: 'LWP_MER',
             baryGroup: 'FROID',
-            // Eau liquide MOYENNE des nuages bas marins (radiative/solaire.js, profondeurs) : MODIS, Wood & Hartmann 2006
-            // (J. Climate 19:1748, table 2), stratocumulus 58–72 g/m². Le seuil de pluie (14 µm) marque le début de la bruine,
-            // pas le sommet d'un stratocumulus, qui monte jusqu'à l'inversion : l'eau de la scène est mesurée, pas calculée.
+            // Eau liquide MOYENNE des nuages bas marins (radiative/solaire.js, profondeurs). ❔ Aucune mesure climatologique : la
+            // table 2 de Wood & Hartmann 2006 (J. Climate 19:1748, doi:10.1175/JCLI3702.1) décrit les 4 scènes d'exemple MODIS de
+            // 256 km de leur fig. 2 — LWP 59, 64, 85 et 92 g/m², moyennés sur les pixels nuageux (LWP > 5 g/m²), Pacifique NE et
+            // SE, août–octobre 2000 ; la fourchette 58–72 g/m² n'est pas dans l'article. Ce qu'il mesure et que le moteur prend :
+            // la forme exponentielle de l'eau dans une scène. Le seuil de pluie (14 µm) marque le début de la bruine, pas le
+            // sommet d'un stratocumulus, qui monte jusqu'à l'inversion : l'eau de la scène ne suit pas le seuil.
             // Plus d'eau = nuages plus épais = plus froid : 100 % (le plus chaud) = 58 g/m².
             min: 72e-3,
             max: 58e-3,
             default: 65e-3,
             unit: 'kg/m²',
             note: 'eau liquide moyenne des nuages bas marins',
-            source: 'Wood & Hartmann 2006 J. Climate 19:1748 (MODIS), table 2 : stratocumulus 58–72 g/m².',
+            source: '❔ sans mesure climatologique — Wood & Hartmann 2006 J. Climate 19:1748, table 2 : 4 scènes d\'exemple MODIS de 256 km, LWP 59–92 g/m² (pixels nuageux ; Pacifique NE et SE, août–octobre 2000).',
             effect: 'negative',
             biblio_ref: 'LWP_MER'
         },

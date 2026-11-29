@@ -403,7 +403,7 @@ const OZONE_FORME = (function () {
  */
 function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
     const LOI = loiAdiabatique(), PHYS = window.PHYS, CONST = window.CONST;
-    const dT = window.MERIDIEN.ecarts(), T2 = window.DATA['🧮']['🌡️🎱'];
+    const dT = window.MERIDIEN.ecarts();
     const Tc = PHYS.EAU.T_C, PAS = 100;
     const ascension = (T0) => {                                     // profil de parcelle par pas de 100 m : { z, T, p }
         const x0 = (T0 < Tc && T_s < Tc) ? Math.min(1, x_c0 * PHYS.pSatEau(T0) / PHYS.pSatEau(T_s)) : x_c0;
@@ -430,7 +430,7 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
         const TI = pts[iI].T, phi = Math.asin((zn.x0 + zn.x1) / 2);
         const H = CONST.R_GAS * TI / (LOI.M_a * LOI.g);
         const gSec = LOI.gammaSec(TI, 0), cp = LOI.g / gSec, kappa = CONST.R_GAS / (LOI.M_a * cp);
-        const dTdPhi = 3 * T2 * Math.sin(phi) * Math.cos(phi);
+        const dTdPhi = window.MERIDIEN.pente(Math.sin(phi)) * Math.cos(phi);
         const dThetaDz = -dTdPhi * Math.tan(phi) / H;
         const gammaStone = gSec - Math.pow(pI / P_s, kappa) * dThetaDz;   // [K/m]
         return { f: zn.f, T: (z) => Math.max(aZ(pts, z), T_strato, Ts - gammaStone * z), gammaStone: gammaStone };

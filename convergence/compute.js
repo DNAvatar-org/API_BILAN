@@ -1,16 +1,8 @@
 // ============================================================================
 // File: API_BILAN/convergence/compute.js - Module de calcul de transfert radiatif
 // Desc: En français, dans l'architecture, je suis le module principal de calcul de transfert radiatif
-// Version 1.6.1
-// - v1.6.1 (2026-11-25): 🔀 '⚖️' : cible des masses = ◀ s'il la donne, sinon la racine de l'époque suivante (🏔 garde son ◀ de graine).
-// - v1.6.0 (2026-11-24): 🔀 '⚖️' : CO₂ et CH₄ interpolés en ln (comme le CO₂ de PhanDA), les autres masses linéaires (C47).
-// - v1.5.3: 📜🧲🔬 = la plus lâche de l'époque et de la demandée (🔘🔬).
-// Date: [October 31, 2026]
-// logs :
-// - v1.5.2: 📜🧫, la biosphère marine du clic : celle de l'époque, ou de son état 🔁 daté.
-// - v1.5.1: commentaires : le voile SW en rampe le long d'une époque n'a pas d'exemple dans la config.
-// - v1.5.0: 📜⚾ = l'obliquité utilisée (l'orbite, sinon celle que l'époque déclare) ; graine du clic dans 📜🌡️🧮 ; Soleil de Gough
-//   à l'ÂGE courant, L☉ = CONST.L_SOLEIL_W ; l'époque est DATA['📅'] (accesseur).
+// Version 1.7.0 — masses = racine + écarts cumulés des clics ; plus d'états 🔁.
+// Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -18,11 +10,6 @@
 // "La carte c'est le territoire, le territoire c'est le code."
 // UTF8 est la sémantique pour CODE & UI
 // ============================================================================
-
-/** 📱 : 🕰 indexé par année (clés numériques '2000', '2025'…), chaque tranche porte ses actions (🌈 ⛽ 🛢 🪾, CLICS.trancheActive). */
-function yearBucketKeys(W) {
-    return Object.keys(W).filter(k => !isNaN(Number(k)));
-}
 
 /** Masse atmosphère « air sec » (kg) = somme des réservoirs gazeux ; ⚖️💧 = hydrosphère (exclu). */
 function dryAtmosphereMassKgFromComponents(o) {
@@ -33,7 +20,7 @@ function syncDryAtmosphereMassKg(state) {
     state['⚖️🫧'] = dryAtmosphereMassKgFromComponents(state);
 }
 
-/** Masses de l'état courant : racine de l'époque, puis interpolation 🔀, eau des météorites, état 🔁, cumul 📱. */
+/** Masses de l'état courant : racine de l'époque, puis interpolation 🔀, eau des météorites, écarts cumulés des clics (et puits de 📱). */
 function getMasses() {
     const DATA = window.DATA;
     const H = DATA['📜'];
@@ -50,13 +37,11 @@ function getMasses() {
     Object.assign(base, H['🔀⚖️']);
     // ⚖️💧 += 📜🔺⚖️💧 : eau cumulée des météorites de l'époque (CLICS.jouer, une masse par entrée de 🕰.order)
     base['⚖️💧'] += H['🔺⚖️💧'];
-    // 🔁 état de cycle courant (posé par getEpochDateConfig) : masses imposées pour ce tic.
-    Object.assign(base, H['🔁⚖️']);
-    // 📱 🕰 indexé par année : CO₂ = racine + cumul injecté par les clics ⛽/🛢 − absorbé océan − stocké forêts
-    // (CO2.advanceCarbonSinks). Cumul, pas un delta consommé : getMasses est rappelé à chaque pas de convergence.
-    if (yearBucketKeys(EPOCH['🕰']).length) {
-        base['⚖️🏭'] += H['🔺⚖️🏭'] - H['🔺⚖️🌊🏭'] - H['🔺⚖️🌳🏭'];
-    }
+    // Écarts cumulés des clics joués dans l'époque (CLICS.jouer : 🔺⚖️🏭 et 🔺⚖️🐄 de chaque entrée de 🕰.order, émissions de 📱),
+    // moins, sur 📱, ce qu'ont absorbé l'océan et les forêts (CO2.advanceCarbonSinks ; nuls ailleurs). Cumuls, pas des deltas
+    // consommés : getMasses est rappelé à chaque pas de convergence.
+    base['⚖️🏭'] += H['🔺⚖️🏭'] - H['🔺⚖️🌊🏭'] - H['🔺⚖️🌳🏭'];
+    base['⚖️🐄'] += H['🔺⚖️🐄'];
     syncDryAtmosphereMassKg(base);
     DATA['⚖️'] = base;
     return true;
@@ -65,7 +50,7 @@ function getMasses() {
 /** Masses interpolées en ln le long d'une époque (🔀 '⚖️') : CO₂ et CH₄ (getEpochDateConfig). */
 const GAZ_SERRE_LN = ['⚖️🏭', '⚖️🐄'];
 
-/** Date courante, graine, voile, rayon, obliquité, états 🔁, images, interpolation 🔀, puis masses. L'époque est celle posée par
+/** Date courante, graine, voile, rayon, obliquité, images, interpolation 🔀, puis masses. L'époque est celle posée par
  *  CLICS (frise / passer) : getEpochDateConfig n'en change jamais — le passage est décidé par le clic. */
 // Réf : Laskar et al. 2004, A&A 428:261 — doc/equation.html#eq-orbite-date
 function getEpochDateConfig() {
@@ -83,9 +68,9 @@ function getEpochDateConfig() {
     // l'époque quand son ◀ en porte une (🏔, 🦣).
     H['🌡️🧮'] = EPOCH['🌡️🧮'];
     H['🧲🔬'] = Math.max(EPOCH['🧲🔬'], H['🔘🔬']);   // la plus lâche : celle de l'époque, ou celle que l'appelant demande
-    // Biosphère marine du clic (gate CLAW du sulfate efficace, calculations_albedo.js) : celle de l'époque ; un état 🔁 qui en
-    // porte une la remplace plus bas (🦕 à 151,9 Ma).
-    H['🧫'] = EPOCH['🧫'];
+    // Biosphère marine du clic (gate CLAW du sulfate efficace, calculations_albedo.js) : celle de l'époque plus le cumul des 🔺🧫
+    // des clics joués (🦕 : la boucle CLAW moderne au Jurassique supérieur).
+    H['🧫'] = EPOCH['🧫'] + H['🔺🧫'];
 
     // Voile SW 📜🔺🍰⚽. Trois sources possibles, par config :
     //  - 🔀 contient '📜' et ◀['📜'] porte 🔺🍰⚽ : rampe le long de l'époque — l'interpolation plus bas la pose (aucune époque
@@ -119,22 +104,8 @@ function getEpochDateConfig() {
         if (!(EPOCH['⚾'] >= 0 && EPOCH['⚾'] <= 180)) throw new Error('[getEpochDateConfig] ' + EPOCH['📅'] + ' : date hors de la solution La2004 (−51 Ma) et EPOCH[\'⚾\'] = ' + EPOCH['⚾'] + ' (obliquité de l\'époque à déclarer, en degrés)');
         H['⚾'] = EPOCH['⚾'];
     }
-    // 🔁 ÉTATS PAR TIC (🍄, 🦕, 🦣) : index = 📿💫 − 1 (tic 0 = racine) ; au-delà de la liste, le dernier état est
-    // maintenu. Un état porte des masses '⚖️*' (→ 📜🔁⚖️, getMasses), '📝' et '🧫' (→ 📜🧫) ; jamais d'obliquité : elle vient de
-    // l'orbite.
-    H['🔁⚖️'] = {};
-    H['🔁📝'] = '';
     H['🖼'] = '';
     H['🌙'] = '';
-    if (('🔁' in W) && H['📿💫'] >= 1) {
-        const state = W['🔁'][Math.min(H['📿💫'] - 1, W['🔁'].length - 1)];
-        for (const k of Object.keys(state)) {
-            if (k.indexOf('⚖️') === 0) H['🔁⚖️'][k] = state[k];
-        }
-        if ('⚾' in state) throw new Error('[getEpochDateConfig] 🔁 de ' + EPOCH['📅'] + ' pose ⚾ : l\'obliquité vient de l\'orbite (physics/orbite.js)');
-        if ('📝' in state) H['🔁📝'] = state['📝'];
-        if ('🧫' in state) H['🧫'] = state['🧫'];
-    }
     // 🖼 suite d'images imposée par l'époque : index = 📿💫 modulo longueur (sinon texture déduite de la date).
     if ('🖼' in W) H['🖼'] = W['🖼'][H['📿💫'] % W['🖼'].length];
     // 🌙 carte de nuit superposée (toute l'époque) : lumières des villes côté ombre.
@@ -144,6 +115,7 @@ function getEpochDateConfig() {
     // 🔺🍰⚽ → 📜). Sans ◀, la cible est la racine de l'époque suivante (masses seulement).
     H['🔀⚖️'] = {};
     if (interpolKeys.length) {
+        if (interpolKeys.includes('⚖️') && W.order.some((e) => '🔺⚖️🏭' in e || '🔺⚖️🐄' in e)) throw new Error('[getEpochDateConfig] ' + EPOCH['📅'] + ' : masses à la fois interpolées (🔀 ⚖️) et portées par ses clics (🔺⚖️🏭 / 🔺⚖️🐄 de 🕰.order) — une seule source');
         if (interpolKeys.includes('🌕')) throw new Error('[getEpochDateConfig] 🔀 contient 🌕 (époque ' + EPOCH['📅'] + ') : le flux intérieur ne s\'interpole plus, il sort du bilan d\'énergie (geology/interieur.js)');
         // Cible des masses : celles que ◀ déclare, sinon la racine de l'époque suivante (une seule règle pour les deux cas).
         const nextEp = window.TIMELINE[H['👉'] + 1];

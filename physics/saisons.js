@@ -86,13 +86,6 @@
                                    //     d'eau, 4,18e6 J m⁻² K⁻¹, du jeu de McKinnon et al. 2013 (Table 1, avec u et la couche de
                                    //     mélange), rapportée à la colonne de 1 atm, c_p p₀/g = 1005 × 101 325 / 9,81 = 1,038e7 J m⁻² K⁻¹ ;
                                    //     ⚠️ la même part de la colonne à toute époque
-        // Part de l'OCÉAN dans le transport de chaleur vers le pôle à 60° : océan 0,22–0,25 PW (N) et 0,21–0,24 PW (S) ± 0,04–0,05
-        // (💻 résidu de réanalyses NCEP / ECMWF sous ERBE, Trenberth & Caron 2001, J. Climate 14:3433, fichier
-        // mht_TrenberthCaron.NoAtm_20180710.nc), total requis par ERBE ≈ 3,5 PW (N) et 3,1 PW (S) (📡, même article, fig. 7, lu sur
-        // la figure) : 0,063–0,071 (N), 0,068–0,077 (S). Contrôle 📡 : 175 ± 48 TW aux portes de l'océan Arctique, mouillages 2005–06
-        // (Tsubouchi et al. 2018, J. Phys. Oceanogr. 48:2029), 0,14 PW à 65° N (Aagaard & Greisman 1975). ❔ la même part à toute
-        // époque et quelle que soit la mer de la bande.
-        PART_OCEAN_60: 0.07,       // [-]
         EFFUSIVITE_SOL: 1500,      // [J m⁻² K⁻¹ s^-½] ⚠️ effusivité √(kρc) d'un sol minéral : ordre de grandeur, sans source
         GLACE_MAX: 200,            // évaluations du point fixe de l'épaisseur de la glace de mer : au-delà, crash — numérique
         GLACE_SIMPLE: 8,           // itérations simples de ce point fixe avant l'encadrement (pente proche de 1) — numérique
@@ -207,7 +200,7 @@
      *  terre ou mer de la bande) : Tboite + T₂ (P₂(x) − ⟨P₂⟩_zone), le profil méridien du bilan de North dans la bande (sa moyenne de
      *  bande est nulle), T₂ = DATA['🧮']['🌡️🎱']. La seule température d'un point : glace saisonnière (arcs) et calottes. */
     // Réf : North, Cahalan & Coakley 1981, Rev. Geophys. Space Phys. 19:91 — doc/equation.html#eq-cycle-saisonnier-calcule
-    const temperaturePoint = (Tboite, b, x) => Tboite + window.DATA['🧮']['🌡️🎱'] * (window.MERIDIEN.P2(x) - window.MERIDIEN.P2_MOYEN[b.zone]);
+    const temperaturePoint = (Tboite, b, x) => Tboite + window.MERIDIEN.ecart(x) + window.MERIDIEN.ecarts()[b.zone];
 
     const _trig = new Map();
     /** sin θ_k, cos θ_k, sin 2θ_k, cos 2θ_k aux n nœuds de l'année, θ_k = 2π (k + ½)/n depuis l'équinoxe de printemps. */
@@ -453,11 +446,11 @@
             // u = (a_T − a_M) S₀ / (B + κ' + ν/((p_C + p_L) r) + ν p_L/((p_C + p_L) r p_M)). Une bande sans terre libre ou sans mer libre n'a pas d'écart terre–mer ; sans
             // air (ν = κ = 0, ⚫) chaque boîte est à son équilibre radiatif.
             const Tbande = D['🧮']['🧮🌡️'] - dT[b.zone] + T1 * b.h * xm;
-            // Bande polaire : la part de l'océan dans le transport qui y converge (tout ce qui passe 60° : F(1) = 0), F(x₀) =
-            // −2πR² D (1 − x₀²) dT/dx, dT/dx = 3 T₂ x₀, par m² de bande 2πR² (1 − x₀) — Q [W/m² de bande] va à la MER seule (Q/p_M par m²
-            // de mer), l'air de la bande en porte d'autant moins (−Q par m² partout) : somme nulle sur la bande. Sans mer, pas
+            // Bande polaire : le transport OCÉANIQUE mesuré qui y converge (tout ce qui passe 60° : F(1) = 0), MERIDIEN.oceanique(x₀)
+            // (Trenberth & Caron 2001), par m² de bande 2πR² (1 − x₀) — Q [W/m² de bande] va à la MER seule (Q/p_M par m² de mer), l'air
+            // de la bande en porte d'autant moins (−Q par m² partout) : somme nulle sur la bande. Sans mer, pas
             // d'océan. Hors des pôles, le transport reste celui de la bande (⚠️ déclaré).
-            const Q = b.zone === 'pol' && p.M > 0 ? K.PART_OCEAN_60 * NCC.D * (1 - b.x0 * b.x0) * 3 * -D['🧮']['🌡️🎱'] * b.x0 / (1 - b.x0) : 0;
+            const Q = b.zone === 'pol' && p.M > 0 ? window.MERIDIEN.oceanique(b.x0) / (1 - b.x0) : 0;
             const thC = p.C === 0 || pA === 0 ? 0 : ((aC - aB[b.cle]) * sol * Fb.S0 - Q) / (NCC.B + kap / pA);
             const thA = pA === 0 ? 0 : -p.C * thC / pA;
             const rL = p.L > 0 ? distanceLibre(P[b.cle].rLibre, p.C / (p.C + p.L)) : 1;   // sans terre libre : sans objet
@@ -630,7 +623,7 @@
             const mer = Object.assign({ T: Tmer, G1: m1.mer, G2: m2.mer,
                 arcs: pts.map((p, i) => {
                     const q = glaces[i], cG = cycle(mul(reponsePoint(i, 1, 1, q.h, m1.mer), Fb.F1), mul(reponsePoint(i, 2, 1, q.h, m2.mer), Fb.F2));
-                    return Object.assign(arcPoint(p, TmerP[i], q.cyc, Tf), { poids: wM[i], partMer: sMer[i], h: q.h, Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) });
+                    return Object.assign(arcPoint(p, TmerP[i], q.cyc, Tf), { poids: wM[i], h: q.h, Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) });
                 }) }, st.cyc);
             // Boîtes calotte et terre libre de la bande pour une calotte de part pC (le reste de l'état gardé : glace de mer, co-albédos
             // d'un m² de chaque surface, transport océanique) : la surface de la calotte change le co-albédo de la bande, dont la moyenne
@@ -644,7 +637,7 @@
                     const Tb = Tbande + Rb * (aBq - aB[b.cle]) * sol * Fb.S0;
                     const kq = q.C === 0 ? 0 : 2 * K.VENT_M_S * Cair / (Math.PI * Math.sqrt(q.C * window.CALOTTES.aireBande(b) / (window.CALOTTES.nDomes(P[b.cle], q.C) * Math.PI)));
                     const kpq = q.C === 0 || qA === 0 ? 0 : kq * q.C / qA;
-                    const Qq = b.zone === 'pol' && q.M > 0 ? K.PART_OCEAN_60 * NCC.D * (1 - b.x0 * b.x0) * 3 * -D['🧮']['🌡️🎱'] * b.x0 / (1 - b.x0) : 0;
+                    const Qq = b.zone === 'pol' && q.M > 0 ? window.MERIDIEN.oceanique(b.x0) / (1 - b.x0) : 0;
                     const tC = q.C === 0 || qA === 0 ? 0 : ((aC - aBq) * sol * Fb.S0 - Qq) / (NCC.B + kq / qA);
                     const tA = qA === 0 ? 0 : -q.C * tC / qA;
                     const rq = q.L > 0 ? distanceLibre(P[b.cle].rLibre, q.C / (q.C + q.L)) : 1;

@@ -1,15 +1,7 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
-// Version 1.13.5
-// - v1.13.5 (2026-11-25): 🏔 : masses en rampe vers la racine de 🦣 (CO₂ de 732 à 282 ppm), au lieu de 732 ppm sur 31 Ma.
-// - v1.13.4 (2026-11-24): clics de 🦠 aux dates des proxys archéens (plus de « fenêtre chaude »).
-// - v1.13.3 (2026-11-24): 🦠 sans ◀ sans source : sa rampe va vers la racine de 🪸 (continuité à 2,5 Ga).
-// - v1.13.2 (2026-11-18): CO₂ de 🪼 = PhanDA CO2_50 du Trémadocien (3 261 ppm), au lieu de 1 713 ppm ajustés au banc.
-// - v1.13.1 (2026-11-18): ⛄ et 🏂 portent le N₂O (N2O_1860) : la frise s'y arrêtait.
-// - v1.13.0 (2026-11-04): 📱 : 973 GtCO₂ mesurés en 2000 (🛢), puis chaque bouton multiplie la tranche précédente.
-// - v1.12.0 (2026-11-03): plancher de la tolérance par époque (🧲🔬⌊) : 0,10 W/m², 0,01 pour 📱.
-// - v1.11.0 (2026-11-02): fourchettes du banc à la date du clic (benchLitA, BENCH_LIT_DATEES : NOAA 2025 pour 📱).
-// Date: [November 4, 2026]
+// Version 1.14.0 — séquences de 🪼 à 🦣 lues dans config/clics_cyan.js (dates de la cyan, écarts de CO₂ et CH₄ par clic).
+// Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -174,29 +166,16 @@ window.AN_PRESENT = 2025;   // [an]
 window.OBLIQUITE_ACTUELLE_DEG = 23.44;   // [°]
 // Base de l'Holocène, 11 700 ans b2k (ICS 2023) = −9 700 du calendrier : ▶ de 🛖 et, en âge, ◀ de 🦣 — une seule date.
 const BASE_HOLOCENE_AN = -9700;   // [an calendaire]
-// Quaternaire (🦣) : de sa base (ICS 2023, ▶) à celle de l'Holocène ; ses chemins de clics finissent exactement là.
+// Quaternaire (🦣) : de sa base (ICS 2023, ▶) à celle de l'Holocène ; ses chemins de clics (config/clics_cyan.js) finissent là.
 const BASE_QUATERNAIRE_AGE = 2.58e6;   // [an avant AN_PRESENT]
-const DUREE_QUATERNAIRE_MA = (BASE_QUATERNAIRE_AGE - (window.AN_PRESENT - BASE_HOLOCENE_AN)) / 1e6;
-/** Séquence d'un chemin de 🦣 : les pas donnés [Ma], puis le dernier, ce qui reste jusqu'à la base de l'Holocène. */
-const CHEMIN_QUATERNAIRE = (cle, pas) => pas.concat([DUREE_QUATERNAIRE_MA - pas.reduce((t, d) => t + d, 0)]).map((d) => ({ '🕰': cle, '🔺⏳': d }));
-// Chemin 🐾 : un pas jusqu'au seuil de la plus vieille carotte de glace (EPICA Dome C, 800 ka), un pas d'entrée, puis un clic par
-// date de DATES_CAROTTES_AN : les sommets et les creux de la courbe cyan (Snyder 2016), avec des points de raccord là où la courbe
-// s'écarte de plus de 1 K de la corde de deux extrema voisins ou quand le pas dépasse 25 ka — sortie de CO2/scripts/quaternaire/
-// dates_extrema.js, recopiée ici ; pas de 3 à 24 ka. Pendant un clic, la calotte suit l'orbite de chaque sous-pas et un climat
-// interpolé entre le départ et l'arrivée (physics/calottes.js). Le dernier date (15 ka) reste dans 🦣 ; le clic suivant finit à la
-// base de l'Holocène. Dates des états 🔁 : CO2/scripts/quaternaire/epica_etats.py les relit ici.
-const DATES_CAROTTES_AN = [8e5, 7.93e5, 7.9e5, 7.81e5, 7.64e5, 7.56e5, 7.48e5, 7.37e5, 7.23e5, 7.06e5, 6.89e5, 6.72e5, 6.69e5, 6.63e5, 6.49e5, 6.39e5, 6.25e5, 6.12e5, 5.9e5, 5.79e5, 5.69e5, 5.55e5, 5.42e5, 5.26e5, 5.18e5, 4.94e5, 4.77e5, 4.6e5, 4.44e5, 4.38e5, 4.29e5, 4.2e5, 4.09e5, 3.92e5, 3.78e5, 3.65e5, 3.46e5, 3.32e5, 3.13e5, 2.95e5, 2.87e5, 2.71e5, 2.62e5, 2.51e5, 2.36e5, 2.27e5, 2.16e5, 2e5, 1.84e5, 1.66e5, 1.48e5, 1.36e5, 1.23e5, 1.1e5, 1.01e5, 8.8e4, 8.1e4, 6.5e4, 5.4e4, 3.8e4, 2.2e4, 1.5e4];
-const CAROTTES_AGE = DATES_CAROTTES_AN[0];   // [an avant AN_PRESENT]
-const ENTREE_CAROTTES_AN = 5000;   // [an] pas d'entrée dans les carottes (805 → 800 ka) : le premier état mesuré a son propre clic
-// Masses de la racine de 🦣 (2,58 Ma), lues par sa ligne et par le premier état 🔁 du chemin 🐾 : avant les carottes (800 ka), aucune
-// mesure continue du CO₂ ; le premier pas de 🐾 garde celles de la racine jusqu'à 805 ka (❔), puis un pas de 5 ka entre dans 800 ka.
+// Masses de la racine de 🦣 (2,58 Ma) : PhanDA, comme la courbe cyan à cette date ; ses clics en partent.
 const QUATERNAIRE_CO2_KG = 2.1742e15;   // [kg] CO₂ ≈ 282 ppm d'air sec : CO2_50 de PhanDA (Judd et al. 2024), Gélasien / Plaisancien
 const QUATERNAIRE_CH4_KG = 1.9550e12;   // [kg] CH₄ ≈ 0,695 ppm : préindustriel moderne de Beerling et al. 2011 (encadré « CH₄ DES ÉPOQUES »)
 // N₂O (🍰🧪🍳, rapport MOLAIRE d'air sec) : seule la troposphère de 1860 et de 2000 est lue dans une source — RTMIP (Collins et al.
 // 2006, J. Geophys. Res. 111:D14317, table 1). Règle des époques sans N₂O mesuré : celui de 1860 (❔ ; 🚂 est 1750, ~5 ppb plus bas,
 // ~0,02 W/m²). ⚫ et 🔥 : 0 (⚛ sources biologiques, nitrification et dénitrification ; pas encore de vie) ; 🦠 : 0 (pas de couche
 // d'ozone, N₂O photolysé). Constant dans
-// l'époque : ni 🔀, ni état 🔁 (Quaternaire glaciaire ~200 ppb : non représenté, ~0,3 W/m²), ni émissions de 📱 après 2000.
+// l'époque : ni 🔀, ni écart porté par les clics (Quaternaire glaciaire ~200 ppb : non représenté, ~0,3 W/m²), ni émissions de 📱 après 2000.
 const N2O_1860 = 275e-9;   // [mol/mol] Collins et al. 2006, table 1
 const N2O_2000 = 316e-9;   // [mol/mol] Collins et al. 2006, table 1
 // Sturtien : ☃ (hysteresis 1a, ◀ = 717 Ma) et ⛄ (▶ = 717 Ma) sont la MÊME planète au même instant — même CO₂, même CH₄,
@@ -226,6 +205,17 @@ const CALOTTES_OLIGOCENE = { S_pol: 0.44540, N_pol: 0, S_mid: 0, N_mid: 0, S_tro
 // Une époque de la timeline par son 📅 : une valeur qu'une époque prend d'une autre se LIT chez elle (accesseur), elle n'est pas
 // recopiée (🧫 de 🦕 et de 🦤).
 const epoqueDe = (id) => timeline.find((e) => e['📅'] === id);
+/** La séquence `order` d'une époque qui part de `debutAn` [an], son premier clic qui arrive à `ageAn` ou après portant en plus
+ *  l'écart `cle` = d() (accesseur : lu au clic, quand toutes les époques existent). */
+const avecEcart = (order, debutAn, ageAn, cle, d) => {
+    let a = debutAn, pose = false;
+    return order.map((e) => {
+        a -= e['🔺⏳'] * 1e6;
+        if (pose || a > ageAn) return e;
+        pose = true;
+        return Object.defineProperty(Object.assign({}, e), cle, { enumerable: true, get: d });
+    });
+};
 const timeline = [
     {// Corps noir
         '📅': '⚫', // Corps noir
@@ -1011,8 +1001,8 @@ const timeline = [
         '⚖️✈': 4.0e8,
         '⚖️💨': N2_1PAL_KG,
         '🕰': {
-            'order': [{ '🕰': '💫', '🔺⏳': 119.6 }],
-            '💫': { '🔺🌡️💫': 0 }, // v-2026-09-24 : 🔺⏳ 180 → 119.6 (durée 538,8→419,2)
+            'order': window.CLICS_CYAN['🪼'],   // Clics : config/clics_cyan.js (dates de la courbe cyan, ce qui change en chacun).
+            '💫': { '🔺🌡️💫': 0 },
         },
         // 🧫 : 🪼 Paléozoïque marin (600→420 Ma) — explosion cambrienne, radiation des
         // phytoplanctons modernes (acritarches puis dinoflagellés). Boucle CLAW progressivement
@@ -1041,20 +1031,9 @@ const timeline = [
         //   époque n'existe (voir l'encadré « MASSES DE SULFATE » en tête de fichier).
         '⚖️✈': 4.0e8,
         '⚖️💨': N2_1PAL_KG,
-        // 4 clics de 41,75 Ma : 419,2 → 377,45 → 335,7 → 293,95 → 252,2 Ma (💀).
         '🕰': {
-            'order': [{ '🕰': '💫', '🔺⏳': 41.75 }, { '🕰': '💫', '🔺⏳': 41.75 }, { '🕰': '💫', '🔺⏳': 41.75 }, { '🕰': '💫', '🔺⏳': 41.75 }],
-            '💫': { '🔺🌡️💫': 0 }, // v-2026-09-24 : 🔺⏳ 35 → 41.75 (3 états 🔁 + transition — 167 Ma)
-            // 🔁 États imposés par tic (index = 📿💫 − 1 ; au-delà, dernier état maintenu), même mécanisme que 🦣 : le CO₂ de PhanDA
-            // à la date où le clic arrive (CO2_50 interpolé en ln entre les âges moyens des étages qui l'encadrent, comme la courbe cyan)
-            // et le CH₄ de la règle de l'encadré « CH₄ DES ÉPOQUES » à ce CO₂ ; masses avec l'air de 🍄. Le drawdown du
-            // Dévonien-Carbonifère (racines profondes, altération des silicates, enfouissement du charbon : Berner & Kothavala 2001 ;
-            // Algeo & Scheckler 1998 ; Montañez et al. 2007 pour la LPIA) est dans PhanDA, qui assimile ces proxys.
-            '🔁': [
-                { '⚖️🏭': 7.7403e15, '⚖️🐄': 9.7760e12 },  // 377,45 Ma : 990 ppm (Frasnien / Givétien) / 3,43 ppm
-                { '⚖️🏭': 3.3645e15, '⚖️🐄': 7.3507e12 },  // 335,70 Ma : 430 ppm (Serpukhovien / Viséen) / 2,58 ppm
-                { '⚖️🏭': 3.8275e15, '⚖️🐄': 7.3511e12 }   // 293,95 Ma : 490 ppm (Sakmarien / Assélien) / 2,58 ppm
-            ],
+            'order': window.CLICS_CYAN['🍄'],   // Clics : config/clics_cyan.js (dates de la courbe cyan, ce qui change en chacun).
+            '💫': { '🔺🌡️💫': 0 },
         },
         // 🧫 : 🍄 Paléozoïque terrestre (420→280 Ma) — Dévonien/Carbonifère,
         // diversification marine avancée, coccolithophoridés pas encore installés.
@@ -1129,23 +1108,19 @@ const timeline = [
         '⚖️✈': 4.0e8,
         '⚖️💨': N2_1PAL_KG,
         '🕰': {
-            'order': [{ '🕰': '💫', '🔺⏳': 100 }, { '🕰': '🎇', '🔺⏳': 0 }], // v-2026-10-12 : 🎇 K-Pg ferme l'époque (⏩ 🦤) ; il n'était jamais proposé (ACTION_BY_DATE 66 → 💫)
-            '💫': {
-                '🔺🌡️💫': -2,
-            }, // Événement 50 Ma
-            '🎇': { '⏩': '🦤' }, // Big impact (K-Pg) → Cénozoïque
-            // 🔁 État du 💫 (151,9 Ma, Jurassique supérieur) : 🧫 de 📱, la boucle CLAW moderne — dinoflagellés et coccolithophoridés
-            // apparus au Trias supérieur, dinoflagellés rayonnés au Jurassique inférieur (Falkowski et al. 2004, Science 305:354).
-            '🔁': [
-                { get '🧫'() { return epoqueDe('📱')['🧫']; } }
-            ]
+            // 🔺🧫 du premier clic qui arrive au Jurassique supérieur (151,9 Ma) ou après : la boucle CLAW moderne, celle de 📱 —
+            // dinoflagellés et coccolithophoridés apparus au Trias supérieur, dinoflagellés rayonnés au Jurassique inférieur
+            // (Falkowski et al. 2004, Science 305:354).
+            'order': avecEcart(window.CLICS_CYAN['🦕'], 251.902e6, 151.9e6, '🔺🧫', () => epoqueDe('📱')['🧫'] - epoqueDe('💀')['🧫']),
+            '💫': { '🔺🌡️💫': 0 },
+            '🎇': { '⏩': '🦤' }, // Big impact (K-Pg) → Cénozoïque, le dernier clic
         },
         // 🧫 : celle de la DATE de la ligne, 251,902 Ma — le lendemain de la crise P/T : celle de 💀, lue (🔧 ❔ la valeur de la crise
         // appliquée à son lendemain). Le phytoplancton eucaryote moderne ne monte qu'à partir du Trias moyen : dinoflagellés et
         // coccolithophoridés apparaissent au Trias supérieur, les dinoflagellés rayonnent au Jurassique inférieur, et l'anoxie dure
         // plusieurs Ma après la crise (Falkowski et al. 2004, Science 305:354) ; les écosystèmes marins se reconstruisent par étapes
         // (Chen & Benton 2012, Nat. Geosci. 5:375) : la boucle CLAW pleine est celle du Jurassique–Crétacé, pas de la base du Trias.
-        // Le 💫 de 151,9 Ma porte la sienne (état 🔁 ci-dessus).
+        // Le premier clic du Jurassique supérieur porte la sienne (🔺🧫 ci-dessus).
         get '🧫'() { return epoqueDe('💀')['🧫']; },
         // 🌊🏭 : pompe Urey standard — serre chaude stable, feedback silicate actif mais
         // géographie (Gondwana/Laurasia → Pangée) maintient CO₂ atm élevé ~2500 ppm (Berner 2001).
@@ -1177,8 +1152,8 @@ const timeline = [
         '⚖️✈': 4.0e8,
         '⚖️💨': N2_1PAL_KG,
         '🕰': {
-            'order': [{ '🕰': '💫', '🔺⏳': 10 }],
-            '💫': { '🔺🌡️💫': 0 }, // v-2026-09-24 : 🔺⏳ 16 → 10 (durée 66→56)
+            'order': window.CLICS_CYAN['🦤'],   // Clics : config/clics_cyan.js (dates de la courbe cyan, ce qui change en chacun).
+            '💫': { '🔺🌡️💫': 0 },
         },
         // 🧫 : celle de la DATE de la ligne, 66,0 Ma — le lendemain de la crise K-Pg : celle de 💀, lue (🔧 ❔ la valeur de la crise
         // P/T appliquée au lendemain de K-Pg). Le nannoplancton calcaire (coccolithophoridés) y perd l'essentiel de sa diversité ;
@@ -1216,8 +1191,8 @@ const timeline = [
         '⚖️✈': 4.0e8,
         '⚖️💨': N2_1PAL_KG,
         '🕰': {
-            'order': [{ '🕰': '💫', '🔺⏳': 21.6 }],
-            '💫': { '🔺🌡️💫': 0 }, // v-2026-09-24 : 🔺⏳ 15 → 21.6 (durée 56→34,4)
+            'order': window.CLICS_CYAN['🐊'],   // Clics : config/clics_cyan.js (dates de la courbe cyan, ce qui change en chacun).
+            '💫': { '🔺🌡️💫': 0 },
         },
         // 🧫 : 🐊 Éocène (50→35 Ma) — PETM, CLAW moderne.
         '🧫': 1.0,
@@ -1286,11 +1261,10 @@ const timeline = [
         '⚖️✈': 4.0e8,
         '⚖️💨': N2_1PAL_KG,
         '🕰': {
-            'order': [{ '🕰': '💫', '🔺⏳': 16 }, { '🕰': '💫', '🔺⏳': 16 }],
+            'order': window.CLICS_CYAN['🏔'],   // Clics : config/clics_cyan.js (dates de la courbe cyan, ce qui change en chacun).
             '💫': { '🔺🌡️💫': 0 },
-            // Masses vers la racine de 🦣 (CO₂ et CH₄ en ln, C47, comme la courbe cyan entre deux étages) : de 732 ppm à 33,9 Ma
-            //   à 282 ppm à 2,58 Ma (deux CO2_50 de PhanDA), ~450 ppm vers 18 Ma ; ❔ les étages intermédiaires de PhanDA ne sont pas lus.
-            '🔀': ['⚖️', '📜'],
+            // Graine 🌡️🧮 interpolée de ▶ vers ◀ (les masses : les clics).
+            '🔀': ['📜'],
             '◀': {
                 // 🌡️🧮 : graine du clic, la courbe cyan à ◀ (accesseur en fin de fichier).
                 '📜': { '🌡️🧮': null },
@@ -1325,98 +1299,22 @@ const timeline = [
         '⚖️💨': N2_1PAL_KG,
         '🕰': {
             // DEUX CHEMINS (🕰.🛤), au choix du premier clic, du même départ (frise de 🦣, 2,58 Ma) à la même arrivée (11,7 ka, passage
-            // à 🛖) :
-            //   🐾 pas à pas — un pas de 2,58 Ma à 805 ka au CO₂ et au CH₄ de la racine (avant les carottes de glace, aucune mesure
-            //      continue ; un état d'arrivée ne vaut que pour son pas : la glace ne s'équilibre pas 1,8 Ma sur le seul maximum glaciaire
-            //      de 800 ka), un pas de 5 ka jusqu'à 800 ka, puis un clic par sommet ou creux de la courbe cyan (Snyder 2016) le long des
-            //      carottes antarctiques (DATES_CAROTTES_AN, pas de 3 à 24 ka) jusqu'à 15 ka, puis l'entrée dans l'Holocène : 64 clics. La courbe
-            //      orange est calculée aux extrema de la cyan ;
+            // à 🛖) — séquences de config/clics_cyan.js :
+            //   🐾 pas à pas — un clic par date de la règle de la courbe cyan (Snyder 2016 : extrema à 2 °C, milieu des petits
+            //      contre-mouvements de 1 à 2 °C), puis l'entrée dans l'Holocène ;
             //   🦘 le saut — de 2,58 Ma au dernier maximum glaciaire (21 ka) en un clic, puis la déglaciation : 2 clics. L'Holocène
             //      arrive par la physique, calottes portées depuis un état glaciaire, sans la graine de 🛖.
-            // Chaque chemin porte sa séquence (order) et ses états (🔁) ; 🕰.order, 🔁 et 🖼 sont des accesseurs vers le chemin joué
-            // (encadré « CHEMINS » en fin de fichier).
-            // 🔁 : les masses de CO₂ et de CH₄ MESURÉES à la date où le clic arrive (→ 📜🔁⚖️, lues par getMasses), moyenne des mesures
-            // à ± 1 ka, interpolation linéaire entre les deux mesures voisines quand il n'y en a aucune. CO₂ : composite antarctique de
-            // Bereiter et al. 2015 (GRL 42:542, chronologie AICC2012) ; CH₄ : EPICA Dome C, Loulergue et al. 2008 (Nature 453:383,
-            // EDC3) — fichiers NOAA NCEI antarctica2015co2composite.txt et edc-ch4-2008.txt. Âges des fichiers « avant 1950 » +
-            // (AN_PRESENT − 1950). Masses : ppm d'air sec avec N₂ 1 PAL et O₂ de l'époque, masses molaires du moteur (CONST.M_*) — écrites
-            // par CO2/scripts/quaternaire/epica_etats.py. L'obliquité n'est PAS posée ici : elle vient de
-            // l'orbite à la date (physics/orbite.js). AUCUN texte ici : le récit de chaque clic vit dans CO2/static/texts/epochs_alt2sec.js.
+            // Chaque clic porte l'écart des masses de CO₂ et de CH₄ MESURÉES entre son départ et son arrivée : carottes antarctiques
+            // (Bereiter et al. 2015 ; EPICA Dome C, Loulergue et al. 2008 ; moyenne à ± 1 ka) jusqu'à 805,7 ka, PhanDA au-delà (CO₂ ;
+            // CH₄ de la racine). 🕰.order et 🖼 sont des accesseurs vers le chemin joué (encadré « CHEMINS » en fin de fichier).
+            // L'obliquité vient de l'orbite à la date (physics/orbite.js). AUCUN texte ici : le récit de chaque clic vit dans
+            // CO2/static/texts/epochs_alt2sec.js.
             '🛤': {
                 '🐾': {
-                    'order': CHEMIN_QUATERNAIRE('🐾', [(BASE_QUATERNAIRE_AGE - CAROTTES_AGE - ENTREE_CAROTTES_AN) / 1e6, ENTREE_CAROTTES_AN / 1e6]
-                        .concat(DATES_CAROTTES_AN.slice(1).map((t, k) => (DATES_CAROTTES_AN[k] - t) / 1e6))),   // … puis 3,275 ka
-                    '🔁': [
-                    { '⚖️🏭': QUATERNAIRE_CO2_KG, '⚖️🐄': QUATERNAIRE_CH4_KG },   // 805 ka : celles de la racine (aucune mesure avant 800 ka)
-                    { '⚖️🏭': 1.5405e+15, '⚖️🐄': 1.1223e+12 },   // 800 ka : 199,6 ppm / 399 ppb — CO₂ interpolé (aucune mesure à ± 1 ka)
-                    { '⚖️🏭': 1.6803e+15, '⚖️🐄': 1.3005e+12 },   // 793 ka : 217,7 ppm / 462 ppb
-                    { '⚖️🏭': 1.8047e+15, '⚖️🐄': 1.4683e+12 },   // 790 ka : 233,8 ppm / 522 ppb
-                    { '⚖️🏭': 1.9597e+15, '⚖️🐄': 1.7618e+12 },   // 781 ka : 253,9 ppm / 626 ppb
-                    { '⚖️🏭': 1.6924e+15, '⚖️🐄': 1.5324e+12 },   // 764 ka : 219,3 ppm / 545 ppb
-                    { '⚖️🏭': 1.5819e+15, '⚖️🐄': 1.2179e+12 },   // 756 ka : 205,0 ppm / 433 ppb
-                    { '⚖️🏭': 1.4494e+15, '⚖️🐄': 1.1307e+12 },   // 748 ka : 187,8 ppm / 402 ppb
-                    { '⚖️🏭': 1.6241e+15, '⚖️🐄': 1.5178e+12 },   // 737 ka : 210,4 ppm / 540 ppb
-                    { '⚖️🏭': 1.6484e+15, '⚖️🐄': 1.5836e+12 },   // 723 ka : 213,6 ppm / 563 ppb
-                    { '⚖️🏭': 1.8215e+15, '⚖️🐄': 1.6924e+12 },   // 706 ka : 236,0 ppm / 602 ppb
-                    { '⚖️🏭': 1.7670e+15, '⚖️🐄': 1.5212e+12 },   // 689 ka : 229,0 ppm / 541 ppb
-                    { '⚖️🏭': 1.5119e+15, '⚖️🐄': 1.3044e+12 },   // 672 ka : 195,9 ppm / 464 ppb
-                    { '⚖️🏭': 1.4047e+15, '⚖️🐄': 1.0979e+12 },   // 669 ka : 182,0 ppm / 390 ppb
-                    { '⚖️🏭': 1.4778e+15, '⚖️🐄': 1.0801e+12 },   // 663 ka : 191,5 ppm / 384 ppb
-                    { '⚖️🏭': 1.5036e+15, '⚖️🐄': 1.1982e+12 },   // 649 ka : 194,8 ppm / 426 ppb
-                    { '⚖️🏭': 1.4575e+15, '⚖️🐄': 1.0492e+12 },   // 639 ka : 188,8 ppm / 373 ppb
-                    { '⚖️🏭': 1.8251e+15, '⚖️🐄': 1.5218e+12 },   // 625 ka : 236,5 ppm / 541 ppb
-                    { '⚖️🏭': 1.9955e+15, '⚖️🐄': 1.7440e+12 },   // 612 ka : 258,5 ppm / 620 ppb
-                    { '⚖️🏭': 1.9067e+15, '⚖️🐄': 1.2771e+12 },   // 590 ka : 247,1 ppm / 454 ppb
-                    { '⚖️🏭': 1.9382e+15, '⚖️🐄': 1.7096e+12 },   // 579 ka : 251,1 ppm / 608 ppb
-                    { '⚖️🏭': 1.9468e+15, '⚖️🐄': 1.6855e+12 },   // 569 ka : 252,2 ppm / 599 ppb
-                    { '⚖️🏭': 1.7355e+15, '⚖️🐄': 1.5154e+12 },   // 555 ka : 224,9 ppm / 539 ppb
-                    { '⚖️🏭': 1.6061e+15, '⚖️🐄': 1.1476e+12 },   // 542 ka : 208,1 ppm / 408 ppb
-                    { '⚖️🏭': 1.8003e+15, '⚖️🐄': 1.5175e+12 },   // 526 ka : 233,3 ppm / 540 ppb
-                    { '⚖️🏭': 1.9009e+15, '⚖️🐄': 1.4233e+12 },   // 518 ka : 246,3 ppm / 506 ppb
-                    { '⚖️🏭': 1.8477e+15, '⚖️🐄': 1.4186e+12 },   // 494 ka : 239,4 ppm / 504 ppb
-                    { '⚖️🏭': 1.7979e+15, '⚖️🐄': 1.4697e+12 },   // 477 ka : 232,9 ppm / 522 ppb
-                    { '⚖️🏭': 1.5848e+15, '⚖️🐄': 1.1715e+12 },   // 460 ka : 205,4 ppm / 416 ppb
-                    { '⚖️🏭': 1.5590e+15, '⚖️🐄': 1.2629e+12 },   // 444 ka : 202,0 ppm / 449 ppb
-                    { '⚖️🏭': 1.6014e+15, '⚖️🐄': 1.1068e+12 },   // 438 ka : 207,5 ppm / 394 ppb
-                    { '⚖️🏭': 1.9110e+15, '⚖️🐄': 1.1814e+12 },   // 429 ka : 247,6 ppm / 420 ppb
-                    { '⚖️🏭': 2.1063e+15, '⚖️🐄': 1.9213e+12 },   // 420 ka : 272,9 ppm / 683 ppb
-                    { '⚖️🏭': 2.1580e+15, '⚖️🐄': 1.9854e+12 },   // 409 ka : 279,6 ppm / 706 ppb
-                    { '⚖️🏭': 1.9920e+15, '⚖️🐄': 1.3931e+12 },   // 392 ka : 258,1 ppm / 495 ppb
-                    { '⚖️🏭': 1.7527e+15, '⚖️🐄': 1.2433e+12 },   // 378 ka : 227,1 ppm / 442 ppb
-                    { '⚖️🏭': 1.5528e+15, '⚖️🐄': 1.2423e+12 },   // 365 ka : 201,2 ppm / 442 ppb
-                    { '⚖️🏭': 1.5821e+15, '⚖️🐄': 1.0820e+12 },   // 346 ka : 205,0 ppm / 385 ppb
-                    { '⚖️🏭': 2.0821e+15, '⚖️🐄': 2.0102e+12 },   // 332 ka : 269,8 ppm / 715 ppb
-                    { '⚖️🏭': 1.8558e+15, '⚖️🐄': 1.5156e+12 },   // 313 ka : 240,4 ppm / 539 ppb
-                    { '⚖️🏭': 1.6184e+15, '⚖️🐄': 1.4809e+12 },   // 295 ka : 209,7 ppm / 526 ppb
-                    { '⚖️🏭': 1.7678e+15, '⚖️🐄': 1.4369e+12 },   // 287 ka : 229,1 ppm / 511 ppb
-                    { '⚖️🏭': 1.5165e+15, '⚖️🐄': 1.2697e+12 },   // 271 ka : 196,5 ppm / 451 ppb
-                    { '⚖️🏭': 1.6187e+15, '⚖️🐄': 1.2832e+12 },   // 262 ka : 209,7 ppm / 456 ppb
-                    { '⚖️🏭': 1.5451e+15, '⚖️🐄': 1.1636e+12 },   // 251 ka : 200,2 ppm / 414 ppb
-                    { '⚖️🏭': 1.9004e+15, '⚖️🐄': 1.4083e+12 },   // 236 ka : 246,2 ppm / 501 ppb
-                    { '⚖️🏭': 1.6838e+15, '⚖️🐄': 1.4646e+12 },   // 227 ka : 218,2 ppm / 521 ppb
-                    { '⚖️🏭': 1.8751e+15, '⚖️🐄': 1.4149e+12 },   // 216 ka : 242,9 ppm / 503 ppb
-                    { '⚖️🏭': 1.8724e+15, '⚖️🐄': 1.5902e+12 },   // 200 ka : 242,6 ppm / 565 ppb
-                    { '⚖️🏭': 1.5350e+15, '⚖️🐄': 1.4270e+12 },   // 184 ka : 198,9 ppm / 507 ppb
-                    { '⚖️🏭': 1.4729e+15, '⚖️🐄': 1.2552e+12 },   // 166 ka : 190,8 ppm / 446 ppb
-                    { '⚖️🏭': 1.5112e+15, '⚖️🐄': 1.2257e+12 },   // 148 ka : 195,8 ppm / 436 ppb
-                    { '⚖️🏭': 1.5724e+15, '⚖️🐄': 1.1040e+12 },   // 136 ka : 203,7 ppm / 392 ppb
-                    { '⚖️🏭': 2.1438e+15, '⚖️🐄': 1.7123e+12 },   // 123 ka : 277,8 ppm / 609 ppb
-                    { '⚖️🏭': 1.8916e+15, '⚖️🐄': 1.4116e+12 },   // 110 ka : 245,1 ppm / 502 ppb
-                    { '⚖️🏭': 1.8993e+15, '⚖️🐄': 1.5077e+12 },   // 101 ka : 246,1 ppm / 536 ppb
-                    { '⚖️🏭': 1.7104e+15, '⚖️🐄': 1.3815e+12 },   //  88 ka : 221,6 ppm / 491 ppb
-                    { '⚖️🏭': 1.7924e+15, '⚖️🐄': 1.5851e+12 },   //  81 ka : 232,2 ppm / 564 ppb
-                    { '⚖️🏭': 1.5582e+15, '⚖️🐄': 1.2798e+12 },   //  65 ka : 201,9 ppm / 455 ppb
-                    { '⚖️🏭': 1.6983e+15, '⚖️🐄': 1.3463e+12 },   //  54 ka : 220,1 ppm / 479 ppb
-                    { '⚖️🏭': 1.6115e+15, '⚖️🐄': 1.4932e+12 },   //  38 ka : 208,8 ppm / 531 ppb
-                    { '⚖️🏭': 1.4509e+15, '⚖️🐄': 1.0367e+12 },   //  22 ka : 188,0 ppm / 369 ppb
-                    { '⚖️🏭': 1.7960e+15, '⚖️🐄': 1.3480e+12 }    //  15 ka : 232,7 ppm / 479 ppb
-                    ]
+                    'order': window.CLICS_CYAN['🦣']['🐾']
                 },
                 '🦘': {
-                    'order': CHEMIN_QUATERNAIRE('🦘', [2.559]),   // … puis 9,275 ka
-                    '🔁': [
-                        { '⚖️🏭': 1.4658e+15, '⚖️🐄': 1.0348e+12 }    //  21 ka : 189,9 ppm / 368 ppb
-                    ]
+                    'order': window.CLICS_CYAN['🦣']['🦘']
                 }
             },
             '🐾': { '🔺🌡️💫': 0 },
@@ -1446,8 +1344,8 @@ const timeline = [
         //'🗻': { '🍰🗻🌊': 0.71, '🍰🗻🏔': 0.09, '🍰🗻🌍': 0.20 },
         //'🗻': { '🍰🗻🌊': 0.70, '🍰🗻🏔': 0.13, '🍰🗻🌍': 0.17 },
         '🗻': { '🍰🗻🌊': 0.69, '🍰🗻🏔': 0.14, '🍰🗻🌍': 0.17, '🍰🗻🧊': CALOTTES_ACTUELLES }, // ⚠️ PROVISOIRE : à 11,7 ka les calottes nord-américaines + Groenland couvraient ~9,9e6 km² (Dalton et al. 2020, QSR 234:106223, tableau 1) — partage par bande à calculer des isochrones
-        // CO₂ et CH₄ mesurés dans les carottes antarctiques à ▶ (11 725 ans avant 2025), comme les états 🔁 de 🦣 : moyenne des mesures
-        //   à ± 1 ka (CO2/scripts/quaternaire/epica_etats.py, sa fonction mesure) — CO₂ : composite de Bereiter et al. 2015 (GRL 42:542),
+        // CO₂ et CH₄ mesurés dans les carottes antarctiques à ▶ (11 725 ans avant 2025), comme les clics de 🦣 : moyenne des mesures
+        //   à ± 1 ka (CO2/scripts/histoire/clics_cyan_page.js, sa fonction carotte) — CO₂ : composite de Bereiter et al. 2015 (GRL 42:542),
         //   73 mesures ; CH₄ : EPICA Dome C, Loulergue et al. 2008 (Nature 453:383), 27 mesures, à cheval sur le saut du Dryas récent.
         '⚖️🏭': 1.9781e+15, // CO₂ ≈ 256,3 ppm d'air sec
         '⚖️🐄': 1.6428e+12, // CH₄ ≈ 0,584 ppm d'air sec
@@ -1709,20 +1607,20 @@ window.epochIndex = function () {
 //     ⚠️  non sourcée : un ordre de grandeur hérité, à ne pas prendre pour une cible
 //     🔀  hystérésis : repère de l'épisode, PAS une cible (voir l'encadré « ÉPOQUES D'HYSTÉRÉSIS »)
 //
-//   CO₂ DES ÉPOQUES DE PhanDA (racines de 🍄 💀 🦕 🦤 🐊 🏔 🦣, états 🔁 de 🍄) — une seule convention, celle de la courbe cyan :
+//   CO₂ DES ÉPOQUES DE PhanDA (racines de 🍄 💀 🦕 🦤 🐊 🏔 🦣, et les clics de 🪼 à 🦣 avant 805,7 ka) — une seule convention, celle de la courbe cyan :
 //   la colonne CO2_50 de PhanDA_GMSTandCO2_percentiles.csv, interpolée en ln CO₂ entre les âges moyens (AverageAge) des deux
 //   étages qui encadrent la date ; les fourchettes co2 du banc sont les colonnes CO2_05 et CO2_95 interpolées de même. Les bornes
 //   d'étage de PhanDA ne sont pas celles de l'ICS (Pridoli 419,0–422,73 Ma) : « l'étage à ▶ » n'était pas défini à une borne.
-//   hysteresis 2 garde son CO₂ (config frontière). Plus jeune que 800 ka, les carottes (🛖, états de 🦣) ; 🚂 et 📱, les mesures.
+//   hysteresis 2 garde son CO₂ (config frontière). Plus jeune que 805,7 ka, les carottes (🛖, clics de 🦣) ; 🚂 et 📱, les mesures.
 //
 // ─── CH₄ DES ÉPOQUES ──────────────────────────────────────────────────────────────────────
-//   Règle : la mesure à la date quand elle existe (carottes : 🛖 et les états de 🦣 ; Law Dome : 🚂 ; NOAA : 📱). Sinon, la
+//   Règle : la mesure à la date quand elle existe (carottes : 🛖 et les clics de 🦣 ; Law Dome : 🚂 ; NOAA : 📱). Sinon, la
 //   simulation publiée la plus proche : Beerling et al. 2011 (PNAS 108:9770, tableau 1) simulent des ÉTATS séparés, chacun avec
 //   sa géographie et ses zones humides — préindustriel moderne 695 ppb ; Éocène précoce (55 Ma) 2 580 ppb à 2 × CO₂ (560 ppm) et
 //   3 614 ppb à 4 × CO₂ (1 120 ppm) ; Crétacé supérieur (90 Ma) 3 304 ppb à 4 × CO₂. La source ne donne pas de loi CH₄(CO₂) ;
-//   on n'en garde que ce qu'elle dit : de 🍄 à 🏔 (états 🔁 de 🍄 et hysteresis 2 compris), géographie de l'Éocène, interpolée
-//   en ln CO₂ entre ses deux expériences et tenue à la plus proche hors de [560 ; 1 120] ppm (🍄 et 🐊 : 3,614 ppm ; états 🔁 2–3
-//   de 🍄 : 2,58 ppm) — 💻, ❔ hors de la géographie et du CO₂ simulés ; 🦣 (géographie moderne) : 695 ppb. Le segment 1 × → 2 ×
+//   on n'en garde que ce qu'elle dit : de 🍄 à 🏔 (leurs clics et hysteresis 2 compris), géographie de l'Éocène, interpolée
+//   en ln CO₂ entre ses deux expériences et tenue à la plus proche hors de [560 ; 1 120] ppm (🍄 et 🐊 : 3,614 ppm ; les clics de
+//   🍄 sous 560 ppm : 2,58 ppm) — 💻, ❔ hors de la géographie et du CO₂ simulés ; 🦣 (géographie moderne) : 695 ppb. Le segment 1 × → 2 ×
 //   change de géographie : ce n'est pas un effet du CO₂, il ne sert pas. hysteresis 2 suit la règle de 🏔 (une config frontière ne
 //   change que son CO₂). Le modèle de boîte de Bartdorff et al. 2008 (Global Biogeochem. Cycles 22:GB1008) monte jusqu'à ~10 ppm
 //   dans les marécages à charbon du Carbonifère — 📖, sa série par date n'est pas dans le dépôt. Le Précambrien (🔥 🦠 🪸, air
@@ -1842,7 +1740,7 @@ window.BENCH_LIT_BY_EPOCH_ID = {
     '🦣': { tCRepere: [13, 16], co2: [259, 306], ch4: [0.4, 0.8], h2oVap: [1.07, 1.49],
         src: { tCRepere: "✅ PhanDA GMST Gélasien",
                co2: "✅ PhanDA (Judd 2024) CO₂ 5–95 %, interpolés en ln à ▶ entre Gélasien et Plaisancien",
-               ch4: "✅ EPICA Dome C 350–800 ppb sur les cycles (Loulergue 2008, Nature 453:383) — couvre les états 🔁",
+               ch4: "✅ EPICA Dome C 350–800 ppb sur les cycles (Loulergue 2008, Nature 453:383) — couvre les clics de 🦣",
                h2oVap: "🧮 C-C (Murphy & Koop 2005) × RH mesurée [0,70 ; 0,80] (Dai 2006) à tC, P modèle" } },
     '🛖': { tCRepere: [13, 15], co2: [243, 270], ch4: [0.46, 0.70], h2oVap: [1.05, 1.37],
         src: { tCRepere: "✅ PhanDA GMST Holocène",
@@ -2176,10 +2074,9 @@ window.CONFIG_COMPUTE.logRnDNotes = true;
 })();
 
 // ═══════════════════════════════════════════════════════════════════════════
-// CHEMINS (🦣) : une époque dont 🕰 porte 🛤 = { clé : { order, 🔁 } } offre au premier clic un bouton par chemin ; chaque clic
-// qui reste dans l'époque a son état 🔁 (le dernier passe à la suivante). Le chemin joué est la clé du dernier clic (📜🔘🕰), le
-// premier de 🛤 avant tout clic (celui des bancs et des courbes d'Histoire). 🕰.order et
-// 🕰.🔁 sont des accesseurs vers lui (une seule référence, non énumérables), et 🕰.🖼 en tire ses images : glaciaire quand la
+// CHEMINS (🦣) : une époque dont 🕰 porte 🛤 = { clé : { order } } offre au premier clic un bouton par chemin. Le chemin joué est
+// la clé du dernier clic (📜🔘🕰), le premier de 🛤 avant tout clic (celui des bancs et des courbes d'Histoire). 🕰.order est un
+// accesseur vers lui (une seule référence, non énumérable), et 🕰.🖼 en tire ses images : glaciaire quand la
 // courbe cyan est sous 11 °C à la date où le clic arrive — le milieu entre le dernier maximum glaciaire (7,9 °C) et l'Holocène
 // (14,0 °C) de Snyder 2016 —, interglaciaire sinon (index = 📿💫, l'image 0 étant celle de la frise).
 // ═══════════════════════════════════════════════════════════════════════════
@@ -2187,13 +2084,8 @@ window.CONFIG_COMPUTE.logRnDNotes = true;
     for (const EP of window.TIMELINE) {
         const W = EP['🕰'];
         if (!('🛤' in W)) continue;
-        for (const [cle, S] of Object.entries(W['🛤'])) {
-            if (S['🔁'].length !== S.order.length - 1) throw new Error('[TIMELINE] ' + EP['📅'] + ' chemin ' + cle + ' : ' + S['🔁'].length
-                + ' états 🔁 pour ' + S.order.length + ' clics (un état par clic qui reste dans l\'époque : CO2/scripts/quaternaire/epica_etats.py)');
-        }
         const chemin = () => W['🛤'][window.DATA['📜']['🔘🕰'] in W['🛤'] ? window.DATA['📜']['🔘🕰'] : Object.keys(W['🛤'])[0]];
         Object.defineProperty(W, 'order', { enumerable: false, get: () => chemin().order });
-        Object.defineProperty(W, '🔁', { enumerable: false, get: () => chemin()['🔁'] });
         Object.defineProperty(W, '🖼', { enumerable: false, get: () => {
             let age = EP['▶'];
             const images = [age];

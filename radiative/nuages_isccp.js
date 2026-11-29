@@ -10,11 +10,9 @@
 //       DÉTECTION : un satellite passif ne voit pas une couche de τ < 0,3 (seuil du simulateur ISCCP de COSP ; Klein & Jakob
 //       1999, Pincus et al. 2012) — elle n'est pas un sommet, la colonne est rangée à la couche visible suivante (ou claire).
 //       Approximation DÉCLARÉE : ISCCP abaisse aussi le sommet des nuages minces visibles (« location adjusted ») ; pas ici.
-// Version 1.2.1
-// - v1.2.1 (2026-10-25): réflectance d'inversion à l'asymétrie G_ASYMETRIE (solaire.js prend celle de chaque nuage).
-// - v1.2.0 (2026-10-15): seuil de détection τ ≥ 0,3 (une couche plus mince est invisible : le sommet vu est la couche visible suivante).
-// - v1.1.0 (2026-10-15): échantillons pondérés (populations de nuages bas océan / continent, colonne.populations).
-// Date: [October 15, 2026]
+// Version 1.3.0
+// - v1.3.0 (2026-11-29): nuages moyens à leur part liquide (τ × colonne.fLiqMoyen), comme radiative/solaire.js.
+// Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 
@@ -32,18 +30,19 @@
         return b / (Math.sqrt(3) * (1 - window.EARTH.NUAGES.G_ASYMETRIE));
     }
 
-    /** Échantillons des populations : [{ tau, w }] (poids de somme 1) — mêmes tirages que radiative/solaire.js. */
+    /** Échantillons des populations : [{ tau, w }] (poids de somme 1) — mêmes populations que radiative/solaire.js : les nuages
+     *  moyens y gardent la part liquide de leur température, τ × colonne.fLiqMoyen (la glace a précipité, calculations.js). */
     function echantillons(colonne) {
         const S = window.SOLAIRE;
-        const tirer = (n) => {
+        const tirer = (n, fLiq) => {
             const out = [];
             for (const pop of colonne.populations) {
-                for (const u of S.profondeurs(pop, n)) out.push({ tau: S.etatNuage(pop.tranches, u).tauSW, w: pop.poids / n });
+                for (const u of S.profondeurs(pop, n)) out.push({ tau: S.etatNuage(pop.tranches, u).tauSW * fLiq, w: pop.poids / n });
             }
             return out;
         };
         const hauts = S.populationHauts().map((h) => ({ tau: h.tau, w: h.poids }));
-        return { bas: tirer(10), moyens: tirer(N_MOYENS), hauts: hauts };
+        return { bas: tirer(10, 1), moyens: tirer(N_MOYENS, colonne.fLiqMoyen), hauts: hauts };
     }
 
     /**
