@@ -138,9 +138,16 @@
     // BASSINS (MOC, passage de Drake) et la stratification actuelle — aucune loi publiée ne les donne pour une autre géographie ou
     // une autre rotation (modèles couplés 3D seulement), et la circulation de retournement (MOC, ~1,2 PW à 26° N) y est absorbée
     // sans loi. Crédence d'un transport juste à ±50 % : ~70 % au Phanérozoïque récent, ~40 % au Paléozoïque et au Néoprotérozoïque,
-    // ~30 % à l'Archéen. ⚠️ TROPIQUES : les cellules subtropicales ne sont pas une diffusion locale (Held 2001 éq. 7–9 : l'écart à
-    // l'eau subductée est une intégrale vers le pôle, non nulle à l'équateur) ; la diffusion inversée y est mal conditionnée
-    // (gradient presque nul) — D_o* tenu constant sous 10° ; la loi de Held (océan lié au transport de Hadley) reste à coder.
+    // ~30 % à l'Archéen.
+    // TROPIQUES — CELLULES SUBTROPICALES (Held 2001, J. Atmos. Sci. 58:943, éq. 7–9) : sous 20° de latitude, l'océan ne diffuse pas, il
+    // porte la chaleur de l'écart entre l'eau de la latitude et celle qui plonge au bord de la cellule de Hadley (subduction vers 30°) :
+    //     Φ_o(x) = C(x) ξ(x) [τ(x) − τ(x_H)],   x_H = sin 30°,
+    // non local, non nul là où le gradient s'annule (la diffusion y était mal conditionnée : 📱 0,75 PW à 15° contre 1,59 mesurés).
+    // C(x) = ξ V c_o / (2πR²) de Held, MESURÉ AUJOURD'HUI par la même inversion : C = [H_TC/(2πR²)] / [ξ₀ (T₀(x) − T₀(x_H))], T₀ à deux
+    // modes observé ; entre 20° et 30°, et au-delà, la diffusion des gyres (les deux formes coïncident à 20° sur la Terre actuelle).
+    // ⚠️ Le flux de masse d'Ekman V (vents alizés) reste celui d'aujourd'hui : dans les GCM il se renforce d'un facteur ~4 vers une
+    // boule de neige (Voigt & Marotzke 2010) — ce stabilisateur manque encore ; ❔ latitude de subduction fixe (30°), la largeur de la
+    // cellule de Hadley dépend de la rotation (Held & Hou 1980). ❔ τ(x_H) est pris à l'itération précédente du profil (Picard).
     // ❔ La chaleur qui converge au bord de la glace chauffe la cellule (le profil est la surface, glace ou eau) : sa fonte basale
     // n'est pas suivie dans l'épaisseur de Stefan. ⚠️ ❔ T₀ à deux modes (P₂) au lieu
     // de la climatologie zonale (à télécharger) : le gradient tropical réel est plus plat. Si une bascule en boule de neige ou une
@@ -158,7 +165,14 @@
     }
     /** [K par unité de x] dT₀/dx de la température de surface zonale observée à deux modes (North et al. 1981) : 3 T₂ x. */
     const penteObservee = (x) => 3 * NORTH1981.T2_DEPART * x;
-    let _Do = null;
+    const X_HADLEY = 0.5, X_HELD = Math.sin(20 * DEG_O);   // [-] subduction au bord de la cellule de Hadley (30°) ; limite des cellules subtropicales
+    let _Do = null, _Ch = null;
+    /** [W m⁻² K⁻¹] C(x) de Held aux bords de la GRILLE (0 au-delà de X_HELD), mesuré aujourd'hui (voir plus haut), calculé une fois. */
+    function coefficientHeld() {
+        if (_Ch) return _Ch;
+        diffusiviteOcean();
+        return _Ch;
+    }
     /** [W m⁻² K⁻¹] D_o* aux bords de la GRILLE (n + 1 valeurs), mesuré aujourd'hui (voir plus haut), calculé une fois. */
     function diffusiviteOcean() {
         if (_Do) return _Do;
@@ -171,6 +185,8 @@
         const zoneDe = (x) => ZONES.find((z) => x >= z.x0 && x <= z.x1).cle;
         const D = (x) => tableTC(x) / (xi0[zoneDe(x)] * (1 - x * x) * -penteObservee(x));
         _Do = Float64Array.from(GRILLE.bords, (e) => D(Math.min(X_O_HAUT, Math.max(X_O_BAS, e))));
+        const dT0 = (x) => NORTH1981.T2_DEPART * (P2(x) - P2(X_HADLEY));   // [K] T₀(x) − T₀(x_H), observé à deux modes
+        _Ch = Float64Array.from(GRILLE.bords, (e) => (e > 0 && e <= X_HELD + 1e-12 ? tableTC(e) / (xi0[zoneDe(e)] * dT0(e)) : 0));
         return _Do;
     }
     /** [W/m², par unité de x] Transport océanique vers le pôle en x = sin |φ|, celui du dernier profil résolu (🧮 🌊〰️, aux bords de la
@@ -200,8 +216,13 @@
         // de gel (Maykut & Untersteiner 1971) — le gradient y est nul, le flux s'arrête dans la glace, mais il TRAVERSE son bord et y
         // converge : la chaleur qui arrive sous la glace la fond par-dessous (Rose 2015, éq. 4 ; 175 ± 48 TW mesurés aux portes de
         // l'Arctique, Tsubouchi et al. 2018) au lieu d'être retenue au bord (isolant parfait de Rose & Marshall 2009, la limite k_i = 0).
-        const Do = diffusiviteOcean(), ko = new Float64Array(n + 1), eau = window.H2O.mondeOcean() ? 1 : 0;
-        for (let i = 1; i < n; i++) ko[i] = eau * Do[i] * Math.min(merLibre[i - 1], merLibre[i]) * (1 - e[i] * e[i]) / (X[i] - X[i - 1]);
+        const Do = diffusiviteOcean(), Ch = coefficientHeld(), ko = new Float64Array(n + 1), ch = new Float64Array(n + 1), eau = window.H2O.mondeOcean() ? 1 : 0;
+        for (let i = 1; i < n; i++) {
+            const xi = eau * Math.min(merLibre[i - 1], merLibre[i]);
+            if (Ch[i] > 0) ch[i] = Ch[i] * xi;                                // cellules subtropicales (Held 2001)
+            else ko[i] = Do[i] * xi * (1 - e[i] * e[i]) / (X[i] - X[i - 1]);   // gyres (diffusion)
+        }
+        const iH = GRILLE.bords.findIndex((v) => Math.abs(v - X_HADLEY) < 1e-12);   // bord de la GRILLE au bord de la cellule de Hadley
         const dGel = window.EARTH.T_FREEZE_SEAWATER_K - T0;                  // [K] point de gel de l'eau de mer, en écart à T̄
         const thomas = (a, b, c, d) => {                                      // a sous-, b diagonale, c sur-diagonale (Thomas)
             const cp = new Float64Array(n), dp = new Float64Array(n), out = new Float64Array(n);
@@ -217,12 +238,16 @@
             for (let i = 0; i < n; i++) { const T = T0 + dl[i]; dh[i] = 1 + th.dq(T); c0[i] = T + th.q(T) - dh[i] * dl[i]; }
             // Eau : τ = s δ + (1 − s) δ_gel, s = 1 où le profil courant est au-dessus du point de gel (Picard sur la phase).
             const so = Array.from(dl, (v) => (v > dGel ? 1 : 0)), go = so.map((v) => (1 - v) * dGel);
+            const tauH = (Math.max(dl[iH - 1], dGel) + Math.max(dl[iH], dGel)) / 2;   // eau qui plonge au bord de la cellule (itération précédente)
             const a = new Float64Array(n), b = new Float64Array(n), c = new Float64Array(n), r1 = new Float64Array(n), r2 = new Float64Array(n);
             for (let i = 0; i < n; i++) {
                 // Σ_bords k (h_i − h_j) / dx_i + B δ_i = F_i − λ   (B T = B T̄ + B δ, B T̄ absorbé par λ)
                 b[i] = B; r1[i] = F[i]; r2[i] = 1;
                 if (i > 0) { const kk = k[i] / dx[i], ok = ko[i] / dx[i]; b[i] += kk * dh[i] + ok * so[i]; a[i] = -kk * dh[i - 1] - ok * so[i - 1]; r1[i] -= kk * (c0[i] - c0[i - 1]) + ok * (go[i] - go[i - 1]); }
                 if (i < n - 1) { const kk = k[i + 1] / dx[i], ok = ko[i + 1] / dx[i]; b[i] += kk * dh[i] + ok * so[i]; c[i] = -kk * dh[i + 1] - ok * so[i + 1]; r1[i] -= kk * (c0[i] - c0[i + 1]) + ok * (go[i] - go[i + 1]); }
+                // Cellules subtropicales : divergence (Φ_{i+1} − Φ_i)/dx_i, Φ_j = ch_j [(τ_{j−1} + τ_j)/2 − τ_H].
+                if (i < n - 1 && ch[i + 1] > 0) { const q = ch[i + 1] / dx[i]; b[i] += q * so[i] / 2; c[i] += q * so[i + 1] / 2; r1[i] -= q * ((go[i] + go[i + 1]) / 2 - tauH); }
+                if (i > 0 && ch[i] > 0) { const q = ch[i] / dx[i]; b[i] -= q * so[i] / 2; a[i] -= q * so[i - 1] / 2; r1[i] += q * ((go[i - 1] + go[i]) / 2 - tauH); }
             }
             const u = thomas(a, b, c, r1), v = thomas(a, b, c, r2);
             let su = 0, sv = 0;
@@ -234,7 +259,8 @@
             if (ecart < PROFIL_TOL_K) {
                 // Transport océanique de ce profil, aux bords (la seule référence : MERIDIEN.oceanique, les boîtes polaires de saisons.js).
                 const tau = Array.from(dl, (v) => Math.max(v, dGel));
-                D['🧮']['🌊〰️'] = Array.from(ko, (c, j) => (j === 0 || j === n ? 0 : -c * (tau[j] - tau[j - 1])));
+                D['🧮']['🌊〰️'] = Array.from(ko, (c, j) => (j === 0 || j === n ? 0
+                    : ch[j] > 0 ? ch[j] * ((tau[j - 1] + tau[j]) / 2 - tauH) : -c * (tau[j] - tau[j - 1])));
                 return dl;
             }
             if (it === PROFIL_MAX) throw new Error('[MERIDIEN] ' + D['📅']['📅'] + ' : profil humide non convergé en ' + PROFIL_MAX + ' itérations (écart ' + ecart + ' K, T̄ = ' + T0 + ' K)');
