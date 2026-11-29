@@ -71,8 +71,8 @@
     //     −d/dx [ D (1 − x²) dh/dx ] + B T(x) = I(x) a(x) − dF_o/dx − λ,     h/c_p = T + (L_v/c_p) HR q*(T),   ∫₀¹ T dx = T̄,
     // D = (p_s/g) c_p D_m / R² la diffusivité d'Armour et al. 2019 (D_m = 0,96·10⁶ m² s⁻¹, 🔧 ajustée par eux sur le transport
     // ATMOSPHÉRIQUE observé, CERES et ERA-Interim, p_s = 1 000 hPa, l'océan observé étant donné), ici à la pression de surface, à la
-    // gravité et au rayon de l'époque ; F_o le transport OCÉANIQUE mesuré (💻 Trenberth & Caron 2001, data/trenberth_caron_oht.js),
-    // prescrit comme chez Armour et al. ; B de North 1981 (📡) ; λ (la constante A de
+    // gravité et au rayon de l'époque ; F_o le transport OCÉANIQUE (diffusion sur le gradient, nulle sous la
+    // glace, plus bas : Rose & Marshall 2009) ; B de North 1981 (📡) ; λ (la constante A de
     // l'OLR) tient la moyenne à T̄, celle du transfert radiatif complet. q* = ε e*(T)/p_s à l'humidité relative de surface du modèle
     // (🎚️ H2O_SURFACE_RH_01), hors d'un monde à océan : h = c_p T. L'humidité porte la chaleur des tropiques (où q* est grand) : le
     // profil s'y aplatit et se creuse aux moyennes latitudes, comme l'observé — la forme qu'un seul mode P₂ ne peut pas prendre
@@ -82,10 +82,11 @@
     // co-albédo constant dans chaque zone ; même humidité relative à toutes les latitudes ; ❔ le transport océanique actuel à toute
     // époque ayant un océan (aucun sans océan), quels que soient ses continents et sa glace.
     const ARMOUR2019_D_M2_S = 0.96e6;   // [m² s⁻¹] Armour et al. 2019, diffusivité de l'énergie statique humide (transport atmosphérique)
-    /** Grille en x des trois zones, cellules d'égale largeur dans chaque zone (trop 30, mid 22, pol 8 : ~1/60 en x) : { x (centres),
-     *  dx, bords (n + 1), zone (clé de chaque cellule) }. */
+    /** Grille en x des trois zones, cellules d'égale largeur dans chaque zone (trop 30, mid 20, pol 10 : ~1/60 en x, un multiple
+     *  des SAISONS.K.N_X = 10 latitudes de chaque bande : chaque latitude de la glace couvre 3, 2 ou 1 cellules, sans interpolation) :
+     *  { x (centres), dx, bords (n + 1), zone (clé de chaque cellule) }. */
     const GRILLE = (() => {
-        const n = { trop: 30, mid: 22, pol: 8 }, x = [], dx = [], bords = [0], zone = [];
+        const n = { trop: 30, mid: 20, pol: 10 }, x = [], dx = [], bords = [0], zone = [];
         for (const z of ZONES) {
             const h = (z.x1 - z.x0) / n[z.cle];
             for (let i = 0; i < n[z.cle]; i++) { x.push(z.x0 + (i + 0.5) * h); dx.push(h); bords.push(z.x0 + (i + 1) * h); zone.push(z.cle); }
@@ -117,31 +118,91 @@
             dq: (T) => (eau ? k * P.pSatEau(T) * P.dLnPSatEau(T) : 0)             // [-]
         };
     }
-    /** [W/m², par unité de x] Transport océanique mesuré vers le pôle en x = sin |φ| : F_o / (2π R²), F_o de la table
-     *  (TRENBERTH_CARON_OHT) linéaire en x entre ses latitudes, de 0 à l'équateur (symétrie) au premier point, et de son dernier point
-     *  (65,6°) à 0 au pôle ; 0 hors d'un monde à océan. */
-    function oceanique(x) {
-        if (!window.H2O.mondeOcean()) return 0;
+    // ─── TRANSPORT OCÉANIQUE : LA PHYSIQUE, PAS LA TABLE D'AUJOURD'HUI ──────────────────────────────────────────────────────
+    // Le flux à travers un cercle de latitude est H_o = 2π R cos φ C_o ⟨v'T'⟩ (identité de bilan ; Rose & Marshall 2009, J. Atmos.
+    // Sci. 66:2828, éq. 6). Les gyres en équilibre de Sverdrup portent la chaleur vers le pôle en proportion du GRADIENT de la
+    // température de surface (RM09 éq. 9–11 : une diffusion, K_o ∝ [rot τ]²) ; les cellules subtropicales aussi (Ekman, Held 2001,
+    // J. Atmos. Sci. 58:943, éq. 7–9). Le flux est proportionnel à la part de MER du cercle (Held 2001 ; Wunsch 2005, J. Climate
+    // 18:4374) et la banquise l'arrête : elle isole l'océan, le transport s'annule sous elle et converge à son bord (RM09 §3a, §3c ;
+    // Rose 2015, JGR Atmos. 120:1404 ; Ferreira, Marshall & Rose 2011, J. Climate 24:992). D'où, aux bords de la GRILLE :
+    //     Φ_o(x) = −D_o*(x) ξ(x) (1 − x²) d max(T, T_gel)/dx,
+    // ξ la part de mer (hors calotte) de la latitude à la date, T pris à la température de l'eau, max(T, T_gel) : nul dans la
+    // banquise, il converge à son bord et la fond par-dessous (plus bas). Le coefficient D_o*(x) est MESURÉ AUJOURD'HUI, par inversion mesure
+    // contre mesure : D_o* = [H_TC/(2πR²)] / [ξ₀ (1 − x²) (−dSST₀/dx)], H_TC la table de Trenberth & Caron 2001 (J. Climate
+    // 14:3433, résidu ERBE − réanalyses, 1985–1989), ξ₀ la mer de 0 Ma (PALEOGEO, par zone, moyenne des hémisphères), T₀ la
+    // température de surface zonale OBSERVÉE — la même variable que le profil du modèle (toutes surfaces, comme Rose & Marshall
+    // 2009 prennent la Ts « de la surface exposée ») — sous sa forme mesurée à deux modes, dT₀/dx = 3 T₂ x, T₂ = −28,0 K (North,
+    // Cahalan & Coakley 1981, hémisphère nord observé ; NORTH1981.T2_DEPART), ω₀ = 1 (la banquise actuelle est surtout au-delà
+    // de 60°, où le transport mesuré est faible).
+    // ⚠️ NON VALIDÉ hors de l'actuel : D_o* contient les VENTS actuels (rotationnel, alizés, vents d'ouest), la forme actuelle des
+    // BASSINS (MOC, passage de Drake) et la stratification actuelle — aucune loi publiée ne les donne pour une autre géographie ou
+    // une autre rotation (modèles couplés 3D seulement), et la circulation de retournement (MOC, ~1,2 PW à 26° N) y est absorbée
+    // sans loi. Crédence d'un transport juste à ±50 % : ~70 % au Phanérozoïque récent, ~40 % au Paléozoïque et au Néoprotérozoïque,
+    // ~30 % à l'Archéen. ⚠️ TROPIQUES : les cellules subtropicales ne sont pas une diffusion locale (Held 2001 éq. 7–9 : l'écart à
+    // l'eau subductée est une intégrale vers le pôle, non nulle à l'équateur) ; la diffusion inversée y est mal conditionnée
+    // (gradient presque nul) — D_o* tenu constant sous 10° ; la loi de Held (océan lié au transport de Hadley) reste à coder.
+    // ❔ La chaleur qui converge au bord de la glace chauffe la cellule (le profil est la surface, glace ou eau) : sa fonte basale
+    // n'est pas suivie dans l'épaisseur de Stefan. ⚠️ ❔ T₀ à deux modes (P₂) au lieu
+    // de la climatologie zonale (à télécharger) : le gradient tropical réel est plus plat. Si une bascule en boule de neige ou une
+    // sortie se fait au mauvais seuil, c'est l'un des premiers endroits où chercher.
+    const DEG_O = Math.PI / 180, X_O_BAS = Math.sin(10 * DEG_O), X_O_HAUT = 1;
+    /** [W/m², par unité de x] Table de Trenberth & Caron 2001 en x = sin |φ| : F / (2π R²), linéaire en x entre ses latitudes, 0 à
+     *  l'équateur et au pôle — sert seulement à mesurer D_o* aujourd'hui. */
+    function tableTC(x) {
         const L = window.TRENBERTH_CARON_OHT.lignes, R = window.DATA['📜']['📐'] * 1000;
-        const xs = [0].concat(L.map((l) => Math.sin(l[0] * Math.PI / 180)), [1]), F = [0].concat(L.map((l) => l[1]), [0]);
+        const xs = [0].concat(L.map((l) => Math.sin(l[0] * DEG_O)), [1]), F = [0].concat(L.map((l) => l[1]), [0]);
         let i = 0;
         while (xs[i + 1] < x) i++;
         const t = (x - xs[i]) / (xs[i + 1] - xs[i]);
         return (F[i] * (1 - t) + F[i + 1] * t) * 1e15 / (2 * Math.PI * R * R);
     }
+    /** [K par unité de x] dT₀/dx de la température de surface zonale observée à deux modes (North et al. 1981) : 3 T₂ x. */
+    const penteObservee = (x) => 3 * NORTH1981.T2_DEPART * x;
+    let _Do = null;
+    /** [W m⁻² K⁻¹] D_o* aux bords de la GRILLE (n + 1 valeurs), mesuré aujourd'hui (voir plus haut), calculé une fois. */
+    function diffusiviteOcean() {
+        if (_Do) return _Do;
+        const G = window.PALEOGEO, nK = G.socle_bornes_m.length + 1, xi0 = {};
+        for (const z of ZONES) {
+            let e = 0;
+            for (const h of ['N_', 'S_']) G.aire[h + z.cle][0].forEach((a, n) => { const k = n % nK; if (k > 0 && G.socle_bornes_m[k - 1] >= 0) e += a / 2; });
+            xi0[z.cle] = 1 - e;
+        }
+        const zoneDe = (x) => ZONES.find((z) => x >= z.x0 && x <= z.x1).cle;
+        const D = (x) => tableTC(x) / (xi0[zoneDe(x)] * (1 - x * x) * -penteObservee(x));
+        _Do = Float64Array.from(GRILLE.bords, (e) => D(Math.min(X_O_HAUT, Math.max(X_O_BAS, e))));
+        return _Do;
+    }
+    /** [W/m², par unité de x] Transport océanique vers le pôle en x = sin |φ|, celui du dernier profil résolu (🧮 🌊〰️, aux bords de la
+     *  GRILLE), linéaire entre les bords. */
+    function oceanique(x) {
+        const F = window.DATA['🧮']['🌊〰️'], e = GRILLE.bords;
+        let i = 0;
+        while (i < GRILLE.n - 1 && e[i + 1] < x) i++;
+        const t = (x - e[i]) / (e[i + 1] - e[i]);
+        return F[i] * (1 - t) + F[i + 1] * t;
+    }
     const PROFIL_TOL_K = 1e-4;   // [K] itération de Picard de q*(T) : écart maximal entre deux profils — numérique
     const PROFIL_MAX = 200;      // [-] itérations de Picard : au-delà, crash — numérique
-    /** Profil T(x) − T̄ [K] aux cellules de la GRILLE pour les co-albédos de zone coA { trop, mid, pol }, à T̄ = 🧮🌡️, au Soleil de
+    /** Profil T(x) − T̄ [K] aux cellules de la GRILLE pour le co-albédo coA de chaque cellule (Float64Array), à T̄ = 🧮🌡️, au Soleil de
      *  l'époque (echelle = S/S_réf), à l'obliquité 📜⚾ : différences finies conservatives (flux aux bords des cellules, nul à
      *  l'équateur par symétrie et au pôle par 1 − x²), q* linéarisé autour du profil courant (Picard, relaxé de moitié), contrainte
      *  de moyenne par un multiplicateur (deux balayages de Thomas). Moyenne nulle sur x. */
-    function profilHumide(coA, echelle) {
+    function profilHumide(coA, merLibre, echelle) {
         const D = window.DATA, T0 = D['🧮']['🧮🌡️'], I = insolationGrille(D['📜']['⚾']), th = transportHumide(), B = NORTH1981.B;
         const n = GRILLE.n, X = GRILLE.x, dx = GRILLE.dx, e = GRILLE.bords;
         const F = new Float64Array(n);
-        for (let i = 0; i < n; i++) F[i] = echelle * I[i] * coA[GRILLE.zone[i]] - (oceanique(e[i + 1]) - oceanique(e[i])) / dx[i];
+        for (let i = 0; i < n; i++) F[i] = echelle * I[i] * coA[i];
         const k = new Float64Array(n + 1);                                    // conductance de chaque bord, D (1 − x²) / distance des centres
         for (let i = 1; i < n; i++) k[i] = th.D * (1 - e[i] * e[i]) / (X[i] - X[i - 1]);
+        // Conductance OCÉANIQUE de chaque bord, D_o* ξ (1 − x²) / distance, ξ la mer hors calotte de la moins marine des deux cellules ;
+        // nulle sans océan liquide. Elle agit sur la température de l'EAU, τ = max(T, T_gel) : sous la banquise l'eau est à son point
+        // de gel (Maykut & Untersteiner 1971) — le gradient y est nul, le flux s'arrête dans la glace, mais il TRAVERSE son bord et y
+        // converge : la chaleur qui arrive sous la glace la fond par-dessous (Rose 2015, éq. 4 ; 175 ± 48 TW mesurés aux portes de
+        // l'Arctique, Tsubouchi et al. 2018) au lieu d'être retenue au bord (isolant parfait de Rose & Marshall 2009, la limite k_i = 0).
+        const Do = diffusiviteOcean(), ko = new Float64Array(n + 1), eau = window.H2O.mondeOcean() ? 1 : 0;
+        for (let i = 1; i < n; i++) ko[i] = eau * Do[i] * Math.min(merLibre[i - 1], merLibre[i]) * (1 - e[i] * e[i]) / (X[i] - X[i - 1]);
+        const dGel = window.EARTH.T_FREEZE_SEAWATER_K - T0;                  // [K] point de gel de l'eau de mer, en écart à T̄
         const thomas = (a, b, c, d) => {                                      // a sous-, b diagonale, c sur-diagonale (Thomas)
             const cp = new Float64Array(n), dp = new Float64Array(n), out = new Float64Array(n);
             cp[0] = c[0] / b[0]; dp[0] = d[0] / b[0];
@@ -154,12 +215,14 @@
         for (let it = 0; ; it++) {
             const dh = new Float64Array(n), c0 = new Float64Array(n);          // h/c_p ≈ dh δ + c0 autour du profil courant
             for (let i = 0; i < n; i++) { const T = T0 + dl[i]; dh[i] = 1 + th.dq(T); c0[i] = T + th.q(T) - dh[i] * dl[i]; }
+            // Eau : τ = s δ + (1 − s) δ_gel, s = 1 où le profil courant est au-dessus du point de gel (Picard sur la phase).
+            const so = Array.from(dl, (v) => (v > dGel ? 1 : 0)), go = so.map((v) => (1 - v) * dGel);
             const a = new Float64Array(n), b = new Float64Array(n), c = new Float64Array(n), r1 = new Float64Array(n), r2 = new Float64Array(n);
             for (let i = 0; i < n; i++) {
                 // Σ_bords k (h_i − h_j) / dx_i + B δ_i = F_i − λ   (B T = B T̄ + B δ, B T̄ absorbé par λ)
                 b[i] = B; r1[i] = F[i]; r2[i] = 1;
-                if (i > 0) { const kk = k[i] / dx[i]; b[i] += kk * dh[i]; a[i] = -kk * dh[i - 1]; r1[i] -= kk * (c0[i] - c0[i - 1]); }
-                if (i < n - 1) { const kk = k[i + 1] / dx[i]; b[i] += kk * dh[i]; c[i] = -kk * dh[i + 1]; r1[i] -= kk * (c0[i] - c0[i + 1]); }
+                if (i > 0) { const kk = k[i] / dx[i], ok = ko[i] / dx[i]; b[i] += kk * dh[i] + ok * so[i]; a[i] = -kk * dh[i - 1] - ok * so[i - 1]; r1[i] -= kk * (c0[i] - c0[i - 1]) + ok * (go[i] - go[i - 1]); }
+                if (i < n - 1) { const kk = k[i + 1] / dx[i], ok = ko[i + 1] / dx[i]; b[i] += kk * dh[i] + ok * so[i]; c[i] = -kk * dh[i + 1] - ok * so[i + 1]; r1[i] -= kk * (c0[i] - c0[i + 1]) + ok * (go[i] - go[i + 1]); }
             }
             const u = thomas(a, b, c, r1), v = thomas(a, b, c, r2);
             let su = 0, sv = 0;
@@ -168,7 +231,12 @@
             let ecart = 0;
             for (let i = 0; i < n; i++) { nouv[i] = (dl[i] + u[i] - lam * v[i]) / 2; ecart = Math.max(ecart, Math.abs(nouv[i] - dl[i])); }
             dl = nouv;
-            if (ecart < PROFIL_TOL_K) return dl;
+            if (ecart < PROFIL_TOL_K) {
+                // Transport océanique de ce profil, aux bords (la seule référence : MERIDIEN.oceanique, les boîtes polaires de saisons.js).
+                const tau = Array.from(dl, (v) => Math.max(v, dGel));
+                D['🧮']['🌊〰️'] = Array.from(ko, (c, j) => (j === 0 || j === n ? 0 : -c * (tau[j] - tau[j - 1])));
+                return dl;
+            }
             if (it === PROFIL_MAX) throw new Error('[MERIDIEN] ' + D['📅']['📅'] + ' : profil humide non convergé en ' + PROFIL_MAX + ' itérations (écart ' + ecart + ' K, T̄ = ' + T0 + ' K)');
         }
     }
@@ -380,6 +448,7 @@
     function depuisConfig() {
         window.DATA['🧮']['🌡️🎱'] = NORTH1981.T2_DEPART;
         window.DATA['🧮']['🌡️🎱〰️'] = new Array(GRILLE.n).fill(0);   // le profil de départ : P₂ seul
+        window.DATA['🧮']['🌊〰️'] = new Array(GRILLE.n + 1).fill(0);  // transport océanique de départ (posé par le premier profil)
         const F = {};
         for (const b of window.CALOTTES.BANDES) F[b.cle] = 0;
         window.DATA['🗻']['🍰🗻🌳'] = F;
@@ -462,14 +531,44 @@
             const RgZ = {};
             for (const z of ZONES) RgZ[z.cle] = 0;
             for (const b of window.CALOTTES.BANDES) RgZ[b.zone] += RgB[b.cle] / 2;
-            return { Rg: RgZ, colonnes: col };
+            // Co-albédo de CHAQUE LATITUDE de la glace (SAISONS.points, N_X par bande), à sa glace saisonnière (🪩.🍰☀️🧊〰️,
+            // 🍰☀️🪩🧊〰️ : au m² de terre et de mer de la latitude), à sa terre émergée (SAISONS.terrePoints) et à sa part de calotte :
+            // la rétroaction de la glace tombe sur la latitude gelée, plus étalée sur toute sa zone de 30° au prorata de l'insolation.
+            // ⚠️ ❔ La calotte de la bande se répartit au prorata de la terre de chaque latitude (puis, au-delà de la terre de la
+            // bande, de sa mer) — la carte de la calotte n'est pas suivie latitude par latitude ; l'atmosphère (nuages, angles
+            // solaires : tab[zone]) reste celle de la zone. Profil symétrique : la cellule prend la moyenne de ses deux hémisphères.
+            const eP = DATA['🪩']['🍰☀️🧊〰️'], rP = DATA['🪩']['🍰☀️🪩🧊〰️'], P = window.CALOTTES.parts(), coP = {}, merP = {};
+            for (const b of window.CALOTTES.BANDES) {
+                const fL = window.SAISONS.terrePoints(b), E = P[b.cle].emerge, c = S[b.cle].calotte, A = tab[b.zone].A;
+                const e = eP[b.cle], r = rP[b.cle], aTL = TL[b.cle].albedo;
+                // Mer de la latitude hors calotte (le transport océanique la traverse ; sous sa banquise, l'eau est au point de gel).
+                merP[b.cle] = fL.map((f, p) => 1 - Math.max(f, c <= E ? (E > 0 ? c * f / E : 0) : f + (c - E) * (1 - f) / (1 - E)));
+                coP[b.cle] = fL.map((f, p) => {
+                    const cp = c <= E ? (E > 0 ? c * f / E : 0) : f + (c - E) * (1 - f) / (1 - E);
+                    const sol = r.terre[p] + (1 - e.terre[p]) * aTL;
+                    const eau = (1 - SG.sec) * (r.mer[p] + (1 - e.mer[p]) * M['🪩🍰🌊']) + SG.sec * sol;
+                    return 1 - A(lave + (1 - l) * (cp * alb[b.cle] + Math.max(0, f - cp) * sol + (1 - Math.max(f, cp)) * eau));
+                });
+            }
+            const nX = window.SAISONS.K.N_X, cellule = new Float64Array(GRILLE.n), merLibre = new Float64Array(GRILLE.n);
+            for (let i = 0; i < GRILLE.n; i++) {
+                const z = ZONES.find((zz) => zz.cle === GRILLE.zone[i]), p = Math.floor((GRILLE.x[i] - z.x0) / (z.x1 - z.x0) * nX);
+                cellule[i] = (coP['N_' + z.cle][p] + coP['S_' + z.cle][p]) / 2;
+                merLibre[i] = (merP['N_' + z.cle][p] + merP['S_' + z.cle][p]) / 2;
+            }
+            return { Rg: RgZ, colonnes: col, cellule: cellule, merLibre: merLibre };
         };
-        let calottes, saisons, colonnes, k = 0, d, dAvant = NaN, xAvant = NaN, g, pas = 1, xPos = NaN, xNeg = NaN, resteNouveau;
+        let coCellule, calottes, saisons, colonnes, k = 0, d, dAvant = NaN, xAvant = NaN, g, pas = 1, xPos = NaN, xNeg = NaN, resteNouveau;
         DATA['🗻']['🧮🍰🗻🧊'] = DATA['🗻']['🍰🗻🧊'];              // le pas part des calottes portées (remplacé à la 1ʳᵉ itération)
         // Le pas part sans glace saisonnière : elle n'a pas de mémoire d'un calcul à l'autre (remplacée à la 1ʳᵉ itération).
         for (const cle of ['🍰📅🧊', '🍰☀️🧊', '🍰☀️🪩🧊']) {
             DATA['🪩'][cle] = {};
             for (const b of window.CALOTTES.BANDES) DATA['🪩'][cle][b.cle] = { terre: 0, mer: 0 };
+        }
+        for (const cle of ['🍰☀️🧊〰️', '🍰☀️🪩🧊〰️', '🍰📅🧊〰️']) {
+            DATA['🪩'][cle] = {};
+            for (const b of window.CALOTTES.BANDES) DATA['🪩'][cle][b.cle] = cle === '🍰📅🧊〰️' ? window.SAISONS.points(b).map(() => 0)
+                : { terre: window.SAISONS.points(b).map(() => 0), mer: window.SAISONS.points(b).map(() => 0) };
         }
         for (;;) {
             const x = DATA['🧮']['🌡️🎱'];                          // T₂ de l'itération (variable de travail du point fixe)
@@ -505,7 +604,8 @@
                 coAlbedo[z.cle] = 1 - tab[z.cle].A(Rg[z.cle]);
             }
             // Profil humide aux co-albédos de cette itération : G(x) = sa projection sur P₂, son reste remplace celui de l'itération.
-            const prof = profilHumide(coAlbedo, echelle), G = projectionP2(prof);
+            coCellule = sf.cellule;
+            const prof = profilHumide(coCellule, sf.merLibre, echelle), G = projectionP2(prof);
             resteNouveau = Array.from(prof, (v, i) => v - G * P2(GRILLE.x[i]));
             d = G - x;                                              // [K] G(x) − x
             g = 1 + (d - dAvant) / (x - xAvant);                    // pente de G, sécante des deux derniers points (NaN à la première)
@@ -539,9 +639,13 @@
         window.CALOTTES.finResolution(calottes);   // prédicteur-correcteur d'un clic : calotte figée au premier état résolu
         // Albédo planétaire au sommet (avant voile) : la lumière réfléchie par chaque zone, pondérée par l'insolation qu'elle reçoit,
         // A = Σ_z w_z (1 − a_z) ; et l'albédo de surface vu par le Soleil, Σ_z w_z Rg_z.
-        let A = 0, RgSoleil = 0;
-        for (const z of ZONES) { A += w[z.cle] * (1 - coAlbedo[z.cle]); RgSoleil += w[z.cle] * Rg[z.cle]; }
-        const diag = { coAlbedo: coAlbedo, Rg: Rg, A: A, RgSoleil: RgSoleil, poids: w, calottes: calottes, absorbe: absorbe, saisons: saisons,
+        // A = Σ_i w_i (1 − a_i) sur les cellules (w_i = I_i Δx_i / Σ I Δx), le même co-albédo que celui du profil.
+        const Ig = insolationGrille(DATA['📜']['⚾']);
+        let A = 0, RgSoleil = 0, sI = 0;
+        for (let i = 0; i < GRILLE.n; i++) { A += Ig[i] * GRILLE.dx[i] * (1 - coCellule[i]); sI += Ig[i] * GRILLE.dx[i]; }
+        A /= sI;
+        for (const z of ZONES) RgSoleil += w[z.cle] * Rg[z.cle];
+        const diag = { coAlbedo: coAlbedo, coCellule: coCellule, Rg: Rg, A: A, RgSoleil: RgSoleil, poids: w, calottes: calottes, absorbe: absorbe, saisons: saisons,
             colonnes: colonnes, iterations: k + 1, pente: g };
         // T₂ et écarts de zone : lus dans DATA (accesseurs non énumérables, pas des copies).
         Object.defineProperty(diag, 'T2', { get: function () { return DATA['🧮']['🌡️🎱']; } });

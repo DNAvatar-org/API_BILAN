@@ -212,11 +212,11 @@ function calculateAtmosphereComposition() {
     // 🍰🫧💧 = ⚖️💧 × 🍰🧪🌧 / ⚖️🫧 (sera calculé après)
     DATA['💧']['🍰🫧💧'] = 0;
         
-    // Vérifier que la somme des fractions de l'air sec = 1.0 (avec tolérance)
+    // ⚖️🫧 est la somme des masses de l'air sec : ses fractions font 1. Sinon une masse a changé sans ⚖️🫧 (ou l'inverse) : crash.
     const total_fraction_dry = DATA['🫧']['🍰🫧🏭'] + DATA['🫧']['🍰🫧🐄'] + DATA['🫧']['🍰🫧🫁'] + DATA['🫧']['🍰🫧💨'];
-    if (Math.abs(total_fraction_dry - 1.0) > 0.01) {
-        // Ajuster N2 pour que la somme de l'air sec = 1.0
-        DATA['🫧']['🍰🫧💨'] = Math.max(0, 1.0 - (DATA['🫧']['🍰🫧🏭'] + DATA['🫧']['🍰🫧🐄'] + DATA['🫧']['🍰🫧🫁']));
+    if (atm_mass_total > 0 && Math.abs(total_fraction_dry - 1.0) > 1e-6) {
+        throw new Error('[ATM] ' + DATA['📅']['📅'] + " : Σ fractions de l'air sec = " + total_fraction_dry + ' ≠ 1 (⚖️🫧 = ' + atm_mass_total
+            + ' kg, ⚖️🏭 + ⚖️🐄 + ⚖️🫁 + ⚖️💨 = ' + (mass_CO2 + mass_CH4 + mass_O2 + mass_N2) + ' kg)');
     }
     
     const props = window.ATM.calculateAtmosphereProperties();

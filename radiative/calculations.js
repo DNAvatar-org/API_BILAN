@@ -444,9 +444,17 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
     };
 }
 
-// Part liquide du condensat, en MASSE, MESURÉE par satellite : Hu et al. 2010 (JGR 115:D00H34, éq. 1 et 4 ; CALIOP + IIR +
-// MODIS, 2008), f = 1/(1 + e^(−p)), p polynôme de degré 5 en T [°C] (température IIR du nuage) : 0,985 à −10 °C, 0,75 à
-// −20 °C, 0,09 à −30 °C. Au-dessus de 0 °C tout est liquide ; à T_TOUT_GLACE (−40 °C), la congélation homogène gèle tout
+// Part liquide du condensat, en MASSE de colonne, CALCULÉE de deux mesures satellite : Hu et al. 2010 (JGR 115:D00H34,
+// doi:10.1029/2009JD012384, éq. 1 lue avec e^(−p) — le PDF imprime e^(+p), sans sens physique — et éq. 4, « fraction of
+// supercooled water path » n_w LWP_w / (n_w LWP_w + n_i IWP_i) : occurrence CALIOP de la couche du haut × LWP et IWP de MODIS,
+// 2008), p polynôme de degré 5 en T [°C] (température IIR) : 0,985 à −10 °C, 0,75 à −20 °C, 0,09 à −30 °C, T50 = −23,3 °C.
+// ⚠️ Ce n'est pas la partition interne d'un nuage mixte (chaque couche est classée par la phase de son sommet) ; biais déclarés
+// par la source : glace MODIS ~×2 (§21, trop peu de liquide), couche du haut seule (§22, trop de liquide). ⚠️ La règle de
+// précipitation de la glace (plus bas, WBF) jette la glace que f compte déjà au dénominateur : l'occurrence (éq. 3, T50 =
+// −25,2 °C) serait la grandeur cohérente pour τ × f ; écart ~2 K sur T50, sous l'incertitude [−27 ; −15] °C (borne froide :
+// occurrence mesurée, éq. 2 ; borne chaude : McCoy et al. 2016, JAMES 8:650, sortie de modèle). Si les climats froids sont
+// faux, c'est l'un des endroits où chercher. Physique dure seulement à −38 °C (congélation homogène, Koop et al. 2000, Nature
+// 406:611) ; entre les deux, la population de noyaux glaçogènes, sans loi fermée. Au-dessus de 0 °C tout est liquide ; à T_TOUT_GLACE (−40 °C), la congélation homogène gèle tout
 // (le polynôme y vaut déjà 1e−9). Contrôle indépendant : CALIPSO-GOCCP, Li et al. 2017 (ACP 17:1847), > 75 % de liquide à
 // −10 °C aux hautes latitudes. — doc/equation.html#eq-phase-liquide-glace
 const HU2010_PATH = [7.6725, 1.0118, 0.1422, 0.0106, 3.39e-4, 3.95e-6];
@@ -545,8 +553,9 @@ function profilAtmosphere(z_range) {
     const avecEau = w_c > 0;
     // Nuages bas : la fraction mesurée (jauge F_BAS) moins la rétroaction de couverture MESURÉE (EARTH.NUAGES.K_MER, Klein et al. 2017),
     // sur la mer libre de l'époque (🍰🪩🌊, posée par calculateAlbedo à l'évaluation précédente : point fixe du solveur).
-    const fBas = avecEau ? Math.min(1, Math.max(0, DATA['🎚️'].CLOUD_SW.F_BAS
-        - N.K_MER * DATA['🪩']['🍰🪩🌊'] * (DATA['🧮']['🧮🌡️'] - N.T_MESURE_FRACTIONS))) : 0;
+    // L'écart de T̄ est borné au domaine où la pente est MESURÉE (±N.DT_DOMAINE_K_MER) : au-delà, elle est inconnue (EARTH.NUAGES).
+    const dTmer = Math.max(-N.DT_DOMAINE_K_MER, Math.min(N.DT_DOMAINE_K_MER, DATA['🧮']['🧮🌡️'] - window.INTERIEUR.CONST.T_S0));
+    const fBas = avecEau ? Math.min(1, Math.max(0, DATA['🎚️'].CLOUD_SW.F_BAS - N.K_MER * DATA['🪩']['🍰🪩🌊'] * dTmer)) : 0;
     const fHaut = avecEau ? DATA['🎚️'].CLOUD_SW.F_HAUT : 0;
     const oc = window.ALBEDO.fractionMaritime();                   // masse d'air maritime (bassins, banquise comprise) / continentale
     // DEUX NUAGES BAS, un par masse d'air, chacun avec SES gouttes : maritime (k de Martin 0,80, N jauge Bennartz 2007) et
@@ -611,7 +620,7 @@ function profilAtmosphere(z_range) {
         // au sommet de l'atmosphère, un équilibre qui saute d'un palier à l'autre.
         const ecart = cwcFin - f_liq * c.lwcPluie;
         const h = ecart >= 0 ? c.ecart / (c.ecart - ecart) : 1;
-        const cwc = c.cwc + h * (cwcFin - c.cwc), lwc = f_liq * cwc, dz = h * pas;
+        const cwc = c.cwc + h / 2 * (cwcFin - c.cwc), lwc = f_liq * cwc, dz = h * pas;   // condensat au MILIEU de la tranche (règle du point milieu)
         c.cwc = cwcFin; c.ecart = ecart;
         c.sommet = ecart >= 0;
         // Liquide : W/(ρ_w r_eff) = dz·(LWC/ρ_w)^⅔·(4π k N/3)^⅓, r_eff = (3 LWC/(4π ρ_w k N))^⅓ (Martin 1994). Glace : rayon déclaré.

@@ -236,12 +236,17 @@ EARTH.orbiteCirculaire = function (eps_deg) {
  * noir avant ses météorites), pas de glace.
  */
 /** [m²/m²] Concentration de la glace de la mer gelée au point pt (arc de SAISONS, t : part de l'année gelée) de la bande b : celle
- *  de NSIDC de son hémisphère (EARTH.CONCENTRATION_BANQUISE) si la glace est saisonnière, 1 si la latitude est gelée toute l'année. */
+ *  de NSIDC de son hémisphère (EARTH.CONCENTRATION_BANQUISE, aire / étendue mesurées) si la glace est saisonnière, 1 si la
+ *  latitude est gelée toute l'année (sans mer libre où la glace diverge). ❔ La marche à t = 1 vaut ~0,03–0,15 W/m² sur le globe
+ *  (une latitude) ; une rampe c_H + (1 − c_H) t, essayée, portait la banquise de 📱 à ~+80 % de l'aire NSIDC (contre ~+10 à +34 %
+ *  avec la marche) : rejetée par la mesure. c_H mesurée aujourd'hui vaut à toute époque : la dynamique de la glace déplace la
+ *  couverture critique d'une boule de neige de 55 à 85 % (Voigt & Abbot 2012, Clim. Past 8:2079) — l'un des suspects d'un seuil
+ *  de bascule faux. */
 EARTH.concentrationBanquise = function (b, pt) {
     return pt.t >= 1 ? 1 : EARTH.CONCENTRATION_BANQUISE[b.h > 0 ? 'N' : 'S'];
 };
 EARTH.glaceSaisonniere = function (saisons, absorbe) {
-    var DATA = window.DATA, BANDES = window.CALOTTES.BANDES, SURFACES = ['terre', 'mer'], temps = {}, energie = {}, reflet = {};
+    var DATA = window.DATA, BANDES = window.CALOTTES.BANDES, SURFACES = ['terre', 'mer'], temps = {}, energie = {}, reflet = {}, energieP = {}, refletP = {}, tempsP = {};
     var i, j, k, b, s, pt;
     if (DATA['⚖️']['⚖️💧'] === 0) {
         for (i = 0; i < BANDES.length; i++) {
@@ -252,6 +257,15 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
         DATA['🪩']['🍰📅🧊'] = temps;
         DATA['🪩']['🍰☀️🧊'] = energie;
         DATA['🪩']['🍰☀️🪩🧊'] = reflet;
+        var zeros = function () { return window.SAISONS.points(BANDES[0]).map(function () { return 0; }); };
+        for (i = 0; i < BANDES.length; i++) {
+            energieP[BANDES[i].cle] = { terre: zeros(), mer: zeros() };
+            refletP[BANDES[i].cle] = { terre: zeros(), mer: zeros() };
+        }
+        DATA['🪩']['🍰☀️🧊〰️'] = energieP;
+        DATA['🪩']['🍰☀️🪩🧊〰️'] = refletP;
+        for (i = 0; i < BANDES.length; i++) tempsP[BANDES[i].cle] = zeros();
+        DATA['🪩']['🍰📅🧊〰️'] = tempsP;
         return;
     }
     for (i = 0; i < BANDES.length; i++) {
@@ -260,12 +274,17 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
         for (j = 0; j < arcsT.length; j++) { tTerre += arcsT[j].poids * arcsT[j].t; pTerre += arcsT[j].poids; }
         tTerre /= pTerre;
         // Mer : part de l'année gelée de chaque latitude × concentration de sa glace (concentrationBanquise), moyenne des latitudes.
-        var arcsM = saisons[b.cle].mer.arcs, tMer = 0;
+        var arcsM = saisons[b.cle].mer.arcs, tMer = 0, tP = [];
         var pMer = 0;
-        for (j = 0; j < arcsM.length; j++) { tMer += arcsM[j].poids * EARTH.concentrationBanquise(b, arcsM[j]) * arcsM[j].t; pMer += arcsM[j].poids; }
+        for (j = 0; j < arcsM.length; j++) {
+            var cT = EARTH.concentrationBanquise(b, arcsM[j]) * arcsM[j].t;
+            tMer += arcsM[j].poids * cT; pMer += arcsM[j].poids; tP.push(cT);
+        }
         temps[b.cle] = { terre: tTerre, mer: tMer / pMer };
+        tempsP[b.cle] = tP;
     }
-    DATA['🪩']['🍰📅🧊'] = temps;   // l'étendue de la glace qu'elle donne (MERIDIEN.etendueGlace) règle la glace sèche des tropiques
+    DATA['🪩']['🍰📅🧊'] = temps;
+    DATA['🪩']['🍰📅🧊〰️'] = tempsP;   // la part de l'année sous la glace × concentration de la mer de CHAQUE latitude   // l'étendue de la glace qu'elle donne (MERIDIEN.etendueGlace) règle la glace sèche des tropiques
     var S = window.SAISONS, CK = window.CALOTTES.K, M = DATA['🪩🍰'], T0 = CONST.T0_WATER, n = CK.NOEUDS;
     var o = S.date(window.INTERIEUR.ageCourant()), sol = S.soleil(), insolation = {};
     var h = CONST.AN_TROPIQUE_JOURS / n;   // [jour]
@@ -276,15 +295,17 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
     for (i = 0; i < BANDES.length; i++) {
         b = BANDES[i];
         var aSec = window.ALBEDO.albedoGlaceSeche(b.zone), abMer = absorbe.mer[b.zone];
-        var bilan = { terre: { ab: absorbe[b.zone], seb: liquide ? c.seb(pNiveauMer) : null }, mer: { ab: abMer, seb: liquide ? c.bilanSous(abMer.couverture)(pNiveauMer) : null } };
+        var bilan = { terre: { ab: absorbe[b.zone], seb: liquide ? c.seb(pNiveauMer) : null }, mer: { ab: abMer, seb: liquide ? c.bilanSous(abMer.couverture, EARTH.HR_BANQUISE)(pNiveauMer) : null } };
         // Forêt de chaque latitude de la bande (ALBEDO.poserForet → 🗻.🍰🗻🌳) : elle masque la neige de sa latitude (forêt enneigée
         // 🪩🍰🌳❄️) ; rien sur la mer.
         var foret = { terre: window.ALBEDO.poserForet(b, saisons[b.cle].terre.arcs), mer: saisons[b.cle].mer.arcs.map(function () { return 0; }) };
         energie[b.cle] = {};
         reflet[b.cle] = {};
+        energieP[b.cle] = {};
+        refletP[b.cle] = {};
         for (s = 0; s < SURFACES.length; s++) {
             var aSous = SURFACES[s] === 'mer' ? M['🪩🍰🏊'] : M['🪩🍰🌍'], arcs = saisons[b.cle][SURFACES[s]].arcs;
-            var E = 0, R = 0, tot = 0;
+            var E = 0, R = 0, tot = 0, eP = [], rP = [];
             for (j = 0; j < arcs.length; j++) {
                 pt = arcs[j];
                 var pw = pt.poids;   // poids de la latitude : sa part de terre sur la terre, sa part de mer sur la mer
@@ -309,26 +330,34 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
                 }
                 tot += pw * sT;   // même ordre de sommation que E : sous une glace de toute l'année, E = tot exactement
                 E += pw * cG * sF;
+                var eLoc = cG * sF, rLoc;
                 if (liquide) {
                     // Neige de l'année les jours de gel (eau qui tombe sur une surface gelée à la latitude du point, CALOTTES contexte.apport), fondue d'abord ; puis la surface
                     // découverte (Reeh 1991) : part p de la saison de fonte sous la neige. Sur la mer, la glace nue fond ensuite :
-                    // sa masse, ρ_i h de Stefan (SAISONS.epaisseurStefan, degrés-jours de gel de l'arc), tient la part
+                    // sa masse, ρ_i h de sa croissance sous neige (SAISONS.epaisseurGlaceMer, degrés-jours de gel de l'arc), tient la part
                     // ρ_i h / m_G de la saison (m_G : fonte possible d'une glace nue) ; sur la part w qui reste, la glace a fondu et
                     // la mer est libre (son albédo vient du bilan méridien, hors de la glace). Sans énergie de fonte, rien ne fond.
                     var neige = c.apport(b, pt.x, SURFACES[s], 0) * gel, p = neige === 0 ? 0 : Math.min(1, neige / mN);
-                    var w = SURFACES[s] === 'mer' && mG > 0 ? Math.max(0, 1 - p - CONST.RHO_GLACE * S.epaisseurStefan(pt.fdd) / mG) : 0;
-                    R += pw * cG * (aSecS * sF - (1 - fF) * (aSec - (p * M['🪩🍰🧊'] + (1 - p - w) * aSous)) * sFP);
-                    E -= pw * cG * w * sFP;
+                    var w = SURFACES[s] === 'mer' && mG > 0 ? Math.max(0, 1 - p - CONST.RHO_GLACE * S.epaisseurGlaceMer(b, pt.x, pt.t, pt.fdd) / mG) : 0;
+                    rLoc = cG * (aSecS * sF - (1 - fF) * (aSec - (p * M['🪩🍰🧊'] + (1 - p - w) * aSous)) * sFP);
+                    eLoc -= cG * w * sFP;
                 } else {
-                    R += pw * cG * aSecS * sF;
+                    rLoc = cG * aSecS * sF;
                 }
+                R += pw * rLoc;
+                if (liquide) E -= pw * cG * w * sFP;   // la fin de saison où la glace de mer a fondu (mer libre)
+                eP.push(eLoc / sT); rP.push(rLoc / sT);   // la même glace, au m² de terre (ou de mer) de la latitude du point
             }
             energie[b.cle][SURFACES[s]] = E / tot;
             reflet[b.cle][SURFACES[s]] = R / tot;
+            energieP[b.cle][SURFACES[s]] = eP;
+            refletP[b.cle][SURFACES[s]] = rP;
         }
     }
     DATA['🪩']['🍰☀️🧊'] = energie;
     DATA['🪩']['🍰☀️🪩🧊'] = reflet;
+    DATA['🪩']['🍰☀️🧊〰️'] = energieP;
+    DATA['🪩']['🍰☀️🪩🧊〰️'] = refletP;
 };
 EARTH.EVAPORATION_E0 = 0.001;  // [kg/(m²·s)]
 EARTH.EVAPORATION_T_REF = 288;  // [K]
@@ -380,6 +409,13 @@ EARTH.T_FREEZE_SEAWATER_K = 271.15;  // [K]
 // (doc/CONSTATS.md C25, C33). La mer gelée d'une latitude du modèle est l'étendue ; sa glace, l'aire. ⚠️ Déclaré : la moyenne
 // annuelle pour toute saison et toute époque ; ❔ une latitude gelée toute l'année (pack pérenne, boule de neige) est couverte
 // entière — sans bord libre, la glace n'a pas où s'écarter.
+// [-] Humidité relative de l'air au-dessus de la banquise qui fond : l'air y est refroidi et humidifié par la surface elle-même,
+// sa vapeur tend vers la saturation de la surface à 0 °C et le flux latent vers zéro — MESURÉ : 1,1 W/m² en moyenne annuelle à SHEBA,
+// les flux turbulents d'été 5 à 10 W/m² plus faibles que dans les bilans antérieurs (Persson et al. 2002, JGR 107(C10):8045,
+// doi:10.1029/2000JC000705, table 1 et §4). L'humidité de surface du globe (🎚️ H2O_SURFACE_RH_01 ≈ 0,8, celle d'un océan qui
+// s'évapore) y donnait ~28 W/m² d'évaporation, dix fois la mesure. ❔ Saturation posée (couche limite à l'équilibre avec une surface
+// uniforme), à toute époque ; les calottes (Groenland, air catabatique) gardent l'humidité du globe.
+EARTH.HR_BANQUISE = 1;
 EARTH.CONCENTRATION_BANQUISE = { N: 8.94 / 10.76, S: 8.89 / 11.69 };   // [m²/m²]
 
 // ─── OCÉAN PROFOND : la mémoire d'un clic à l'autre (modèle à deux couches, Held et al. 2010) ───
@@ -511,11 +547,19 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     //     Geophys. 38:1307 (CC BY) — +0,25 ± 0,18 W m⁻² K⁻¹ sur le globe (90 %), à −1 W/m² par point de % de nuages bas
     //     (Klein & Hartmann 1993) : −0,25 point de couverture du globe par K. Marine : rapportée à l'océan actuel (0,71), elle
     //     s'applique à la MER LIBRE de l'époque (🪩.🍰🪩🌊) — pas de stratocumulus sur une boule de neige.
-    //     F_bas = F_BAS − K_MER · mer libre · (T̄ − T_MESURE_FRACTIONS), dans [0, 1] (radiative/calculations.js).
+    //     F_bas = F_BAS − K_MER · mer libre · (T̄ − T_s0), dans [0, 1] (radiative/calculations.js).
     //     ⚠️ Mesurée sur les variations actuelles (saisons, interannuel) ; appliquée loin d'elles (Éocène, Hadéen) : extrapolation
-    //     déclarée. T_MESURE_FRACTIONS : la Terre des mesures de fraction, 14,26 °C (an 2000, échelle Copernicus du banc).
+    //     déclarée. T_s0 : la Terre des mesures de fraction, INTERIEUR.CONST.T_S0 (la seule).
+    //     Ce que Klein 2017 mesure : la rétroaction LOCALE des régions océaniques de subsidence tropicales, 1,0 ± 0,7 W m⁻² K⁻¹ (90 %),
+    //     réflectance SW totale (2 études sur 5 en CRE, 3 en fraction convertie par −1 W/m²/% de Klein & Hartmann 1993), sur
+    //     a = 1/4 de la planète (supposé) ; dSST/dT_g = 0,7 et dEIS/dT_g = 0,14 viennent des modèles CMIP. Pas de double compte avec
+    //     l'épaisseur des nuages marins (eau fixe, LWP_MER). Domaine MESURÉ : 1–2 K de SST locale en interannuel, 2–4 K au cycle
+    //     saisonnier (§5.2.4), soit au plus ~±3 K de T̄. ⚠️ Au-delà, la pente n'a ni loi ni mesure : elle est SATURÉE à ±3 K par
+    //     CHOIX (côté chaud les bancs se rompent de façon non linéaire, Schneider et al. 2019, modèle ; côté froid la couverture
+    //     est bornée). ⚠️ La fraction est commune aux nuages marins et continentaux : appliquée aussi au continent, hors du domaine.
+    //     Si une époque froide (≤ −5 K) ou chaude (≥ +5 K) est fausse, la cause est peut-être ici.
     K_MER: 0.0025 / 0.71,      // [1/K par m²/m² d'océan libre]
-    T_MESURE_FRACTIONS: 287.41, // [K]
+    DT_DOMAINE_K_MER: 3,       // [K] domaine mesuré de la pente (Klein et al. 2017 §5.2.4) ; au-delà, saturée (choix déclaré)
     // ─── Couverture bas + moyens sur la MER POLAIRE (|φ| > 60°) en saison de fonte, MESURÉE : la seule que voit la banquise qui
     //     fond (EARTH.glaceSaisonniere, rayonnement descendant et soleil au sol ; physics/meridien.js absorbe.mer). Arctique,
     //     SHEBA mai–août 1998 : occurrence radar + lidar 0,88–0,93 (Intrieri et al. 2002a, JGR 107(C10), doi:10.1029/2000JC000423, fig. 5), fraction

@@ -66,13 +66,14 @@
         // 2014 §6.21). Viscosité d'Arrhenius, E = 300 kJ/mol (fluage diffusion de l'olivine sèche, Karato & Wu
         // 1993, Science 260:771). Point de référence = l'état MESURÉ aujourd'hui : Q₀ = 46 TW (Jaupart et al.
         // 2015, Treatise on Geophysics 7.06 : 46 ± 3 TW) à T₀ = 1350 °C (température potentielle des MORB,
-        // Herzberg et al. 2007, G³ 8:Q02006 : 1280–1400 °C) sous T_s0 = 14,4 °C (GISTEMP, an 2000). T_s0 est la T̄ de la
+        // Herzberg et al. 2007, G³ 8:Q02006 : 1280–1400 °C) sous T_s0 = 14,26 °C (an 2000 à l'échelle de Copernicus, celle de la cyan : ERA5 1991–2020 et la pente
+        // satellitaire, CO2/static/histoire/litterature.js). T_s0 est la T̄ de la
         // Terre actuelle, où sont mesurées les grandeurs d'aujourd'hui : Q₀ ici, r = 50 du partage du CO₂ (co2/, ocean/).
         BETA: 1 / 3,                   // [-]
         E_ACTIVATION: 300e3,           // [J/mol]
         Q0: 46e12,                     // [W]
         T0: 1350 + 273.15,             // [K]
-        T_S0: 14.4 + 273.15,           // [K]
+        T_S0: 14.26 + 273.15,          // [K] la seule T̄ de la Terre actuelle du moteur (lue aussi par EARTH.NUAGES, co2/, ocean/)
         // RAYON f(T) : la planète se dilate en chauffant et gonfle en fondant.
         // ⚠️ FOURCHETTE : dilatation volumique moyenne de la Terre 1e-5–3e-5 K⁻¹ (manteau supérieur 3e-5,
         //    Turcotte & Schubert 2014 table 4.1 ; elle décroît avec la pression, Chopelas & Boehler 1992 GRL 19:1983 ;

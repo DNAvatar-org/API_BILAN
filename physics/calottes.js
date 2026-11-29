@@ -497,7 +497,7 @@
      */
     function colonne(bande, x, c) {
         const D = window.DATA, PHYS = window.PHYS, sb = c.saisons[bande.cle];
-        const Tc0 = window.SAISONS.temperaturePoint(sb.calotte.T, bande, x), Tl0 = window.SAISONS.temperaturePoint(sb.terre.T, bande, x);
+        const Tc0 = window.SAISONS.temperaturePoint(sb.calotte.T, bande, x, sb.pente.calotte), Tl0 = window.SAISONS.temperaturePoint(sb.terre.T, bande, x, sb.pente.terre);
         const p0 = D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA, HR = D['🎚️'].H2O.H2O_SURFACE_RH_01;
         /** Montée de l'air libre depuis T0 au niveau de la mer : (z) → { T, p } interpolés dans la table. */
         const montee = (T0) => {
@@ -723,6 +723,30 @@
     }
 
     /**
+     * [kg m⁻² an⁻¹] Eau qui tombe sur une surface GELÉE (calotte, neige des terres, banquise) de la surface 'terre' ou 'mer' à
+     * x = sin |φ| de la bande, dT [K] l'écart au profil du calcul : la précipitation MESURÉE de la latitude sur cette surface
+     * (data/gpcp_precipitation.js, GPCP v2.3 1991–2020 ; ❔ la terre et la mer d'aujourd'hui pour la géographie de toute époque), à
+     * l'échelle de l'eau que porte l'air de l'époque, P = P_mesurée(φ) × W(T(x)) / W_mes(T_mes(x)), W = ε e*(T) / g la vapeur
+     * saturante de la colonne (Held & Soden 2006 : réponse thermodynamique, circulation de la mesure, ❔), T(x) le profil du bilan
+     * méridien, T_mes(x) celui de la mesure (T̄ 1991–2020 de la table, T₂ mesuré de North et al. 1981) ; ε et g de l'atmosphère
+     * standard pour la mesure. Au-delà du point critique de l'eau, ou dès que l'eau bout sous la pression de surface de l'époque,
+     * rien ne condense : 0. L'évaporation d'une surface gelée est négligée (❔, sublimation 7 à 12 % de P mesurés : van Wessem et
+     * al. 2018, Box & Steffen 2001). La seule : calottes (contexte.apport), neige des terres et de la banquise.
+     * Réf : Adler et al. 2018 (GPCP v2.3) ; Held & Soden 2006 — doc/equation.html#eq-neige-des-calottes
+     */
+    function precipitation(bande, x, surface, dT) {
+        const D = window.DATA, CONST = window.CONST, PHYS = window.PHYS, CONV = window.CONV, GPCP = window.GPCP_PRECIPITATION;
+        const L = GPCP.lignes, PAS_LAT = L[1][0] - L[0][0], COL = { terre: 1, mer: 2 }, P2 = window.MERIDIEN.P2;
+        const vapeur = (T, M, g, p) => (T >= PHYS.EAU.T_C || PHYS.pSatEau(T) >= p ? 0 : CONST.M_H2O / M * PHYS.pSatEau(T) / g);   // [kg/m²] ε e*/g
+        const phi = bande.h * Math.asin(x) * 180 / Math.PI, u = Math.min(L.length - 1, Math.max(0, (phi - L[0][0]) / PAS_LAT));
+        const j = Math.min(L.length - 2, Math.floor(u)), t = u - j, Pm = L[j][COL[surface]] * (1 - t) + L[j + 1][COL[surface]] * t;
+        const T = D['🧮']['🧮🌡️'] + window.MERIDIEN.ecart(x) + dT;
+        const Tm = CONST.T0_WATER + GPCP.T_moyenne_C + window.MERIDIEN.NORTH1981.T2_DEPART * P2(x);
+        return Pm * vapeur(T, D['🫧']['🧪'], D['📅']['🍎'], D['🫧']['🎈'] * CONV.STANDARD_ATMOSPHERE_PA)
+            / vapeur(Tm, CONV.RAYLEIGH_M_AIR_REF, CONV.RAYLEIGH_G_REF, CONV.STANDARD_ATMOSPHERE_PA);
+    }
+
+    /**
      * Contexte d'un calcul des calottes : ce qui ne dépend ni de l'aire, ni du socle, ni de la date, et ses caches. saisons : boîtes
      * calotte, terre libre et mer de chaque bande (SAISONS.cycles) ; absorbe = { pol, mid, trop } → { neige, glace } part de l'insolation absorbée au
      * sol par une surface qui fond, et couverture : nuages bas et moyens du modèle (physics/meridien.js) — les deux, grandeurs de
@@ -734,20 +758,6 @@
      */
     function contexte(saisons, absorbe) {
         const D = window.DATA, CONST = window.CONST, PHYS = window.PHYS, S = window.SAISONS, CONV = window.CONV;
-        // Précipitation MESURÉE (data/gpcp_precipitation.js, GPCP v2.3 1991–2020, terre et mer de chaque latitude), à l'échelle de
-        // l'eau que porte l'air de l'époque (en-tête) : P = P_mesurée(φ) × W(T(x)) / W_mes(T_mes(x)), W = ε e*(T) / g la vapeur
-        // saturante de la colonne, T(x) = T̄ + T₂ P₂(x) le profil du bilan de North, T_mes(x) celui de la période de la mesure
-        // (T̄ du globe 1991–2020 de la table, T₂ mesuré de North et al. 1981, MERIDIEN.NORTH1981.T2_DEPART), ε et g de
-        // l'atmosphère standard (CONV.RAYLEIGH_M_AIR_REF, CONV.RAYLEIGH_G_REF) pour la mesure. Au-delà du point critique
-        // (PHYS.EAU.T_C, 647 K), ou dès que l'eau bout sous la pression de surface de l'époque (e*(T) ≥ p_s : l'océan est vapeur),
-        // rien ne condense sur la surface : pas de précipitation.
-        const GPCP = window.GPCP_PRECIPITATION, PAS_LAT = GPCP.lignes[1][0] - GPCP.lignes[0][0], COL = { terre: 1, mer: 2 };
-        const P2 = window.MERIDIEN.P2;
-        const vapeur = (T, M, g, p) => (T >= PHYS.EAU.T_C || PHYS.pSatEau(T) >= p ? 0 : CONST.M_H2O / M * PHYS.pSatEau(T) / g);   // [kg/m²] ε e*/g, sur la glace sous le point triple
-        const mesuree = (phi, surface) => {
-            const L = GPCP.lignes, u = Math.min(L.length - 1, Math.max(0, (phi - L[0][0]) / PAS_LAT)), j = Math.min(L.length - 2, Math.floor(u)), t = u - j;
-            return L[j][COL[surface]] * (1 - t) + L[j + 1][COL[surface]] * t;
-        };
         // Bilan d'énergie d'une surface qui fond, T₀ = 0 °C, linéarisé en T_a autour de T₀ : Q = absorbé + c0 + c1 (T_a − T₀),
         //   LW : d[ε(T) σ T⁴] avec ε = ε_clair (1 − n) + n, ε_clair = 1,24 (HR e*(T)/T)^(1/7) (Brutsaert 1975), nuages n noirs à T_a ;
         //   H + LE : ρ C U [c_p (T_a − T₀) + L_v (HR q*(T_a) − q*(T₀))], C de Monin–Obukhov neutre, ρ = p M_air/(R T₀) au point ;
@@ -756,7 +766,6 @@
         const T0 = CONST.T0_WATER, sig = CONST.STEFAN_BOLTZMANN, HR = () => D['🎚️'].H2O.H2O_SURFACE_RH_01;
         const e0 = PHYS.pSatLiquide(T0), dl0 = PHYS.dLnPSatLiquide(T0);
         const Lv = CONST.R_GAS / CONST.M_H2O * T0 * T0 * dl0;                       // [J/kg]
-        const eClair = K.BRUTSAERT_A * Math.pow(HR() * e0 / 100 / T0, 1 / K.BRUTSAERT_N);   // e_a en hPa
         const C = K.KARMAN * K.KARMAN / (Math.log(K.Z_VENT / K.Z0_M) * Math.log(K.Z_TEMPERATURE / K.Z0_M));
         const cp = LOI.cpa(T0);
         const sol = S.soleil();
@@ -766,15 +775,17 @@
             return cache.get(cle);
         };
         const cleDate = S.cle;
-        /** Bilan de fonte sous la couverture n [m²/m²] des nuages noirs : (p [Pa]) → { c0 [W/m²], c1 [W m⁻² K⁻¹] }. */
-        const bilanSous = (n) => {
-            const epsA = eClair * (1 - n) + n, dEps = (1 - n) * eClair / K.BRUTSAERT_N * (dl0 - 1 / T0);   // [-], [1/K]
+        /** Bilan de fonte sous la couverture n [m²/m²] des nuages noirs, l'air à l'humidité relative hr [-] : (p [Pa]) → { c0 [W/m²],
+         *  c1 [W m⁻² K⁻¹] }. */
+        const bilanSous = (n, hr) => {
+            const eC = K.BRUTSAERT_A * Math.pow(hr * e0 / 100 / T0, 1 / K.BRUTSAERT_N);   // ε du ciel clair, e_a en hPa (Brutsaert 1975)
+            const epsA = eC * (1 - n) + n, dEps = (1 - n) * eC / K.BRUTSAERT_N * (dl0 - 1 / T0);   // [-], [1/K]
             return (p) => {
                 const ech = p * D['🫧']['🧪'] / (CONST.R_GAS * T0) * C * K.VENT_SURFACE_M_S;    // [kg m⁻² s⁻¹] ρ C U
                 const eps = CONST.M_H2O / D['🫧']['🧪'], den = p - (1 - eps) * e0, qs = eps * e0 / den;
                 return {
-                    c0: -(1 - epsA) * sig * Math.pow(T0, 4) - ech * Lv * (1 - HR()) * qs,
-                    c1: 4 * epsA * sig * Math.pow(T0, 3) + sig * Math.pow(T0, 4) * dEps + ech * cp + ech * Lv * HR() * qs * dl0 * p / den
+                    c0: -(1 - epsA) * sig * Math.pow(T0, 4) - ech * Lv * (1 - hr) * qs,
+                    c1: 4 * epsA * sig * Math.pow(T0, 3) + sig * Math.pow(T0, 4) * dEps + ech * cp + ech * Lv * hr * qs * dl0 * p / den
                 };
             };
         };
@@ -785,12 +796,7 @@
              *  pour la géographie de toute époque), à l'échelle de la vapeur saturante de l'époque (contexte, Held & Soden 2006 :
              *  réponse thermodynamique, circulation de la mesure, ❔). L'évaporation d'une surface gelée est négligée (❔,
              *  sublimation 7 à 12 % de P mesurés : van Wessem et al. 2018, Box & Steffen 2001). */
-            apport: (bande, x, surface, dT) => {
-                const T = D['🧮']['🧮🌡️'] + window.MERIDIEN.ecart(x) + dT;
-                const Tm = CONST.T0_WATER + GPCP.T_moyenne_C + window.MERIDIEN.NORTH1981.T2_DEPART * P2(x);
-                return mesuree(bande.h * Math.asin(x) * 180 / Math.PI, surface) * vapeur(T, D['🫧']['🧪'], D['📅']['🍎'], D['🫧']['🎈'] * CONV.STANDARD_ATMOSPHERE_PA)
-                    / vapeur(Tm, CONV.RAYLEIGH_M_AIR_REF, CONV.RAYLEIGH_G_REF, CONV.STANDARD_ATMOSPHERE_PA);
-            },
+            apport: precipitation,
             /** [Pa] Vapeur saturante moyenne de la SURFACE DE LA MESURE GPCP « terre » de la tranche de la cellule k : la géographie de
              *  0 Ma (PALEOGEO, aire pour poids), sa glace posée (glace0_part, à l'altitude de sa surface glace0_surface_m, sous
              *  l'inversion de J&M, à la part phi de l'air calotte du point — ❔ l'air de bord de la mesure est pris égal à celui du
@@ -828,7 +834,7 @@
                 return P * e / c.eMesure(bande, geo, k, phi, dT);
             },
             /** { c0 [W/m²], c1 [W m⁻² K⁻¹] } à la pression p [Pa] du point, sous les nuages bas et moyens de la colonne. */
-            seb: bilanSous(absorbe.couverture),
+            seb: bilanSous(absorbe.couverture, HR()),
             /** Le même sous la couverture n [m²/m²] (mer d'une zone : absorbe.mer, physics/meridien.js). */
             bilanSous: bilanSous,
             /** Colonnes des cellules de la bande (geo : cellules de la date du calcul), une par cellule non vide. */
@@ -1131,7 +1137,7 @@
         DATA['🗻']['🌡️🗻🧊'] = { T: DATA['🧮']['🧮🌡️'], dT: window.MERIDIEN.ecarts() };   // le climat de cette date (T̄, écarts des zones) : départ du clic suivant
     }
 
-    window.CALOTTES = { K: K, BANDES: BANDES, aireBande: aireBande, parts: parts, geographie: geographie, geometrie: geometrie, normale: normale, fonteJour: fonteJour, bilanPoint: bilanPoint,
+    window.CALOTTES = { K: K, BANDES: BANDES, precipitation: precipitation, aireBande: aireBande, parts: parts, geographie: geographie, geometrie: geometrie, normale: normale, fonteJour: fonteJour, bilanPoint: bilanPoint,
         colonne: colonne, contexte: contexte, bilanCalotte: bilanCalotte, calculer: calculer, depuisConfig: depuisConfig,
         engager: engager, predire: predire, corriger: corriger, finResolution: finResolution, liberer: liberer, socleEquilibre: socleEquilibre, rangBilan: rangBilan, nDomes: nDomes, robustesse: robustesse, sommets: sommets, dome: dome, equilibre: equilibre };
 })();

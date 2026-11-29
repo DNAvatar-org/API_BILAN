@@ -142,7 +142,8 @@
     DATA['🗻']['🧮🪩🗻🧊'] = null;     // albédo annuel des calottes du pas, par bande (physics/meridien.js)
     DATA['🗻']['🍰🗻🌳'] = null;       // forêt des bandes, posée à chaque itération du bilan méridien (ALBEDO.poserForet)
     DATA['🧮']['🌡️🎱'] = null;         // T₂ du profil méridien, posé au clic frise (physics/meridien.js)
-    DATA['🧮']['🌡️🎱〰️'] = null;       // reste du profil méridien hors P₂ [K] aux cellules de MERIDIEN.GRILLE, posé au clic frise
+    DATA['🧮']['🌡️🎱〰️'] = null;
+    DATA['🧮']['🌊〰️'] = null;         // transport océanique vers le pôle aux bords de MERIDIEN.GRILLE [W/m² par unité de x], posé par le profil       // reste du profil méridien hors P₂ [K] aux cellules de MERIDIEN.GRILLE, posé au clic frise
     DATA['🧮']['🌡️🌊'] = null;         // T de l'océan profond, posée à la fin du premier calcul (clic frise)
     DATA['📜']['🔘🔬'] = null;         // précision demandée sur T (K), posée par api.prepare (config.precisionK)
     DATA['📜']['🧫'] = null;           // biosphère marine du clic, posée à chaque calcul (getEpochDateConfig, convergence/compute.js)
@@ -151,7 +152,10 @@
     // sans glace saisonnière).
     DATA['🪩']['🍰📅🧊'] = null;
     DATA['🪩']['🍰☀️🧊'] = null;
-    DATA['🪩']['🍰☀️🪩🧊'] = null;   // part de l'énergie solaire réfléchie par la glace saisonnière, par bande (EARTH.glaceSaisonniere)
+    DATA['🪩']['🍰☀️🪩🧊'] = null;
+    DATA['🪩']['🍰☀️🧊〰️'] = null;    // les mêmes, latitude par latitude (SAISONS.points de chaque bande), au m² de terre et de mer
+    DATA['🪩']['🍰☀️🪩🧊〰️'] = null;
+    DATA['🪩']['🍰📅🧊〰️'] = null;     // part de l'année sous la glace × concentration, de la mer de chaque latitude   // part de l'énergie solaire réfléchie par la glace saisonnière, par bande (EARTH.glaceSaisonniere)
     DATA['🪩']['🧮🪩🍰🧊'] = null;
 
     // DATA['🎚️'] = deep clone de DEFAULT.TUNING (source live de la physique).

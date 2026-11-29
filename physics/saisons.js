@@ -79,6 +79,11 @@
 
     const K = {
         CP_EAU_MER: 3991.87,       // [J/(kg·K)] c_p⁰ de l'eau de mer (TEOS-10, IOC et al. 2010)
+        // Neige de la banquise : densité MESURÉE 300 kg/m³ (Warren et al. 1999) ; conductivité effective 0,30 W m⁻¹ K⁻¹ (❔ tirée des
+        // profils de température, Perovich et al. 1997 ; Maykut & Untersteiner 1971 ; la sonde à aiguille donne 0,14 ± 0,03, Sturm et al.
+        // 2002, JGR 107(C10) : la fourchette 0,14–0,33 est le premier suspect sur l'épaisseur de la glace).
+        RHO_NEIGE_MER: 300,        // [kg/m³]
+        K_NEIGE_MER: 0.30,         // [W/(m·K)]
         H_MELANGE_M: 75,           // [m] ❔ couche de mélange de l'océan, paramètre posé du modèle idéalisé de McKinnon et al. 2013
         VENT_M_S: 6.1,             // [m/s] ⚠️ vitesse de traversée des masses d'air, rétrotrajectoires HYSPLIT à 45–50° N
                                    //       (McKinnon et al. 2013)
@@ -196,11 +201,21 @@
         return points(b).map((_, i) => (Lambda(b.x0 + (i + 1) * dx) - Lambda(b.x0 + i * dx)) / dx);
     }
 
+    /** [m²/m²] Part de terre émergée de chaque point de la bande b à la date (terreLatitudes ; une bande toute mer ou toute terre :
+     *  0 ou 1 partout) — lue par le co-albédo de chaque latitude du bilan méridien (MERIDIEN.resoudre). */
+    function terrePoints(b) {
+        const E = window.CALOTTES.parts()[b.cle].emerge;
+        return E === 0 || E === 1 ? points(b).map(() => E) : terreLatitudes(b, window.CALOTTES.geographie()[b.cle], E);
+    }
+
     /** [K] Température annuelle d'un point de latitude x = sin |φ| de la bande b, sur une surface de moyenne annuelle Tboite (boîte
      *  terre ou mer de la bande) : Tboite + T₂ (P₂(x) − ⟨P₂⟩_zone), le profil méridien du bilan de North dans la bande (sa moyenne de
      *  bande est nulle), T₂ = DATA['🧮']['🌡️🎱']. La seule température d'un point : glace saisonnière (arcs) et calottes. */
     // Réf : North, Cahalan & Coakley 1981, Rev. Geophys. Space Phys. 19:91 — doc/equation.html#eq-cycle-saisonnier-calcule
-    const temperaturePoint = (Tboite, b, x) => Tboite + window.MERIDIEN.ecart(x) + window.MERIDIEN.ecarts()[b.zone];
+    // ❔ INTERPOLÉ (choix) : l'écart de la boîte à sa zone (terre, mer ou calotte) n'est pas constant dans la bande — il serait en
+    // marche à 30° et 60° (📱 : la mer à 58° N était 5,4 K plus chaude qu'à 61° N) ; il varie linéairement en x autour du centre de
+    // la bande, de pente centrée entre ses voisines du même hémisphère (cycles : pente), ce qui garde exactement la moyenne de bande.
+    const temperaturePoint = (Tboite, b, x, pente) => Tboite + pente * (x - (b.x0 + b.x1) / 2) + window.MERIDIEN.ecart(x) + window.MERIDIEN.ecarts()[b.zone];
 
     const _trig = new Map();
     /** sin θ_k, cos θ_k, sin 2θ_k, cos 2θ_k aux n nœuds de l'année, θ_k = 2π (k + ½)/n depuis l'équinoxe de printemps. */
@@ -221,10 +236,25 @@
     /** Part gelée (sous 0) d'un segment où l'écart au seuil va linéairement de a à b ; écart moyen sous le seuil sur cette part [K]. */
     const gele = (a, b) => (a === b ? (a < 0 ? 1 : 0) : Math.min(1, Math.max(0, a < b ? -a / (b - a) : b / (b - a))));
     const froid = (a, b) => -(Math.min(a, b) + Math.min(Math.max(a, b), 0)) / 2;
-    /** [m] Épaisseur de Stefan d'une glace de mer après fdd [°C·jour] degrés-jours de gel, h = √(2 k_i FDD / (ρ_i L_f)) (Stefan 1891 ;
-     *  surface de la glace à la température de l'arc, eau dessous à son point de gel). La seule : épaisseur de la dalle (cycles), masse
-     *  de glace à fondre l'été (EARTH.glaceSaisonniere). */
-    const epaisseurStefan = (fdd) => Math.sqrt(2 * window.CONST.K_GLACE * fdd * window.CONV.SECONDS_PER_DAY / (window.CONST.RHO_GLACE * window.CONST.L_FUSION_GLACE));
+    /** [m] Épaisseur d'une glace de mer de la latitude x = sin |φ| de la bande b après fdd [°C·jour] degrés-jours de gel, gelée la part t
+     *  de l'année, SOUS SA NEIGE : la conduction traverse en série la glace et la neige (modèle à couche zéro de Semtner 1976, J. Phys.
+     *  Oceanogr. 6:379 ; Maykut & Untersteiner 1971), ρ_i L_f dh/dt = (T_f − T_s)/(h/k_i + h_s/k_s), intégrée à h_s constant :
+     *    h = −(k_i/k_s) h_s + √((k_i h_s/k_s)² + 2 k_i FDD / (ρ_i L_f)).
+     *  Neige h_s : la précipitation MESURÉE sur la mer de la latitude (CALOTTES.precipitation, GPCP à l'échelle de la vapeur de
+     *  l'époque) tombée pendant la saison gelée, P t (1 an), en neige de 300 kg/m³ (📡 Warren et al. 1999, J. Climate 12:1814, mesures
+     *  des stations dérivantes, peu de variation géographique), comptée à la MOITIÉ de son épaisseur finale (❔ neige moyenne de la
+     *  saison de croissance, la neige s'accumule au fil du gel). k_s = K.K_NEIGE_MER. Sans neige, Stefan 1891. La seule : épaisseur de
+     *  la dalle (cycles), masse de glace à fondre l'été (EARTH.glaceSaisonniere). ⚠️ Sans flux de chaleur de l'océan sous la glace ni
+     *  mémoire d'une année à l'autre : une glace pérenne n'a qu'une année de croissance. */
+    // Archimède : une neige plus lourde que la flottaison de la glace l'enfonce, l'eau de mer l'inonde et la change en glace
+    // (glace de neige, Maksym & Jeffries 2000, JGR 105, doi:10.1029/2000JC900130) — la neige portée ne dépasse pas β h, β = (ρ_eau − ρ_glace) / ρ_neige ;
+    // au-delà, la croissance suit la conduction de la glace sous β h de neige : h = √(2 k_eff FDD / (ρ_i L_f)), 1/k_eff = 1/k_i + β/k_s.
+    const epaisseurGlaceMer = (b, x, t, fdd) => {
+        const C = window.CONST, kI = C.K_GLACE, Q = 2 * fdd * window.CONV.SECONDS_PER_DAY / (C.RHO_GLACE * C.L_FUSION_GLACE);
+        const hs = window.CALOTTES.precipitation(b, x, 'mer', 0) * t / K.RHO_NEIGE_MER / 2, a = kI / K.K_NEIGE_MER * hs;   // [m], [m]
+        const h = -a + Math.sqrt(a * a + kI * Q), beta = (C.RHO_EAU_MER - C.RHO_GLACE) / K.RHO_NEIGE_MER;
+        return hs <= beta * h ? h : Math.sqrt(Q / (1 / kI + beta / K.K_NEIGE_MER));
+    };
     /**
      * Arc gelé d'un point de température annuelle Tp [K] au cycle cyc = { a1, d1, r2, i2 } (annuel et semi-annuel), sous le seuil Tf
      * [K] : T aux n = CALOTTES.K.NOEUDS nœuds de l'année (θ_k = 2π (k + ½)/n, les nœuds du bilan des calottes), écrite dans T, linéaire
@@ -431,8 +461,8 @@
         let f1 = 0;
         for (const b of window.CALOTTES.BANDES) f1 += 1.5 * b.h * (aB[b.cle] - aZ[b.zone]) * sol * F[b.cle].S0 * (b.x1 * b.x1 - b.x0 * b.x0) / 2;
         const T1 = f1 / (NCC.B + 2 * NCC.D);
-        const out = {};
-        for (const b of window.CALOTTES.BANDES) {
+        /** Moyennes annuelles des trois boîtes de la bande b (calotte, terre libre, mer libre) et leurs constantes de couplage. */
+        const boites = (b) => {
             const fT = P[b.cle].emerge, Fb = F[b.cle], aC = coA[b.cle].calotte, aT = coA[b.cle].terre, aM = coA[b.cle].mer;
             const p = { C: SB[b.cle].calotte, L: SB[b.cle].terre, M: SB[b.cle].mer }, pA = p.L + p.M;
             const xm = (b.x0 + b.x1) / 2;
@@ -446,8 +476,8 @@
             // u = (a_T − a_M) S₀ / (B + κ' + ν/((p_C + p_L) r) + ν p_L/((p_C + p_L) r p_M)). Une bande sans terre libre ou sans mer libre n'a pas d'écart terre–mer ; sans
             // air (ν = κ = 0, ⚫) chaque boîte est à son équilibre radiatif.
             const Tbande = D['🧮']['🧮🌡️'] - dT[b.zone] + T1 * b.h * xm;
-            // Bande polaire : le transport OCÉANIQUE mesuré qui y converge (tout ce qui passe 60° : F(1) = 0), MERIDIEN.oceanique(x₀)
-            // (Trenberth & Caron 2001), par m² de bande 2πR² (1 − x₀) — Q [W/m² de bande] va à la MER seule (Q/p_M par m² de mer), l'air
+            // Bande polaire : le transport OCÉANIQUE qui y converge (tout ce qui passe 60° : F(1) = 0), MERIDIEN.oceanique(x₀) — celui
+            // du profil de l'itération précédente, nul quand la mer de 60° est gelée (Rose & Marshall 2009) —, par m² de bande 2πR² (1 − x₀) — Q [W/m² de bande] va à la MER seule (Q/p_M par m² de mer), l'air
             // de la bande en porte d'autant moins (−Q par m² partout) : somme nulle sur la bande. Sans mer, pas
             // d'océan. Hors des pôles, le transport reste celui de la bande (⚠️ déclaré).
             const Q = b.zone === 'pol' && p.M > 0 ? window.MERIDIEN.oceanique(b.x0) / (1 - b.x0) : 0;
@@ -456,7 +486,24 @@
             const rL = p.L > 0 ? distanceLibre(P[b.cle].rLibre, p.C / (p.C + p.L)) : 1;   // sans terre libre : sans objet
             const u = p.L === 0 || p.M === 0 ? 0 : ((aT - aM) * sol * Fb.S0 - Q / p.M) / (NCC.B + kp + nu / ((p.C + p.L) * rL) + nu * p.L / ((p.C + p.L) * rL * p.M));
             const Tcal = Tbande + thC, Tterre = pA === 0 ? Tbande : Tbande + thA + p.M / pA * u, Tmer = pA === 0 ? Tbande : Tbande + thA - p.L / pA * u;
-            const pts = points(b), Tf = window.EARTH.T_FREEZE_SEAWATER_K, TmerP = pts.map((q) => temperaturePoint(Tmer, b, q.x));
+            return { fT: fT, Fb: Fb, aC: aC, aT: aT, aM: aM, p: p, pA: pA, xm: xm, nu: nu, kap: kap, kp: kp, Tbande: Tbande, Q: Q, thC: thC, thA: thA, rL: rL, u: u, Tcal: Tcal, Tterre: Tterre, Tmer: Tmer };
+        };
+        // Pente en x de l'écart de chaque boîte à sa zone (temperaturePoint) : centrée entre les bandes voisines du même hémisphère,
+        // d'un côté aux bandes du bord (équateur, pôle).
+        const BX = {};
+        for (const b of window.CALOTTES.BANDES) BX[b.cle] = boites(b);
+        const ecartBoite = (b, s) => BX[b.cle][s] - (D['🧮']['🧮🌡️'] - dT[b.zone]);
+        const pentes = {};
+        for (const b of window.CALOTTES.BANDES) {
+            const voisines = window.CALOTTES.BANDES.filter((c) => c.h === b.h).sort((c1, c2) => c1.x0 - c2.x0), k = voisines.indexOf(b);
+            const g = voisines[Math.max(0, k - 1)], d = voisines[Math.min(voisines.length - 1, k + 1)], xg = (g.x0 + g.x1) / 2, xd = (d.x0 + d.x1) / 2;
+            pentes[b.cle] = {};
+            for (const [cle, s] of [['calotte', 'Tcal'], ['terre', 'Tterre'], ['mer', 'Tmer']]) pentes[b.cle][cle] = (ecartBoite(d, s) - ecartBoite(g, s)) / (xd - xg);
+        }
+        const out = {};
+        for (const b of window.CALOTTES.BANDES) {
+            const { fT, Fb, aC, aT, aM, p, pA, xm, nu, kap, kp, Tbande, Q, thC, thA, rL, u, Tcal, Tterre, Tmer } = BX[b.cle];
+            const pts = points(b), Tf = window.EARTH.T_FREEZE_SEAWATER_K, TmerP = pts.map((q) => temperaturePoint(Tmer, b, q.x, pentes[b.cle].mer));
             // Un harmonique n : impédances de la calotte et de la terre libre (⚠️ la même) et de la mer, système des trois boîtes ;
             // réponse par W/m² d'insolation.
             // Impédance de la mer à l'harmonique n pour une part gelée g de l'année et une épaisseur h de sa glace : part libre, couche
@@ -558,7 +605,7 @@
             const glacePoint = (i, m1, m2) => resoudreGlace((g, h) => {
                 const cyc = cycle(mul(reponsePoint(i, 1, g, h, m1.mer), Fb.F1), mul(reponsePoint(i, 2, g, h, m2.mer), Fb.F2));
                 const a = arc(TmerP[i], cyc, Tf, Tt, ft);
-                return { h: h, d: (a.t === 0 ? 0 : epaisseurStefan(a.fdd)) - h, gN: a.t, cyc: cyc };
+                return { h: h, d: (a.t === 0 ? 0 : epaisseurGlaceMer(b, pts[i].x, a.t, a.fdd)) - h, gN: a.t, cyc: cyc };
             }, ', latitude ' + pts[i].lat + '°');
             // Mer de la bande : sa part gelée g et l'épaisseur h de sa glace (moyennes de ses latitudes pondérées par leur part de mer ;
             // h sur la glace présente) règlent son impédance, donc le cycle M̂_n avec lequel chaque latitude échange ; point fixe de
@@ -615,7 +662,7 @@
             };
             const terresLat = fL.map((f, i) => lat(f, pts[i].x));
             const terre = Object.assign({ T: Tterre, G1: m1.terre, G2: m2.terre, latitudes: terresLat.map((l, i) => Object.assign({ x: pts[i].x, poids: fL[i] }, l)),
-                arcs: pts.map((p, i) => Object.assign(arcPoint(p, temperaturePoint(terresLat[i].T, b, p.x), cycleDe(terresLat[i], Fb), window.CONST.T0_WATER), { poids: fL[i] })) }, cT);
+                arcs: pts.map((p, i) => Object.assign(arcPoint(p, temperaturePoint(terresLat[i].T, b, p.x, pentes[b.cle].terre), cycleDe(terresLat[i], Fb), window.CONST.T0_WATER), { poids: fL[i] })) }, cT);
             // Surface de la glace de mer de chaque latitude : sa dalle seule (part gelée 1 à son épaisseur h_i), couplée à la mer de la
             // bande — son propre cycle, sans la couche de mélange de la mer libre ; lue pour la fonte de la glace
             // (EARTH.glaceSaisonniere), aux nœuds de chaque point (Tglace).
@@ -653,7 +700,7 @@
                 }
                 return cache.get(cle);
             };
-            out[b.cle] = { calotte: Object.assign({ T: Tcal, G1: m1.calotte, G2: m2.calotte }, cC), terre: terre, mer: mer, glace: g, h_glace: h, pour: pour };
+            out[b.cle] = { calotte: Object.assign({ T: Tcal, G1: m1.calotte, G2: m2.calotte }, cC), terre: terre, mer: mer, glace: g, h_glace: h, pour: pour, pente: pentes[b.cle] };
         }
         return out;
     }
@@ -662,6 +709,6 @@
     const terreDe = (terre, b, x) => terre.latitudes[Math.floor((x - b.x0) / (b.x1 - b.x0) * K.N_X)];
 
     window.SAISONS = { K: K, date: date, cle: cle, moyenne: moyenne, terreDe: terreDe, soleil: soleil, reference: reference, forcage: forcage, sommesNoeuds: sommesNoeuds, noeuds: noeuds, cycleDe: cycleDe,
-        points: points, temperaturePoint: temperaturePoint, temperaturesNoeuds: temperaturesNoeuds, arc: arc, arcPoint: arcPoint, epaisseurStefan: epaisseurStefan,
+        points: points, terrePoints: terrePoints, temperaturePoint: temperaturePoint, temperaturesNoeuds: temperaturesNoeuds, arc: arc, arcPoint: arcPoint, epaisseurGlaceMer: epaisseurGlaceMer,
         cycles: cycles };
 })();

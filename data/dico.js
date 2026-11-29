@@ -23,11 +23,11 @@ const KEYS = {
     // Cycle de l'eau
     '💧': ['🍰💧🧊', '🍰💧🌊', '🍰🧪🌧', '🍰🫧💧', '🍰🌧💧', '🧲⚖️💦', '💭☔', '🔺⏳💦'],
     // Albédo
-    '🪩': ['🍰🪩📿', '🍰🪩🎾', '🍰🪩🏜️', '🍰🪩🌳', '🍰🪩🌊', '🍰🪩🧊', '🍰🪩⛅', '🍰🪩🌍', '🍰⚽', '🍰🪩⚽', '🍰🪩💧', '🪩🍰⛅', '☁️', '🪩👁', '🍰📅🧊', '🍰☀️🧊', '🍰☀️🪩🧊', '🧮🪩🍰🧊'],
+    '🪩': ['🍰🪩📿', '🍰🪩🎾', '🍰🪩🏜️', '🍰🪩🌳', '🍰🪩🌊', '🍰🪩🧊', '🍰🪩⛅', '🍰🪩🌍', '🍰⚽', '🍰🪩⚽', '🍰🪩💧', '🪩🍰⛅', '☁️', '🪩👁', '🍰📅🧊', '🍰☀️🧊', '🍰☀️🪩🧊', '🍰☀️🧊〰️', '🍰☀️🪩🧊〰️', '🍰📅🧊〰️', '🧮🪩🍰🧊'],
     // Flux (W/m²) ; ΔF = convention affichage (climate.js), pas calcul T
     '🧲': ['🧲☀️🔽', '🧲🌕🔽', '🧲🌊🔽', '🧲🌑🔼', '🧲🌈🔼', '🧲🪩🔼', '🔺🧲'],
     // Convergence
-    '🧮': ['🧮🌡️', '🧮⚧', '🧮☯', '🧲🔬', '🔬🌈', '🔬🫧', '🧮🔄☀️', '🧮🔄🌊', '🌡️🎱', '🌡️🎱〰️', '🌡️🌊'],
+    '🧮': ['🧮🌡️', '🧮⚧', '🧮☯', '🧲🔬', '🔬🌈', '🔬🫧', '🧮🔄☀️', '🧮🔄🌊', '🌡️🎱', '🌡️🎱〰️', '🌊〰️', '🌡️🌊'],
     // Soleil
     '☀️': ['🧲☀️', '🧲☀️🎱', '🔋☀️'],
     // Noyau
@@ -92,6 +92,9 @@ const DESC = {
         '🍰📅🧊': 'Glace saisonnière : part de l’ANNÉE où les terres (neige, sous 0 °C) et la mer (glace de mer de physics/saisons.js, à sa concentration) de chaque BANDE sont sous la glace, moyenne de ses latitudes (pondérée par leur part de terre sur les terres) — { N_pol, S_pol, N_mid, S_mid, N_trop, S_trop } × { terre, mer }',
         '🍰☀️🧊': 'Glace saisonnière : part de l’ÉNERGIE solaire annuelle des terres et de la mer de chaque bande qui tombe sur elle, moins la fin de la saison de fonte où la glace de mer a fondu (mer libre) — la pondération de son albédo ; { N_pol, S_pol, N_mid, S_mid, N_trop, S_trop } × { terre, mer }',
         '🍰☀️🪩🧊': 'Glace saisonnière : part de l’ÉNERGIE solaire annuelle des terres et de la mer de chaque bande que sa glace RÉFLÉCHIT (albédo qui suit la saison : neige sèche, puis neige mouillée et glace nue ou sol pendant la fonte ; forêt enneigée sur les terres) ; albédo moyen de la glace = 🍰☀️🪩🧊 / 🍰☀️🧊 ; { N_pol, S_pol, N_mid, S_mid, N_trop, S_trop } × { terre, mer }',
+        '🍰☀️🧊〰️': 'Glace saisonnière de CHAQUE LATITUDE (les N_X points de SAISONS.points de chaque bande) : part de l’énergie solaire annuelle d’un m² de terre (ou de mer) de la latitude qui tombe sur sa glace — le co-albédo de chaque cellule du profil méridien ; { bande: { terre: [N_X], mer: [N_X] } }',
+        '🍰☀️🪩🧊〰️': 'Glace saisonnière de CHAQUE LATITUDE : part de l’énergie solaire annuelle d’un m² de terre (ou de mer) de la latitude que sa glace réfléchit ; { bande: { terre: [N_X], mer: [N_X] } }',
+        '🍰📅🧊〰️': 'Mer de CHAQUE LATITUDE : part de l’année sous sa glace × concentration de la banquise (EARTH.concentrationBanquise) — la glace qui isole l’océan et coupe le transport océanique (MERIDIEN.profilHumide) ; { bande: [N_X] }',
         '🧮🪩🍰🧊': 'Albédo EFFECTIF de la glace saisonnière : lumière qu’elle réfléchit / énergie qu’elle reçoit, sommées sur le globe (🍰☀️🪩🧊 et 🍰☀️🧊 des bandes, pondérées par leur mer et leur terre libres) — affiché ; null sans glace saisonnière',
     },
     '🫧': {
@@ -155,7 +158,8 @@ const DESC = {
         '🧮🔄☀️': 'Cycle radiatif (crossings 0°C/T_boil)',
         '🧮🔄🌊': 'Cycle eau (0=init, 1+=après crossing)',
         '🌡️🎱': 'T₂ : coefficient de P₂ du profil méridien T(x) = T̄ + T₂ P₂(x) + r(x) (K) — variable du point fixe glace ↔ profil, posé par MERIDIEN.resoudre à chaque calcul d’albédo, remis à −28,0 K (condition initiale) au clic frise ; profil en un point lu par MERIDIEN.ecart(x), écarts de zone par MERIDIEN.ecarts()',
-        '🌡️🎱〰️': 'r(x) : reste du profil méridien hors P₂ (K), un nombre par cellule de MERIDIEN.GRILLE (trop 30, mid 22, pol 8, en x = sin φ) — posé par MERIDIEN.resoudre avec T₂, remis à 0 au clic frise',
+        '🌊〰️': 'Transport OCÉANIQUE vers le pôle aux bords de MERIDIEN.GRILLE [W/m² par unité de x = sin φ] : −D_o* ξ ω (1 − x²) dT/dx, D_o* mesuré aujourd’hui (Trenberth & Caron 2001 sur la température de surface observée à deux modes, T₂ = −28 K de North 1981), ξ mer libre, ω part sans glace de l’année (Rose & Marshall 2009 : nul sous la banquise) — posé par MERIDIEN.profilHumide',
+        '🌡️🎱〰️': 'r(x) : reste du profil méridien hors P₂ (K), un nombre par cellule de MERIDIEN.GRILLE (trop 30, mid 20, pol 10, en x = sin φ) — posé par MERIDIEN.resoudre avec T₂, remis à 0 au clic frise',
         '🌡️🌊': 'Température de l’océan profond (K), portée d’un clic à l’autre : posée à T au clic frise (équilibre), avancée à chaque tictime d’une époque à océan (convergence/calculations_flux.js)',
     },
     '🌕': {
