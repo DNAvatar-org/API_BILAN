@@ -4,11 +4,9 @@ File: API_BILAN/doc/equation.html
 Desc: Les équations du moteur telles qu'elles sont CODÉES, chacune classée : P physique, M mesure, F fourchette
       (jauge), C calage, N numérique, ⚠️ sans source. Ouverte dans la modale « 📐 Équations » de CO2/index.html.
       Écrite en relisant le code (API_BILAN/*), pas la documentation : chaque carte nomme son fichier et sa fonction.
-Version 2.11.6
-  - v2.11.6 (2026-11-03): tolérance : plancher déclaré par chaque époque (🧲🔬⌊).
-  - v2.11.5 (2026-11-02): part ancienne d'un clic sous l'orbite moyenne de l'intervalle (circulaire, obliquité moyenne de La2004).
-  - v2.11.4 (2026-11-02): une calotte est N dômes égaux (nombre effectif des morceaux connexes de la carte), κ au rayon d'un dôme.
-Date: [November 3, 2026]
+Version 2.12.0
+  - v2.12.0 (2026-11-29): cartes recalées sur le code (stratosphère, partition, continuum, phase, bilan méridien).
+Date: [November 29, 2026]
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 Licensed under Apache License 2.0 with Commons Clause.
 -->
@@ -59,8 +57,8 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p>Une seule inconnue, la température de surface \(T_s\) : le solveur cherche la racine. L'albédo \(A\), l'OLR et
             la vapeur sont recalculés à chaque \(T_s\). Le profil vertical n'est pas résolu par un bilan couche par couche :
             il est imposé par les adiabatiques (plus bas) — c'est le schéma radiatif-convectif « inverse » standard en 1D.</p>
-        <p>🎯 Sensibilité : CO₂ × 2 sur 📱, même géographie, calottes portées : +2,72 K (14,41 → 17,12 °C ; 🏔 +2,95 K, 🐊 +2,56 K), sous le forçage instantané
-            d'une stratosphère de peau (carte de la stratosphère). Sherwood et al. 2020 : 2,6–3,9 K par doublement (probable).</p>
+        <p>🎯 Sensibilité : CO₂ × 2 sur 📱, même géographie, calottes portées, sous le forçage ajusté d'une stratosphère en équilibre
+            radiatif (carte de la stratosphère) : valeur du modèle à remesurer. Sherwood et al. 2020 : 2,6–3,9 K par doublement (probable).</p>
         <p class="code">convergence/calculations_flux.js → computeRadiativeTransfer</p>
     </div>
     <div class="eq M" id="eq-ocean-profond">
@@ -244,19 +242,27 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p class="code">physics.js → PHYS.pSatEau, pSatLiquide, dLnPSatEau</p>
     </div>
     <div class="eq P" id="eq-stratosphere-temperature-peau">
-        <div class="titre"><span class="cl P">P</span> Stratosphère : température de peau</div>
-        <div class="f" data-tex="T_{\text{strato}} = \min\!\left[\left(\frac{\bar S(1-A)}{2\sigma}\right)^{1/4},\ T_s\right]"></div>
-        <p>Équilibre radiatif d'une couche grise mince ; isotherme au-dessus de la tropopause, vapeur figée à sa valeur de la
-            tropopause (piège froid). Approximation grise déclarée.</p>
-        <p>❔ Conséquence : la stratosphère ne dépend pas du CO₂, et le forçage que le modèle équilibre est le forçage INSTANTANÉ au
-            sommet : 2,93 W/m² pour un doublement sur 📱 (3,27 sur 🏔, 3,66 sur 🐊 ; état figé). Le forçage AJUSTÉ — stratosphère ramenée à
-            son équilibre radiatif (Fels et al. 1980 ; Forster, Freckleton &amp; Shine 1997 ; Hansen, Sato &amp; Ruedy 1997) : tranche
-            isotherme au-dessus de la tropopause, chauffage solaire de l'ozone compris (Lacis &amp; Hansen 1974), même transfert, hors
-            moteur — vaut 3,62 W/m² sur 📱 (3,97 sur 🏔, 4,44 sur 🐊), 1,21 à 1,24 fois l'instantané. 🎯 Forçage ajusté publié du doublement : 3,71 W/m² (Myhre et al. 1998), 3,80 (Etminan et
-            al. 2016).</p>
-        <p class="src">Fels et al. 1980, J. Atmos. Sci. 37:2265 ; Forster, Freckleton &amp; Shine 1997, Clim. Dyn. 13:547 ; Hansen, Sato
-            &amp; Ruedy 1997, JGR 102:6831 ; contrôle : Myhre et al. 1998, GRL 25:2715 ; Etminan et al. 2016, GRL 43:12614</p>
-        <p class="code">calculations.js → profilAtmosphere</p>
+        <div class="titre"><span class="cl P">P</span> Stratosphère : équilibre radiatif en couches</div>
+        <div class="f" data-tex="\sum_\lambda \varepsilon_{k,\lambda}\left[F^{\uparrow}_{k,\lambda} + F^{\downarrow}_{k,\lambda} - 2\pi B_\lambda(T_k)\right] + Q_k = 0,\qquad \varepsilon_{k,\lambda} = 1 - t_{k,\lambda},\qquad Q_k = \bar S\,f_{\text{O}_3}\,\frac{a_{\text{O}_3}(M u_{k}^{\text{bas}}) - a_{\text{O}_3}(M u_{k}^{\text{haut}})}{a_{\text{O}_3}(M u_{\text{tot}})}"></div>
+        <p>8 couches au-dessus de la tropopause (🔢 choix numérique) : 7 en parts égales de ln p jusqu'à la stratopause, 1 hPa (atmosphère
+            standard US 1976), la dernière prend tout ce qui est au-dessus. Chaque couche est en équilibre radiatif, sans chauffage
+            dynamique : son émissivité \(\varepsilon_{k,\lambda}\) est un moins sa transmission diffuse, calculée par le même transfert
+            spectral que la troposphère ; elle absorbe les flux montant et descendant qu'elle reçoit, émet \(\pi B_\lambda(T_k)\) vers le
+            haut et vers le bas, et reçoit sa part \(Q_k\) du solaire absorbé par l'ozone (\(f_{\text{O}_3}\) = 🍰☀️🫧🛩, sa part du flux solaire moyen \(\bar S\)) : \(a_{\text{O}_3}\) de Lacis &amp; Hansen 1974
+            entre la colonne d'ozone \(u\) au-dessus de son bas et celle au-dessus de son haut, ❔ M = 2 (angle solaire moyen de 60°).
+            Racine de chaque couche par dichotomie entre 1 et 3 000 K, quatre balayages de Gauss-Seidel ; ε est pris à la T du transfert,
+            l'équilibre est posé après chaque transfert pour l'évaluation suivante (ni sous un retrait d'attribution, ni pour une sonde).
+            À l'Init, le transfert est refait tant qu'une couche bouge de plus de 0,5 K (au plus 10 fois) ; en dichotomie, de plus de
+            0,02 K (au plus 4 fois). Vapeur figée à sa fraction moyenne de la tropopause (piège froid) ; la tropopause est là où la
+            parcelle atteint min(T de la première couche, T_s).</p>
+        <p>Conséquence : quand le CO₂ croît, ε croît là où la stratosphère émet plus qu'elle ne reçoit (15 µm), elle se refroidit, et le
+            forçage que le modèle équilibre est le forçage AJUSTÉ (Fels et al. 1980 ; Forster, Freckleton &amp; Shine 1997 ; Hansen, Sato
+            &amp; Ruedy 1997). 🎯 Forçage ajusté publié du doublement : 3,71 W/m² (Myhre et al. 1998), 3,80 (Etminan et al. 2016) — valeur
+            du modèle à remesurer (📱).</p>
+        <p class="src">Manabe &amp; Wetherald 1967, J. Atmos. Sci. 24:241 ; Fels et al. 1980, J. Atmos. Sci. 37:2265 ; Lacis &amp; Hansen
+            1974, J. Atmos. Sci. 31:118 ; Forster, Freckleton &amp; Shine 1997, Clim. Dyn. 13:547 ; Hansen, Sato &amp; Ruedy 1997,
+            JGR 102:6831 ; contrôle : Myhre et al. 1998, GRL 25:2715 ; Etminan et al. 2016, GRL 43:12614</p>
+        <p class="code">calculations.js → equilibreStratosphere, strateDe, N_STRATES, P_STRATOPAUSE_PA ; calculations_flux.js → transfertStratoStable</p>
     </div>
     <div class="eq M" id="eq-humidite-moyenne-altitude">
         <div class="titre"><span class="cl M">M</span> Humidité moyenne en altitude (Manabe &amp; Wetherald 1967)</div>
@@ -294,7 +300,7 @@ Licensed under Apache License 2.0 with Commons Clause.
     <div class="eq N" id="eq-grille-verticale">
         <div class="titre"><span class="cl N">N</span> Grille verticale</div>
         <div class="f" data-tex="\Delta z = 30\ \text{m}\ (z \lt H),\quad 150\ \text{m au-dessus},\quad H = \frac{R T_s}{\bar M g},\quad z_{\max} = H\ln\frac{P_s}{0{,}01\ \text{Pa}} \ge 120\ \text{km}"></div>
-        <p>Ne fixe que la finesse de la grille ; la vraie tropopause sort du profil (température de peau).</p>
+        <p>Ne fixe que la finesse de la grille ; la vraie tropopause sort du profil (là où la parcelle atteint la température de la première couche de la stratosphère, au plus T_s).</p>
         <p class="code">calculations_atm.js → calculateTropopauseHeight, calculateAtmosphereProperties ; calculations.js → calculateFluxForT0</p>
     </div>
 </div>
@@ -309,12 +315,13 @@ Licensed under Apache License 2.0 with Commons Clause.
             chaudes manquent au-delà de ~1 000 K.</p>
         <p class="code">spectroscopy/hitran.js → lineIntensityS</p>
     </div>
-    <div class="eq X" id="eq-fonctions-partition">
-        <div class="titre"><span class="cl X">⚠️</span> Fonctions de partition</div>
-        <div class="f" data-tex="Q_{\text{CO}_2}(T) = 286{,}09\,\frac{T}{296},\qquad Q_{\text{H}_2\text{O}},\ Q_{\text{CH}_4} \propto \left(\frac{T}{296}\right)^{3/2}"></div>
-        <p>Rotateur rigide seul (P), <b>sans les vibrations</b> : écart à TIPS (HITRAN) de quelques % à 296 K, croissant avec T.
-            À remplacer par les tables TIPS avec le chantier correlated-k.</p>
-        <p class="code">hitran.js → partitionFunctionQ</p>
+    <div class="eq M" id="eq-fonctions-partition">
+        <div class="titre"><span class="cl M">M</span> Fonctions de partition (TIPS 2021)</div>
+        <div class="f" data-tex="Q(T) = \sum_i g_i\,e^{-c_2 E_i/T}\ \ \text{(table TIPS, pas de 1 K)},\qquad Q(T) = Q_n + (T - T_n)\,(Q_{n+1} - Q_n),\quad T_n \le T \lt T_n + 1\ \text{K}"></div>
+        <p>Q(T) de l'isotopologue principal de chaque molécule, lue dans les tables TIPS 2021 (somme sur les états, rotations et
+            vibrations comprises), interpolée linéairement entre deux températures de la table. Hors de la table, le calcul s'arrête.</p>
+        <p class="src">Gamache et al. 2021, J. Quant. Spectrosc. Radiat. Transfer 271:107713</p>
+        <p class="code">hitran.js → partitionFunctionQ, tMaxTips ; data/hitran_tips.js</p>
     </div>
     <div class="eq M" id="eq-profil-voigt-largeurs">
         <div class="titre"><span class="cl M">M</span> Profil de Voigt : largeurs</div>
@@ -366,12 +373,15 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p class="code">calculations.js → rapportAutoElargissement, coucheWorker ; spectral_slice_worker.js (iPH2O, iPCO2, iPCH4)</p>
     </div>
     <div class="eq M" id="eq-continuum-vapeur-eau">
-        <div class="titre"><span class="cl M">M</span> Continuum de la vapeur d'eau</div>
-        <div class="f" data-tex="C_s(\nu) = a + b\,e^{-\beta\nu},\qquad \kappa_{\text{cont}} = C_s(\nu)\,e^{T_0\left(\frac{1}{T}-\frac{1}{296}\right)}\left[e + \gamma_f(P-e)\right] n_{\text{H}_2\text{O}}"></div>
-        <p>C'est lui qui ferme la fenêtre 8–12 µm d'une atmosphère humide. Domaine de la mesure : 400–1 250 cm⁻¹ ; ailleurs
-            il n'est pas représenté (absence déclarée).</p>
-        <p class="src">Roberts, Selby &amp; Biberman 1976, Appl. Opt. 15:2085</p>
-        <p class="code">physics.js → EARTH.CONTINUUM_H2O ; calculations.js → continuumH2OCs, coucheWorker</p>
+        <div class="titre"><span class="cl M">M</span> Continuum de la vapeur d'eau (MT_CKD 4.3)</div>
+        <div class="f" data-tex="\kappa_{\text{cont}} = n_w\left[C_s(\nu)\Big(\frac{296}{T}\Big)^{t(\nu)}\frac{n_w}{n_{\text{réf}}} + C_f(\nu)\,\frac{n_f}{n_{\text{réf}}}\right]\nu\tanh\frac{c_2\nu}{2T},\qquad n_{\text{réf}} = \frac{1013\ \text{hPa}}{k_B\cdot 296\ \text{K}}"></div>
+        <p>Coefficients auto (\(C_s\), exposant \(t\)) et étrangers (\(C_f\)) de MT_CKD 4.3, au pas de 10 cm⁻¹, interpolés
+            linéairement en ν ; \(\nu\tanh(c_2\nu/2T)\) : terme de rayonnement. C'est lui qui ferme la fenêtre 8–12 µm d'une atmosphère
+            humide. Il va avec les raies de H₂O coupées à ±25 cm⁻¹ et privées de leur valeur à 25 cm⁻¹ (la « plinthe »), la convention
+            de sa définition. Au-delà de la table (ν &gt; 20 000 cm⁻¹) : 0, sans objet pour l'infrarouge thermique. ❔ L'exposant en T est
+            mesuré aux températures atmosphériques : au-dessus de ~350 K et sous ~200 K, extrapolation.</p>
+        <p class="src">Mlawer et al. 2012, Phil. Trans. R. Soc. A 370:2520 (MT_CKD, AER)</p>
+        <p class="code">calculations.js → tablesContinuum, coucheWorker ; data/mtckd_h2o.js ; hitran.js → plinthe</p>
     </div>
     <div class="eq M" id="eq-absorption-induite-par-collisions">
         <div class="titre"><span class="cl M">M</span> Absorption induite par collisions CO₂–CO₂</div>
@@ -453,7 +463,7 @@ Licensed under Apache License 2.0 with Commons Clause.
     <div class="eq M" id="eq-phase-liquide-glace">
         <div class="titre"><span class="cl M">M</span> Phase liquide / glace</div>
         <div class="f" data-tex="f_{\text{liq}}(T) = \frac{1}{1 + e^{-p(T)}},\quad p = 7{,}6725 + 1{,}0118\,T + 0{,}1422\,T^2 + 0{,}0106\,T^3 + 3{,}39\cdot10^{-4}\,T^4 + 3{,}95\cdot10^{-6}\,T^5\ \ (T\ \text{en °C},\ -40 < T < 0)"></div>
-        <p>Part en masse de l'eau surfondue dans le condensat, mesurée par CALIPSO (lidar, phase) avec l'IIR (température) et MODIS
+        <p>Part de l'eau surfondue dans le condensat, prise par le moteur comme une part en masse (❔ définition (masse ou occurrence) à vérifier dans la source), mesurée par CALIPSO (lidar, phase) avec l'IIR (température) et MODIS
             (chemins d'eau et de glace) : 0,985 à −10 °C, 0,75 à −20 °C, 0,09 à −30 °C. Tout liquide au-dessus de 0 °C, tout gelé
             sous −40 °C (congélation homogène). Sert aux nuages bas et aux nuages moyens, à la température de leur niveau : seules
             les gouttes répondent au nombre de noyaux de condensation.</p>
@@ -513,8 +523,9 @@ Licensed under Apache License 2.0 with Commons Clause.
         <div class="f" data-tex="\bar\varepsilon = \frac{1}{5}\sum_{j=1}^{5}\left(1-e^{-D\,\tau_{\text{IR}}(u_j)}\right),\quad q_j = \frac{j-\frac12}{5},\quad u_j^{\text{terre}} = q_j,\quad u_j^{\text{mer}} = \sqrt{-\ln(1-q_j)\,\frac{\bar W\,\tau_{\text{liq}}/\tau}{W_s}}"></div>
         <p>Chaque nuage naît à la base et s'épaissit jusqu'à la pluie (u = 1). Sur continent, toutes les profondeurs sont supposées
             également représentées (hypothèse de cycle de vie déclarée). Sur mer, l'eau liquide est celle que mesure MODIS (Wood &amp;
-            Hartmann 2006) : loi exponentielle (Gamma de forme ≈ 1) dans la scène, de moyenne \(\bar W\) mesurée (jauge LWP_MER,
-            stratocumulus 58–72 g/m², leur table 2). Le seuil de pluie marque le début de la bruine, pas le sommet : un stratocumulus
+            Hartmann 2006) : loi exponentielle (Gamma de forme ≈ 1) dans la scène. ❔ Sa moyenne \(\bar W\) (jauge LWP_MER, 58–72 g/m²)
+            n'a pas de mesure climatologique : leur table 2 ne décrit que 4 scènes d'exemple de 256 km (LWP 59, 64, 85 et 92 g/m², moyennés
+            sur les pixels nuageux ; Pacifique NE et SE, août–octobre 2000). Le seuil de pluie marque le début de la bruine, pas le sommet : un stratocumulus
             qui bruine monte jusqu'à l'inversion, son eau ne suit pas le seuil \(W_s\). Seule la part liquide reste (\(\tau_{\text{liq}}/\tau\)
             au sommet du nuage adiabatique, règle de Wegener–Bergeron–Findeisen des nuages bas) ; nuage adiabatique, W ∝ u², les nœuds
             au-delà du sommet prolongent le profil (bruine). ⚠️ L'eau moyenne mesurée aujourd'hui vaut pour toutes les époques. Nuages moyens :
@@ -762,7 +773,7 @@ Licensed under Apache License 2.0 with Commons Clause.
             probabilité de fonte \(P\) du nœud — loi normale des températures journalières, σ de Seguinot &amp; Rogozhina 2014, autour du
             seuil \(T^*_{\text{sec}}\) où une neige SÈCHE, sous son propre albédo, atteint la fusion au niveau de la mer (carte de la
             fonte des calottes : la même loi, CALOTTES.fonteJour) — la neige de
-            l'année, mouillée, 🪩🍰🧊 = 0,70, couvre la part \(p\) de la saison de fonte (P − E de Siler, Roe &amp; Armour 2018 les jours
+            l'année, mouillée, 🪩🍰🧊 = 0,70, couvre la part \(p\) de la saison de fonte (précipitation mesurée GPCP de la latitude, carte de la neige des calottes, les jours
             de gel, contre la fonte possible : elle fond d'abord, Reeh 1991), puis ce qu'elle découvre : sur les terres, le sol 🪩🍰🌍 ;
             sur la mer, la glace nue à mares 🪩🍰🏊 = 0,50 (Perovich et al. 2002, SHEBA), jusqu'à ce que la fonte possible d'une glace
             nue \(m_G\) ait fondu sa masse de Stefan \(\rho_i h\) — sur la part \(w\) qui reste, la mer est libre et sort de la glace
@@ -780,12 +791,12 @@ Licensed under Apache License 2.0 with Commons Clause.
             monde à océan), la glace ne fond pas, elle se sublime : neige sèche toute l'année. La part \(r_b\) de l'énergie solaire
             annuelle de la bande que sa glace réfléchit (🪩.🍰☀️🪩🧊) est calculée une fois et lue partout : co-albédos de zone et
             colonnes des boîtes du bilan méridien, albédo planétaire ; \(r/e\) est l'albédo moyen de la glace.</p>
-        <p>⚠️ Forêt enneigée 0,25 : milieu de la fourchette 0,2–0,3 de la canopée boréale enneigée (Robock 1980 ; Betts &amp; Ball
-            1997 ; Qu &amp; Hall 2007). ⚠️ σ, vent et rugosité du bilan de fonte : ceux du Groenland. ⚠️ \(h\) : une seule année de croissance de Stefan, borne basse
+        <p>⚠️ Forêt enneigée 0,35 (MODIS, carte des albédos des surfaces) : au-dessus de la fourchette 0,2–0,3 de la canopée boréale
+            enneigée (Robock 1980 ; Betts &amp; Ball 1997 ; Qu &amp; Hall 2007). ⚠️ σ, vent et rugosité du bilan de fonte : ceux du Groenland. ⚠️ \(h\) : une seule année de croissance de Stefan, borne basse
             d'une glace pérenne. ❔ Neige mouillée à l'albédo de la glace de mer froide de CCSM3 (Briegleb et al. 2004). Sur 📱, l'albédo
             moyen de la glace saisonnière vaut 0,63 sur les terres (sous la forêt de chaque latitude), 0,75 sur la banquise.</p>
         <p class="src">Warren &amp; Wiscombe 1980 ; Briegleb et al. 2004 ; Perovich et al. 2002, JGR 107:8044 ; Seguinot &amp; Rogozhina
-            2014 ; Siler, Roe &amp; Armour 2018 ; Reeh 1991 ; Maykut &amp; Untersteiner 1971, JGR 76:1550 ; Robock 1980, Mon. Weather Rev.
+            2014 ; Adler et al. 2018 ; Reeh 1991 ; Maykut &amp; Untersteiner 1971, JGR 76:1550 ; Robock 1980, Mon. Weather Rev.
             108:267 ; Betts &amp; Ball 1997, JGR 102:28901 ; Qu &amp; Hall 2007, J. Climate 20:3971</p>
         <p class="code">physics.js → EARTH.glaceSaisonniere ; calculations_albedo.js → albedoGlaceSeche, poserForet, FORET ;
             physics/calottes.js → fonteJour, contexte, normale ; physics/saisons.js → arc, epaisseurStefan ; physics/meridien.js → etendueGlace</p>
@@ -837,8 +848,14 @@ Licensed under Apache License 2.0 with Commons Clause.
     </div>
     <div class="eq P" id="eq-bilan-energie-meridien">
         <div class="titre"><span class="cl P">P</span> Bilan d'énergie méridien : écart de chaque zone</div>
-        <div class="f" data-tex="T(x) = \bar T + T_2 P_2(x),\qquad T_2 = \frac{5\int_0^1 P_2(x)\,I(x)\,a(x)\,dx}{6D + B},\qquad B = 2{,}09,\ D = 0{,}649\ \text{W m}^{-2}\,^\circ\text{C}^{-1},\qquad A = \sum_z w_z\,(1 - a_z),\ w_z = \frac{\int_z I\,dx}{\int_0^1 I\,dx}"></div>
-        <p>Modèle diffusif de North, Cahalan &amp; Coakley 1981 (éq. 22, solution à deux modes). \(I(x)\) : insolation annuelle exacte
+        <div class="f" data-tex="-\frac{d}{dx}\Big[D(1-x^2)\frac{dh}{dx}\Big] + B\,T = I(x)\,a(x) - \frac{dF_o}{dx} - \lambda,\quad \frac{h}{c_p} = T + \frac{L_v}{c_p}\,HR\,q^*(T),\quad D = \frac{p_s c_p D_m}{g R^2},\qquad T_2 = 5\int_0^1 (T - \bar T)\,P_2(x)\,dx,\qquad A = \sum_z w_z\,(1 - a_z),\ w_z = \frac{\int_z I\,dx}{\int_0^1 I\,dx}"></div>
+        <p>Modèle diffusif de North, Cahalan &amp; Coakley 1981 (éq. 22), résolu sur une grille de 60 cellules en x (30 / 22 / 8 par zone,
+            différences finies conservatives, Thomas) avec un transport qui diffuse l'énergie statique humide : \(D_m\) = 0,96·10⁶ m² s⁻¹
+            d'Armour et al. 2019 (🔧 ajustée par eux sur le transport atmosphérique observé), à la pression de surface, à la gravité et au
+            rayon de l'époque ; ❔ \(q^*\) à l'humidité relative de surface du modèle, la même à toutes les latitudes ; \(F_o\) le
+            transport océanique mesuré, prescrit (Trenberth &amp; Caron 2001 ; ❔ celui d'aujourd'hui à toute époque ayant un océan) ;
+            λ tient la moyenne à \(\bar T\), celle du transfert radiatif complet. \(T_2\) est la projection du profil sur \(P_2\) ; le
+            reste du profil, \(r(x) = T - \bar T - T_2P_2\), est porté (🧮 🌡️🎱〰️). \(I(x)\) : insolation annuelle exacte
             (obliquité comprise) ; \(a(x)\) : co-albédo de la zone, calculé par le transfert solaire avec les angles solaires de la zone
             et sa surface — calottes (albédo annuel de chacune, bilan de calotte), glace saisonnière de ses deux bandes (latitude par latitude au cycle de leurs
             boîtes, la lumière qu'elle réfléchit, 🪩.🍰☀️🪩🧊), terre émergée libre — à l'albédo de ses forêt, désert et sol, bande par
@@ -846,9 +863,9 @@ Licensed under Apache License 2.0 with Commons Clause.
             de ses deux bandes, la lave
             couvrant le tout (ALBEDO.partLave) ; le transfert de chaque zone est tabulé en albédo de surface (six
             nœuds de 0 à 1 par pas de 0,2, Lagrange cubique ; écart à l'appel direct ≤ 3,7·10⁻⁴ sur l'albédo et ≤ 4,5·10⁻⁴ sur
-            l'absorbé, 📱 ; un albédo de surface hors de [0, 1], NaN compris, arrête le calcul en nommant la zone) ; point fixe glace ↔ gradient. \(\bar T\) vient du transfert radiatif complet. B : régression de l'OLR tous
-            ciels observé (M). 🔧 D : ajusté par North pour que le co-albédo observé donne le T₂ observé (−28 °C) — un calage du
-            modèle à deux modes, repris tel quel ; B et D forment une paire ajustée ensemble. ⟨P₂⟩ = −0,375 / 0,2165 / 0,8080.</p>
+            l'absorbé, 📱 ; un albédo de surface hors de [0, 1], NaN compris, arrête le calcul en nommant la zone) ; point fixe glace ↔ gradient. \(\bar T\) vient du transfert radiatif complet. B = 2,09 W m⁻² °C⁻¹ : régression de l'OLR tous
+            ciels observé (M), sur laquelle North cale SON D (0,649, 🔧 calé sur le T₂ observé, −28 °C) ; ❔ combinée ici au D
+            d'Armour, une paire qu'aucun des deux modèles n'emploie. Le D de North ne sert qu'aux boîtes saisonnières (physics/saisons.js). ⟨P₂⟩ = −0,375 / 0,2165 / 0,8080.</p>
         <p>Albédo planétaire rendu au solveur : \(A = \sum_z w_z\,(1 - a_z)\), la lumière réfléchie par chaque zone — son albédo de
             surface, ses angles solaires, la colonne nuageuse du calcul — pondérée par la part \(w_z\) de l'insolation du globe qu'elle
             reçoit (insolation annuelle de l'orbite circulaire de l'obliquité courante, MERIDIEN.poidsInsolation ; 📱 : 0,587 / 0,334 /
@@ -881,8 +898,8 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p>Terre et mer de chaque zone : la terre ÉMERGÉE de ses deux bandes (socle &gt; 0, PALEOGEO à la date), moins les calottes ; la
             mer est le reste. ⚠️ Dans ces surfaces, une calotte couvre d'abord la terre émergée de sa bande, puis le plateau
             continental, qu'elle prend à la mer (\(\min(c, E)\)) ; or les calottes se placent par le rang du bilan du sol nu depuis leur
-            sommet, qui peut gagner un plateau polaire avant une terre basse. ⚠️ Même part aride des terres dans toutes les bandes
-            (l'aride du globe) : le désert n'a pas de place par bande (le désert réel est subtropical). ❔ Les deux bandes d'une zone ont la même
+            sommet, qui peut gagner un plateau polaire avant une terre basse. Désert de chaque bande : la part mesurée de ses
+            terres libres de glace (EARTH.DESERT_PAR_BANDE, Matthews 1983), la géographie actuelle à toute époque. ❔ Les deux bandes d'une zone ont la même
             température (profil symétrique) : leurs terres et leurs mers s'y moyennent. ❔ Avant 540 Ma (pas de carte) : la terre de
             l'époque, 1 − 🍰🗻🌊, à la fois terre émergée et continent. Le continent (socle &gt; −1 000 m, plateaux compris) ne sert
             qu'à porter les calottes.</p>
@@ -893,11 +910,11 @@ Licensed under Apache License 2.0 with Commons Clause.
             tropiques et aux latitudes moyennes au poids solaire ; le modèle donne 0,737 / 0,701 (📱) : tropiques à 3 % de la mesure, les
             latitudes moyennes absorbent 9 % de trop. 📖 Le co-albédo observé des pôles, 0,520 (le modèle : 0,482), a servi à choisir la
             forme de la fonte de la banquise (carte de l'albédo de la glace saisonnière) : il n'en est plus un contrôle indépendant ;
-            restent, non regardés pour ce choix, le minimum de septembre de la banquise arctique (NSIDC). 📖 T₂ observé n'est pas un second test : D est ajusté pour que ce
-            co-albédo donne −28 °C, et T₂ est linéaire en co-albédo ; trois zones uniformes en tirent T₂ = −26,9 °C au mieux (−28,2 en
-            continu).</p>
-        <p class="src">North, Cahalan &amp; Coakley 1981, Rev. Geophys. 19:91 ; North &amp; Coakley 1979 ; Wegstein 1958, Commun. ACM 1(6):9</p>
-        <p class="code">physics/meridien.js → MERIDIEN.resoudre, ecarts, depuisConfig, poidsInsolation, surfacesBandes, surfacesZones,
+            restent, non regardés pour ce choix, le minimum de septembre de la banquise arctique (NSIDC). 📖 T₂ observé : la grandeur sur laquelle North ajuste son
+            D ; à deux modes, trois zones uniformes du co-albédo observé en tirent T₂ = −26,9 °C au mieux (−28,2 en continu).</p>
+        <p class="src">North, Cahalan &amp; Coakley 1981, Rev. Geophys. 19:91 ; North &amp; Coakley 1979 ; Armour et al. 2019, J. Climate,
+            doi:10.1175/JCLI-D-18-0563.1 ; Trenberth &amp; Caron 2001, J. Climate 14:3433 ; Wegstein 1958, Commun. ACM 1(6):9</p>
+        <p class="code">physics/meridien.js → MERIDIEN.resoudre, profilHumide, projectionP2, oceanique, ecarts, depuisConfig, poidsInsolation, surfacesBandes, surfacesZones,
             tableColonne ; calculations_albedo.js → surfacesSansGlace, terresLibres, partLave ;
             DATA['🧮']['🌡️🎱'] ; physics.js → EARTH.glaceSaisonniere ; physics/saisons.js → SAISONS.cycles</p>
     </div>
@@ -1091,44 +1108,51 @@ Licensed under Apache License 2.0 with Commons Clause.
             physics/meridien.js → MERIDIEN.TOLERANCE_K</p>
     </div>
     <div class="eq P" id="eq-neige-des-calottes">
-        <div class="titre"><span class="cl P">P</span> Neige des calottes : l'humidité qu'apportent les tourbillons</div>
-        <div class="f" data-tex="F_q(x) = -\frac{2\pi p_s}{g}\,D\,(1-x^2)\,[1-w(x)]\,\frac{dq}{dx},\quad q = \text{HR}\;q^*\big(T(x)\big),\quad P-E = -\frac{1}{2\pi a^2}\,\frac{dF_q}{dx},\quad w = e^{-x^2/0{,}3^2},\quad P - E_{\text{gel}} = (P-E) + s\,\overline{(1-c\,f_k)\,\rho\,C\,U\,q^*(T_k)\,(1-\text{HR})}"></div>
-        <p>L'eau qui tombe sur une calotte vient d'ailleurs : transport d'énergie humide vers les pôles en diffusion (Siler, Roe
-            &amp; Armour 2018) sur le profil T(x) du bilan de North, D = 1,16·10⁶ m²/s (leur ajustement sur la température zonale
-            de la réanalyse ERA-Interim), humidité relative de surface du modèle, \(q^*\) sur l'eau liquide (Murphy &amp; Koop sous le point triple, IAPWS au-dessus :
-            ❔ une seule phase, celle des modèles d'énergie humide usuels et de l'article) et \(dq/dx\) analytique. Ce P − E est une moyenne
-            de la latitude, mer comprise ; l'humidité relative de Siler et al. est celle des océans, « irréaliste sur les terres ». Sur
-            une surface GELÉE (calotte, neige des terres, banquise) tombe la précipitation de la latitude (❔ uniforme en longitude) et
-            presque rien ne s'évapore : \(P - E_{\text{gel}} = (P-E) + s\,E_{\text{mer}}\), \(s\) la part de mer de la latitude,
-            \(E_{\text{mer}}\) l'évaporation de sa part libre — moyenne des 24 nœuds de l'année de la formule de transfert neutre de la
-            fonte (C, U de van den Broeke et al. 2008 ; ❔ même rugosité sur la mer) à la surface de la mer du nœud, sur sa part sans glace,
-            air à l'humidité relative du moteur. ❔ La sublimation de la glace et l'évapotranspiration de la terre libre sont négligées
-            (sublimation mesurée : 7 % de la précipitation sur l'Antarctique, van Wessem et al. 2018 ; ~12 % sur le Groenland, Box
-            &amp; Steffen 2001). La neige de la calotte est l'humidité CONSERVÉE : l'air entre par le SOCLE DE SA MARGE (épaisseur
-            nulle, air de la terre libre) et y est soulevé — la vapeur plus basse que la surface de l'anneau de marge ne contourne pas
-            la calotte, elle tombe sur sa pente (Roe &amp; Lindzen 2001) ; la calotte reçoit la
-            convergence de vapeur de son emprise, \(\sum (P-E_{\text{gel}})\,A \times r_{\text{marge}}\), répartie entre ses points au prorata de
-            \(r = p_{\text{sat}}(T_{\text{inv}}(z))/p_{\text{sat}}(T_{\text{inv}}(0))\) au sommet de l'inversion (Jouzel &amp; Merlivat 1984) :
-            intérieur sec, marges humides. Un point seul (sol sans glace) reçoit \(P - E_{\text{gel}}\) × r, la colonne au-dessus de lui. Sur la part de
-            l'année sous 0 °C seulement.</p>
-        <p>❔ D ajusté avec l'humidité relative de leur modèle, appliqué à celle du moteur ; transport latent de la cellule de
-            Hadley omis (négligeable au-delà de 40°) ; inversion de Jouzel &amp; Merlivat, mesurée en Antarctique, appliquée sous les calottes de
-            toutes les bandes.</p>
-        <p>🎯 Contrôles au clic frise de 🦣 (préindustriel figé, calottes posées) :
-            Groenland (calotte N_pol posée) 122 kg m⁻² an⁻¹ contre 300 ± 24 (Bales et al. 2009) à 337 ± 48 (Burgess et al. 2010)
-            mesurés — ÉCART, 2,5 fois trop peu ; Antarctique posé 229 contre 143 ± 4 d'accumulation nette (Arthern et al. 2006) et
-            178 à 193 de précipitation (CloudSat, ERA-Interim : Behrangi et al. 2016) — ÉCART, 20 % au-dessus de la précipitation
-            mesurée. Les deux écarts ont la même forme : le P − E de Siler, à diffusion constante et sans cellule polaire, est trop
-            plat vers le pôle — il sous-estime les rails de dépressions (55–65°) et surestime le plateau polaire (80–90°). Un dôme
-            étroit en longitude, comme le Groenland, intercepte aussi par ascendance orographique une part du flux de vapeur
-            plus grande que sa part d'aire, ce qu'un modèle zonal ne voit pas (Roe 2005). Rien n'est calé : la table mesurée de la
-            précipitation par latitude (GPCP, Adler et al. 2018) est la référence à poser.</p>
-        <p class="src">Siler, Roe &amp; Armour 2018, J. Climate 31:7481, éq. 1, 2, 5, 6 ; Roe &amp; Lindzen 2001, Clim. Dyn. 17:479 ;
-            van den Broeke et al. 2008, The Cryosphere 2:179 ; van Wessem et al. 2018, The Cryosphere 12:1479 ; Box &amp; Steffen 2001,
-            JGR 106:33965 ; Bales et al. 2009, JGR 114:D06116 ; Burgess et al. 2010, JGR 115:F02004 ; Arthern et al. 2006, JGR 111:D06107 ;
-            Behrangi et al. 2016, JGR Atmos. 121:4468 ; Roe 2005, Annu. Rev. Earth Planet. Sci. 33:645</p>
-        <p class="code">physics/calottes.js → contexte (PmoinsE, apport), colonne, bilanCalotte, bilanPoint ; physics/saisons.js → mer.arcs (partMer) ;
-            physics.js → EARTH.glaceSaisonniere, PHYS.dLnPSatLiquide</p>
+        <div class="titre"><span class="cl P">P</span> Neige des calottes : la précipitation mesurée, à l'échelle de la vapeur de l'époque</div>
+        <div class="f" data-tex="P(\varphi, t) = P_{\text{GPCP}}(\varphi)\;\frac{W\big(T(x)\big)}{W\big(T_{\text{mes}}(x)\big)},\quad W(T) = \frac{\varepsilon\,e^*(T)}{g},\quad T(x) = \bar T + T_2\,P_2(x),\quad T_{\text{mes}}(x) = 14{,}4\ \text{°C} - 28\ \text{°C}\;P_2(x),\quad x = \sin|\varphi|"></div>
+        <p>L'eau qui tombe sur une surface GELÉE (calotte, neige des terres, banquise) est la précipitation MESURÉE de sa latitude, sur la
+            terre ou sur la mer selon la surface : climatologie GPCP v2.3 de 1991–2020 (Adler et al. 2018), satellites et pluviomètres,
+            grille de 2,5°, séparée en terre et mer par la carte de jour de l'onglet ISS (Blue Marble Next Generation, lue à 0,5° :
+            29,9 % de terre, plates-formes de glace antarctiques comprises) — <code>data/gpcp_precipitation.js</code>, engendré par <code>data/sources/gpcp_precipitation.py</code>.
+            Dans un autre climat, elle suit l'eau que l'air peut porter : la vapeur saturante de la colonne, \(W = \varepsilon e^*/g\)
+            (\(e^*\) sur la glace sous le point triple, comme le rapport d'altitude des calottes ; \(\varepsilon = M_{\text{H₂O}}/M_{\text{air}}\)), au profil T(x) du bilan de North de l'époque, rapportée à
+            celle du profil de la période de la mesure (T̄ du globe 14,4 °C, ERA5 1991–2020 ; T₂ = −28 °C, le gradient observé de
+            North et al. 1981). Dans un clic, T(x) suit le climat interpolé entre le départ et l'arrivée (carte de l'inertie des
+            calottes). C'est la réponse THERMODYNAMIQUE de la convergence de vapeur, P − E (Held &amp; Soden 2006) : 6 à 8 % par
+            kelvin ; sur la glace, l'évaporation est presque nulle et la précipitation EST cette convergence. Au-delà du point
+            critique de l'eau, plus de précipitation.</p>
+        <p>Pourquoi une table mesurée et pas une équation de transport : un modèle zonal ne transporte l'humidité qu'en diffusion
+            (Siler, Roe &amp; Armour 2018) ; il donne une moyenne de la latitude, lisse, sans les rails des dépressions (40–65°), sans
+            contraste terre/mer, sans relief. À 60° N, ce transport donnait un P − E d'environ 290 kg m⁻² an⁻¹ (330 sur la glace,
+            avec l'évaporation de la mer libre de la latitude) ; GPCP mesure 650–690 sur la terre. C'est la même démarche que les raies d'absorption de HITRAN : la quantité mesurée là où le modèle ne peut pas la
+            calculer, la physique pour la faire varier.</p>
+        <p>La neige de la calotte est l'humidité CONSERVÉE : l'air entre par le SOCLE DE SA MARGE (épaisseur nulle, air de la terre libre)
+            et y est soulevé — la vapeur plus basse que la surface de l'anneau de marge ne contourne pas la calotte, elle tombe sur sa
+            pente (Roe &amp; Lindzen 2001) ; la calotte reçoit la précipitation de son emprise, \(\sum P\,A \times r_{\text{marge}}\),
+            répartie entre ses points au prorata de \(r = p_{\text{sat}}(T_{\text{inv}}(z))/p_{\text{sat}}(T_{\text{inv}}(0))\) au sommet de
+            l'inversion (Jouzel &amp; Merlivat 1984) : intérieur sec, marges humides. Un point seul (sol sans glace) reçoit P × r. Sur la
+            part de l'année sous 0 °C seulement.</p>
+        <p>❔ Circulation de la mesure gardée dans tout climat (seule la vapeur change) ; toute la précipitation mesurée sur la terre
+            mise à l'échelle comme une convergence, y compris la part recyclée de l'évaporation des terres (Held &amp; Soden : P seule
+            croît d'environ 2 %/K, P − E de 7 %/K) ; terre et mer d'aujourd'hui appliquées à la géographie de toute époque, et
+            précipitation uniforme le long de la terre d'une latitude ; T₂ observé avant 1981 et de l'hémisphère nord, appliqué à la
+            période 1991–2020 et aux deux hémisphères ; latitude dont la terre ou la mer fait moins d'une cellule de 2,5° : moyenne
+            zonale ; sublimation de la glace négligée (mesurée : 7 % de la précipitation sur l'Antarctique, van
+            Wessem et al. 2018 ; ~12 % sur le Groenland, Box &amp; Steffen 2001) ; inversion de Jouzel &amp; Merlivat, mesurée en
+            Antarctique, appliquée sous les calottes de toutes les bandes.</p>
+        <p>🎯 Contrôles au clic frise de 🦣 (préindustriel figé, calottes posées) : Groenland 242 kg m⁻² an⁻¹ contre 300 ± 24 (Bales
+            et al. 2009) à 337 ± 48 (Burgess et al. 2010) mesurés — ÉCART, 12 % sous la borne basse ; Antarctique posé 274 contre 178 à 193 de précipitation (CloudSat,
+            ERA-Interim : Behrangi et al. 2016) et 143 ± 4 d'accumulation nette (Arthern et al. 2006) — ÉCART : le profil du modèle
+            (T₂ ≈ −23 °C) a des pôles plus chauds que celui de la mesure (−28 °C), et la vapeur saturante y est plus grande ; l'écart
+            vient du gradient de température, pas de la précipitation.</p>
+        <p class="src">Adler et al. 2018, Atmosphere 9:138 (GPCP v2.3) ; Held &amp; Soden 2006, J. Climate 19:5686 ; North et al. 1981 ;
+            Siler, Roe &amp; Armour 2018, J. Climate 31:7481 (le transport zonal remplacé) ; Roe &amp; Lindzen 2001, Clim. Dyn. 17:479 ;
+            Jouzel &amp; Merlivat 1984, JGR 89:11749 ;
+            van Wessem et al. 2018, The Cryosphere 12:1479 ; Box &amp; Steffen 2001, JGR 106:33965 ; Bales et al. 2009, JGR 114:D06116 ;
+            Burgess et al. 2010, JGR 115:F02004 ; Arthern et al. 2006, JGR 111:D06107 ; Behrangi et al. 2016, JGR Atmos. 121:4468 ;
+            Roe 2005, Annu. Rev. Earth Planet. Sci. 33:645</p>
+        <p class="code">data/gpcp_precipitation.js ; physics/calottes.js → contexte (apport), colonne, bilanCalotte, bilanPoint ;
+            physics.js → EARTH.glaceSaisonniere ; physics/meridien.js → MERIDIEN.P2, NORTH1981.T2_DEPART</p>
     </div>
     <div class="eq P" id="eq-fonte-bilan-energie">
         <div class="titre"><span class="cl P">P</span> Fonte des calottes : bilan d'énergie de surface, jours stochastiques et regel</div>
