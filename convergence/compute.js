@@ -42,6 +42,7 @@ function getMasses() {
     // consommés : getMasses est rappelé à chaque pas de convergence.
     base['⚖️🏭'] += H['🔺⚖️🏭'] - H['🔺⚖️🌊🏭'] - H['🔺⚖️🌳🏭'];
     base['⚖️🐄'] += H['🔺⚖️🐄'];
+    base['⚖️🫁'] += H['🔺⚖️🫁'];   // O₂ porté par les clics (🪼 : l'oxygénation ordovicienne, config/clics_cyan.js)
     syncDryAtmosphereMassKg(base);
     DATA['⚖️'] = base;
     return true;
@@ -115,7 +116,7 @@ function getEpochDateConfig() {
     // 🔺🍰⚽ → 📜). Sans ◀, la cible est la racine de l'époque suivante (masses seulement).
     H['🔀⚖️'] = {};
     if (interpolKeys.length) {
-        if (interpolKeys.includes('⚖️') && W.order.some((e) => '🔺⚖️🏭' in e || '🔺⚖️🐄' in e)) throw new Error('[getEpochDateConfig] ' + EPOCH['📅'] + ' : masses à la fois interpolées (🔀 ⚖️) et portées par ses clics (🔺⚖️🏭 / 🔺⚖️🐄 de 🕰.order) — une seule source');
+        if (interpolKeys.includes('⚖️') && W.order.some((e) => '🔺⚖️🏭' in e || '🔺⚖️🐄' in e || '🔺⚖️🫁' in e)) throw new Error('[getEpochDateConfig] ' + EPOCH['📅'] + ' : masses à la fois interpolées (🔀 ⚖️) et portées par ses clics (🔺⚖️🏭 / 🔺⚖️🐄 / 🔺⚖️🫁 de 🕰.order) — une seule source');
         if (interpolKeys.includes('🌕')) throw new Error('[getEpochDateConfig] 🔀 contient 🌕 (époque ' + EPOCH['📅'] + ') : le flux intérieur ne s\'interpole plus, il sort du bilan d\'énergie (geology/interieur.js)');
         // Cible des masses : celles que ◀ déclare, sinon la racine de l'époque suivante (une seule règle pour les deux cas).
         const nextEp = window.TIMELINE[H['👉'] + 1];

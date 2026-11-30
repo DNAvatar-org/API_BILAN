@@ -2,7 +2,7 @@
 // Desc: SÉQUENCES DE CLICS des époques à clics de la courbe cyan (🪼 🍄 🦕 🦤 🐊 🏔 🦣 — chemins 🐾 et 🦘), lues par
 //       config/configTimeline.js (🕰.order) : un clic par date de la règle — les ▶ des époques (points violets), les extrema de la
 //       cyan dont elle s'éloigne ensuite d'au moins 2 °C, le milieu de chaque petit contre-mouvement de 1 à 2 °C entre deux extrema ;
-//       le dernier clic arrive à ◀. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma], 🔺⚖️🏭 et 🔺⚖️🐄 [kg], l'écart des masses de
+//       le dernier clic arrive à ◀. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma], 🔺⚖️🏭 et 🔺⚖️🐄 [kg] (et 🔺⚖️🫁 [kg] sur 🪼), l'écart des masses de
 //       CO₂ et de CH₄ mesurées entre son départ et son arrivée (le premier part de la racine de l'époque) ; CLICS.jouer les cumule,
 //       getMasses les ajoute à la racine. CO₂ : carottes antarctiques (Bereiter et al. 2015, ± 1 ka) jusqu'à 805,7 ka, PhanDA
 //       (Judd et al. 2024, CO2_50 en ln entre étages) au-delà ; CH₄ : carottes (Loulergue et al. 2008) sur 🦣, règle de Beerling et
@@ -15,7 +15,7 @@ window.CLICS_CYAN = {
     '🪼': [   // racine : CO₂ 3256,4 ppm (règle à ▶ : 3261,5), CH₄ 696 ppb ; 7 clics
         { '🕰': '💫', '🔺⏳': 13.55, '🔺⚖️🏭': 3.4420e+13, '🔺⚖️🐄': 0.0000e+00 },   // → 525,250 Ma : CO₂ 3261,5 ppm (PhanDA), CH₄ 696 ppb
         { '🕰': '💫', '🔺⏳': 43.285, '🔺⚖️🏭': 2.7921e+08, '🔺⚖️🐄': 0.0000e+00 },   // → 481,965 Ma : CO₂ 3261,5 ppm (PhanDA), CH₄ 696 ppb
-        { '🕰': '💫', '🔺⏳': 41.135, '🔺⚖️🏭': -1.7756e+16, '🔺⚖️🐄': 0.0000e+00 },   // → 440,830 Ma : CO₂ 620,4 ppm (PhanDA), CH₄ 698 ppb
+        { '🕰': '💫', '🔺⏳': 41.135, '🔺⚖️🏭': -1.7756e+16, '🔺⚖️🐄': 0.0000e+00, '🔺⚖️🫁': 2.8294e+17 },   // → 440,830 Ma : CO₂ 620,4 ppm (PhanDA), CH₄ 698 ppb, O₂ 9 → 14 % (oxygénation ordovicienne, encadré O₂ de 🪼 dans configTimeline.js)
         { '🕰': '💫', '🔺⏳': 5.07, '🔺⚖️🏭': 7.4340e+13, '🔺⚖️🐄': 0.0000e+00 },   // → 435,760 Ma : CO₂ 631,5 ppm (PhanDA), CH₄ 698 ppb
         { '🕰': '💫', '🔺⏳': 3.985, '🔺⚖️🏭': -8.4487e+14, '🔺⚖️🐄': 0.0000e+00 },   // → 431,775 Ma : CO₂ 505,5 ppm (PhanDA), CH₄ 698 ppb
         { '🕰': '💫', '🔺⏳': 7.905, '🔺⚖️🏭': 4.9580e+15, '🔺⚖️🐄': 0.0000e+00 },   // → 423,870 Ma : CO₂ 1244,5 ppm (PhanDA), CH₄ 697 ppb

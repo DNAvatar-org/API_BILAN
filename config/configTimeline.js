@@ -995,7 +995,16 @@ const timeline = [
         '⚖️🐄': 1.7042e+12, // CH₄ ≈ 0,697 ppm d'air sec, celui de 🚂 (Law Dome 1750) : règle des époques sans CH₄ mesuré ni simulé (encadré « CH₄ DES ÉPOQUES »)
         '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.3e21,
-        '⚖️🫁': 4.3900e+17, // O₂ = 9 % de l'air (milieu de [2 ; 16] % : 2–11 % Cambrien–Ordovicien moyen (Krause et al. 2018, Nat. Commun. 9:4081, GEOCARBSULFOR + proxys), > 16 % dès le Silurien (Glasspool & Gastaldo 2024)) ; avant 1.5e17 (13 % PAL, sans source, masqué par le N₂ « reste »)
+        // O₂ DE 🪼 (fraction molaire de l'air sec ; N₂ tenu à 1 PAL, la pression suit la masse) :
+        //   ~482 Ma : GEOCARBSULFOR ~3 % (2–11 % Cambrien–Ordovicien moyen, Krause et al. 2018, Nat. Commun. 9:4081) ; COPSE 0,2–0,25 PAL
+        //     ≈ 5–6 % (Lenton et al. 2016, PNAS 113:9704 ; COPSE reloaded, Lenton et al. 2018) ; 5–10 % au Cambrien (Mills et al. 2023,
+        //     Annu. Rev. Earth Planet. Sci. 51:253) ; fractionnement photosynthétique 10–13 % (Edwards et al. 2017, Nat. Geosci. 10:925) ;
+        //     au-dessus : halite 16,5 ± 2,2 % (Brand et al. 2021, Earth-Sci. Rev. 216:103560), GEOCARBSULF ~18 % (Berner 2009, AJS 309:603).
+        //     Médiane ≈ 9,75 % → 9 % gardé (fourchette des estimations compatibles avec les proxys redox : 2–13 %).
+        //   ~441 Ma : le clic de 440,83 Ma porte l'oxygénation ordovicienne (🔺⚖️🫁, config/clics_cyan.js) : 14 %, médiane de GEOCARBSULFOR
+        //     ~12 %, COPSE reloaded ~13 %, Lenton 2016 0,6 PAL = 14 % (valeur posée à 445 Ma), Edwards 2017 ~14 % (creux hirnantien après
+        //     ~24 % au Katien), halite 16,5 %, GEOCARBSULF ~21 %, GEOCARB d'Edwards ~25 % ; fourchette 10–24 %.
+        '⚖️🫁': 4.3900e+17, // O₂ = 9 % de l'air à ▶ (encadré ci-dessus) ; 14 % à partir du clic de 440,83 Ma
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
         //   époque n'existe (voir l'encadré « MASSES DE SULFATE » en tête de fichier).
         '⚖️✈': 4.0e8,

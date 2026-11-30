@@ -532,6 +532,29 @@
         window.DATA['🗻']['🍰🗻🌳'] = F;
     }
 
+    // Graine du point fixe d'un clic : T₂, reste du profil, transport océanique et forêt des bandes. Quand le bord de glace est bas
+    // (~25°), le point fixe a plusieurs solutions à T̄ donné : chaque appel qui partirait de l'appel précédent rendrait une glace qui
+    // dépend du chemin du solveur, et le bilan ne serait plus une fonction de T̄. L'hystérésis de la glace est portée d'un CLIC à
+    // l'autre (l'état convergé, laissé dans DATA), pas d'une évaluation à l'autre : pendant un calcul, chaque appel part de la graine
+    // posée au début du clic (figerGraine) ; hors d'un calcul (sondes, affichage), de l'état de DATA.
+    let graine = null;
+    /** Début du calcul d'un clic : la graine est l'état méridien de DATA (celui qu'a laissé le clic précédent). */
+    function figerGraine() {
+        const D = window.DATA;
+        graine = { T2: D['🧮']['🌡️🎱'], reste: D['🧮']['🌡️🎱〰️'].slice(), ocean: D['🧮']['🌊〰️'].slice(), foret: Object.assign({}, D['🗻']['🍰🗻🌳']) };
+    }
+    /** Fin du calcul : chaque appel repart de l'état de DATA. */
+    function libererGraine() { graine = null; }
+    /** Pose la graine dans DATA. Aussi au début d'une évaluation du solveur (calculations_flux.js) : la colonne nuageuse, calculée
+     *  avant le bilan méridien, lit les écarts de zone (T₂ et le reste du profil) — ceux de la graine, pas ceux de l'évaluation d'avant. */
+    function poserGraine() {
+        const DATA = window.DATA;
+        DATA['🧮']['🌡️🎱'] = graine.T2;
+        DATA['🧮']['🌡️🎱〰️'] = graine.reste.slice();
+        DATA['🧮']['🌊〰️'] = graine.ocean.slice();
+        DATA['🗻']['🍰🗻🌳'] = Object.assign({}, graine.foret);
+    }
+
     /**
      * Résout le point fixe glace ↔ gradient sur T₂ = DATA['🧮']['🌡️🎱'], en partant de sa valeur courante, et l'y laisse.
      * Appelé par calculateAlbedo, une fois par calcul, après l'écriture des albédos des matériaux (DATA['🪩🍰']).
@@ -566,6 +589,7 @@
      */
     function resoudre(colonne) {
         const DATA = window.DATA, M = DATA['🪩🍰'];
+        if (graine !== null) poserGraine();
         const Q = quadratureMu(DATA['📜']['⚾']);
         // Soleil de l'époque rapporté à celui des intégrales J (astronomie.SOLAR_CONSTANT) : la constante s'y simplifie.
         const echelle = DATA['☀️']['🧲☀️'] / window.astronomie.SOLAR_CONSTANT;
@@ -739,5 +763,5 @@
         oceanique: oceanique, versLePole: versLePole, diffusiviteT: diffusiviteT, profilHumide: profilHumide, integralesJ: integralesJ, quadratureMu: quadratureMu,
         poidsInsolation: poidsInsolation, tableColonne: tableColonne, ecarts: ecarts, ecartsBandes: ecartsBandes, surfacesBandes: surfacesBandes, surfacesZones: surfacesZones, moyenneBandes: moyenneBandes,
         etendueGlace: etendueGlace,
-        depuisConfig: depuisConfig, resoudre: resoudre };
+        depuisConfig: depuisConfig, figerGraine: figerGraine, libererGraine: libererGraine, poserGraine: poserGraine, resoudre: resoudre };
 })();

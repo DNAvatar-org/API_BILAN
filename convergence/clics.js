@@ -18,10 +18,10 @@
 window.CLICS = (function () {
 
     /** État propre à une époque : remis à zéro à chaque changement d'époque (frise ou passage). */
-    const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🐄', '🔺🧫', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮'];
+    const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮'];
     /** Ce qu'une entrée de 🕰.order peut changer en son clic, cumulé dans 📜 depuis l'entrée dans l'époque (getMasses, getEpochDateConfig) :
-     *  écarts de CO₂ et de CH₄ [kg] et de biosphère marine. Une entrée qui n'en porte pas ne les change pas. */
-    const DELTAS_CLIC = ['🔺⚖️🏭', '🔺⚖️🐄', '🔺🧫'];
+     *  écarts de CO₂, de CH₄ et d'O₂ [kg] et de biosphère marine. Une entrée qui n'en porte pas ne les change pas. */
+    const DELTAS_CLIC = ['🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫'];
 
     /** Tics de temps géologique : même effet (📿💫, voile de la racine 🍰⚽), boutons différents selon l'époque — dont les deux
      *  chemins du Quaternaire (🐾 pas à pas, 🦘 le saut). */
