@@ -171,9 +171,8 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
-// Version 1.27.0 — neige à la vapeur saturante du point rapportée à la surface de la mesure, glace de 0 Ma comprise (C55) ; précipitation mesurée (GPCP) à l'échelle de
-//                  Clausius-Clapeyron ; calottes d'un clic en prédicteur-correcteur (C54).
-// Date: [November 28, 2026]
+// Version 1.28.0 — ligne d'échouage de Schoof sous le niveau marin eustatique (glace des continents en plus de celle de la config).
+// Date: [November 30, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 
@@ -379,19 +378,45 @@
      *  l'anneau du pourtour des N dômes (N 2πR, ❔ en proportion de son aire, comme la neige de la marge) ; profondeur : socle de sa part
      *  couverte moins l'écart porté e, enfoncé de l'Airy de h_g lui-même (❔ local, sans flexion de la lithosphère). Perte totale
      *  ρ_i Σ q × pourtour, rapportée à l'aire N πR² des dômes (2/R). La glace qui passe la ligne d'échouage part à la mer (plate-forme
-     *  qui fond ou vêle). Sur un socle émergé, rien. */
+     *  qui fond ou vêle). Sur un socle émergé, rien. La profondeur est comptée sous le NIVEAU MARIN EUSTATIQUE eta [m] (niveauMarin) :
+     *  d = eta − (socle − e), la ligne d'échouage remonte quand la glace des continents abaisse la mer (Schoof 2007, § 5 : h_g suit
+     *  la profondeur d'eau à la ligne d'échouage ; Gomez et al. 2010, Nat. Geosci. 3:850). */
     // Réf : Schoof 2007, J. Geophys. Res. 112:F03S28 ; Pattyn et al. 2013, J. Glaciol. 59:410 (A, C, m) — doc/equation.html#eq-calottes-ligne-echouage
-    function perteMarine(g, geo, e) {
+    function perteMarine(g, geo, e, eta) {
         const rI = window.CONST.RHO_GLACE, rW = window.CONST.RHO_EAU_MER, n = K.GLEN_N, m = K.SCHOOF_M, gr = window.DATA['📅']['🍎'];
         const Q = Math.pow(K.GLEN_A * Math.pow(rI * gr, n + 1) * Math.pow(1 - rI / rW, n) / (Math.pow(4, n) * K.SCHOOF_C), 1 / (m + 1));
         let sw = 0, sq = 0;
         for (const k of g.couvertes) {
             const wb = g.f[k] * geo.aire[k] * g.bord[k];
-            const d = Math.max(0, e[k] - socleCouvert(geo, k, g.f[k])) / (1 - isostasie() * rW / rI);   // [m] profondeur du socle
+            const d = Math.max(0, eta + e[k] - socleCouvert(geo, k, g.f[k])) / (1 - isostasie() * rW / rI);   // [m] profondeur du socle sous la mer de l'époque
             sw += wb;
             sq += wb * Q * Math.pow(rW / rI * d, (m + n + 3) / (m + 1));                                // [m² s⁻¹]
         }
         return rI * (sq / sw) * window.CONST.AN_TROPIQUE_JOURS * window.CONV.SECONDS_PER_DAY * 2 / g.R;
+    }
+
+    /** [m³] Volume de la calotte de part a de la bande (N dômes égaux de l'aire a A_bande, en-tête GÉOMÉTRIE) : il ne dépend que de
+     *  l'aire, pas de la place des cellules. */
+    function volumeA(a, bande, gb) {
+        if (!(a > 0)) return 0;
+        const N = nDomes(gb, a);
+        return N * volumeDome(Math.sqrt(a * aireBande(bande) / (N * Math.PI)));
+    }
+
+    /** [m] NIVEAU MARIN EUSTATIQUE au départ du clic, rapporté à celui de la carte de l'époque : la carte (PaleoDEM) est dessinée à la
+     *  mer de son époque, que la config pose avec sa glace (EPOCH.🗻.🍰🗻🧊) ; la glace des continents en plus de celle-là est de l'eau
+     *  retirée de l'océan, eta = ρ_i (V_config − V_départ) / (ρ_mer A_océan), A_océan = 🍰🗻🌊 × 4πR² (conservation de la masse d'eau,
+     *  ❔ sans la réponse visco-élastique ni le géoïde, Gomez et al. 2010 ; ❔ niveau du départ du clic, tenu sur le clic ; ⚠️ la carte
+     *  à la glace de la config). Nul au clic frise. Lu par perteMarine (profondeur de la ligne d'échouage, Schoof 2007). */
+    // Réf : Schoof 2007, J. Geophys. Res. 112:F03S28 ; Lambeck et al. 2014, PNAS 111:15296 (contrôle 🎯 : −134 m au DMG)
+    function niveauMarin(geo, depart) {
+        const D = window.DATA, C = window.CONST, cfg = D['📅']['🗻']['🍰🗻🧊'], R = D['📜']['📐'] * 1000;
+        let dV = 0;
+        for (const b of BANDES) {
+            const gb = geo[b.cle];
+            dV += volumeA(Math.min(cfg[b.cle], gb.continent), b, gb) - volumeA(Math.min(depart[b.cle], gb.continent), b, gb);
+        }
+        return C.RHO_GLACE * dV / (C.RHO_EAU_MER * D['🗻']['🍰🗻🌊'] * 4 * Math.PI * R * R);
     }
 
     /** Charge d'équilibre d'Airy [m], moyenne de chaque cellule : (ρ_i/ρ_m) f H (0 hors de la calotte). */
@@ -586,7 +611,7 @@
             B += w * mp.B; acc += w * mp.accumulation; fonte += w * mp.fonte; Ts += w * col.Ts; z += w * zk; lat += w * geo.lat[k];
             H += w * g.H[k]; poids += w; pdd += w * mp.pdd; mN += w * mp.mNeige; mG += w * mp.mGlace; sS += w * mp.sS; sA += w * mp.sA;
         }
-        const marin = a === 0 ? 0 : perteMarine(g, geo, e);
+        const marin = a === 0 ? 0 : perteMarine(g, geo, e, c.niveau);
         B -= marin * poids;
         return { B: B / poids, accumulation: acc / poids, fonte: fonte / poids, marin: marin, Ts: Ts / poids, z: z / poids, lat: lat / poids,
             H: H / poids, marge: g.R / 1000, pdd: pdd / poids, ddf_neige: mN / pdd, ddf_glace: mG / pdd, albedo: sA / sS };
@@ -974,6 +999,7 @@
         const geo = geographie();
         if (!window.H2O.mondeOcean()) return sansCalotte(geo, dureeAns);
         const c = contexte(saisons, absorbe);
+        c.niveau = niveauMarin(geo, depart);   // [m] niveau marin eustatique du départ du clic (perteMarine)
         // Orbite au temps t du clic (années depuis son départ) : celle de sa date, âge de fin + temps restant ; hors de la solution
         // La2004, l'orbite de référence à l'obliquité de l'époque (physics/saisons.js).
         const orbite = (t) => window.SAISONS.date(ageFin + dureeAns - t);
@@ -1093,6 +1119,7 @@
             masseTotale += CONST.RHO_GLACE * g.V;
         }
         res.masse = masseTotale;
+        res.niveau = c.niveau;
         return res;
     }
 
