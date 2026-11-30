@@ -33,7 +33,7 @@ Règle : on ne modifie une ligne de ce fichier que dans deux cas : un **changeme
 **Ordre actuel (crédences du §1, croissantes)** :
 | Rang | Maillon | Crédence | Son test direct | Disponible ? |
 |---|---|---|---|---|
-| 1 | Répartition en latitude (mêmes fractions dans les 3 zones) | 10 % | quantités vues d'en haut du simulateur PAR ZONE contre ISCCP-H 2010 zonal (data/isccp_h_2010_zonal.js) | oui (extrait) |
+| 1 | Répartition en latitude (mêmes fractions dans les 3 zones) | 10 % → **2 %** (MESURÉ 30/11 : ÉCHOUE) | quantités vues d'en haut PAR ZONE contre ISCCP-H 2010 zonal : moteur partout L 0,236/4,5 M 0,156/6,6 H ~0,20/5,5 (total 0,599) ; mesure trop 0,208/3,8 · 0,136/4,2 · 0,241/3,6 (0,585), mid 0,271/5,2 · 0,245/7,7 · 0,256/4,6 (0,772), pol 0,184/13,9 · 0,262/16,6 · 0,249/2,4 (0,695) — contraste mid−trop +0,19 mesuré, 0 au moteur ; τ trop surestimés aux tropiques → explique le déficit d'ASR 5–35° et la CRE SW globale trop forte | oui ; loi d'état en recherche (wf loi-nuages-zones) |
 | 2 | Valeur de LWP_MER (calage K4) | 15 % | LWP marin contre MAC-LWP (micro-ondes) | Earthdata |
 | 2 | Eau des bas continentaux (profondeurs uniformes) | 15 % | aucun direct (micro-ondes aveugles sur terre) | — |
 | 4 | Épaisseur des bas marins en T | 20 % | rétroaction d'épaisseur (Myers 2021) | sonde PRP |
