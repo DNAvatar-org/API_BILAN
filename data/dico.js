@@ -21,7 +21,7 @@ const KEYS = {
     // Composition atmosphérique
     '🫧': ['🎈', '🧪', '📏🫧🧿', '📏🫧🛩', '🌡️🫧🛩', '🍰☀️🫧🛩', '🍰🧪🍳', '🍰🫧🏭', '🍰🫧🐄', '🍰🫧🫁', '🍰🫧✈', '🍰🫧💨', '🍰🫧📿🌈', '🍰🫧🏭🌈', '🍰🫧💧🌈', '🍰🫧🐄🌈'],   // 🍰💭 retirée le 2026-09-23 avec sa formule (pas de physique CCN dans la couverture nuageuse)
     // Cycle de l'eau
-    '💧': ['🍰💧🧊', '🍰💧🌊', '🍰🧪🌧', '🍰🫧💧', '🍰🌧💧', '🧲⚖️💦', '💭☔', '🔺⏳💦'],
+    '💧': ['🍰💧🧊', '🍰💧🌊', '🍰🧪🌧', '🍰🫧💧', '🍰🌧💧'],
     // Albédo
     '🪩': ['🍰🪩📿', '🍰🪩🎾', '🍰🪩🏜️', '🍰🪩🌳', '🍰🪩🌊', '🍰🪩🧊', '🍰🪩⛅', '🍰🪩🌍', '🍰⚽', '🍰🪩⚽', '🍰🪩💧', '🪩🍰⛅', '☁️', '🪩👁', '🍰📅🧊', '🍰☀️🧊', '🍰☀️🪩🧊', '🍰☀️🧊〰️', '🍰☀️🪩🧊〰️', '🍰📅🧊〰️', '🧮🪩🍰🧊'],
     // Flux (W/m²) ; ΔF = convention affichage (climate.js), pas calcul T
@@ -135,9 +135,6 @@ const DESC = {
         '🍰🌧💧': 'Humidité relative de surface (sans dimension) = 🍰🫧💧 / q_sat',
         '☁️': 'Index de formation nuageuse [0,1]',
         '🪩👁': 'Nuages VUS D\'EN HAUT (simulateur ISCCP) : par niveau de sommet L / M / H et classe de τ, quantité et τ moyen radiatif de la colonne — à comparer à ISCCP-H (data/isccp_h_2010.js)',
-        '💭☔': 'Seuil critique précipitations [0.7,0.9]',
-        '🧲⚖️💦': 'Flux de masse d\'eau précipitée (kg/m²/s), P = W/τ',
-        '🔺⏳💦': 'Pas de temps de la pluie dans le cycle de l\'eau (s) : la masse précipitée pendant un pas est 🧲⚖️💦 × surface × 🔺⏳💦',
     },
     '🧲': {
         '🧲☀️🔽': 'Flux solaire absorbé',
@@ -279,13 +276,10 @@ const FORM = {
         '🍰💧🧊': '(glace de mer + masse des calottes du pas 🗻.🧮⚖️🗻🧊) / ⚖️💧 — H2O.partagerEau, la seule écriture. Monde à océan (H2O.mondeOcean) : posée par calculateAlbedo après le bilan méridien ; glace de mer = Σ_bandes ρ_i A_bande × mer libre × g × h (g part de l’année où la mer de la bande est gelée, moyenne de ses latitudes, lue dans 🪩.🍰📅🧊[bande].mer — la même que pour l’aire et l’albédo de la glace de mer — ; h épaisseur de Stefan de chaque latitude moyennée sur la glace présente, g h = moyenne des t_i h_i : physics/saisons.js). Corps noir et sans atmosphère : calculateWaterPartition',
         '🍰💧🌊': '1 − 🍰💧🧊 − vapeur / ⚖️💧, vapeur = 🍰🫧💧 × ⚖️🫧 (H2O.partagerEau)',
         '🍰🧪🌧': '🎈🌧 / 🎈 — fraction MOLAIRE (mol/mol)<br>🎈🌧 = P_tr × exp(L_v/R_v × (1/T_tr - 1/🧮🌡️)) [Clausius-Clapeyron]<br>P_tr = CONST.P_TRIPLE_WATER = 611.657 Pa, T_tr = CONST.T_TRIPLE_WATER = 273.16 K (point triple, IAPWS),<br>L_v = 2.5e6 J/kg (chaleur latente vaporisation H2O), R_v = 461.5 J/(kg·K) = R/M_H2O, 🧮🌡️ = température actuelle',
-        '🍰🫧💧': 'max(0, min(🍰🧪🌧 × (CONST.M_H2O / 🧪), ⚖️💧 / ⚖️🫧) - (🧲⚖️💦 × (4 × π × (📐 × 1000)²) × 🔺⏳💦) / ⚖️🫧) - Fraction massique de vapeur',
+        '🍰🫧💧': 'min(HR × 🍰🧪🌧 × (CONST.M_H2O / 🧪), ⚖️💧 / ⚖️🫧) - Fraction massique de vapeur',
         '🍰🌧💧': 'clamp(🍰🫧💧 / ((CONST.M_H2O / 🧪) × 🍰🧪🌧), 0, 1) [Clausius-Clapeyron] - Humidité relative globale (q / q_sat en fraction massique)',
         '☁️': '1 - (1 - min(🍰🌧💧, 1))^0.6 — Sundqvist (1989) : couverture nuageuse à partir de la SEULE humidité relative [sans dimension, 0-1]',
         '🪩👁': 'NUAGES_ISCCP.vusDenHaut(RADIATIVE.colonneNuageuse()) en fin de calcul : sous-colonnes en recouvrement aléatoire, sommet = couche la plus haute, τ de colonne = Σ τ présents, τ radiatif = R⁻¹(⟨R(τ)⟩), R deux-flux de solaire.js',
-        '💭☔': 'clamp(0.75 + 0.05 × (🧮🌡️ - EARTH.EVAPORATION_T_REF) / EARTH.EVAPORATION_T_SCALE, 0.7, 0.95) - Seuil critique précipitations [0.7,0.9]',
-        '🧲⚖️💦': 'W/τ_global × ramp(RH−💭☔, 0.2) quand RH > 💭☔ ; W = masse_vapeur_par_m² (kg/m²) ; P = W/τ (litt. ~2,7 mm/j GPCP) - Taux précipitation (kg/m²/s)',
-        '🔺⏳💦': 'CONV.SECONDS_PER_DAY (1 jour), × CONFIG_COMPUTE.deltaTAccelerationDays pendant l\'accélération du cycle de l\'eau — calculateCloudFormationIndex, computeRadiativeTransfer, calculations_h2o.js'
     },
     '🪩': {
         '🍰🪩📿': '1 − (1 − A × 🍰🪩💧)(1 − 🍰⚽), A = min(0,9, Σ_z w_z A_z(Rg_z)) : albédo au sommet de chaque zone du bilan méridien (transfert solaire de la colonne nuageuse du calcul aux angles solaires de la zone, sur son albédo de surface Rg_z : surfaces libres, glace saisonnière par 🍰☀️🪩🧊, calottes par 🗻.🧮🪩🗻🧊), pondéré par la part w_z = ∫_zone I dx / ∫₀¹ I dx de l’insolation du globe qu’elle reçoit (insolation annuelle de l’orbite circulaire de l’obliquité courante : MERIDIEN.poidsInsolation ; 📱 0,587 / 0,334 / 0,0795 pour trop / mid / pol) ; 🍰🪩💧 = facteur corps noir — calculateAlbedo, MERIDIEN.resoudre (A)',

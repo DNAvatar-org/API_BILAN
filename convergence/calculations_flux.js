@@ -433,7 +433,6 @@ async function cycleDeLeau() {
     window.ATM.calculatePressureAtm();
     H2O.calculateH2OParameters();
     if (window.ABORT_COMPUTE) return { changed: false };
-    H2O.calculatePrecipitationFeedback();
     ALBEDO.calculateAlbedo();
     if (window.ABORT_COMPUTE) return { changed: false };
     ALBEDO.calculateCloudFormationIndex();
@@ -658,7 +657,6 @@ async function computeRadiativeTransfer(callback) {
     // v1.2.84 : pas d'updateConvergenceBounds ici (revert v1.2.80). Bornes posées par la boucle Search lignes 815-823.
     DATA['🧮']['🧮🌡️⏮'] = DATA['🧮']['🧮🌡️'];
     DATA['🧮']['🧲🔺⏮'] = delta_equilibre_init;
-    DATA['💧']['🔺⏳💦'] = CONV.SECONDS_PER_DAY * window.CONFIG_COMPUTE.deltaTAccelerationDays;
     DATA['🧮']['🧮🛑'] = ''; // Réinit pour que le snapshot Init n'affiche pas l'ancien 'converged'
 
     const incInit = dT_first_after_init;

@@ -59,7 +59,6 @@ function poserToutVapeur() {
     const w = m['⚖️💧'] / (m['⚖️💧'] + m['⚖️🫧']);
     DATA['💧']['🍰🫧💧'] = w;
     partagerEau(0, m['⚖️💧']);
-    DATA['💧']['🧲⚖️💦'] = 0;
     DATA['🫧']['🍰🫧🏭'] = m['⚖️🏭'] / m['⚖️🫧'] * (1 - w);
     DATA['🫧']['🍰🫧🐄'] = m['⚖️🐄'] / m['⚖️🫧'] * (1 - w);
     DATA['🫧']['🍰🫧🫁'] = m['⚖️🫁'] / m['⚖️🫧'] * (1 - w);
@@ -176,7 +175,7 @@ function calculateWaterPartition() {
     ALBEDO.calculateGeologySurfaces();
 
     if (mondeOcean()) {
-        // La vapeur 🍰🫧💧 est celle de calculatePrecipitationFeedback / calculateH2OParameters(WithIteration), préservée ici ;
+        // La vapeur 🍰🫧💧 est celle de calculateH2OParameters(WithIteration), préservée ici ;
         // glace et liquide (🍰💧🧊, 🍰💧🌊) sont posés par calculateAlbedo (partagerEau), après le bilan méridien qui donne la glace
         // de mer de l'état. Ici : saturation et parts de l'air sec.
         const P_sat = calculateSaturatedVaporPressure();
@@ -217,52 +216,6 @@ function calculateWaterPartition() {
     return true;
 }
 
-// 🔒 FONCTION : Feedback précipitation (appelée dans la boucle externe)
-// Calcule 🍰🌧💧, 💭☔, 🧲⚖️💦, puis met à jour 🍰🫧💧 (la pluie retourne à l'eau de surface : partagerEau la compte dans le reste)
-function calculatePrecipitationFeedback() {
-    const DATA = window.DATA;
-    const CONST = window.CONST;
-    const ALBEDO = window.ALBEDO;
-
-    // 1. Calculer 🍰🌧💧, 💭☔, 🧲⚖️💦 (via calculateCloudFormationIndex)
-    ALBEDO.calculateCloudFormationIndex();
-    if (window.PHYS.eauSansLiquide()) { DATA['💧']['🧲⚖️💦'] = 0; return; }   // aucune pluie sans liquide possible
-    
-    const relative_humidity = DATA['💧']['🍰🌧💧'];
-    // const precip_threshold = DATA['💧']['💭☔']; // inutilisé (nettoyage)
-    const precipitation_rate = DATA['💧']['🧲⚖️💦'];
-    // const cloud_index = DATA['🪩']['☁️']; // inutilisé (nettoyage)
-
-    // 2. Précipitations convectives renforcées (EARTH.PRECIP_CONVECTIVE_*). Lit. Held & Soden 2006, IPCC AR6 ; réponse plus lente que C-C.
-    const temp_factor_precip = Math.pow(Math.max(0, DATA['🧮']['🧮🌡️'] / EARTH.PRECIP_CONVECTIVE_T_REF_K), EARTH.PRECIP_CONVECTIVE_T_EXPONENT);
-    const humidity_ratio_precip = relative_humidity > 0 ? relative_humidity / EARTH.PRECIP_CONVECTIVE_RH_REF : 0;
-    const humidity_factor_precip = Math.pow(Math.max(0, humidity_ratio_precip), EARTH.PRECIP_CONVECTIVE_RH_EXPONENT);
-    const precip_rate_enhanced = precipitation_rate * temp_factor_precip * humidity_factor_precip;
-
-    // 3. Mise à jour 🍰🫧💧 = 🧲⚖️💦 × Surface × 🔺⏳ / ⚖️🫧
-    // VÉRIFICATION HOMOGÉNÉITÉ :
-    // 🧲⚖️💦 : kg/m²/s (taux de précipitation)
-    // Surface : m²
-    // 🔺⏳ : s (temps)
-    // ⚖️🫧 : kg (masse atmosphérique)
-    // (🧲⚖️💦 × Surface × 🔺⏳) / ⚖️🫧 = (kg/m²/s × m² × s) / kg = kg / kg = sans dimension ✓
-    const vapor_before = DATA['💧']['🍰🫧💧'];
-    const atm_mass_total = DATA['⚖️']['⚖️🫧'];
-    let precipitation_loss_fraction = 0;
-    
-    // Calculer la perte de précipitation (sans if, crash si valeurs manquantes selon REGLE_JS_CRASH.md)
-    const has_precipitation = precip_rate_enhanced > 0 && DATA['💧']['🔺⏳💦'] > 0 && atm_mass_total > 0;
-    if (has_precipitation) {
-        const EPOCH = DATA['📅'];
-        const planet_radius_km = DATA['📜']['📐'];
-        const planet_surface_m2 = 4 * Math.PI * Math.pow(planet_radius_km * 1000, 2);
-        const precipitation_mass_kg = precip_rate_enhanced * planet_surface_m2 * DATA['💧']['🔺⏳💦'];
-        precipitation_loss_fraction = precipitation_mass_kg / atm_mass_total;
-        
-        DATA['💧']['🍰🫧💧'] = Math.max(0, vapor_before - precipitation_loss_fraction);
-    }
-}
-
 // 🔒 FONCTION D'ITÉRATION EN PHASE INIT : Calcul correct avec condensation
 // Ordre recommandé :
 // 1. Calculer 🍰🧪🌧 (saturation via T et P)
@@ -282,7 +235,6 @@ function calculateH2OParametersWithIteration() {
     //const EFFICIENCY_CONDENSATION = 0.9; // Efficacité de condensation (0.8-1.0)
     const MAX_ITERATIONS = 5;
     const TOLERANCE = 0.001;
-    const ACCELERATION_THRESHOLD = 0.01; // Seuil pour passer de 🔺⏳×N jours à 1 jour (local, pas doublon SOLVER)
     if (DATA['🧮']['🧮⚧'] !== 'Init') {
         // En phase non-Init, utiliser l'ancien calcul
         return H2O.calculateH2OParameters();
@@ -320,50 +272,14 @@ function calculateH2OParametersWithIteration() {
     DATA['💧']['🍰🫧💧'] = vapor_potentielle;
     let previous_vapor = vapor_potentielle;
     
-    // 🔒 ACCÉLÉRATION : Utiliser 🔺⏳×10 au début pour accélérer la convergence
-    let use_acceleration = true;
-    
     for (let iter = 0; iter < MAX_ITERATIONS; iter++) {
-        // 🔒 Ajuster 🔺⏳ selon l'état de convergence
-        if (use_acceleration && iter > 0) {
-            const delta_vapor_prev = Math.abs(previous_vapor - vapor_potentielle);
-            if (delta_vapor_prev < ACCELERATION_THRESHOLD) {
-                use_acceleration = false; // Passer à 🔺⏳ normal (1 jour)
-            }
-        }
-        DATA['💧']['🔺⏳💦'] = use_acceleration ? CONV.SECONDS_PER_DAY * window.CONFIG_COMPUTE.deltaTAccelerationDays : CONV.SECONDS_PER_DAY;
-        
         // 🔒 ÉTAPE 1 : Calculer 🍰🌧💧 (RH) depuis la vapeur actuelle
         const q_sat = mass_ratio * max_vapor_fraction;
         const relative_humidity = q_sat > 0 ? Math.max(0, Math.min(1, DATA['💧']['🍰🫧💧'] / q_sat)) : 0;
         DATA['💧']['🍰🌧💧'] = relative_humidity;
         
-        // 🔒 ÉTAPE 2 : Calculer 💭☔, 🧲⚖️💦 (via calculateCloudFormationIndex)
-        // ⚠️ IMPORTANT : calculateCloudFormationIndex() calcule 💭☔, 🧲⚖️💦
-        ALBEDO.calculateCloudFormationIndex();
-        // const precip_threshold = DATA['💧']['💭☔'] || 0; // inutilisé (nettoyage)
-        // const cloud_index = DATA['🪩']['☁️']; // inutilisé (nettoyage)
-
-        // [OBS/CALIB] Précip convective (EARTH.PRECIP_CONVECTIVE_*). Lit. Held & Soden 2006, IPCC AR6.
-        const temp_factor_precip_inner = Math.pow(Math.max(0, DATA['🧮']['🧮🌡️'] / EARTH.PRECIP_CONVECTIVE_T_REF_K), EARTH.PRECIP_CONVECTIVE_T_EXPONENT);
-        const humidity_ratio_precip_inner = relative_humidity > 0 ? relative_humidity / EARTH.PRECIP_CONVECTIVE_RH_REF : 0;
-        const humidity_factor_precip_inner = Math.pow(Math.max(0, humidity_ratio_precip_inner), EARTH.PRECIP_CONVECTIVE_RH_EXPONENT);
-        const precip_rate_enhanced_inner = DATA['💧']['🧲⚖️💦'] * temp_factor_precip_inner * humidity_factor_precip_inner;
-
-        // 🔒 ÉTAPE 3 : Mise à jour 🍰🫧💧 = 🍰🫧💧 - (🧲⚖️💦 × Surface × 🔺⏳) / ⚖️🫧
-        const vapor_before_precipitation = DATA['💧']['🍰🫧💧'];
-        let precipitation_loss_fraction = 0;
-        // Calculer la perte de précipitation (sans if, crash si valeurs manquantes selon REGLE_JS_CRASH.md)
-        const has_precipitation_inner = precip_rate_enhanced_inner > 0 && DATA['💧']['🔺⏳💦'] > 0 && DATA['⚖️']['⚖️🫧'] > 0;
-        if (has_precipitation_inner) {
-            const EPOCH = DATA['📅'];
-            const planet_radius_km = DATA['📜']['📐'];
-            const planet_surface_m2 = 4 * Math.PI * Math.pow(planet_radius_km * 1000, 2); // Surface en m²
-            const precipitation_mass_kg = precip_rate_enhanced_inner * planet_surface_m2 * DATA['💧']['🔺⏳💦']; // Masse précipitée en kg
-            precipitation_loss_fraction = precipitation_mass_kg / DATA['⚖️']['⚖️🫧']; // Fraction massique précipitée
-            
-            DATA['💧']['🍰🫧💧'] = Math.max(0, vapor_before_precipitation - precipitation_loss_fraction);
-        }
+        // Pas de puits de vapeur : la vapeur est RH × saturation bornée par l'eau disponible (vapor_potentielle) ; la pluie est
+        // l'eau qui retombe, l'évaporation la remplace (aucune perte nette à l'équilibre).
         // La pluie retourne à l'eau de surface : partagerEau la compte dans le reste (glace et liquide posés par calculateAlbedo).
 
         // 🔒 ÉTAPE 4 : Recalculer la saturation et les parts de l'air sec avec la nouvelle vapeur
@@ -488,5 +404,4 @@ H2O.calculateWaterPartition = calculateWaterPartition;
 H2O.partagerEau = partagerEau;
 H2O.mondeOcean = mondeOcean;
 H2O.masseGlaceMer = masseGlaceMer;
-H2O.calculatePrecipitationFeedback = calculatePrecipitationFeedback;
 H2O.getBoilingPointKFromPressure = getBoilingPointKFromPressure;

@@ -1985,7 +1985,6 @@ window.CONFIG_COMPUTE.maxWaterAlbedoCyclesAtInit = 1;              // [EQ/NUM]
 // (175 °C) dans 🦠 sautait la branche chaude (frise 15,05 °C) et tombait à −85 °C, gelant toute la chaîne de clics ; à 20 K,
 // 🦠 arrive à 15,07 °C (frise = clic). Et jamais plus du double du pas précédent (computeSearchIncrement, calculations_flux.js).
 window.CONFIG_COMPUTE.maxSearchStepK = 20;               // [K] [EQ/NUM]
-window.CONFIG_COMPUTE.deltaTAccelerationDays = 10;       // [EQ/NUM] 🔺⏳ = 1 jour × this (si acceleration)
 // v1.4.17 : firstSearchStepCapK supprimé (patch SB linéarisé historique, désormais obsolète).
 // Le 1er pas Search est désormais pris tel quel depuis computeSearchIncrement().
 

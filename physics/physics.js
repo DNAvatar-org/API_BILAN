@@ -114,7 +114,6 @@ CONST.SOLAR_CONSTANT = CONST.L_SOLEIL_W / (4 * Math.PI * CONV.AU_M * CONV.AU_M);
 // lu par radiative/solaire.js ; ce n'est pas la masse molaire de repli CONV.molar_mass_air_ref.
 CONV.RAYLEIGH_G_REF = 9.80665;      // [m/s²] pesanteur normale (CGPM 1901)
 CONV.RAYLEIGH_M_AIR_REF = 0.02897;  // [kg/mol] air sec de l'atmosphère standard
-CONV.TAU_VAPOR_GLOBAL_S = 10 * CONV.SECONDS_PER_DAY;  // [s]
 // CONV.O2_REF_MASS (1e18 kg) et CONV.CH4_REF_MASS (1e13 kg) SUPPRIMÉES le 2026-09-22 :
 // deux masses de référence sans source (des ordres de grandeur ronds) et surtout **lues nulle
 // part** — grep sur tout le projet : zéro usage hors leur propre définition. Du code mort qui
@@ -435,11 +434,6 @@ EARTH.T_WATER_CYCLE_HIGH_K_PER_ATM = 5;  // [K/atm]
 /** Seuils pour recalcul partition eau (calculations_h2o.js) : recalcul seulement si ΔT > DELTA_T_K ou ΔP > DELTA_P_ATM. */
 EARTH.WATER_PARTITION_DELTA_T_K = 5;  // [K]
 EARTH.WATER_PARTITION_DELTA_P_ATM = 1;  // [atm]
-/** Précip convective (calculations_h2o.js) : facteur temp = (T / T_REF)^EXP_T, facteur RH = (RH / RH_REF)^EXP_RH. Lit. Held & Soden 2006, IPCC AR6 ; réponse précip plus lente que C-C. */
-EARTH.PRECIP_CONVECTIVE_T_REF_K = 288;   // [K] T ref (réutilise EVAPORATION_T_REF)
-EARTH.PRECIP_CONVECTIVE_T_EXPONENT = 1.2; // [sans dimension (exposant)] adouci vs C-C (~7%/K) pour éviter sur-assèchement
-EARTH.PRECIP_CONVECTIVE_RH_REF = 0.7;    // [Pa/Pa (humidité relative)] seuil RH convective typique (~70 %)
-EARTH.PRECIP_CONVECTIVE_RH_EXPONENT = 1.0; // [sans dimension (exposant)] exposant facteur humidité
 // EARTH.H2O_EDS_SCALE (multiplicateur de κ_H₂O, 0,60–1,00 au barycentre) retiré le 2026-10-13 : continuum, profil
 // d'humidité et diffusivité codés, le ciel clair moderne tombe juste sans lui (fine_tuning_bounds v1.5.1).
 

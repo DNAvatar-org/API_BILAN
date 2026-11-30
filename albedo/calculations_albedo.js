@@ -15,7 +15,6 @@
 // "La carte c'est le territoire, le territoire c'est le code."
 // UTF8 est la sémantique pour CODE & UI
 // - epochId Archéen : 🦠 (🌋 réservé actions). Archéen utilise clouds modernes pour ~15°C.
-// - 🧲⚖️💦 : formule P = W/τ (litt. 8–10 j), ⏳☔ = 1/τ_global ; rampe (RH−💭☔)/0,2 ; ref. Nature Rev. Earth Env. 2021, HESS 2017, GPCP ~2,7 mm/j.
 //
 // FORMULES ALBEDO :
 // A_surf = Σ(🍰🪩❀ × 🪩🍰❀) pour ❀ ∈ {🎾,🌊,🌳,🌍,🏜️} (surface libre) + glace saisonnière (bande par bande, 🪩.🍰☀️🪩🧊) + calottes
@@ -127,11 +126,6 @@ function calculateCloudFormationIndex() {
     const q_sat = (CONST.M_H2O / DATA['🫧']['🧪']) * DATA['💧']['🍰🧪🌧'];  // Fraction massique saturante
     DATA['💧']['🍰🌧💧'] = q_sat > 0 ? Math.max(0, Math.min(1, DATA['💧']['🍰🫧💧'] / q_sat)) : 0;
     
-    // 🔒 CALCUL DE 💭☔ (Seuil critique précipitations)
-    // FORMULE : 💭☔ = clamp(0.75 + 0.05 × (🧮🌡️ - EARTH.EVAPORATION_T_REF) / EARTH.EVAPORATION_T_SCALE, 0.7, 0.95)
-    const temp_factor = (DATA['🧮']['🧮🌡️'] - EARTH.EVAPORATION_T_REF) / EARTH.EVAPORATION_T_SCALE;
-    DATA['💧']['💭☔'] = Math.max(0.7, Math.min(0.95, 0.75 + 0.05 * temp_factor));
-
     // ── 🍰💭 SUPPRIMÉE le 2026-09-23 ────────────────────────────────────────────────────
     // Elle valait :
     //   🍰💭 = clamp(0,4 + 0,5×(⚖️🫁/réf + ⚖️🐄/réf) + 0,1×(⚖️✈/réf), 0,3, 1,0)
@@ -160,19 +154,6 @@ function calculateCloudFormationIndex() {
     // Réf : aucune source mesurée (voir validation 2026-11-06) — doc/equation.html#eq-capacites-radiatives-indice
     DATA['🪩']['☁️'] = Math.max(0, Math.min(1, 1 - Math.pow(1 - Math.min(DATA['💧']['🍰🌧💧'], 1), 0.6)));
     
-    // ⏳☔ (= 1 / CONV.TAU_VAPOR_GLOBAL_S) retirée le 2026-09-23 : écrite ici, lue nulle part (ses deux
-    // lecteurs étaient déjà commentés « inutilisé » dans calculations_h2o.js). τ reste lu directement
-    // par 🧲⚖️💦 ci-dessous : P = W/τ (temps de résidence ~8–10 j, Nature Rev. Earth Env. 2021 ; HESS 2017).
-    
-    // 🔒 INITIALISATION DE 🔺⏳ (1 jour). En phase eau, tuning SOLVER.DELTA_T_ACCELERATION_DAYS (8–10 j) peut l’augmenter.
-    DATA['💧']['🔺⏳💦'] = CONV.SECONDS_PER_DAY;
-    
-    // 🔒 CALCUL DE 🧲⚖️💦 (Taux de précipitation en kg/m²/s). P = W/τ ; rampe (RH−💭☔)/0.2. Réf. GPCP ~2,7 mm/j.
-    // Réf : van der Ent & Tuinenburg 2017, Hydrol. Earth Syst. Sci. 21:779 — doc/equation.html#eq-precipitations
-    const rh_excess = DATA['💧']['🍰🌧💧'] - DATA['💧']['💭☔'];
-    const ramp = rh_excess <= 0 ? 0 : Math.min(1, rh_excess / 0.2);
-    DATA['💧']['🧲⚖️💦'] = ramp * (DATA['💧']['🍰🫧💧'] * DATA['⚖️']['⚖️🫧']) / (4 * Math.PI * Math.pow(DATA['📜']['📐'] * 1000, 2)) / CONV.TAU_VAPOR_GLOBAL_S;
-
     return DATA['🪩']['☁️'];
 }
 

@@ -1431,13 +1431,6 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p class="code">h2o/calculations_h2o.js → partagerEau, masseGlaceMer, mondeOcean, calculateWaterPartition ;
             calculations_albedo.js → calculateAlbedo</p>
     </div>
-    <div class="eq X" id="eq-precipitations">
-        <div class="titre"><span class="cl X">⚠️</span> Précipitations</div>
-        <div class="f" data-tex="P = \text{clamp}\!\left(\frac{RH - s}{0{,}2}\right)\frac{W}{\tau}\left(\frac{T}{288}\right)^{1{,}2}\frac{RH}{0{,}7},\quad s = 0{,}75 + 0{,}05\,\frac{T-288}{20},\quad \tau = 10\ \text{j}"></div>
-        <p>τ = temps de résidence mesuré (8–10 j, van der Ent 2017, M) ; le reste sans source. N'agit qu'à l'initialisation :
-            la vapeur est ensuite fixée par \(RH_s\,q_{\text{sat}}\).</p>
-        <p class="code">calculations_albedo.js → calculateCloudFormationIndex ; calculations_h2o.js</p>
-    </div>
 </div>
 
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════════════ -->
