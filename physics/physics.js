@@ -598,9 +598,15 @@ EARTH['🪩🍰'] = {
     // 🌊 = océan libre : Fresnel (ci-dessus).
     // 🌳 forêt et 🌍 sol (prairie, arbustes, cultures) sans neige : albédo MODIS en ciel réel, climatologie de 20 ans (Jia et al. 2022,
     // JGR Atmos. 127:e2021JD035987, fig. 8, lu sur la figure) — conifères sempervirents 0,09–0,12, feuillus sempervirents 0,12–0,13,
-    // caducs 0,10–0,15 → 0,12 ; arbustes 0,18–0,21, prairies 0,15–0,22, cultures 0,15–0,19 → 0,18. ⚠️ 🏜️ désert 0,30 sans source.
+    // caducs 0,10–0,15 → 0,12 ; arbustes 0,18–0,21, prairies 0,15–0,22, cultures 0,15–0,19 → 0,18.
+    // Sol NU selon l'eau de sa surface (0–0,2 cm), mesuré au champ (Idso et al. 1975, J. Appl. Meteor. 14:109, limon d'Avondale) :
+    // ~0,30 sec, ~0,15 humide. 🏜️ = sol nu sec, le régime des déserts ; 🟫 = sol nu humide, le régime des terres qui portent
+    // aujourd'hui une végétation (hors désert, EARTH.DESERT_PAR_BANDE) : c'est le sol 🌍 de toute époque sans arbres
+    // (ALBEDO.poserAlbedosMateriaux, ALBEDO.FORET.AGE_PREMIERS_ARBRES) — ni prairie ni arbuste avant eux ; la flore basse et les
+    // croûtes biologiques ordoviciennes (Lenton et al. 2012, Nat. Geosci. 5:86 ; Porada et al. 2016) sont sombres (≤ sol humide).
+    // ⚠️ un seul sol (limon) ; ❔ steppes et toundras d'aujourd'hui, semi-arides, comptées humides.
     '🪩🍰🎾': 0.05, '🪩🍰🌊': EARTH.albedoFresnel(EARTH.INDICE_EAU), '🪩🍰🌳': 0.12, '🪩🍰🏜️': 0.30,
-    '🪩🍰🧊': 0.70, '🪩🍰🌍': 0.18,
+    '🪩🍰🧊': 0.70, '🪩🍰🌍': 0.18, '🪩🍰🟫': 0.15,
     // ⛅ retiré (2026-10-12) : la réflectance du nuage n'est plus une constante réglée (0,42) mais le résultat du
     // condensat calculé (deux-flux, EARTH.NUAGES) — DATA['🪩']['🪩🍰⛅'].
     // ❄️ = neige propre profonde (T_polaire ≤ −30 °C) — Warren & Wiscombe (1980) J. Atmos. Sci. 37:2734 ;

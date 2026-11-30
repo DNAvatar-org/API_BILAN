@@ -39,7 +39,7 @@ const KEYS = {
     '🗻': ['🍰🗻🌊', '🍰🗻🏔', '🍰🗻🌍', '🍰🗻🧊', '📅🗻🧊', '🌡️🗻🧊', '🧮🍰🗻🧊', '🔺📏🗻🧊', '🧮🔺📏🗻🧊', '📿🗻🧊', '🧮📿🗻🧊', '⚖️🗻🧊', '🧮⚖️🗻🧊', '🧮🪩🗻🧊', '🍰🗻🌳'],
     // Constantes physiques
     // Albédo matériau (EARTH['🪩🍰'], override EPOCH['🪩🍰']), écrit une fois par calcul dans DATA['🪩🍰'] par calculateAlbedo
-    '🪩🍰': ['🪩🍰❄️', '🪩🍰🧊', '🪩🍰🏊', '🪩🍰🟦', '🪩🍰🌊', '🪩🍰🌍', '🪩🍰🏜️', '🪩🍰🌳', '🪩🍰🌳❄️', '🪩🍰🎾']
+    '🪩🍰': ['🪩🍰❄️', '🪩🍰🧊', '🪩🍰🏊', '🪩🍰🟦', '🪩🍰🌊', '🪩🍰🌍', '🪩🍰🏜️', '🪩🍰🌳', '🪩🍰🌳❄️', '🪩🍰🎾', '🪩🍰🟫']
 };
 
 // ============================================================================
@@ -207,6 +207,7 @@ const DESC = {
         '🪩🍰🌳': 'Forêt',
         '🪩🍰🌳❄️': 'Forêt enneigée : la canopée masque la neige du sol (0,25, milieu de 0,2–0,3)',
         '🪩🍰🎾': 'Lave',
+        '🪩🍰🟫': 'Sol nu humide',
     }
 };
 
@@ -335,10 +336,11 @@ const FORM = {
         '🪩🍰🟦': 'Glace bleue des zones d’ablation (Dadic et al. 2013, J. Geophys. Res. Earth Surf. 118:1658 : 0,57 en ciel clair, 0,65 sous nuage), analogue des glaciers de mer d’une boule de neige — EARTH défaut 0,57, plafonnée par EPOCH[🌫️❄️]',
         '🪩🍰🌊': 'Fresnel d’une mer plane, n = 1,333 (Hale & Querry 1973) : EARTH défaut 0,066 — écrit avec les autres matériaux par calculateAlbedo (EARTH ⊕ EPOCH[🪩🍰])',
         '🪩🍰🌍': 'EARTH défaut 0,18, surchargé par EPOCH[🪩🍰] (⚫ : 0) — écrit par calculateAlbedo',
-        '🪩🍰🏜️': 'EARTH défaut 0,30 — écrit par calculateAlbedo',
+        '🪩🍰🏜️': 'EARTH défaut 0,30 (Idso et al. 1975, sol nu sec) — écrit par calculateAlbedo',
         '🪩🍰🌳': 'EARTH défaut 0,12 (MODIS sans neige, Jia et al. 2022) — écrit par calculateAlbedo',
         '🪩🍰🌳❄️': 'EARTH défaut 0,25 : ⚠️ fourchette mesurée de la canopée boréale enneigée ~0,2–0,3, milieu (Robock 1980 ; Betts & Ball 1997 ; Qu & Hall 2007) — écrit par calculateAlbedo, lu par EARTH.glaceSaisonniere',
-        '🪩🍰🎾': 'EARTH défaut 0,05 — écrit par calculateAlbedo'
+        '🪩🍰🎾': 'EARTH défaut 0,05 — écrit par calculateAlbedo',
+        '🪩🍰🟫': 'EARTH 0,15 (Idso et al. 1975, sol nu humide) ; remplace 🪩🍰🌍 avant les premiers arbres — écrit par calculateAlbedo'
     }
 };
 

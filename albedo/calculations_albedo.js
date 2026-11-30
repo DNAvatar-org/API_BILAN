@@ -264,6 +264,8 @@ function partLave() {
 function poserAlbedosMateriaux() {
     const DATA = window.DATA, EPOCH = DATA['📅'], M = DATA['🪩🍰'];
     Object.assign(M, EARTH['🪩🍰']);
+    // Sans arbres, ni prairie ni arbuste : le sol 🌍 hors désert est un sol nu humide (🪩🍰🟫, Idso et al. 1975).
+    if (window.INTERIEUR.ageCourant() > FORET.AGE_PREMIERS_ARBRES) M['🪩🍰🌍'] = M['🪩🍰🟫'];
     if ('🪩🍰' in EPOCH) Object.assign(M, EPOCH['🪩🍰']);
     if ('🌫️❄️' in EPOCH) {
         M['🪩🍰❄️'] = Math.min(M['🪩🍰❄️'], EPOCH['🌫️❄️']);

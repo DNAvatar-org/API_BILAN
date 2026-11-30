@@ -207,6 +207,7 @@ const CHARS_DESC = {
     '🏜️': 'Désert',
     '🌳': 'Forêt',
     '🌍': 'Continents',
+    '🟫': 'Sol nu humide',
     '🫧': 'Atmosphère',
     '☀️': 'Soleil',
     '🎱': 'Géometrie',
