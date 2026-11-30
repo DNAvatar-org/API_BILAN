@@ -30,6 +30,12 @@ function spectralSliceWorkerMain() {
         return Math.pow(s0, 1 - v) * Math.pow(s1, v);
     }
 
+    /** ln σ bilinéaire en (1/T, ln P) entre les quatre nœuds s[T][P] : S(T) ∝ Q(T)⁻¹·exp(−c₂E''/T) (Rothman et al. 1998,
+     *  JQSRT 60:665 ; Gordon et al. 2022, JQSRT 277:107949). Un nœud nul (aucune raie) ne pèse que si son poids est > 0. */
+    function enTP(s00, s10, s01, s11, u, v) {
+        return Math.pow(s00, (1 - u) * (1 - v)) * Math.pow(s10, u * (1 - v)) * Math.pow(s01, (1 - u) * v) * Math.pow(s11, u * v);
+    }
+
     var TAU_EFF_MIN = 0;
     var TAU_EFF_MAX = 700;
     var MAX_FLUX_PER_BAND = 1e15;
@@ -83,7 +89,7 @@ function spectralSliceWorkerMain() {
             var n_air = L.n_air, n_CO2 = L.n_CO2, n_H2O = L.n_H2O, n_CH4 = L.n_CH4, n_O3 = L.n_O3, n_N2O = L.n_N2O;
             var T = L.T;
             var delta_z_real = L.delta_z_real;
-            var a = L.iT, w = L.wT;
+            var a = L.iT, w = L.wT, u = L.uT, q = L.qT;   // w : linéaire en T ; u : ln σ en 1/T ; q : ln en ln T (continuum)
             var r = a * nP + L.iP, v = L.wP, rH = a * nP + L.iPH2O, vH = L.wPH2O;   // lignes (T bas, P bas) ; T haut : + nP
             var rC = a * nP + L.iPCO2, vC = L.wPCO2, rM = a * nP + L.iPCH4, vM = L.wPCH4;   // CO₂, CH₄ : pression de l'auto-élargissement
             var sC00 = sigma_CO2[rC], sC01 = sigma_CO2[rC + 1], sC10 = sigma_CO2[rC + nP], sC11 = sigma_CO2[rC + nP + 1];
@@ -100,14 +106,16 @@ function spectralSliceWorkerMain() {
 
             for (var j = 0; j < nL; j++) {
                 var lambda = lambda_range[j];
-                var kappa_CO2 = enPression(sC00[j] + w * (sC10[j] - sC00[j]), sC01[j] + w * (sC11[j] - sC01[j]), vC) * n_CO2;
-                var kappa_H2O = enPression(sH00[j] + w * (sH10[j] - sH00[j]), sH01[j] + w * (sH11[j] - sH01[j]), vH) * n_H2O;
-                var kappa_CH4 = enPression(sM00[j] + w * (sM10[j] - sM00[j]), sM01[j] + w * (sM11[j] - sM01[j]), vM) * n_CH4;
-                var kappa_cont = (cS0[j] + w * (cS1[j] - cS0[j])) * cs + (cF0[j] + w * (cF1[j] - cF0[j])) * cf;   // continuum H₂O, m⁻¹
+                var kappa_CO2 = enTP(sC00[j], sC10[j], sC01[j], sC11[j], u, vC) * n_CO2;
+                var kappa_H2O = enTP(sH00[j], sH10[j], sH01[j], sH11[j], u, vH) * n_H2O;
+                var kappa_CH4 = (L.lnTCH4 ? enTP(sM00[j], sM10[j], sM01[j], sM11[j], u, vM)
+                    : enPression(sM00[j] + w * (sM10[j] - sM00[j]), sM01[j] + w * (sM11[j] - sM01[j]), vM)) * n_CH4;
+                var kappa_cont = enPression(cS0[j], cS1[j], q) * cs + enPression(cF0[j], cF1[j], q) * cf;   // continuum H₂O, m⁻¹ (ln en ln T)
                 // CIA CO₂–CO₂ : κ [cm⁻¹] = k·n², ×100 → m⁻¹. Comptée avec le CO₂ (attribution EDS).
                 var kappa_CIA = (cC0[j] + w * (cC1[j] - cC0[j])) * nCO2cm3 * nCO2cm3 * 100;
-                var kappa_O3 = n_O3 > 0 ? enPression(sO00[j] + w * (sO10[j] - sO00[j]), sO01[j] + w * (sO11[j] - sO01[j]), v) * n_O3 : 0;
-                var kappa_N2O = n_N2O > 0 ? enPression(sN00[j] + w * (sN10[j] - sN00[j]), sN01[j] + w * (sN11[j] - sN01[j]), v) * n_N2O : 0;
+                var kappa_O3 = n_O3 > 0 ? (L.lnTO3 ? enTP(sO00[j], sO10[j], sO01[j], sO11[j], u, v)
+                    : enPression(sO00[j] + w * (sO10[j] - sO00[j]), sO01[j] + w * (sO11[j] - sO01[j]), v)) * n_O3 : 0;
+                var kappa_N2O = n_N2O > 0 ? enTP(sN00[j], sN10[j], sN01[j], sN11[j], u, v) * n_N2O : 0;
                 var kappa = kappa_CO2 + kappa_CIA + kappa_H2O + kappa_CH4 + kappa_cont + kappa_O3 + kappa_N2O;
                 var tau = Math.min(Math.max(D * (kappa * delta_z_real + tau_cloud_layer), TAU_EFF_MIN), TAU_EFF_MAX);
                 var transmission = Math.exp(-tau);

@@ -164,13 +164,21 @@ function tablesCIA(lambda_range) {
     return t;
 }
 
-/** Encadrement de T dans la grille : { iT, wT } avec σ = σ[iT]·(1−wT) + σ[iT+1]·wT. Hors grille : erreur. */
+/** Encadrement de T dans la grille : { iT, wT, uT, qT }. Hors grille : erreur.
+ *  uT : ln σ linéaire en 1/T, la loi de Boltzmann de S(T) ∝ exp(−c₂E''/T) (raies : Rothman et al. 1998, JQSRT 60:665) ;
+ *  qT : ln linéaire en ln T, la loi de puissance (296/T)^texp du continuum MT_CKD (Mlawer et al. 2012) ;
+ *  wT : σ linéaire en T (CIA CO₂–CO₂, tables mesurées ; O₃ et CH₄ dans l'intervalle où leur table TIPS s'arrête, ln 0 = −∞). */
 function indexTemperatureSigma(T) {
     const G = T_GRILLE_SIGMA;
     if (!(T >= G[0] && T <= G[G.length - 1])) throw new Error('[RADIATIVE] T de couche ' + T + ' K hors de la grille des sections efficaces [' + G[0] + ', ' + G[G.length - 1] + '] K');
     let i = 0;
     while (i < G.length - 2 && G[i + 1] < T) i++;
-    return { iT: i, wT: (T - G[i]) / (G[i + 1] - G[i]) };
+    return { iT: i, wT: (T - G[i]) / (G[i + 1] - G[i]), uT: (1 / T - 1 / G[i]) / (1 / G[i + 1] - 1 / G[i]), qT: Math.log(T / G[i]) / Math.log(G[i + 1] / G[i]) };
+}
+/** Le nœud haut de l'intervalle iT est-il sous la table TIPS du gaz (σ > 0 aux deux nœuds) ? Sinon σ = 0 déclaré (tablesSigma) :
+ *  interpolation linéaire en T pour ce gaz dans cet intervalle (O₃ au-dessus de 800 K, CH₄ au-dessus de 2 000 K). */
+function lnTSigma(gaz, iT) {
+    return T_GRILLE_SIGMA[iT + 1] <= window.HITRAN.tMaxTips(gaz);
 }
 
 // Auto-élargissement : une molécule d'un gaz élargit ses propres raies plus qu'une molécule d'air — H₂O ≈ 5,3, CO₂ ≈ 1,32,
@@ -248,7 +256,8 @@ function coucheWorker(T, P, n_air, n_CO2, n_H2O, n_CH4, n_O3, n_N2O, x_v, dz, ta
     return {
         T: T, n_air: n_air, n_CO2: n_CO2, n_H2O: n_H2O, n_CH4: n_CH4, n_O3: n_O3, n_N2O: n_N2O, delta_z_real: dz,
         tauNuage: tauNuage,   // τ_eff d'absorption IR des nuages de la couche (gris), profilAtmosphere
-        iT: it.iT, wT: it.wT,
+        iT: it.iT, wT: it.wT, uT: it.uT, qT: it.qT,
+        lnTO3: lnTSigma('O3', it.iT), lnTCH4: lnTSigma('CH4', it.iT),   // CO₂, H₂O, N₂O : table TIPS jusqu'à 5 000 K, toujours en ln
         iP: ip.iP, wP: ip.wP,                 // O₃, N₂O (traces : sans auto-élargissement)
         iPH2O: ipH2O.iP, wPH2O: ipH2O.wP,     // H₂O, CO₂, CH₄ : pression effective de l'auto-élargissement
         iPCO2: ipCO2.iP, wPCO2: ipCO2.wP,
