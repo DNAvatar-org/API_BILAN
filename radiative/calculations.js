@@ -569,10 +569,10 @@ function profilAtmosphere(z_range) {
     // (même eau, gouttes plus petites, τ plus grand) reste entier : r_eff prend N de l'époque (× rapport de CCN).
     const rCCN = window.ALBEDO.rapportCCN();
     const nuagesBas = [
-        { nom: 'océan', marin: true, poids: oc, k: N.K_MARTIN_OCEAN, nActuel: DATA['🎚️'].CLOUD_SW.CDNC_OCEAN_CM3 * 1e6 },
-        { nom: 'continent', marin: false, poids: 1 - oc, k: N.K_MARTIN_CONTINENT, nActuel: N.CDNC_CONTINENT_CM3 * 1e6 }
+        { nom: 'océan', marin: true, poids: oc, k: N.K_MARTIN_OCEAN, nActuel: DATA['🎚️'].CLOUD_SW.CDNC_OCEAN_CM3 * 1e6, fad: 1 },
+        { nom: 'continent', marin: false, poids: 1 - oc, k: N.K_MARTIN_CONTINENT, nActuel: N.CDNC_CONTINENT_CM3 * 1e6, fad: N.F_ADIABATIQUE_CONTINENT }
     ].map((m) => ({
-        nom: m.nom, marin: m.marin, poids: m.poids, k: m.k, n: m.nActuel * rCCN,                // [m⁻³] gouttes de l'époque (Twomey)
+        nom: m.nom, marin: m.marin, poids: m.poids, k: m.k, n: m.nActuel * rCCN, fad: m.fad,                // [m⁻³] gouttes de l'époque (Twomey)
         lwcPluie: 4 / 3 * Math.PI * CONST.RHO_WATER * m.k * m.nActuel * Math.pow(DATA['🎚️'].CLOUD_SW.R_EFF_PLUIE, 3),   // [kg/m³]
         sommet: false, zSommet: 0, tauSW: 0, tauIR: 0, W: 0, tauIRCouche: z_range.map(() => 0),
         cwc: 0, ecart: 0,                                                       // condensat et écart au seuil du pas précédent (posés à la base)
@@ -625,12 +625,13 @@ function profilAtmosphere(z_range) {
         c.sommet = ecart >= 0;
         // Liquide : W/(ρ_w r_eff) = dz·(LWC/ρ_w)^⅔·(4π k N/3)^⅓, r_eff = (3 LWC/(4π ρ_w k N))^⅓ (Martin 1994). Glace : rayon déclaré.
         const rLiq = Math.cbrt(3 * lwc / (4 * Math.PI * CONST.RHO_WATER * c.k * c.n));   // [m]
-        const sLiq = dz * Math.pow(lwc / CONST.RHO_WATER, 2 / 3) * Math.cbrt(4 * Math.PI * c.k * c.n / 3);
-        const s = sLiq + (1 - f_liq) * cwc * dz / (CONST.RHO_GLACE * N.R_EFF_GLACE);
+        // Mélange inhomogène (EARTH.NUAGES.F_ADIABATIQUE_CONTINENT) : rayon adiabatique, nombre de gouttes et eau × f_ad.
+        const sLiq = c.fad * dz * Math.pow(lwc / CONST.RHO_WATER, 2 / 3) * Math.cbrt(4 * Math.PI * c.k * c.n / 3);
+        const s = sLiq + c.fad * (1 - f_liq) * cwc * dz / (CONST.RHO_GLACE * N.R_EFF_GLACE);
         c.tauIRCouche[ic] += 0.75 * s;                                           // absorption (Q_abs ≈ 1)
         c.tauIR += 0.75 * s;
         c.tauSW += 1.5 * s;                                                      // extinction (Q_ext ≈ 2)
-        c.W += cwc * dz;
+        c.W += c.fad * cwc * dz;
         c.zSommet = z - pas + dz;
         const tranches = c.tranches, k = tranches.profondeur.length - 1;
         tranches.profondeur.push(tranches.profondeur[k] + dz);

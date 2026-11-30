@@ -489,6 +489,14 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     //     ~100 cm⁻³ maritime, ~200 cm⁻³ continental). Les deux sont la Terre actuelle : le rapport de CCN de l'époque
     //     (ALBEDO.rapportCCN, loi sulfate de McCoy 2018) les multiplie — Twomey sort alors seul, r_eff ∝ N^(−1/3).
     CDNC_CONTINENT_CM3: 200,   // [cm⁻³]
+    // ─── Fraction adiabatique des nuages bas CONTINENTAUX : LWC = f_ad × LWC adiabatique (entraînement d'air sec par les bords).
+    //     Mélange INHOMOGÈNE (Burnet & Brenguier 2007, J. Atmos. Sci. 64:1995, doi 10.1175/JAS3928.1) : le rayon des gouttes suit
+    //     l'adiabatique, leur NOMBRE baisse — le sommet au seuil de pluie (rayon) est inchangé ; eau, τ_SW et τ_IR × f_ad.
+    //     Mesures ARM SGP (radiomètre micro-ondes au sol) : cumulus LWC ≈ 0,1 g/m³ sur 200–800 m (Zhang et al. 2017, J. Atmos. Sci.
+    //     74:3229, doi 10.1175/JAS-D-16-0317.1) → f_ad ≈ 0,2 ; stratus 151 g/m², LWC 0,245 g/m³ (Dong, Minnis & Xi 2005, J. Climate
+    //     18:1391, doi 10.1175/JCLI3342.1) → f_ad ≈ 0,4–0,5. Centre 0,3, fourchette 0,2–0,5 (mélange cumulus / stratus non mesuré).
+    //     Mer : 1 (l'eau marine est celle de LWP_MER, mesurée sur stratocumulus).
+    F_ADIABATIQUE_CONTINENT: 0.3,   // [-]
     // ─── Pluie : les gouttes coalescent et précipitent dès que leur rayon effectif atteint ~13–14 µm (seuil MESURÉ
     //     d'initiation de la pluie chaude : Rosenfeld & Gutman 1994, Atmos. Res. 34:259 ; Freud & Rosenfeld 2012,
     //     GRL 39:L12803 ; Braga et al. 2021, ACP 21:14079). Avec Martin et al., l'eau liquide qu'un nuage peut garder
