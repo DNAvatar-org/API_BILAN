@@ -554,10 +554,11 @@
      * saute d'une itération à l'autre (une calotte change de branche), où la sécante tourne en rond. Arrêt quand l'erreur estimée
      * sur T₂, |G(x) − x| / (1 − max(ĝ, 0)), ĝ < 1, passe sous TOLERANCE_K : une pente négative ne réduit pas l'erreur — estimée sur
      * une sécante lointaine, ou à la première itération entre deux applications différentes (colonnes de départ en neige sèche),
-     * elle ferait passer |G(x) − x| = 0,15 K pour 0,0008 K à ĝ = −179. Arrêt aussi quand l'encadrement de la racine fait moins de
-     * TOLERANCE_K : G saute, le point fixe est à son seuil, connu à la tolérance près. Le T₂ posé est celui où la glace, les
+     * elle ferait passer |G(x) − x| = 0,15 K pour 0,0008 K à ĝ = −179. Quand l'encadrement de la racine fait moins de
+     * TOLERANCE_K sans convergence, G saute : pas de point fixe ; le côté du saut de plus petit |G − x| est réévalué une fois et
+     * l'arrêt est signalé (arret = 'saut', saut = |G − x|), sinon 'convergé'. Le T₂ posé est celui où la glace, les
      * co-albédos et les calottes ont été évalués (un seul état). Sans convergence en ITERATIONS_MAX : crash.
-     * Renvoie { coAlbedo, Rg, A, RgSoleil, poids, calottes, absorbe, saisons, colonnes, iterations, pente, dr } — dr : écart maximal
+     * Renvoie { coAlbedo, Rg, A, RgSoleil, poids, calottes, absorbe, saisons, colonnes, iterations, pente, dr, arret, saut } — dr : écart maximal
      * du reste du profil entre les deux dernières itérations (l'arrêt par encadrement ne le teste pas) ; A : albédo planétaire au
      * sommet avant voile, Σ_z w_z (1 − a_z), w_z part de l'insolation du globe reçue par la zone (poidsInsolation) : l'albédo que lit
      * le solveur (calculateAlbedo) ; RgSoleil = Σ_z w_z Rg_z —, et T2, dT en lecture de DATA.
@@ -637,7 +638,7 @@
             }
             return { Rg: RgZ, colonnes: col, cellule: cellule, merLibre: merLibre };
         };
-        let coCellule, calottes, saisons, colonnes, k = 0, d, dAvant = NaN, xAvant = NaN, g, pas = 1, xPos = NaN, xNeg = NaN, resteNouveau, dr;
+        let coCellule, calottes, saisons, colonnes, k = 0, d, dAvant = NaN, xAvant = NaN, g, pas = 1, xPos = NaN, xNeg = NaN, dPos = NaN, dNeg = NaN, resteNouveau, dr, arret = null;
         DATA['🗻']['🧮🍰🗻🧊'] = DATA['🗻']['🍰🗻🧊'];              // le pas part des calottes portées (remplacé à la 1ʳᵉ itération)
         // Le pas part sans glace saisonnière : elle n'a pas de mémoire d'un calcul à l'autre (remplacée à la 1ʳᵉ itération).
         for (const cle of ['🍰📅🧊', '🍰☀️🧊', '🍰☀️🪩🧊']) {
@@ -688,18 +689,20 @@
             resteNouveau = Array.from(prof, (v, i) => v - G * P2(GRILLE.x[i]));
             d = G - x;                                              // [K] G(x) − x
             g = 1 + (d - dAvant) / (x - xAvant);                    // pente de G, sécante des deux derniers points (NaN à la première)
-            // Encadrement (itérations ≥ 1, mêmes colonnes de départ) : le dernier T₂ où G − x > 0 et le dernier où G − x < 0. Arrêt
-            // aussi quand il fait moins de TOLERANCE_K : G saute (une calotte change de branche), le point fixe est à son seuil, connu
-            // à la tolérance près.
-            if (k > 0) { if (d > 0) xPos = x; else xNeg = x; }
+            // Encadrement (itérations ≥ 1, mêmes colonnes de départ) : le dernier T₂ où G − x > 0 et le dernier où G − x < 0, et leurs
+            // |G − x|.
+            if (k > 0) { if (d > 0) { xPos = x; dPos = d; } else { xNeg = x; dNeg = -d; } }
             const encadre = Math.abs(xPos - xNeg);                 // NaN tant qu'un seul signe est vu
             dr = 0;
             for (let i = 0; i < GRILLE.n; i++) dr = Math.max(dr, Math.abs(resteNouveau[i] - DATA['🧮']['🌡️🎱〰️'][i]));
-            // Arrêt : T₂ convergé et reste stable ; ou encadrement sous la tolérance — G saute (une glace change de branche), le reste
-            // saute avec lui : celui du dernier profil évalué.
-            const fini = ((d === 0 || (g < 1 && Math.abs(d) / (1 - Math.max(g, 0)) < TOLERANCE_K)) && dr < TOLERANCE_K) || encadre < TOLERANCE_K;
+            // Arrêt : T₂ convergé et reste stable. Encadrement sous la tolérance sans convergence : G SAUTE (une glace change de
+            // branche), il n'y a pas de point fixe ; l'état gardé est celui du côté du saut le plus près d'être cohérent (|G − x|
+            // le plus petit), réévalué une fois, et l'arrêt est SIGNALÉ « saut » (diag.arret, diag.saut = |G − x|) — pas « convergé ».
+            const converge = (d === 0 || (g < 1 && Math.abs(d) / (1 - Math.max(g, 0)) < TOLERANCE_K)) && dr < TOLERANCE_K;
             DATA['🧮']['🌡️🎱〰️'] = resteNouveau;
-            if (fini) break;
+            if (converge) { arret = 'convergé'; break; }
+            if (arret === 'côté') { arret = 'saut'; break; }
+            if (encadre < TOLERANCE_K) { arret = 'côté'; DATA['🧮']['🌡️🎱'] = dPos < dNeg ? xPos : xNeg; k++; continue; }
             k++;
             if (k === ITERATIONS_MAX) {
                 throw new Error('[MERIDIEN] ' + DATA['📅']['📅'] + ' : point fixe glace ↔ gradient non convergé en ' + ITERATIONS_MAX
@@ -725,7 +728,7 @@
         A /= sI;
         for (const z of ZONES) RgSoleil += w[z.cle] * Rg[z.cle];
         const diag = { coAlbedo: coAlbedo, coCellule: coCellule, Rg: Rg, A: A, RgSoleil: RgSoleil, poids: w, calottes: calottes, absorbe: absorbe, saisons: saisons,
-            colonnes: colonnes, iterations: k + 1, pente: g, dr: dr };
+            colonnes: colonnes, iterations: k + 1, pente: g, dr: dr, arret: arret, saut: Math.abs(d) };
         // T₂ et écarts de zone : lus dans DATA (accesseurs non énumérables, pas des copies).
         Object.defineProperty(diag, 'T2', { get: function () { return DATA['🧮']['🌡️🎱']; } });
         Object.defineProperty(diag, 'dT', { get: function () { return ecarts(); } });
