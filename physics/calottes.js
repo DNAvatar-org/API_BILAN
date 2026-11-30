@@ -727,7 +727,7 @@
      * x = sin |φ| de la bande, dT [K] l'écart au profil du calcul : la précipitation MESURÉE de la latitude sur cette surface
      * (data/gpcp_precipitation.js, GPCP v2.3 1991–2020 ; ❔ la terre et la mer d'aujourd'hui pour la géographie de toute époque), à
      * l'échelle de l'eau que porte l'air de l'époque, P = P_mesurée(φ) × W(T(x)) / W_mes(T_mes(x)), W = ε e*(T) / g la vapeur
-     * saturante de la colonne (Held & Soden 2006 : réponse thermodynamique, circulation de la mesure, ❔), T(x) le profil du bilan
+     * saturante de la colonne (Held & Soden 2006 : réponse thermodynamique, circulation de la mesure, ❔), T(h x) le profil du bilan
      * méridien, T_mes(x) celui de la mesure (T̄ 1991–2020 de la table, T₂ mesuré de North et al. 1981) ; ε et g de l'atmosphère
      * standard pour la mesure. Au-delà du point critique de l'eau, ou dès que l'eau bout sous la pression de surface de l'époque,
      * rien ne condense : 0. L'évaporation d'une surface gelée est négligée (❔, sublimation 7 à 12 % de P mesurés : van Wessem et
@@ -740,7 +740,7 @@
         const vapeur = (T, M, g, p) => (T >= PHYS.EAU.T_C || PHYS.pSatEau(T) >= p ? 0 : CONST.M_H2O / M * PHYS.pSatEau(T) / g);   // [kg/m²] ε e*/g
         const phi = bande.h * Math.asin(x) * 180 / Math.PI, u = Math.min(L.length - 1, Math.max(0, (phi - L[0][0]) / PAS_LAT));
         const j = Math.min(L.length - 2, Math.floor(u)), t = u - j, Pm = L[j][COL[surface]] * (1 - t) + L[j + 1][COL[surface]] * t;
-        const T = D['🧮']['🧮🌡️'] + window.MERIDIEN.ecart(x) + dT;
+        const T = D['🧮']['🧮🌡️'] + window.MERIDIEN.ecart(bande.h * x) + dT;
         const Tm = CONST.T0_WATER + GPCP.T_moyenne_C + window.MERIDIEN.NORTH1981.T2_DEPART * P2(x);
         return Pm * vapeur(T, D['🫧']['🧪'], D['📅']['🍎'], D['🫧']['🎈'] * CONV.STANDARD_ATMOSPHERE_PA)
             / vapeur(Tm, CONV.RAYLEIGH_M_AIR_REF, CONV.RAYLEIGH_G_REF, CONV.STANDARD_ATMOSPHERE_PA);
@@ -968,8 +968,8 @@
         if (fige !== null) return fige;
         const D = window.DATA, CONST = window.CONST, depart = D['🗻']['🍰🗻🧊'], socle = D['🗻']['🔺📏🗻🧊'], portes = D['🗻']['📿🗻🧊'];
         const ageFin = window.INTERIEUR.ageCourant(), dureeAns = D['🗻']['📅🗻🧊'] - ageFin;   // [an] âge courant, temps écoulé
-        const climatDepart = D['🗻']['🌡️🗻🧊'];   // { T [K], dT { zone } [K] } du départ du clic (engager) ; null au clic frise, où la durée est nulle
-        const ecartsArrivee = window.MERIDIEN.ecarts();
+        const climatDepart = D['🗻']['🌡️🗻🧊'];   // { T [K], dT { bande } [K] } du départ du clic (engager) ; null au clic frise, où la durée est nulle
+        const ecartsArrivee = window.MERIDIEN.ecartsBandes();
         if (!(dureeAns >= 0)) throw new Error('[CALOTTES] durée ' + dureeAns + ' an : l\'état des calottes est daté APRÈS la date courante (clic frise oublié ?)');
         const geo = geographie();
         if (!window.H2O.mondeOcean()) return sansCalotte(geo, dureeAns);
@@ -1008,10 +1008,10 @@
             const tolZ = window.MERIDIEN.TOLERANCE_K / gs;                                            // [m]
             // Climat vu par la calotte au temps t du clic : interpolé linéairement entre celui de son départ (l'état porté, 🌡️🗻🧊 : T̄ et
             // T₂ du calcul qui l'a daté) et celui de son arrivée (ce calcul) — un clic qui va d'un extremum de la courbe à l'autre ne tient
-            // pas toute sa durée au climat de son arrivée. Écart de la boîte de la bande : ΔT̄ + ΔT₂ ⟨P₂⟩ de sa zone (❔ uniforme dans la
+            // pas toute sa durée au climat de son arrivée. Écart de la boîte de la bande : ΔT̄ − ΔdT_b de la bande (❔ uniforme dans la
             // bande ; le cycle et l'insolation sont ceux de l'orbite de la date). Durée nulle (clic frise) : le climat du calcul.
             const ecart = dureeAns === 0 ? () => 0
-                : (t) => (1 - t / dureeAns) * (climatDepart.T - D['🧮']['🧮🌡️'] - climatDepart.dT[b.zone] + ecartsArrivee[b.zone]);
+                : (t) => (1 - t / dureeAns) * (climatDepart.T - D['🧮']['🧮🌡️'] - climatDepart.dT[b.cle] + ecartsArrivee[b.cle]);
             const ancien = Math.max(0, dureeAns - K.MEMOIRE_ANS);
             let tau;
             if (a0 > 0) {
@@ -1134,7 +1134,7 @@
         }
         DATA['🗻']['⚖️🗻🧊'] = DATA['🗻']['🧮⚖️🗻🧊'];
         DATA['🗻']['📅🗻🧊'] = window.INTERIEUR.ageCourant();
-        DATA['🗻']['🌡️🗻🧊'] = { T: DATA['🧮']['🧮🌡️'], dT: window.MERIDIEN.ecarts() };   // le climat de cette date (T̄, écarts des zones) : départ du clic suivant
+        DATA['🗻']['🌡️🗻🧊'] = { T: DATA['🧮']['🧮🌡️'], dT: window.MERIDIEN.ecartsBandes() };   // le climat de cette date (T̄, écarts des bandes) : départ du clic suivant
     }
 
     window.CALOTTES = { K: K, BANDES: BANDES, precipitation: precipitation, aireBande: aireBande, parts: parts, geographie: geographie, geometrie: geometrie, normale: normale, fonteJour: fonteJour, bilanPoint: bilanPoint,

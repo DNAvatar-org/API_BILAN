@@ -142,8 +142,8 @@
     DATA['🗻']['🧮🪩🗻🧊'] = null;     // albédo annuel des calottes du pas, par bande (physics/meridien.js)
     DATA['🗻']['🍰🗻🌳'] = null;       // forêt des bandes, posée à chaque itération du bilan méridien (ALBEDO.poserForet)
     DATA['🧮']['🌡️🎱'] = null;         // T₂ du profil méridien, posé au clic frise (physics/meridien.js)
-    DATA['🧮']['🌡️🎱〰️'] = null;
-    DATA['🧮']['🌊〰️'] = null;         // transport océanique vers le pôle aux bords de MERIDIEN.GRILLE [W/m² par unité de x], posé par le profil       // reste du profil méridien hors P₂ [K] aux cellules de MERIDIEN.GRILLE, posé au clic frise
+    DATA['🧮']['🌡️🎱〰️'] = null;      // reste du profil méridien hors P₂ [K] aux 120 cellules de MERIDIEN.GRILLE (x = sin φ de −1 à 1), posé au clic frise
+    DATA['🧮']['🌊〰️'] = null;         // transport océanique vers le nord aux 121 bords de MERIDIEN.GRILLE [W/m² par unité de x], posé par le profil
     DATA['🧮']['🌡️🌊'] = null;         // T de l'océan profond, posée à la fin du premier calcul (clic frise)
     DATA['📜']['🔘🔬'] = null;         // précision demandée sur T (K), posée par api.prepare (config.precisionK)
     DATA['📜']['🧫'] = null;           // biosphère marine du clic, posée à chaque calcul (getEpochDateConfig, convergence/compute.js)

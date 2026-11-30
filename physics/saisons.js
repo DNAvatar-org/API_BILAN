@@ -13,10 +13,9 @@
 //           de l'époque.
 //           Insolation de la date = insolation de l'orbite de 1950 (ORBITE.REFERENCE) + écart d'ORBITE à 1950 ; hors de
 //           la solution (avant −51 Ma) : orbite circulaire à l'obliquité de l'époque (❔ moyenne sur une précession inconnue) ;
-//         · moyenne annuelle (n = 0) : la zone du bilan méridien (T̄ + T₂ ⟨P₂⟩), plus l'écart de la bande à sa zone — mode P₁ du
-//           même bilan diffusif, B + 2D, forcé par l'écart du co-albédo de la bande à celui de la zone (les deux hémisphères n'ont
-//           pas la même surface) —, plus l'écart de chaque boîte dans la bande, forcé par l'écart de son co-albédo à celui de la bande
-//           (somme nulle sur la bande) ;
+//         · moyenne annuelle (n = 0) : la bande du bilan méridien (T̄ − dT_b, MERIDIEN.ecartsBandes : le profil des deux hémisphères
+//           porte l'écart d'une bande à sa zone), plus l'écart de chaque boîte dans la bande, forcé par l'écart de son co-albédo à
+//           celui de la bande (somme nulle sur la bande) ;
 //         · impédance de la terre : B + n(n+1) D + i nω C_air + e_sol √(i nω) — rayonnement et diffusion méridienne (B, D de
 //           North 1981, MERIDIEN.NORTH1981), air couplé à la surface, chaleur conduite dans le sol semi-infini (effusivité e_sol) ;
 //           C_air = l'atmosphère de 1 m d'eau du jeu de McKinnon et al. 2013 (Table 1 : celle qu'advecte leur u, sur leur couche de
@@ -45,7 +44,7 @@
 //           al. 2013 à la part de terre et au cercle de la latitude) : f Z_n T + ν_φ (T − M_n) = f F_n ; les îles d'une mer gelée ont
 //           l'été de la mer, l'intérieur d'un continent le sien. Sens unique : la mer de la bande échange avec la terre de la bande ;
 //         · TEMPÉRATURE D'UN POINT de latitude x = sin |φ| (temperaturePoint, la seule) : sa boîte plus le profil méridien dans la
-//           bande, T₂ (P₂(x) − ⟨P₂⟩_zone), au cycle de sa boîte (annuel et semi-annuel) ; ARC GELÉ d'un point (arc) : ses nœuds de
+//           bande, T(h x) − T_bande, au cycle de sa boîte (annuel et semi-annuel) ; ARC GELÉ d'un point (arc) : ses nœuds de
 //           l'année (ceux du bilan des calottes) sous le seuil de gel, interpolés linéairement entre eux, et ses degrés-jours de gel ;
 //         · glace de mer : chaque latitude de la bande (N_X points) gèle sous 271,15 K avec SA part gelée g_i, SON épaisseur de
 //           Stefan h_i et donc SON impédance, échangeant avec la mer de la bande par l'air de son cercle (ν_φ, à sa part de mer) ;
@@ -64,13 +63,12 @@
 //       d'abord, ⚠️ classée par T₂ P₂(sin φ) − Γ z, un classement et non une température ; ❔ r = 1 avant 540 Ma, sans carte) ; trois boîtes par bande, la terre de chaque latitude couplée à leur mer (⚠️ ν réduit à une traversée :
 //       de la bande, à son milieu, et de chaque latitude pour sa terre ; ⚠️ part de terre des tranches de 5° que recouvre la cellule
 //       du point, uniforme en x dans chaque tranche, sans longitude : un continent et un archipel de même part ont le même été) ; ⚠️ n = 2 pour le mode
-//       semi-annuel ; co-albédo de chaque boîte constant sur l'année ; écart de la bande à sa zone tronqué au mode P₁ ; glace de mer
+//       semi-annuel ; co-albédo de chaque boîte constant sur l'année ; glace de mer
 //       pondérée par sa part de l'année g, au cycle de la fin du clic ; ⚠️ chaque latitude de mer échange avec la mer moyenne de sa
 //       bande, pas avec ses voisines ; ⚠️ mesures posées faute d'équation : couche de mélange, vitesse de l'air et part de la
 //       colonne d'air qu'elle advecte, effusivité du sol. Calendrier de Kepler et insolation d'une orbite : ceux de physics/orbite.js.
-// Version 2.14.0
-// - v2.14.0 (2026-11-26): glace de mer latitude par latitude : part gelée, épaisseur et impédance propres (C51).
-// Date: [November 26, 2026]
+// Version 2.15.0 — moyenne de bande lue sur le profil des deux hémisphères.
+// Date: [November 30, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 
@@ -209,13 +207,14 @@
     }
 
     /** [K] Température annuelle d'un point de latitude x = sin |φ| de la bande b, sur une surface de moyenne annuelle Tboite (boîte
-     *  terre ou mer de la bande) : Tboite + T₂ (P₂(x) − ⟨P₂⟩_zone), le profil méridien du bilan de North dans la bande (sa moyenne de
-     *  bande est nulle), T₂ = DATA['🧮']['🌡️🎱']. La seule température d'un point : glace saisonnière (arcs) et calottes. */
+     *  terre ou mer de la bande) : Tboite + T(b.h x) − T_b, le profil méridien de son hémisphère dans la bande (MERIDIEN.ecart en x
+     *  signé, plus dT_b = T̄ − T_b de MERIDIEN.ecartsBandes : sa moyenne de bande est nulle). La seule température d'un point : glace
+     *  saisonnière (arcs) et calottes. */
     // Réf : North, Cahalan & Coakley 1981, Rev. Geophys. Space Phys. 19:91 — doc/equation.html#eq-cycle-saisonnier-calcule
     // ❔ INTERPOLÉ (choix) : l'écart de la boîte à sa zone (terre, mer ou calotte) n'est pas constant dans la bande — il serait en
     // marche à 30° et 60° (📱 : la mer à 58° N était 5,4 K plus chaude qu'à 61° N) ; il varie linéairement en x autour du centre de
     // la bande, de pente centrée entre ses voisines du même hémisphère (cycles : pente), ce qui garde exactement la moyenne de bande.
-    const temperaturePoint = (Tboite, b, x, pente) => Tboite + pente * (x - (b.x0 + b.x1) / 2) + window.MERIDIEN.ecart(x) + window.MERIDIEN.ecarts()[b.zone];
+    const temperaturePoint = (Tboite, b, x, pente) => Tboite + pente * (x - (b.x0 + b.x1) / 2) + window.MERIDIEN.ecart(b.h * x) + window.MERIDIEN.ecartsBandes()[b.cle];
 
     const _trig = new Map();
     /** sin θ_k, cos θ_k, sin 2θ_k, cos 2θ_k aux n nœuds de l'année, θ_k = 2π (k + ½)/n depuis l'équinoxe de printemps. */
@@ -440,7 +439,7 @@
     }
 
     function cycles(coA) {
-        const D = window.DATA, NCC = window.MERIDIEN.NORTH1981, dT = window.MERIDIEN.ecarts();
+        const D = window.DATA, NCC = window.MERIDIEN.NORTH1981, dT = window.MERIDIEN.ecartsBandes();
         const Dt = window.MERIDIEN.diffusiviteT();   // [W m⁻² K⁻¹] la diffusivité du profil, sur T (une seule loi de transport)
         const F = forcage(date(window.INTERIEUR.ageCourant())), sol = soleil(), P = window.CALOTTES.parts(), GEO = window.CALOTTES.geographie();
         const Cair = K.PART_AIR * window.CONST.CP_AIR * D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA / D['📅']['🍎'];   // [J m⁻² K⁻¹] air couplé
@@ -450,18 +449,13 @@
         const an = window.CONST.AN_TROPIQUE_JOURS, jour = window.CONV.SECONDS_PER_DAY;
         const omega = 2 * Math.PI / (an * jour);                                                               // [rad/s]
         const R = D['📜']['📐'] * 1000;
-        // Moyenne annuelle : écart de chaque bande à sa zone, mode P₁ (B + 2D) forcé par l'écart du co-albédo de la bande (moyenne
-        // de ses colonnes calotte, terre libre et mer libre) à celui de la zone (moyenne de ses deux bandes de même aire) ; f₁ = (3/2) ∫ δF x dx.
+        // Co-albédo de chaque bande : moyenne de ses colonnes calotte, terre libre et mer libre (l'écart de chaque boîte s'y rapporte).
         const SB = window.MERIDIEN.surfacesBandes();
-        const aB = {}, aZ = { pol: 0, mid: 0, trop: 0 };
+        const aB = {};
         for (const b of window.CALOTTES.BANDES) {
             const s = SB[b.cle], c = coA[b.cle];
             aB[b.cle] = s.calotte * c.calotte + s.terre * c.terre + s.mer * c.mer;
-            aZ[b.zone] += aB[b.cle] / 2;
         }
-        let f1 = 0;
-        for (const b of window.CALOTTES.BANDES) f1 += 1.5 * b.h * (aB[b.cle] - aZ[b.zone]) * sol * F[b.cle].S0 * (b.x1 * b.x1 - b.x0 * b.x0) / 2;
-        const T1 = f1 / (NCC.B + 2 * Dt);
         /** Moyennes annuelles des trois boîtes de la bande b (calotte, terre libre, mer libre) et leurs constantes de couplage. */
         const boites = (b) => {
             const fT = P[b.cle].emerge, Fb = F[b.cle], aC = coA[b.cle].calotte, aT = coA[b.cle].terre, aM = coA[b.cle].mer;
@@ -472,16 +466,16 @@
             // R : rayon d'un des dômes de la calotte (CALOTTES.nDomes : ses morceaux connexes sur la carte).
             const kap = p.C === 0 ? 0 : 2 * K.VENT_M_S * Cair / (Math.PI * Math.sqrt(p.C * window.CALOTTES.aireBande(b) / (window.CALOTTES.nDomes(P[b.cle], p.C) * Math.PI)));
             const kp = p.C === 0 || pA === 0 ? 0 : kap * p.C / pA;
-            // Moyennes annuelles : zone + écart de la bande (P₁) + écarts des trois boîtes, de somme nulle sur la bande (systeme à n = 0,
+            // Moyennes annuelles : bande du profil méridien + écarts des trois boîtes, de somme nulle sur la bande (systeme à n = 0,
             // impédance B) : calotte θ_C = (a_C − ā) S₀ / (B + κ/p_A), air hors calotte θ_A = −p_C θ_C / p_A, terre libre − mer libre
             // u = (a_T − a_M) S₀ / (B + κ' + ν/((p_C + p_L) r) + ν p_L/((p_C + p_L) r p_M)). Une bande sans terre libre ou sans mer libre n'a pas d'écart terre–mer ; sans
             // air (ν = κ = 0, ⚫) chaque boîte est à son équilibre radiatif.
-            const Tbande = D['🧮']['🧮🌡️'] - dT[b.zone] + T1 * b.h * xm;
-            // Bande polaire : le transport OCÉANIQUE qui y converge (tout ce qui passe 60° : F(1) = 0), MERIDIEN.oceanique(x₀) — celui
+            const Tbande = D['🧮']['🧮🌡️'] - dT[b.cle];
+            // Bande polaire : le transport OCÉANIQUE qui y converge (tout ce qui passe 60° de son hémisphère : F(±1) = 0), MERIDIEN.versLePole — celui
             // du profil de l'itération précédente, nul quand la mer de 60° est gelée (Rose & Marshall 2009) —, par m² de bande 2πR² (1 − x₀) — Q [W/m² de bande] va à la MER seule (Q/p_M par m² de mer), l'air
             // de la bande en porte d'autant moins (−Q par m² partout) : somme nulle sur la bande. Sans mer, pas
             // d'océan. Hors des pôles, le transport reste celui de la bande (⚠️ déclaré).
-            const Q = b.zone === 'pol' && p.M > 0 ? window.MERIDIEN.oceanique(b.x0) / (1 - b.x0) : 0;
+            const Q = b.zone === 'pol' && p.M > 0 ? window.MERIDIEN.versLePole(b) / (1 - b.x0) : 0;
             const thC = p.C === 0 || pA === 0 ? 0 : ((aC - aB[b.cle]) * sol * Fb.S0 - Q) / (NCC.B + kap / pA);
             const thA = pA === 0 ? 0 : -p.C * thC / pA;
             const rL = p.L > 0 ? distanceLibre(P[b.cle].rLibre, p.C / (p.C + p.L)) : 1;   // sans terre libre : sans objet
@@ -493,7 +487,7 @@
         // d'un côté aux bandes du bord (équateur, pôle).
         const BX = {};
         for (const b of window.CALOTTES.BANDES) BX[b.cle] = boites(b);
-        const ecartBoite = (b, s) => BX[b.cle][s] - (D['🧮']['🧮🌡️'] - dT[b.zone]);
+        const ecartBoite = (b, s) => BX[b.cle][s] - (D['🧮']['🧮🌡️'] - dT[b.cle]);
         const pentes = {};
         for (const b of window.CALOTTES.BANDES) {
             const voisines = window.CALOTTES.BANDES.filter((c) => c.h === b.h).sort((c1, c2) => c1.x0 - c2.x0), k = voisines.indexOf(b);
@@ -685,7 +679,7 @@
                     const Tb = Tbande + Rb * (aBq - aB[b.cle]) * sol * Fb.S0;
                     const kq = q.C === 0 ? 0 : 2 * K.VENT_M_S * Cair / (Math.PI * Math.sqrt(q.C * window.CALOTTES.aireBande(b) / (window.CALOTTES.nDomes(P[b.cle], q.C) * Math.PI)));
                     const kpq = q.C === 0 || qA === 0 ? 0 : kq * q.C / qA;
-                    const Qq = b.zone === 'pol' && q.M > 0 ? window.MERIDIEN.oceanique(b.x0) / (1 - b.x0) : 0;
+                    const Qq = b.zone === 'pol' && q.M > 0 ? window.MERIDIEN.versLePole(b) / (1 - b.x0) : 0;
                     const tC = q.C === 0 || qA === 0 ? 0 : ((aC - aBq) * sol * Fb.S0 - Qq) / (NCC.B + kq / qA);
                     const tA = qA === 0 ? 0 : -q.C * tC / qA;
                     const rq = q.L > 0 ? distanceLibre(P[b.cle].rLibre, q.C / (q.C + q.L)) : 1;

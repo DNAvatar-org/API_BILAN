@@ -430,7 +430,7 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
         const TI = pts[iI].T, phi = Math.asin((zn.x0 + zn.x1) / 2);
         const H = CONST.R_GAS * TI / (LOI.M_a * LOI.g);
         const gSec = LOI.gammaSec(TI, 0), cp = LOI.g / gSec, kappa = CONST.R_GAS / (LOI.M_a * cp);
-        const dTdPhi = window.MERIDIEN.pente(Math.sin(phi)) * Math.cos(phi);
+        const dTdPhi = window.MERIDIEN.penteSym(Math.sin(phi)) * Math.cos(phi);   // gradient moyen des deux hémisphères (zone)
         const dThetaDz = -dTdPhi * Math.tan(phi) / H;
         const gammaStone = gSec - Math.pow(pI / P_s, kappa) * dThetaDz;   // [K/m]
         return { f: zn.f, T: (z) => Math.max(aZ(pts, z), T_strato, Ts - gammaStone * z), gammaStone: gammaStone };
