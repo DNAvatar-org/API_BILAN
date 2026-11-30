@@ -69,7 +69,7 @@
     // HUMIDE h = c_p T + L_v q (Armour et al. 2019, J. Climate, doi:10.1175/JCLI-D-18-0563.1 ; Siler et al. 2018,
     // J. Climate) au lieu de la seule température :
     //     −d/dx [ D (1 − x²) dh/dx ] + B T(x) = I(x) a(x) − dF_o/dx − λ,     h/c_p = T + (L_v/c_p) HR q*(T),   (1/2) ∫₋₁¹ T dx = T̄,
-    // D = (p_s/g) c_p D_m / R² la diffusivité d'Armour et al. 2019 (D_m = 0,96·10⁶ m² s⁻¹, 🔧 ajustée par eux sur le transport
+    // D = M_A (p_s/(g M_A))^(2/5) c_p D_m / R² la diffusivité d'Armour et al. 2019 (masse de l'air : voir ARMOUR2019_MASSE_KG_M2) (D_m = 0,96·10⁶ m² s⁻¹, 🔧 ajustée par eux sur le transport
     // ATMOSPHÉRIQUE observé, CERES et ERA-Interim, p_s = 1 000 hPa, l'océan observé étant donné), ici à la pression de surface, à la
     // gravité et au rayon de l'époque ; F_o le transport OCÉANIQUE (diffusion sur le gradient, nulle sous la
     // glace, plus bas : Rose & Marshall 2009) ; B de North 1981 (📡) ; λ (la constante A de
@@ -87,6 +87,14 @@
     // HR de h = c_p T + L_v q dans la loi : D_m a été ajusté sur ERA-Interim AVEC « fixed (80%) relative humidity » (Armour 2019, § 2c,
     // suivant Hwang & Frierson 2010). D_m et cette HR sont une seule mesure : les découpler (jauge H2O_SURFACE_RH_01) fausse la loi.
     const ARMOUR2019_HR = 0.8;
+    // MASSE DE L'AIR : D_m d'Armour est la diffusivité de la colonne de 1 000 hPa à g = 9,81 (M_A = p_A/g_A). Une diffusivité
+    // turbulente CONSTANTE ferait D ∝ p_s/g (la colonne porte plus de chaleur à vitesse égale) ; mais les tourbillons baroclines sont
+    // forcés par la chaleur reçue PAR KILOGRAMME d'air : D_sec ∝ (p/g) Q^(3/5), Q ≃ ASR/(p/g) (Barry, Craig & Thuburn 2002, Nature
+    // 415:774 ; Vladilo et al. 2015, ApJ 804:50, éq. 21–23), soit D_sec ∝ (p_s/g)^(2/5) à insolation et gradient égaux — la
+    // décroissance plus douce de ΔT pôle–équateur des GCM à masse variable (Kaspi & Showman 2015, ApJ 804:60, 0,1–100 bar ; validée
+    // par Vladilo 2015, § 5). La part humide garde q* = ε e*/p_s (Vladilo, éq. 22 : Λ ∝ q/p_sec).
+    const ARMOUR2019_MASSE_KG_M2 = 1e5 / 9.81;   // [kg/m²] colonne de l'ajustement de D_m (Armour 2019 : p_s = 1 000 hPa)
+    const VLADILO2015_EXPOSANT_MASSE = 2 / 5;    // [-] D_sec ∝ (p/g)^(2/5) (Vladilo et al. 2015, éq. 23 ; Barry et al. 2002)
     /** Grille en x = sin φ (signé, x < 0 au sud) des six bandes, cellules d'égale largeur dans chaque zone (trop 30, mid 20, pol 10
      *  par hémisphère : ~1/60 en x, un multiple des SAISONS.K.N_X = 10 latitudes de chaque bande : chaque latitude de la glace couvre
      *  3, 2 ou 1 cellules, sans interpolation). L'hémisphère sud est le miroir exact du nord (x → −x), du pôle sud à l'équateur, puis
@@ -132,7 +140,7 @@
         const ps = D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA, g = D['📅']['🍎'], R = D['📜']['📐'] * 1000;
         const eau = window.H2O.mondeOcean(), k = C.L_VAPORIZATION / C.CP_AIR * ARMOUR2019_HR * C.M_H2O / D['🫧']['🧪'] / ps;
         return {
-            D: ps / g * C.CP_AIR * ARMOUR2019_D_M2_S / (R * R),
+            D: ARMOUR2019_MASSE_KG_M2 * Math.pow(ps / g / ARMOUR2019_MASSE_KG_M2, VLADILO2015_EXPOSANT_MASSE) * C.CP_AIR * ARMOUR2019_D_M2_S / (R * R),
             q: (T) => (eau ? k * P.pSatEau(T) : 0),                               // [K] (L_v/c_p) HR ε e*/p_s
             dq: (T) => (eau ? k * P.pSatEau(T) * P.dLnPSatEau(T) : 0)             // [-]
         };
