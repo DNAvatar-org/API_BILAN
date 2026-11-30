@@ -11,26 +11,39 @@ Règle : on ne modifie une ligne de ce fichier que dans deux cas : un **changeme
 ---
 
 
-## DÉCISION GRAVÉE (2026-11-30) — seule partie qui fait foi ; le reste du fichier est l'annexe qui la justifie
 
-Trois tours de relecture contradictoire (physicien + métrologue) ont rendu la liste conditionnelle des changements de plus en plus
-longue : c'est le yoyo sur papier. Ce qui est établi solidement suffit à trancher.
+## MÉTHODE (2026-11-30) — remplace toute « décision de gel » : on ne gèle pas une loi fausse
 
-1. **Les lois de nuages du §1 sont GELÉES telles quelles**, avec leurs statuts et crédences (CALAGE déclaré : LWP_MER K4,
-   R_EFF_GLACE K6, panache K5). On n'y touche plus.
-2. **À coder, dans cet ordre, sans question de physique** : C0 (les 7 paramètres de nuages et d'humidité SORTENT du barycentre,
-   fixés au centre de leur source, fourchette gardée comme incertitude affichée) ; C5 (nettoyage, banc 📱 identique) ; C6a (F_POLAIRE_MER
-   appliquée à la couverture totale, correction de catégorie sans paramètre) ; C1 (OLR de ciel clair : la stratosphère par sa loi,
-   US 1976 retirée, aucun facteur ajouté). Chacun : point hors tolérance, conséquence mesurée, crédence, comme partout.
-3. **C2 est SANS OBJET** (ECHECS 2026-11-30) : sa prémisse est fausse — le profil de mid (calculations.js, max(parcelle, T_strato,
-   T_s − γ_Stone z)) n'a pas d'inversion, donc ni EIS ni z_i ; LWP_MER reste K4 déclaré, figé, hors barycentre.
-4. **C3, C3b, C3c, C4, C6b sont FERMÉS** : leurs conditions exigent des données sous compte Earthdata (CERES EBAF zonal, MAC-LWP)
-   ou n'ont aucun test non circulaire (C3b). **Une seule réouverture possible, une seule fois** : si l'utilisateur fournit CERES EBAF
-   zonal, C3 seul est jugé sur ASR et CRE par bande avec le critère conjoint du §0.3 ; passe → gardé, échoue → ECHECS, et c'est fini.
-5. **Défaut DÉCLARÉ, non corrigé** : réflexion SW des nuages trop forte en moyenne globale (CRE SW −57,4 contre −45,6 W/m² CERES ;
-   albédo 0,325 contre 0,291). On ne règle pas les nuages pour l'effacer. Les mesures de 2010 testent, elles ne sont jamais imposées
-   à une autre époque.
-6. **Une époque qui gèle ne rouvre pas les nuages** (§0.4) : le défaut est cherché ailleurs (solveur, transport, banquise, gaz).
+**Pourquoi on a fait le yoyo** (lu dans ECHECS.md et les essais) :
+1. Un changement était REJETÉ sur un symptôme en aval (📱 ou 441 qui gèle), jamais sur son propre test : la répartition des nuages
+   en latitude (crédence 10 %, la plus faible) a été rejetée deux fois parce que 📱 gelait, sans jamais être jugée contre la mesure par zone.
+2. Erreurs COMPENSÉES : les maillons faibles ont été ajustés les uns contre les autres (LWP_MER 15 % calé, eau continentale 15 %,
+   mêmes fractions partout 10 %) ; en corriger un seul défait la compensation → gel → annulation → on recommence ailleurs.
+3. L'ordre de travail suivait l'effet espéré sur 441, pas l'incertitude des maillons.
+4. Les crédences n'étaient pas mises à jour après les tests : les mêmes idées revenaient.
+
+**Règle** :
+- On corrige d'abord le maillon de PLUS FAIBLE crédence (tableaux du §1).
+- Il est jugé sur SON test direct (mesure du composant lui-même) ; jamais sur la température d'une époque.
+- Passe → GARDÉ, même si 📱 ou une époque bouge : le barycentre (incertitude déclarée, fourchettes sourcées) absorbe ce décalage ;
+  il a le droit d'exister et de changer. Un bary qui sature sa borne signale la prochaine loi fausse — c'est une information, pas un rejet.
+- Après chaque test, la crédence est mise à jour ici ; la liste se réordonne.
+- Un défaut mesuré n'est jamais « déclaré et gelé » : il désigne le maillon faible qui l'explique.
+
+**Ordre actuel (crédences du §1, croissantes)** :
+| Rang | Maillon | Crédence | Son test direct | Disponible ? |
+|---|---|---|---|---|
+| 1 | Répartition en latitude (mêmes fractions dans les 3 zones) | 10 % | quantités vues d'en haut du simulateur PAR ZONE contre ISCCP-H 2010 zonal (data/isccp_h_2010_zonal.js) | oui (extrait) |
+| 2 | Valeur de LWP_MER (calage K4) | 15 % | LWP marin contre MAC-LWP (micro-ondes) | Earthdata |
+| 2 | Eau des bas continentaux (profondeurs uniformes) | 15 % | aucun direct (micro-ondes aveugles sur terre) | — |
+| 4 | Épaisseur des bas marins en T | 20 % | rétroaction d'épaisseur (Myers 2021) | sonde PRP |
+| 5 | τ des moyens empruntés aux bas (M1) | 25 % | τ_M ISCCP-H par zone | oui |
+| 6 | Colonne nuageuse identique dans le transfert par zone | 30 % | ASR / CRE SW par bande CERES | Earthdata |
+| … | (suite : §1) | ≥ 35 % | | |
+
+Note : le rang 1 exige une LOI d'état (les mesures 2010 testent, n'entrent pas) ; or le profil du moteur n'a pas d'inversion de
+subsidence (trop et pol : parcelle ; mid : gradient de Stone) — une loi des nuages bas par la stabilité n'a donc pas encore son
+entrée physique. C'est à mesurer d'abord (rang 1, test direct), puis à remonter la chaîne si le test échoue.
 
 ## 0. Comment lire ce fichier
 
