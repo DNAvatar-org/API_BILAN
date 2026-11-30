@@ -166,11 +166,11 @@ function calculateCloudFormationIndex() {
  *  fonte, l'albédo de chaque nœud de l'arc gelé suit la neige de l'année (EARTH.glaceSaisonniere : neige mouillée, puis glace nue à
  *  mares ou sol). Aux tropiques, une glace n'existe que dans une boule de neige : fraîchement gelée (entrée 1a), elle est neigeuse
  *  comme aux pôles ; ÉTABLIE, elle est nue, sublimée et poussiéreuse (Pierrehumbert 2005 ; Abbot & Pierrehumbert 2010) — ce n'est pas
- *  une banquise saisonnière : sa glace sèche va de 🪩🍰❄️ à 🪩🍰🧊 avec l'étendue de la glace sur le globe (MERIDIEN.etendueGlace, à
+ *  une banquise saisonnière : sa glace sèche va de 🪩🍰❄️ à la glace nue 🪩🍰🟦 (Dadic et al. 2013) avec l'étendue de la glace sur le globe (MERIDIEN.etendueGlace, à
  *  l'état de DATA : l'itération courante du point fixe). */
 function albedoGlaceSeche(cle) {
     const M = window.DATA['🪩🍰'];
-    return cle === 'trop' ? M['🪩🍰❄️'] - (M['🪩🍰❄️'] - M['🪩🍰🧊']) * window.MERIDIEN.etendueGlace() : M['🪩🍰❄️'];
+    return cle === 'trop' ? M['🪩🍰❄️'] - (M['🪩🍰❄️'] - M['🪩🍰🟦']) * window.MERIDIEN.etendueGlace() : M['🪩🍰❄️'];
 }
 
 // ─── FORÊT POTENTIELLE, LATITUDE PAR LATITUDE ─────────────────────────────────────────────────────────────────────────────
@@ -259,7 +259,7 @@ function partLave() {
 /** Albédos des MATÉRIAUX de l'époque, écrits une fois par calcul dans DATA['🪩🍰'] et lus là (albédo planétaire, bilan méridien,
  *  fonte des calottes) : EARTH['🪩🍰'], surchargés par EPOCH['🪩🍰'] quand l'époque en déclare (⚫). Sortie de boule de neige
  *  (mudball) : la poussière volcanique et éolienne concentrée par la sublimation sur des Ma (Abbot & Pierrehumbert 2010, JGR
- *  115:D03104) assombrit TOUTE la glace — neige profonde 🪩🍰❄️ ET glace 🪩🍰🧊 plafonnées par EPOCH['🌫️❄️'], l'albédo de la glace
+ *  115:D03104) assombrit TOUTE la glace — neige profonde 🪩🍰❄️, neige mouillée 🪩🍰🧊 et glace nue 🪩🍰🟦 plafonnées par EPOCH['🌫️❄️'], l'albédo de la glace
  *  sale ; une époque sans cette clé garde une glace propre. */
 function poserAlbedosMateriaux() {
     const DATA = window.DATA, EPOCH = DATA['📅'], M = DATA['🪩🍰'];
@@ -268,6 +268,7 @@ function poserAlbedosMateriaux() {
     if ('🌫️❄️' in EPOCH) {
         M['🪩🍰❄️'] = Math.min(M['🪩🍰❄️'], EPOCH['🌫️❄️']);
         M['🪩🍰🧊'] = Math.min(M['🪩🍰🧊'], EPOCH['🌫️❄️']);
+        M['🪩🍰🟦'] = Math.min(M['🪩🍰🟦'], EPOCH['🌫️❄️']);
     }
 }
 // ============================================================================

@@ -39,7 +39,7 @@ const KEYS = {
     '🗻': ['🍰🗻🌊', '🍰🗻🏔', '🍰🗻🌍', '🍰🗻🧊', '📅🗻🧊', '🌡️🗻🧊', '🧮🍰🗻🧊', '🔺📏🗻🧊', '🧮🔺📏🗻🧊', '📿🗻🧊', '🧮📿🗻🧊', '⚖️🗻🧊', '🧮⚖️🗻🧊', '🧮🪩🗻🧊', '🍰🗻🌳'],
     // Constantes physiques
     // Albédo matériau (EARTH['🪩🍰'], override EPOCH['🪩🍰']), écrit une fois par calcul dans DATA['🪩🍰'] par calculateAlbedo
-    '🪩🍰': ['🪩🍰❄️', '🪩🍰🧊', '🪩🍰🏊', '🪩🍰🌊', '🪩🍰🌍', '🪩🍰🏜️', '🪩🍰🌳', '🪩🍰🌳❄️', '🪩🍰🎾']
+    '🪩🍰': ['🪩🍰❄️', '🪩🍰🧊', '🪩🍰🏊', '🪩🍰🟦', '🪩🍰🌊', '🪩🍰🌍', '🪩🍰🏜️', '🪩🍰🌳', '🪩🍰🌳❄️', '🪩🍰🎾']
 };
 
 // ============================================================================
@@ -197,8 +197,9 @@ const DESC = {
     },
     '🪩🍰': {
         '🪩🍰❄️': 'Neige sèche propre : glace saisonnière hors fonte, calottes',
-        '🪩🍰🧊': 'Glace de mer froide (0,70, CCSM3) : neige mouillée de la glace saisonnière et des calottes pendant la fonte, plateau de la glace tropicale d’une boule de neige établie',
+        '🪩🍰🧊': 'Glace de mer froide (0,70, CCSM3) : neige mouillée de la glace saisonnière et des calottes pendant la fonte',
         '🪩🍰🏊': 'Glace de mer fondante (0,50, SHEBA) : glace nue à mares de la banquise saisonnière pendant la fonte, glace nue d’une calotte qui fond',
+        '🪩🍰🟦': 'Glace nue froide qui sublime (0,57, Dadic 2013, ciel clair) : plateau de la glace tropicale d’une boule de neige établie',
         '🪩🍰🌊': 'Océan libre',
         '🪩🍰🌍': 'Continents (terres nues, prairies, toundras)',
         '🪩🍰🏜️': 'Désert',
@@ -328,8 +329,9 @@ const FORM = {
     },
     '🪩🍰': {
         '🪩🍰❄️': 'Neige sèche de la glace saisonnière hors fonte (ALBEDO.albedoGlaceSeche ; aux tropiques, vers 🪩🍰🧊 avec l’étendue de la glace : une boule de neige établie) et des calottes hors fonte (Warren & Wiscombe 1980 ; Gardner & Sharp 2010) — EARTH défaut 0,85, plafonnée par EPOCH[🌫️❄️] (glace sale) ; écrit par calculateAlbedo',
-        '🪩🍰🧊': 'Glace de mer froide de CCSM3 (Briegleb et al. 2004) dans deux rôles : neige mouillée de la glace saisonnière et des calottes pendant la fonte, plateau de la glace tropicale d’une boule de neige établie — EARTH défaut 0,70, plafonnée par EPOCH[🌫️❄️] ; écrit par calculateAlbedo',
+        '🪩🍰🧊': 'Glace de mer froide de CCSM3 (Briegleb et al. 2004) : neige mouillée de la glace saisonnière et des calottes pendant la fonte — EARTH défaut 0,70, plafonnée par EPOCH[🌫️❄️] ; écrit par calculateAlbedo',
         '🪩🍰🏊': 'Glace de mer fondante (Perovich 2002, SHEBA) : glace nue à mares de la banquise saisonnière pendant la fonte (EARTH.glaceSaisonniere) et glace nue d’une calotte qui fond — EARTH défaut 0,50 ; écrit par calculateAlbedo',
+        '🪩🍰🟦': 'Glace bleue des zones d’ablation (Dadic et al. 2013, J. Geophys. Res. Earth Surf. 118:1658 : 0,57 en ciel clair, 0,65 sous nuage), analogue des glaciers de mer d’une boule de neige — EARTH défaut 0,57, plafonnée par EPOCH[🌫️❄️]',
         '🪩🍰🌊': 'Fresnel d’une mer plane, n = 1,333 (Hale & Querry 1973) : EARTH défaut 0,066 — écrit avec les autres matériaux par calculateAlbedo (EARTH ⊕ EPOCH[🪩🍰])',
         '🪩🍰🌍': 'EARTH défaut 0,18, surchargé par EPOCH[🪩🍰] (⚫ : 0) — écrit par calculateAlbedo',
         '🪩🍰🏜️': 'EARTH défaut 0,30 — écrit par calculateAlbedo',
@@ -348,7 +350,7 @@ const KEYS_ALT0SEC = {
         'Sortie snowball (1b, mudball) : plafonné par min(🪩🍰❄️, EPOCH[🌫️❄️]) quand la poussière volcanique assombrit la neige (Abbot & Pierrehumbert 2010).',
     '🪩🍰🧊':
         'Albédo de la glace de mer froide (EARTH[\'🪩🍰\'][\'🪩🍰🧊\'], défaut 0.70 — CCSM3, Briegleb et al. 2004).\n\n' +
-        'Deux rôles : neige mouillée de la glace saisonnière et des calottes pendant la fonte, plateau de la glace tropicale une fois le snowball établi (sublimation, pas de neige pristine — Pierrehumbert 2005).\n\n' +
+        'Neige mouillée de la glace saisonnière et des calottes pendant la fonte (❔ valeur de la glace froide de CCSM3) (sublimation, pas de neige pristine — Pierrehumbert 2005).\n\n' +
         'Mudball 1b : aussi plafonné par EPOCH[🌫️❄️] (poussière sur toute la surface gelée).',
     '🪩🍰🏊':
         'Albédo de la glace de mer fondante (EARTH[\'🪩🍰\'][\'🪩🍰🏊\'], défaut 0.50 — Perovich SHEBA 2002 ; Briegleb et al. NCAR/TN-463).\n\n' +

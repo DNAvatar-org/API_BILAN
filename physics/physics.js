@@ -600,6 +600,11 @@ EARTH['🪩🍰'] = {
     '🪩🍰❄️': 0.85,
     // 🏊 = bare ice + melt ponds (segment haut Briegleb, T ≥ 0 °C) — Perovich (2002) SHEBA ; Briegleb et al. NCAR/TN-463 §5.
     '🪩🍰🏊': 0.50,
+    // 🟦 = glace nue froide qui sublime (glace bleue des zones d'ablation antarctiques, analogue des glaciers de mer d'une boule de
+    // neige) : albédo intégré sur le spectre en ciel clair 0,57, sous nuage 0,65 (Dadic et al. 2013, J. Geophys. Res. Earth Surf.
+    // 118:1658, mesures spectrales près des Allan Hills). Ciel clair : les nuages sont traités par le transfert du modèle (⚠️ sans le
+    // décalage spectral sous nuage). Plateau de la glace tropicale d'une boule de neige établie.
+    '🪩🍰🟦': 0.57,
     // 🌳❄️ = forêt enneigée : la canopée masque la neige du sol. MODIS en ciel réel, saison enneigée à 50–70° N (Jia et al. 2022, fig. 8,
     // lu sur la figure) : conifères sempervirents ~0,33, conifères caducs ~0,40, feuillus caducs ~0,45 → 0,35 (la forêt boréale est
     // surtout de conifères sempervirents) ; plus clair que les canopées seules, ~0,2–0,3, citées sans relevé (Robock 1980 ; Betts &
