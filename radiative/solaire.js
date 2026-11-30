@@ -120,8 +120,10 @@
     const O2 = { PART_SPECTRE: 0.0633, K: 0.000145, P_REF_PA: 30000, M: 0.8 };   // [-], [(cm-atm)^(−1/2)], [Pa], [-]
     // Ozone : colonne actuelle et dépendance à l'O₂. ⚠️ MESURE + LOI DÉCLARÉE : colonne moyenne actuelle ~300 DU
     // (0,30 cm STP) ; modèles photochimiques 1D, 124 DU à 1 % du niveau actuel d'O₂ (Segura et al. 2003) — loi de
-    // puissance par ces deux points, exposant ln(300/124)/ln(100) = 0,19. Un modèle 3D (Cooke et al. 2022, WACCM6)
-    // donne 66 DU à 1 % : incertitude d'un facteur 2 aux faibles O₂.
+    // puissance par ces deux points, exposant ln(300/124)/ln(100) = 0,19. Elle ne suit aucun modèle publié mais reste dans
+    // leur enveloppe (Ji et al. 2023, R. Soc. Open Sci. 10:230056, table 1 : colonne rapportée à celle de 1 PAL, à 0,1 PAL
+    // 1D 0,83–0,86, Segura 266/311 ; 3D WACCM6 169/279 = 0,61, Cooke et al. 2022 ; loi 0,65) ; à 1 % : 1D 0,40–0,48,
+    // 3D 0,24, loi 0,41 — incertitude d'un facteur 2 aux faibles O₂.
     const OZONE = {
         COLONNE_ACTUELLE_CM: 0.30,  // [cm STP]
         P_O2_ACTUELLE_ATM: 0.2095,  // [atm]

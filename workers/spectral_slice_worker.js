@@ -54,7 +54,7 @@ function spectralSliceWorkerMain() {
         var sigma_CO2 = p.sigma_CO2;
         var sigma_H2O = p.sigma_H2O;
         var sigma_CH4 = p.sigma_CH4;
-        var sigma_O3 = p.sigma_O3;   // O₃ : stratosphère seulement (n_O3 = 0 dessous)
+        var sigma_O3 = p.sigma_O3;   // O₃ : toute la colonne, forme AFGL (troposphère comprise)
         var sigma_N2O = p.sigma_N2O;
         var cont_self = p.cont_self, cont_foreign = p.cont_foreign;   // MT_CKD [iT][λ] (calculations.js, tablesContinuum)
         var cia_CO2 = p.cia_CO2;               // k(λ, T) [cm⁵/molécule²], HITRAN CIA CO₂–CO₂ (tables par T, comme σ)

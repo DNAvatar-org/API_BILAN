@@ -380,6 +380,7 @@ const OZONE_FORME = (function () {
     const lnp = p.map(Math.log);
     const cherche = (P) => { let i = 0; while (i < p.length - 2 && p[i + 1] < P) i++; return i; };
     return {
+        P_TROPOPAUSE_PA: O.P_TROPOPAUSE_HPA * 100,   // [Pa] tropopause de l'atmosphère de la table
         x: (P) => {
             if (P <= p[0]) return x[0];
             if (P >= p[p.length - 1]) return x[x.length - 1];
@@ -506,17 +507,15 @@ function profilAtmosphere(z_range) {
     // hydrostatique, vapeur, tropopause, enclumes) — temperatureEnvironnement, la moyenne des zones.
     const TeDe = temperatureEnvironnement(T_s, x_c0, P_s, T_strato, z_range[z_range.length - 1]);
     let Te = T_s;
-    // OZONE : toute la colonne de l'époque (SOLAIRE.colonneOzone, cm STP — la même que le transfert solaire) au-dessus de la
-    // tropopause, avec la FORME verticale mesurée (OZONE_FORME) : x_O₃(p) = f·x_forme(p), f tel que la colonne au-dessus de la
-    // tropopause soit N_O₃ — N(au-dessus de p_t) = f·I(p_t)·N_A/(M̄ g).
+    // OZONE : toute la colonne de l'époque (SOLAIRE.colonneOzone, cm STP — la même que le transfert solaire), de la SURFACE au
+    // sommet, avec la FORME verticale mesurée (OZONE_FORME) rapportée à la tropopause (la couche d'ozone suit la tropopause,
+    // Cooke et al. 2022) : x_O₃(p) = f·x_forme(p·r), r = p_t,AFGL/p_t, f tel que la colonne au-dessus de la surface soit N_O₃ —
+    // N(au-dessus de p_s) = f·I(p_s·r)/r·N_A/(M̄ g). La troposphère en porte sa part mesurée (AFGL : 8 % sous sa tropopause ;
+    // charge troposphérique mesurée par satellite ~300–350 Tg ≈ 28–32 DU, TOAR, Gaudel et al. 2018, Elementa 6:39), l'ozone le
+    // plus efficace par DU (Stevenson et al. 2013, Atmos. Chem. Phys. 13:3063 : 42 mW/m²/DU).
     const N_O3 = window.SOLAIRE.colonneOzone() * 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS);   // [molécules/m²]
-    const facteurOzone = () => {
-        const p = p_a + p_c;
-        return N_O3 / (OZONE_FORME.I(p) * (CONST.R_GAS / CONST.BOLTZMANN_KB) / ((p_a * M_a + p_c * M_c) / p * g));
-    };
     let strato = Te <= T_strato, x_c_strato = p_c / (p_a + p_c);
     let pTrop = strato ? P_s : NaN;                                 // [Pa] pression de la tropopause (posée en y entrant)
-    let f_O3 = strato ? facteurOzone() : 0;
     const couches = [];
     let iTrop = z_range.length;
     // ── VAPEUR MOYENNE ET NUAGE (physics.js EARTH.NUAGES) ───────────────────────────────────────────────────────────
@@ -540,6 +539,9 @@ function profilAtmosphere(z_range) {
     // déplace avec la troposphère, étirée entre la surface et σ_t : σ* = 1 − (1 − σ)·(1 − σ_t,réf)/(1 − σ_t). Humidité de
     // surface et de tropopause invariantes (Sherwood et al. 2010 ; Singh & O'Gorman 2012).
     const etirement = (1 - N.MW_SIGMA_TROPOPAUSE) / (1 - sigmaTrop);
+    // Ozone (ci-dessus) : sans troposphère (surface déjà à la température de la stratosphère), la tropopause est la surface.
+    const rO3 = OZONE_FORME.P_TROPOPAUSE_PA / (strato ? P_s : sigmaTrop * P_s);
+    const f_O3 = N_O3 * rO3 / (OZONE_FORME.I(P_s * rO3) * (CONST.R_GAS / CONST.BOLTZMANN_KB) / ((p_a * M_a + p_c * M_c) / P_s * g));
     /** Vapeur MOYENNE au niveau courant (fraction molaire), à la température de l'environnement, bornée par la surface (l'air n'a
      *  pas plus d'eau que la surface qui l'alimente). */
     const vapeurMoyenne = () => {
@@ -656,7 +658,7 @@ function profilAtmosphere(z_range) {
         const n = p / (CONST.BOLTZMANN_KB * Te);
         const dz = (i + 1 < z_range.length) ? (z_range[i + 1] - z_range[i]) : (z_range[i] - z_range[i - 1]);
         const x_v = strato ? x_v_strato : vapeurMoyenne();
-        const c = coucheWorker(Te, p, n, xa[0] * (1 - x_v) * n, x_v * n, xa[1] * (1 - x_v) * n, strato ? f_O3 * OZONE_FORME.x(p) * n : 0, x_N2O * (1 - x_v) * n, x_v, dz, 0);
+        const c = coucheWorker(Te, p, n, xa[0] * (1 - x_v) * n, x_v * n, xa[1] * (1 - x_v) * n, f_O3 * OZONE_FORME.x(p * rO3) * n, x_N2O * (1 - x_v) * n, x_v, dz, 0);
         c.strate = strato ? strateDe(p, pTrop) : -1;            // couche de stratosphère (son équilibre radiatif) ; −1 : troposphère
         couches.push(c);
     };
@@ -716,7 +718,7 @@ function profilAtmosphere(z_range) {
             }
             Te = TeDe(z);
             if (Te <= T_strato) {
-                Te = T = T_strato; x_c_strato = p_c / (p_a + p_c); pTrop = p_a + p_c; f_O3 = facteurOzone();
+                Te = T = T_strato; x_c_strato = p_c / (p_a + p_c); pTrop = p_a + p_c;
                 x_v_strato = vapeurMoyenne();               // piège froid : la vapeur MOYENNE de la tropopause, figée
                 strato = true;
                 continue;
@@ -858,13 +860,15 @@ function equilibreStratosphere(resultBuf, tStrates, i_trop, earth_flux, lambda_r
     const Qtot = DATA['☀️']['🧲☀️🎱'] * DATA['🫧']['🍰☀️🫧🛩'];   // posée par calculateAlbedo, avant chaque transfert
     if (!(Qtot >= 0)) throw new Error('[equilibreStratosphere] chauffage solaire de l\'ozone non posé : ' + Qtot);
     // Chauffage de chaque couche : la part du solaire de l'ozone qu'elle absorbe, a_oz(M·u) de Lacis & Hansen 1974 entre la colonne
-    // au-dessus de son bas et celle au-dessus de son haut ; M = 2 (angle solaire moyen de 60°, ❔ déclaré).
+    // au-dessus de son bas et celle au-dessus de son haut ; M = 2 (angle solaire moyen de 60°, ❔ déclaré). Rapporté à
+    // l'absorption de TOUTE la colonne (troposphère comprise) : la part de l'ozone troposphérique chauffe la troposphère.
     const u = new Float64Array(K);
+    let uTropo = 0;
     const cmSTP = 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS);   // [molécules/m²] par cm STP
-    for (const c of couches) if (c.strate >= 0) u[c.strate] += c.n_O3 * c.delta_z_real / cmSTP;
+    for (const c of couches) { if (c.strate >= 0) u[c.strate] += c.n_O3 * c.delta_z_real / cmSTP; else uTropo += c.n_O3 * c.delta_z_real / cmSTP; }
     const dessus = new Float64Array(K + 1);                        // colonne au-dessus du haut de la couche k
     for (let k = K - 1; k >= 0; k--) dessus[k] = dessus[k + 1] + u[k];
-    const aOz = window.SOLAIRE.aOz, M = 2, aTot = aOz(M * dessus[0]);
+    const aOz = window.SOLAIRE.aOz, M = 2, aTot = aOz(M * (dessus[0] + uTropo));
     const Q = new Float64Array(K);
     for (let k = 0; k < K; k++) Q[k] = aTot > 0 ? Qtot * (aOz(M * dessus[k]) - aOz(M * dessus[k + 1])) / aTot : 0;
     const Ftrop = new Float64Array(nL), poids = new Float64Array(nL);
