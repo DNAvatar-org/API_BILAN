@@ -214,8 +214,9 @@ EARTH.orbiteCirculaire = function (eps_deg) {
 // forêt enneigée 🪩🍰🌳❄️ ; elle est posée ici, aussi pour la terre libre.
 // Sans phase liquide possible (hors d'un monde à océan, H2O.mondeOcean : eau au-dessus
 // de son point critique, ou pas d'atmosphère, sous le point triple), la glace ne fond pas, elle se sublime : neige sèche toute l'année.
-// ⚠️ Déclaré : neige des terres dès que la surface est sous la fusion, sans bilan de chute et de fonte pour sa présence (la fonte
-// n'en règle que l'albédo) ; ⚠️ vent et rugosité du bilan de fonte : ceux du Groenland ouest (calottes) ; ❔ la forêt d'une latitude
+// Sur la terre d'un monde à océan, la neige est un manteau (EARTH.manteauNeigeux) : sa masse tombe les jours de gel et fond par la loi
+// des calottes, il couvre la part c_k du sol de chaque nœud (Roesch et al. 2001) et persiste après le dégel tant qu'il n'a pas fondu.
+// ⚠️ vent et rugosité du bilan de fonte : ceux du Groenland ouest (calottes) ; ❔ la forêt d'une latitude
 // suit sa saison de croissance du cycle courant (l'été de la zone polaire du modèle est trop chaud : ligne des arbres vers 73° N).
 /**
  * Glace SAISONNIÈRE des bandes, aux boîtes saisons = SAISONS.cycles (et leurs arcs gelés) et à l'absorption absorbe du bilan
@@ -243,6 +244,48 @@ EARTH.orbiteCirculaire = function (eps_deg) {
  *  de bascule faux. */
 EARTH.concentrationBanquise = function (b, pt) {
     return pt.t >= 1 ? 1 : EARTH.CONCENTRATION_BANQUISE[b.h > 0 ? 'N' : 'S'];
+};
+// ─── MANTEAU NEIGEUX DE LA TERRE ───────────────────────────────────────────────────────────────────────────────────────
+// La neige d'une terre libre n'est pas la surface sous 0 °C : c'est une MASSE (équivalent en eau W, kg/m²) qui tombe les jours de gel
+// et fond les jours où son bilan d'énergie atteint la fusion — la même loi de fonte que les calottes et la banquise
+// (CALOTTES.fonteJour). Elle couvre d'autant plus le sol qu'elle est épaisse : couverture de Roesch et al. 2001 (Clim. Dyn. 17:933,
+// éq. 2 ; schéma de surface d'ECHAM5, tirée des couvertures mesurées), c = 0,95 tanh(100 W/ρ_eau) √(W/(W + ε + 0,15 ρ_eau σ_z)).
+// Bilan de masse nœud par nœud sur l'année : W_{k+1} = max(0, W_k + h (P γ_k / an − m_k)), γ_k probabilité d'un jour sous 0 °C du
+// nœud, m_k fonte d'une neige qui part sèche (kg m⁻² j⁻¹). Cycle annuel périodique : deux tours depuis W = 0 (le premier tour
+// rencontre W = 0 si la fonte de l'année dépasse la neige de l'année) ; si la neige de l'année dépasse sa fonte, le manteau ne fond
+// jamais : W → ∞, couverture 0,95 toute l'année (une calotte en devenir : physics/calottes.js en porte la masse).
+// ⚠️ Déclaré : σ_z = 0 (pas d'orographie sous-maille du modèle : la couverture d'un relief est surestimée) ; tassement, sublimation
+// et neige soufflée absents ; la neige suit la terre de la latitude du point (ses nœuds, SAISONS.arcPoint).
+EARTH.NEIGE_ROESCH = { MAX: 0.95, K: 100, SIGMA_Z: 0, EPS: 1e-8 };   // [-], [1/m d'eau], [m], [m d'eau] — Roesch et al. 2001, éq. 2
+/** Couverture de neige d'un sol (Roesch et al. 2001) pour un équivalent en eau W [kg/m²]. */
+EARTH.couvertureNeige = function (W) {
+    var R = EARTH.NEIGE_ROESCH, Sn = W / CONST.RHO_WATER;   // [m d'eau]
+    return R.MAX * Math.tanh(R.K * Sn) * Math.sqrt(Sn / (Sn + R.EPS + 0.15 * R.SIGMA_Z));
+};
+/** Manteau neigeux de la terre au point pt (nœuds pt.T, K) d'insolation Sn [W/m²] par nœud, sous une précipitation P [kg m⁻² an⁻¹] qui
+ *  tombe en neige les jours de gel, absorption ab et bilan de fusion seb (CALOTTES.fonteJour) : { c[k] couverture moyenne du nœud,
+ *  p[k] probabilité de fonte du nœud, t part de l'année sous la neige (moyenne de c) }. */
+EARTH.manteauNeigeux = function (pt, Sn, P, ab, seb) {
+    var n = Sn.length, h = CONST.AN_TROPIQUE_JOURS / n, T0 = CONST.T0_WATER, d = new Float64Array(n), p = new Float64Array(n), c = new Float64Array(n);
+    var k, net = 0, W = 0, t = 0;
+    for (k = 0; k < n; k++) {
+        var r = window.CALOTTES.fonteJour(pt.T[k] - T0, Sn[k], ab, seb);
+        d[k] = h * (P / CONST.AN_TROPIQUE_JOURS * r.gel - r.neige);   // [kg m⁻²] neige tombée moins fonte possible du nœud
+        p[k] = r.p;
+        net += d[k];
+    }
+    if (net > 0) {
+        for (k = 0; k < n; k++) c[k] = EARTH.NEIGE_ROESCH.MAX;
+        return { c: c, p: p, t: EARTH.NEIGE_ROESCH.MAX };
+    }
+    for (k = 0; k < n; k++) W = Math.max(0, W + d[k]);
+    for (k = 0; k < n; k++) {
+        var W1 = Math.max(0, W + d[k]);
+        c[k] = (EARTH.couvertureNeige(W) + EARTH.couvertureNeige(W1)) / 2;
+        t += c[k] / n;
+        W = W1;
+    }
+    return { c: c, p: p, t: t };
 };
 EARTH.glaceSaisonniere = function (saisons, absorbe) {
     var DATA = window.DATA, BANDES = window.CALOTTES.BANDES, SURFACES = ['terre', 'mer'], temps = {}, energie = {}, reflet = {}, energieP = {}, refletP = {}, tempsP = {};
@@ -304,7 +347,7 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
         refletP[b.cle] = {};
         for (s = 0; s < SURFACES.length; s++) {
             var aSous = SURFACES[s] === 'mer' ? M['🪩🍰🏊'] : M['🪩🍰🌍'], arcs = saisons[b.cle][SURFACES[s]].arcs;
-            var E = 0, R = 0, tot = 0, eP = [], rP = [];
+            var E = 0, R = 0, tot = 0, eP = [], rP = [], tCouv = 0, pCouv = 0;
             for (j = 0; j < arcs.length; j++) {
                 pt = arcs[j];
                 var pw = pt.poids;   // poids de la latitude : sa part de terre sur la terre, sa part de mer sur la mer
@@ -312,6 +355,19 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
                 var fF = foret[SURFACES[s]][j], aSecS = (1 - fF) * aSec + fF * M['🪩🍰🌳❄️'];
                 if (!(pt.lat in insolation)) insolation[pt.lat] = S.noeuds(o, pt.lat, n).map(function (v) { return sol * v; });   // [W/m²]
                 var Sn = insolation[pt.lat], sT = 0, sF = 0, sFP = 0, mN = 0, mG = 0, gel = 0;
+                if (liquide && SURFACES[s] === 'terre') {
+                    // Terre : manteau neigeux de l'année, nœud par nœud (EARTH.manteauNeigeux) — la neige couvre la part c_k de la terre
+                    // (Roesch et al. 2001), sèche hors fonte, mouillée les jours où elle fond (probabilité r.p du nœud).
+                    var mt = EARTH.manteauNeigeux(pt, Sn, c.apport(b, pt.x, 'terre', 0), bilan.terre.ab, bilan.terre.seb);
+                    for (k = 0; k < n; k++) { sT += Sn[k]; sF += Sn[k] * mt.c[k]; sFP += Sn[k] * mt.c[k] * mt.p[k]; }
+                    tot += pw * sT;
+                    E += pw * sF;
+                    var rT = aSecS * sF - (1 - fF) * (aSec - M['🪩🍰🧊']) * sFP;
+                    R += pw * rT;
+                    eP.push(sF / sT); rP.push(rT / sT);
+                    tCouv += pw * mt.t; pCouv += pw;
+                    continue;
+                }
                 for (k = 0; k < n; k++) {
                     sT += Sn[k];
                     sF += Sn[k] * pt.f[k];
@@ -347,6 +403,7 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
                 if (liquide) E -= pw * cG * w * sFP;   // la fin de saison où la glace de mer a fondu (mer libre)
                 eP.push(eLoc / sT); rP.push(rLoc / sT);   // la même glace, au m² de terre (ou de mer) de la latitude du point
             }
+            if (pCouv > 0) temps[b.cle].terre = tCouv / pCouv;   // terre : part de l'année sous la neige (couverture moyenne)
             energie[b.cle][SURFACES[s]] = E / tot;
             reflet[b.cle][SURFACES[s]] = R / tot;
             energieP[b.cle][SURFACES[s]] = eP;
