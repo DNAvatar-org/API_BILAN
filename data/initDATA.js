@@ -53,7 +53,8 @@
         // FROID 60 (2026-11-18, après C39–C45) : chemin 1750 → 2025 à FROID 61 : 14,01 / 14,88 / 15,46 °C, forme juste (+1,45 K),
         // hauteur +0,55 K ; −0,47 K par point de FROID (balayage 61 → 50 : −5,2 K ; plus bas = plus de nuages bas = plus froid).
         // ⚠️ les commentaires ci-dessus datent d'une autre physique : leur sens n'est plus celui-ci.
-        baryByGroup: { FROID: 60, CHAUD: 53, SUBTIL: 70 },
+        // FROID 13 / CHAUD 40 / SUBTIL 70 : bary de tous les bancs depuis le round 11 (📱 14,26 °C, 2000 = 14,26 sur l'échelle Copernicus).
+        baryByGroup: { FROID: 13, CHAUD: 40, SUBTIL: 70 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page
@@ -88,6 +89,10 @@
         // Humidité relative de surface (ex-EARTH.H2O_SURFACE_RH_01) — jauge SUBTIL ; interpolée par tuning.js.
         H2O: {
             H2O_SURFACE_RH_01: 0.735         // [Pa/Pa (humidité relative e/e_sat)]
+        },
+        // Exposant k de la colonne d'ozone ∝ (pO₂/PAL)^k (radiative/solaire.js) — jauge SUBTIL ; interpolée par tuning.js.
+        OZONE: {
+            O3_O2_EXPONENT: 0.19             // [sans dimension (exposant de la colonne d'ozone en pO₂)]
         }
     };
 

@@ -33,6 +33,11 @@ window.TUNING_BIBLIO = {
             value: 0.22,
             source: "McCoy et al. 2018 ACP 18:2035 Table 1 — exposant a de CDNC proportionnel a (masse SO4)^a, mesure sur 19 regions : mediane 0.22, quartiles [0.11 , 0.29]. Forme : Boucher & Lohmann 1995 Tellus B 47:281.",
             effect_on_warming_when_increased: "epoch_dependent"
+        },
+        O3_O2_EXPONENT: {
+            value: 0.19,
+            source: "Colonne d'ozone proportionnelle a (pO2/PAL)^k. Exposant equivalent a 0,5 PAL : SOCOL-AERv2 (Jozefiak et al. 2023) 0,07 ; WACCM6 (Cooke et al. 2022, R. Soc. Open Sci. 9:211165) 0,23 ; Segura et al. 2003 Astrobiology 3:689 (1D) 0,19.",
+            effect_on_warming_when_increased: "epoch_dependent"
         }
         // SULFATE_BOOST_SCALE (500, « proxy sulfate interne ») et SULFATE_BOOST_MAX (0.35, « borne
         // numerique de securite ») retires 2026-09-22 : deux nombres inventes, mesures sans aucun

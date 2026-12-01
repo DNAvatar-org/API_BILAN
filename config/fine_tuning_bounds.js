@@ -38,11 +38,11 @@ window.FINE_TUNING_BOUNDS = {
                 + 'monter la jauge réchauffe.',
             mesure: 'Bilan net à la graine, borne basse → haute : nuages hauts 0,29 → 0,37 : +2 à +5 W/m² ; humidité 0,70 → 0,77 : '
                 + '+1 à +1,8. (Avant le retrait du facteur « Iris », l\'humidité changeait de signe selon l\'époque : artefact.)' },
-        SUBTIL: { logo: '🔀', titre: 'exposant sulfate : effet incertain suivant le contexte',
-            explication: 'Exposant a de la loi gouttes ∝ (masse de sulfate)^a, rapportée à la charge actuelle : sans effet sur 📱, '
-                + 'il réchauffe une époque moins chargée en sulfate qu\'aujourd\'hui et refroidirait une époque plus chargée. '
-                + '100 % = borne haute.',
-            mesure: 'Bilan net à la graine, 0,11 → 0,29 : 0 sur 📱, +0,8 à +1,5 W/m² avant l\'industrie.' }
+        SUBTIL: { logo: '🔀', titre: 'exposants d\'époque (sulfate, ozone) : effet incertain suivant le contexte',
+            explication: 'Deux exposants rapportés à l\'état actuel, donc sans effet sur 📱 : a de la loi gouttes ∝ (masse de sulfate)^a, '
+                + 'qui réchauffe une époque moins chargée en sulfate qu\'aujourd\'hui et refroidirait une époque plus chargée ; k de la '
+                + 'colonne d\'ozone ∝ (pO₂/PAL)^k, qui refroidit une époque pauvre en O₂ et réchauffe une époque riche. 100 % = bornes hautes.',
+            mesure: 'Bilan net à la graine, sulfate 0,11 → 0,29 : 0 sur 📱, +0,8 à +1,5 W/m² avant l\'industrie ; ozone 0,07 → 0,23 : 0 sur 📱.' }
     },
     targets: [
         // CLOUD_FRACTION_BASE [0,17 ; 0,23], CLOUD_FRACTION_INDEX_GAIN [0,08 ; 0,14], OPTICAL_EFF_BASE [1,00 ; 1,20]
@@ -189,6 +189,24 @@ window.FINE_TUNING_BOUNDS = {
             source: 'McCoy et al. 2018 ACP 18:2035, Table 1 : médiane 0,22, quartiles [0,11 ; 0,29], plage [−0,02 ; 0,44]. Forme de Boucher & Lohmann 1995 Tellus B 47:281.',
             effect: 'epoch-dependent',
             biblio_ref: 'SULFATE_CCN_EXPONENT'
+        },
+        {
+            group: 'OZONE',
+            key: 'O3_O2_EXPONENT',
+            baryGroup: 'SUBTIL',
+            // Exposant k de la colonne d'ozone (pO₂/PAL)^k (radiative/solaire.js, colonneOzone). Les modèles 3D publiés ne
+            // s'accordent pas entre 0,4 et 1 PAL (l'O₂ du Paléozoïque) ; exposant équivalent à 0,5 PAL lu sur leurs tables :
+            // SOCOL-AERv2 (Józefiak et al. 2023 : 304/319 à 10 % d'O₂) → 0,07 ; WACCM6 (Cooke et al. 2022, R. Soc. Open Sci.
+            // 9:211165 : 238/279 à 0,5 PAL) → 0,23. Segura et al. 2003 (1D, 1 % → 100 % PAL) : 0,19, dans la plage.
+            // Sans effet sur 📱 (pO₂ = PAL) ; plus grand = moins d'ozone sous 1 PAL (plus froid), plus au-dessus (plus chaud).
+            min: 0.07,
+            max: 0.23,
+            default: 0.15,
+            unit: 'exposant',
+            note: 'exposant k de la colonne d\'ozone ∝ (pO₂/PAL)^k — désaccord des modèles 3D publiés',
+            source: 'Józefiak et al. 2023 (SOCOL-AERv2) : 0,07 ; Cooke et al. 2022 R. Soc. Open Sci. 9:211165 (WACCM6) : 0,23 ; Segura et al. 2003 Astrobiology 3:689 : 0,19.',
+            effect: 'epoch-dependent',
+            biblio_ref: 'O3_O2_EXPONENT'
         }
         // TEMP_FACTOR_REF_K retiré : remplacé dans calculations_albedo.js par la
         // partition de phase Hu & Stamnes (1993). Plus de borne arbitraire sur T.

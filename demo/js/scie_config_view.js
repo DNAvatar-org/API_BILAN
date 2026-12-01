@@ -262,7 +262,7 @@ function getTuningLineLogo(groupKey, key) {
         return '🧮';
     }
     // Un picto par clé de fine-tuning (même table que l'organigramme).
-    const PICTO = { CDNC_OCEAN_CM3: '💧', R_EFF_PLUIE: '☔', F_BAS: '☁️', F_HAUT: '🌥', SULFATE_CCN_EXPONENT: '✈',
+    const PICTO = { CDNC_OCEAN_CM3: '💧', R_EFF_PLUIE: '☔', F_BAS: '☁️', F_HAUT: '🌥', SULFATE_CCN_EXPONENT: '✈', O3_O2_EXPONENT: '🛡',
         H2O_SURFACE_RH_01: '💦' };
     return PICTO[key];
 }
