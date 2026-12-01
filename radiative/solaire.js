@@ -99,8 +99,9 @@
         const C = window.CONST, rG = window.EARTH.NUAGES.R_EFF_GLACE;
         const W = C.RHO_WATER * e.tauRLiq * 1e-6 / 1.5 + C.RHO_GLACE * rG * (e.tauSW - e.tauLiq) / 1.5;   // [kg/m²]
         const wL = fLiq * W, wG = (1 - fLiq) * W;
-        if (wL > 0 && !(e.tauLiq > 0)) throw new Error('[SOLAIRE.etatMoyen] gouttes au niveau moyen (f_liq ' + fLiq + ') sous un nuage bas sans gouttes (τ_l ' + e.tauLiq + ')');
-        const tauLiq = wL > 0 ? 1.5 * wL / (C.RHO_WATER * e.tauRLiq / e.tauLiq * 1e-6) : 0;
+        if (wL > 0 && !(e.tauRLiq > 0)) throw new Error('[SOLAIRE.etatMoyen] gouttes au niveau moyen (f_liq ' + fLiq + ') sous un nuage bas sans eau liquide (Στr ' + e.tauRLiq + ')');
+        // rayon moyen des gouttes de e, r = Σ(τ_l r_l)/τ_l, écrit sans le diviser : sans goutte (N = 0) r → ∞ et τ_l → 0.
+        const tauLiq = wL > 0 ? 1.5 * wL * e.tauLiq / (C.RHO_WATER * e.tauRLiq * 1e-6) : 0;
         const tauSW = tauLiq + 1.5 * wG / (C.RHO_GLACE * rG);
         return Object.assign({}, e, { tauSW: tauSW, tauIR: e.tauSW > 0 ? e.tauIR * tauSW / e.tauSW : 0, tauLiq: tauLiq, tauRLiq: 1.5 * wL / C.RHO_WATER * 1e6 });
     }

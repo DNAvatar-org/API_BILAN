@@ -544,7 +544,7 @@ function profilAtmosphere(z_range) {
             nuage: { W: 0, tauSW: 0, tauIR: 0, base: 0, sommet: 0, lwcPluie: 0,
                 populations: [{ nom: 'aucun', marin: false, poids: 1, tranches: { profondeur: [0], tauSW: [0], tauIR: [0], wMoyen: [0], wSature: [0], tauLiq: [0], tauRLiq: [0] }, tauSW: 0, W: 0, sommet: 0 }],
                 wTotal: 0, wSousBase: 0, wSousMoyen: 0,
-                fBas: 0, fMoyen: 0, fHaut: 0, tHaut: 0 } };
+                fBas: 0, fMoyen: 0, fLiqMoyen: 0, fHaut: 0, tHaut: 0 } };
     }
     const M_a = LOI.M_a, M_c = LOI.M_c;
     const xa = [DATA['🫧']['🍰🫧🏭'] / CONST.M_CO2 / nA, DATA['🫧']['🍰🫧🐄'] / CONST.M_CH4 / nA];
@@ -689,7 +689,6 @@ function profilAtmosphere(z_range) {
         c.cwc = cwcFin; c.ecart = ecart;
         c.sommet = ecart >= 0;
         // Liquide : W/(ρ_w r_eff) = dz·(LWC/ρ_w)^⅔·(4π k N/3)^⅓, r_eff = (3 LWC/(4π ρ_w k N))^⅓ (Martin 1994). Glace : rayon déclaré.
-        const rLiq = Math.cbrt(3 * lwc / (4 * Math.PI * CONST.RHO_WATER * c.k * c.n));   // [m]
         // Mélange inhomogène (EARTH.NUAGES.F_ADIABATIQUE_CONTINENT) : rayon adiabatique, nombre de gouttes et eau × f_ad.
         const sLiq = c.fad * dz * Math.pow(lwc / CONST.RHO_WATER, 2 / 3) * Math.cbrt(4 * Math.PI * c.k * c.n / 3);
         const s = sLiq + c.fad * (1 - f_liq) * cwc * dz / (CONST.RHO_GLACE * N.R_EFF_GLACE);
@@ -702,7 +701,8 @@ function profilAtmosphere(z_range) {
         tranches.profondeur.push(tranches.profondeur[k] + dz);
         tranches.tauSW.push(tranches.tauSW[k] + 1.5 * s);
         tranches.tauLiq.push(tranches.tauLiq[k] + 1.5 * sLiq);
-        tranches.tauRLiq.push(tranches.tauRLiq[k] + 1.5 * sLiq * rLiq * 1e6);
+        // sLiq·rLiq = f_ad·dz·LWC/ρ_w exactement (les facteurs en k·N se simplifient) : défini sans goutte (LWC = 0, N = 0).
+        tranches.tauRLiq.push(tranches.tauRLiq[k] + 1.5 * c.fad * dz * lwc / CONST.RHO_WATER * 1e6);
         tranches.tauIR.push(tranches.tauIR[k] + 0.75 * s);
         tranches.wMoyen.push(tranches.wMoyen[k] + wEff(vapeurMoyenne(), dz));
         tranches.wSature.push(tranches.wSature[k] + wEff(p_c / p, dz));
