@@ -842,14 +842,13 @@ function profilAtmosphere(z_range) {
     // NUAGES MOYENS (physics.js EARTH.NUAGES) au niveau σ = SIGMA_MOYEN, s'il est sous la tropopause : populations des nuages
     // bas, recouvrement aléatoire (le worker multiplie les transmissions des couches). Réparti linéairement en σ entre les deux
     // couches qui encadrent le niveau, comme les nuages hauts en température.
-    // Phase : la part liquide f_liq de LEUR température (fLiquide, Hu et al. 2010) ; la glace précipite dès qu'elle se forme — la
-    // règle des nuages bas (seuil de pluie f_liq·LWC_pluie, limite de Wegener–Bergeron–Findeisen, ⚠️ déclarée) : seul le liquide
-    // reste, le nuage garde τ × f_liq, en gouttes (C40, C45). Un nuage mixte qui se glace s'amincit : la rétroaction de phase
-    // observée est négative (McCoy et al. 2015, JGR 120:9539).
+    // Phase : la part liquide f_liq de LEUR température (fLiquide, Hu et al. 2010) ; le condensat se partage EN MASSE entre gouttes
+    // et cristaux (SOLAIRE.etatMoyen, τ = 3W/2ρr) : un nuage qui se glace s'amincit (cristaux plus gros, McCoy et al. 2015, JGR
+    // 120:9539) sans perdre sa glace (ISCCP-H 2010 : τ ≈ 9–12 aux nuages moyens de glace de sommet 230–250 K).
     const fMoyen = avecEau && iMoyen >= 0 ? N.F_MOYEN : 0;
     const fLiqMoyen = fMoyen > 0 ? fLiquide(tMoyen) : 0;   // au pas fin de l'intégration (les couches de l'appelant peuvent être 2)
     if (fMoyen > 0) {
-        const epsMoyen = window.SOLAIRE.moyennePopulation(populations, (c) => 1 - Math.exp(-D * c.tauIR * fLiqMoyen));
+        const epsMoyen = window.SOLAIRE.moyennePopulation(populations, (c) => 1 - Math.exp(-D * window.SOLAIRE.etatMoyen(c, fLiqMoyen).tauIR));
         const tauMoyen = -Math.log(1 - fMoyen * epsMoyen) / D;
         const sigmaCouche = (c) => c.n_air * CONST.BOLTZMANN_KB * c.T / P_s;
         const sDessous = sigmaCouche(couches[iMoyen]), sDessus = sigmaCouche(couches[iMoyen + 1]);

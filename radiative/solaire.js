@@ -5,7 +5,8 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
-// Version 1.12.0
+// Version 1.13.0
+// - v1.13.0 (2026-12-01): nuages moyens : le condensat se partage en masse entre gouttes et cristaux (etatMoyen) ; la glace reste.
 // - v1.12.0 (2026-11-29): nuages moyens sans vapeur saturée propre (leur vapeur est celle de la colonne) ; LWP_MER ❔.
 // Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -86,6 +87,22 @@
             return { a: tau > 0 ? (tauLiq * aL + tauGlace * aG) / tau : 0,
                 g: dL + dG > 0 ? (dL * poly(OPTIQUE.EAU.C[b], rLiq) + dG * poly(OPTIQUE.GLACE.C[b], rG)) / (dL + dG) : 0 };
         });
+    }
+    /** NUAGE MOYEN tiré d'un état de nuage bas e (HYPOTHÈSE M1 : le condensat des bas), à la part liquide fLiq de SA température
+     *  (Hu et al. 2010) : le condensat se partage, en MASSE, entre gouttes et cristaux — il ne disparaît pas en se glaçant.
+     *  τ = 3W/(2ρr) (Stephens 1978) : W_l = ρ_w·Σ(τ_l r_l)/1,5 (tauRLiq, µm), W_g = ρ_g r_g τ_g/1,5 (r_g = R_EFF_GLACE) ; le nuage
+     *  moyen garde W = W_l + W_g, f_liq·W en gouttes au rayon moyen de celles de e, (1 − f_liq)·W en cristaux ; τ_IR/τ celui de e.
+     *  Un nuage qui se glace s'amincit de ρ_w r_l/(ρ_g r_g) ≈ 0,47 (cristaux plus gros : la rétroaction de phase, McCoy et al.
+     *  2015, JGR 120:9539) sans perdre sa glace : ISCCP-H 2010 (Young et al. 2018) mesure τ ≈ 9–12 aux nuages moyens de glace à
+     *  sommet de 230–250 K. (Avant : la glace précipitait toute, τ × f_liq — τ ≈ 0 sous −30 °C, réfuté par cette mesure.) */
+    function etatMoyen(e, fLiq) {
+        const C = window.CONST, rG = window.EARTH.NUAGES.R_EFF_GLACE;
+        const W = C.RHO_WATER * e.tauRLiq * 1e-6 / 1.5 + C.RHO_GLACE * rG * (e.tauSW - e.tauLiq) / 1.5;   // [kg/m²]
+        const wL = fLiq * W, wG = (1 - fLiq) * W;
+        if (wL > 0 && !(e.tauLiq > 0)) throw new Error('[SOLAIRE.etatMoyen] gouttes au niveau moyen (f_liq ' + fLiq + ') sous un nuage bas sans gouttes (τ_l ' + e.tauLiq + ')');
+        const tauLiq = wL > 0 ? 1.5 * wL / (C.RHO_WATER * e.tauRLiq / e.tauLiq * 1e-6) : 0;
+        const tauSW = tauLiq + 1.5 * wG / (C.RHO_GLACE * rG);
+        return Object.assign({}, e, { tauSW: tauSW, tauIR: e.tauSW > 0 ? e.tauIR * tauSW / e.tauSW : 0, tauLiq: tauLiq, tauRLiq: 1.5 * wL / C.RHO_WATER * 1e6 });
     }
     /** Optique d'un état de nuage (etatNuage) : rayon effectif des gouttes moyenné sur leur épaisseur optique. */
     const optiqueEtat = (c) => optiqueNuage(c.tauSW, c.tauLiq, c.tauLiq > 0 ? c.tauRLiq / c.tauLiq : 0);
@@ -401,8 +418,8 @@
      */
     function nuagesColonne(colonne) {
         if (_nuages.has(colonne)) return _nuages.get(colonne);
-        // fLiq : nuages moyens, la part liquide de leur température (colonne.fLiqMoyen) — la glace a précipité : le nuage garde
-        // τ × f_liq, ses gouttes et leur rayon (radiative/calculations.js, C45) ; null = les tranches du nuage bas telles quelles.
+        // fLiq : nuages moyens, la part liquide de leur température (colonne.fLiqMoyen) : même condensat que les bas, partagé en
+        // masse entre gouttes et cristaux (etatMoyen) ; null = les tranches du nuage bas telles quelles.
         // Vapeur des moyens : w_saturé = 0. Le niveau σ_MOYEN n'a pas d'épaisseur dans le partage de la vapeur (wSousMoyen + wDessus
         // = W, colonneNuageuse) : la vapeur de l'air du nuage y est déjà comptée. Le w_saturé des tranches est celui de la parcelle
         // BASSE (sa température, sa pression) : 0,53 g/cm² à 📱, 14 % de W en plus. ⚠️ Négligé : l'excès de saturation (sur l'eau
@@ -413,8 +430,7 @@
             for (const pop of colonne.populations) {
                 for (const u of profondeurs(pop, n)) {
                     const e = etatNuage(pop.tranches, u);
-                    const c = fLiq === null ? e
-                        : Object.assign({}, e, { tauSW: e.tauSW * fLiq, tauIR: e.tauIR * fLiq, tauLiq: e.tauLiq * fLiq, tauRLiq: e.tauRLiq * fLiq });
+                    const c = fLiq === null ? e : etatMoyen(e, fLiq);
                     const o = optiqueEtat(c);
                     out.push(nuageDeColonne(pop.poids / n, c, (q) => {
                         const tau = c.tauSW + q.k * c.wSature;
@@ -598,6 +614,7 @@
         facteurRayleigh: facteurRayleigh,
         colonneOzone: colonneOzone,
         moyennePopulation: moyennePopulation,
+        etatMoyen: etatMoyen,  // nuage moyen tiré d'un état de nuage bas (calculations.js : son émissivité IR)
         moyenneHauts: moyenneHauts,
         populationHauts: populationHauts,
         nuageVisible: nuageVisible,

@@ -10,7 +10,8 @@
 //       DÉTECTION : un satellite passif ne voit pas une couche de τ < 0,3 (seuil du simulateur ISCCP de COSP ; Klein & Jakob
 //       1999, Pincus et al. 2012) — elle n'est pas un sommet, la colonne est rangée à la couche visible suivante (ou claire).
 //       Approximation DÉCLARÉE : ISCCP abaisse aussi le sommet des nuages minces visibles (« location adjusted ») ; pas ici.
-// Version 1.3.0
+// Version 1.4.0
+// - v1.4.0 (2026-12-01): nuages moyens par SOLAIRE.etatMoyen (la même référence que solaire.js et calculations.js).
 // - v1.3.0 (2026-11-29): nuages moyens à leur part liquide (τ × colonne.fLiqMoyen), comme radiative/solaire.js.
 // Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -31,18 +32,18 @@
     }
 
     /** Échantillons des populations : [{ tau, w }] (poids de somme 1) — mêmes populations que radiative/solaire.js : les nuages
-     *  moyens y gardent la part liquide de leur température, τ × colonne.fLiqMoyen (la glace a précipité, calculations.js). */
+     *  moyens y sont tirés des bas à la part liquide de leur température (SOLAIRE.etatMoyen : condensat partagé en masse). */
     function echantillons(colonne) {
         const S = window.SOLAIRE;
         const tirer = (n, fLiq) => {
             const out = [];
             for (const pop of colonne.populations) {
-                for (const u of S.profondeurs(pop, n)) out.push({ tau: S.etatNuage(pop.tranches, u).tauSW * fLiq, w: pop.poids / n });
+                for (const u of S.profondeurs(pop, n)) { const e = S.etatNuage(pop.tranches, u); out.push({ tau: (fLiq === null ? e : S.etatMoyen(e, fLiq)).tauSW, w: pop.poids / n }); }
             }
             return out;
         };
         const hauts = S.populationHauts().map((h) => ({ tau: h.tau, w: h.poids }));
-        return { bas: tirer(10, 1), moyens: tirer(N_MOYENS, colonne.fLiqMoyen), hauts: hauts };
+        return { bas: tirer(10, null), moyens: tirer(N_MOYENS, colonne.fLiqMoyen), hauts: hauts };
     }
 
     /**
