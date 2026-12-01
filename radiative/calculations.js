@@ -958,13 +958,10 @@ function equilibreStratosphere(resultBuf, tStrates, i_trop, earth_flux, lambda_r
         poids[j] = Math.PI * effective_delta_lambda * lambda_weights[j];
         Fhaut += Ftrop[j];
     }
-    // Capacité calorifique de chaque couche [J m⁻² K⁻¹] : c_p·m, m = Σ n·dz·M̄/N_A sur ses couches de grille.
-    const LOI = loiAdiabatique(), C = new Float64Array(K);
-    for (const c of couches) c.strates.forEach((k, m) => { C[k] += c.parts[m] * c.n_air * c.delta_z_real * LOI.M_a * CONST.BOLTZMANN_KB / CONST.R_GAS * LOI.cpa(c.T); });
     // Graine grise, la même à chaque transfert : la température de peau d'une stratosphère grise mince sous le flux montant de la
     // tropopause, (F↑/2σ)^¼ (Pierrehumbert 2010, §4.3.2) — aucune mémoire des évaluations précédentes.
     const graine = Math.pow(Fhaut / (2 * CONST.STEFAN_BOLTZMANN), 0.25);
-    return marcheStrates(K, nL, tStrates, Ftrop, poids, lambda_range, Q, C, graine);
+    return marcheStrates(K, nL, tStrates, Ftrop, poids, lambda_range, Q, graine);
 }
 
 // Tolérance de l'équilibre de la stratosphère [K] : erreur de chaque couche à l'arrêt, |J⁻¹R|∞ (jacobienne complète).
@@ -972,14 +969,22 @@ const STRATO_TOL_K = 0.005;
 const STRATO_PAS_MAX = 5000;
 /**
  * [K] × K ÉQUILIBRE RADIATIF DES COUCHES DE LA STRATOSPHÈRE à transmissions t_k,λ données (celles du transfert), par marche en
- * temps implicite : c_k dT_k/dt = R_k(T) = Q_k + Σ_λ ε_k,λ (F↑_λ(bas de k) + F↓_λ(haut de k) − 2 πB_λ(T_k)) Δλ, c_k = c_p m_k.
- * Euler implicite linéarisé sur l'émission propre de chaque couche : (c_k/Δt + 2 Σ_λ ε_k,λ π ∂B_λ/∂T) δT_k = R_k ; pas Δt adaptatif
- * (doublé tant que le résidu décroît, divisé par deux et le pas refait sinon). Arrêt quand l'erreur au premier ordre |J⁻¹R|∞
- * (jacobienne complète, échanges entre couches compris) passe sous STRATO_TOL_K ; une couche sans air (ε = 0 partout) n'a pas
- * d'équation : elle prend la graine. Sans équilibre en STRATO_PAS_MAX pas : erreur.
- * Réf : Manabe & Strickler 1964, J. Atmos. Sci. 21:361 (marche en temps vers l'équilibre radiatif) ; Pierrehumbert 2010, ch. 4.
+ * pseudo-temps implicite vers R_k(T) = Q_k + Σ_λ ε_k,λ (F↑_λ(bas de k) + F↓_λ(haut de k) − 2 πB_λ(T_k)) Δλ = 0.
+ * L'équilibre ne dépend pas des capacités : chaque couche avance de s fois SON temps de relaxation radiative τ_k = c_k/(−J_k)
+ * (pas de temps local, J_k = ∂R_k/∂T_k = −2 Σ_λ ε_k,λ π ∂B_λ/∂T), Euler implicite linéarisé sur l'émission propre :
+ * (c_k/(s τ_k) − J_k) δT_k = R_k, soit δT_k = (R_k/−J_k)·s/(1+s). Avec un pas commun en secondes, une couche lente (mince, au
+ * sommet) restait loin de l'équilibre pendant que ses voisines rapides bougeaient : son résidu montait, le pas était refusé et Δt
+ * s'effondrait (⚫ → 🔥 : 5000 pas, 271 K de l'équilibre). Le pas est jugé dans la norme |R_k/J_k| de l'état de départ (J à T,
+ * la même pour l'avant et l'après) : s doublé si elle décroît, divisé par deux et le pas refait sinon. Arrêt quand l'erreur au
+ * premier ordre |J⁻¹R|∞ (jacobienne complète, échanges entre couches compris) passe sous STRATO_TOL_K ; une couche sans air
+ * (ε = 0 partout) n'a pas d'équation : elle prend la graine. Sans équilibre en STRATO_PAS_MAX pas : erreur.
+ * R est une M-fonction (décroissante en T_k, croissante en T_l, l ≠ k : l'émission d'une voisine chauffe k) : la relaxation de
+ * Jacobi non linéaire amortie y converge (Ortega & Rheinboldt 1970, §13.5).
+ * Réf : Manabe & Strickler 1964, J. Atmos. Sci. 21:361 (marche en temps vers l'équilibre radiatif) ; Pierrehumbert 2010, ch. 4 ;
+ *       Kelley & Keyes 1998, SIAM J. Numer. Anal. 35:508 (pseudo-temps vers l'état stationnaire) ;
+ *       Ortega & Rheinboldt 1970, Iterative Solution of Nonlinear Equations in Several Variables, Academic Press.
  */
-function marcheStrates(K, nL, t, Ftrop, poids, lambda, Q, C, graine) {
+function marcheStrates(K, nL, t, Ftrop, poids, lambda, Q, graine) {
     const hck = CONST.PLANCK_H * CONST.SPEED_OF_LIGHT / CONST.BOLTZMANN_KB;
     const planck = window.PHYS.planckFunction;
     const eps = new Float64Array(K * nL), vide = new Uint8Array(K);
@@ -1037,19 +1042,20 @@ function marcheStrates(K, nL, t, Ftrop, poids, lambda, Q, C, graine) {
     const R = new Float64Array(K), J = new Float64Array(K), Rn = new Float64Array(K), Jn = new Float64Array(K);
     let Tn = new Float64Array(K);
     residu(T, R, J);
-    let dt = Infinity;   // [s] premier pas : le temps de relaxation radiative de la couche la plus rapide
-    for (let k = 0; k < K; k++) if (!vide[k]) dt = Math.min(dt, C[k] / -J[k]);
+    let sPas = 1;   // pas en temps de relaxation radiative de chaque couche (premier : un τ_k)
     let ecart = ecartK(R, J), seuilTest = STRATO_TOL_K;
     for (let n = 0; n < STRATO_PAS_MAX; n++) {
         if (!(ecart > 0)) return Array.from(T);                        // déjà à l'équilibre (ou aucune couche active)
         let pas = 0;
         for (let k = 0; k < K; k++) {
-            const dT = vide[k] ? 0 : R[k] / (C[k] / dt - J[k]);
+            const dT = vide[k] ? 0 : R[k] / -J[k] * sPas / (1 + sPas);
             Tn[k] = T[k] + dT; pas = Math.max(pas, Math.abs(dT));
         }
         residu(Tn, Rn, Jn);
+        // Jugé dans la norme de l'état de départ (J à T) : |R/Jn| change de mesure avec T (régime de Wien : ∂B/∂T chute plus vite
+        // que R quand une couche chaude se refroidit vers son équilibre).
+        if (!(ecartK(Rn, J) <= ecart) && pas > STRATO_TOL_K) { sPas /= 2; continue; }   // le pas aggrave le résidu : refait, deux fois plus court
         const ecartN = ecartK(Rn, Jn);
-        if (!(ecartN <= ecart) && pas > STRATO_TOL_K) { dt /= 2; continue; }   // le pas aggrave le résidu : refait, deux fois plus court
         [T, Tn] = [Tn, T]; R.set(Rn); J.set(Jn);
         // Arrêt : la correction diagonale restante passe sous la tolérance, ET l'erreur vraie au premier ordre, |J⁻¹R|∞ avec la
         // jacobienne complète (échanges entre couches compris), aussi — le mode lent où toutes les couches bougent ensemble se
@@ -1060,10 +1066,10 @@ function marcheStrates(K, nL, t, Ftrop, poids, lambda, Q, C, graine) {
             if (e <= STRATO_TOL_K) return Array.from(T);
             seuilTest = ecart * STRATO_TOL_K / e;   // prochain test quand la correction diagonale aura décru d'autant
         }
-        dt *= 2;
+        sPas *= 2;
     }
     throw new Error('[marcheStrates] stratosphère sans équilibre radiatif après ' + STRATO_PAS_MAX + ' pas (écart ' + ecart.toFixed(4)
-        + ' K, Δt ' + dt.toExponential(2) + ' s, T ' + Array.from(T).map((x) => x.toFixed(2)).join('/') + ', Q ' + Array.from(Q).map((x) => x.toFixed(3)).join('/') + ')');
+        + ' K, pas ' + sPas.toExponential(2) + ' τ, T ' + Array.from(T).map((x) => x.toFixed(2)).join('/') + ', Q ' + Array.from(Q).map((x) => x.toFixed(3)).join('/') + ')');
 }
 
 async function calculateFluxForT0(retrait, sonde) {
