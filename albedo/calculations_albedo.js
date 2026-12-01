@@ -583,8 +583,15 @@ function calculateAlbedo() {
     // angles solaires — pondérée par l'insolation qu'elle reçoit. Un albédo de surface moyenné sur les AIRES puis passé au
     // transfert global compterait une glace polaire, qui reçoit 0,59 fois l'insolation moyenne, comme si elle recevait la
     // moyenne. Le transfert global (SOLAIRE.albedo, ∫ A(μ₀) 2μ₀ dμ₀) ne donne plus que les ciels du diagnostic, à l'albédo de
-    // surface vu par le Soleil (meridien.RgSoleil).
-    const sol = window.SOLAIRE.albedo(meridien.RgSoleil, colonne);
+    // surface de chaque zone, À SES FRACTIONS DE NUAGES (MERIDIEN.colonnesZones, CALIPSO-GOCCP), pondérés par l'insolation que la
+    // zone reçoit (meridien.poids) — dont l'ozone traversé par la lumière que la zone renvoie (absOzone) ; couverture : moyenne d'aire.
+    const cz = window.MERIDIEN.colonnesZones(colonne), sol = { A: 0, Aclair: 0, Abas: 0, Ahaut: 0, S: 0, Sclair: 0, absOzone: 0, couverture: 0 };
+    for (const z of window.EARTH.ZONES) {
+        const r = window.SOLAIRE.albedo(meridien.Rg[z.cle], cz[z.cle]), w = meridien.poids[z.cle];
+        for (const k of ['A', 'Aclair', 'Abas', 'Ahaut', 'S', 'Sclair', 'absOzone']) sol[k] += w * r[k];
+        sol.couverture += z.f * r.couverture;
+        sol.ozone = r.ozone;
+    }
     const cloud_fraction = sol.couverture;
     DATA['🪩']['🍰🪩⛅'] = cloud_fraction;
     DATA['🫧']['🍰☀️🫧🛩'] = sol.absOzone;   // chauffage solaire de la stratosphère (profilAtmosphere : son équilibre radiatif)

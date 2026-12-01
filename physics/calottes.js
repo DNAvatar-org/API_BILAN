@@ -171,6 +171,7 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
+// Version 1.29.0 — air libre de la colonne d'un point = profil de sa zone (Held 1982, Δ de la zone barocline).
 // Version 1.28.0 — ligne d'échouage de Schoof sous le niveau marin eustatique (glace des continents en plus de celle de la config).
 // Date: [November 30, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -524,16 +525,38 @@
         const D = window.DATA, PHYS = window.PHYS, sb = c.saisons[bande.cle];
         const Tc0 = window.SAISONS.temperaturePoint(sb.calotte.T, bande, x, sb.pente.calotte), Tl0 = window.SAISONS.temperaturePoint(sb.terre.T, bande, x, sb.pente.terre);
         const p0 = D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA, HR = D['🎚️'].H2O.H2O_SURFACE_RH_01;
+        // L'AIR LIBRE est celui du profil de la ZONE de la bande (radiative/calculations.js, temperatureEnvironnement, Te.zones),
+        // parti de la surface du point : tropiques = la parcelle ; latitudes moyennes et pôles = le gradient de Held 1982 à la
+        // stabilité globale Δ de la zone barocline (Schneider & Walker 2006 ; RADIATIVE.stabiliteExtratropicale, la MÊME Δ que
+        // les zones du transfert), H_T = (T0 − T_strato + Δ)/Γ_d, Γ = Γ_d − Δ/H_T, la parcelle restant la borne chaude et
+        // l'équilibre radiatif de la stratosphère (🌡️🫧🛩[0]) le plancher. Γ_d est celui de la parcelle du point à p_I = 0,6 p0
+        // (❔ celle de mid dans le transfert : écart de c_p(T) ≲ 0,3 %). Pression hydrostatique sur ce profil.
+        const Tstrato = D['🫧']['🌡️🫧🛩'][0], held = bande.zone !== 'trop';
         /** Montée de l'air libre depuis T0 au niveau de la mer : (z) → { T, p } interpolés dans la table. */
         const montee = (T0) => {
-            const T = [T0], P = [p0], Pc = [HR * PHYS.pSatLiquide(T0)];
-            return (z) => {
-                const u = Math.max(0, z) / K.PAS_COLONNE_M, i = Math.floor(u), f = u - i;
-                while (T.length < i + 2) {
+            const T = [T0], P = [p0], Pc = [HR * PHYS.pSatLiquide(T0)], Th = [T0], Ph = [p0];
+            const etendre = (n1) => {
+                while (T.length < n1) {
                     const n = T.length - 1, e = c.LOI.ascension(T[n], P[n], Pc[n] / P[n], K.PAS_COLONNE_M);
                     T.push(e.T); P.push(e.p); Pc.push(e.pc);
                 }
-                return { T: T[i] + f * (T[i + 1] - T[i]), p: P[i] + f * (P[i + 1] - P[i]) };
+            };
+            let iI = 0;
+            while (P[iI] > 0.6 * p0) { iI++; etendre(iI + 1); }
+            const gSec = c.LOI.gammaSec(T[iI], 0), delta = window.RADIATIVE.stabiliteExtratropicale(gSec, 0.6);
+            const HT = (T0 - Tstrato + delta) / gSec, gamma = gSec - delta / HT;          // [m], [K/m] (Held 1982 §4)
+            if (!(HT > 0 && gamma > 0)) throw new Error('[CALOTTES.colonne] Held hors domaine : T0 = ' + T0.toFixed(2) + ' K, T_strato = '
+                + Tstrato.toFixed(2) + ' K, Δ = ' + delta.toFixed(2) + ' K, H_T = ' + HT.toFixed(0) + ' m, Γ = ' + (gamma * 1000).toFixed(3) + ' K/km');
+            return (z) => {
+                const u = Math.max(0, z) / K.PAS_COLONNE_M, i = Math.floor(u), f = u - i;
+                etendre(i + 2);
+                while (Th.length < i + 2) {
+                    const n = Th.length, zn = n * K.PAS_COLONNE_M;
+                    const t = held ? Math.max(T[n], Tstrato, zn < HT ? T0 - gamma * zn : Tstrato) : T[n];
+                    Th.push(t);
+                    Ph.push(!held ? P[n] : Ph[n - 1] * Math.exp(-c.LOI.g * c.LOI.M_a * K.PAS_COLONNE_M / (window.CONST.R_GAS * (Th[n - 1] + t) / 2)));
+                }
+                return { T: Th[i] + f * (Th[i + 1] - Th[i]), p: Ph[i] + f * (Ph[i + 1] - Ph[i]) };
             };
         };
         /** Lecture sous l'inversion de J&M, au-dessus d'une surface de température T0 au niveau de la mer. */
@@ -606,7 +629,7 @@
         // de la mesure (contexte.apportPoint) — glace sous son inversion, à la part phi de l'air calotte ; sol nu à son socle.
         for (const { k, w, zk, glace, phi, col } of points) {
             const ph = glace ? phi : 0;
-            const mp = bilanPoint(col.Ts, col.dI, c.cycleGlace(bande, o, ph, a), c.insolation(o, bande.h * geo.lat[k]), ab, c.seb(col.p),
+            const mp = bilanPoint(col.Ts, col.dI, c.cycleGlace(bande, o, ph, a), c.insolation(o, bande.h * geo.lat[k]), ab, c.seb(bande.zone, col.p),
                 c.apportPoint(bande, geo, k, col.e, ph, dT));
             B += w * mp.B; acc += w * mp.accumulation; fonte += w * mp.fonte; Ts += w * col.Ts; z += w * zk; lat += w * geo.lat[k];
             H += w * g.H[k]; poids += w; pdd += w * mp.pdd; mN += w * mp.mNeige; mG += w * mp.mGlace; sS += w * mp.sS; sA += w * mp.sA;
@@ -625,7 +648,7 @@
         const cols = c.colonnes(bande, geo), cyc = c.cycle(bande, o, 'terre'), ab = c.absorbe[bande.zone];
         const dT = new Float64Array(geo.N), Ts = new Float64Array(geo.N);
         for (const k of geo.cellules) {
-            const col = cols[k].libre(geo.socle[k]), Sn = c.insolation(o, bande.h * geo.lat[k]), seb = c.seb(col.p);
+            const col = cols[k].libre(geo.socle[k]), Sn = c.insolation(o, bande.h * geo.lat[k]), seb = c.seb(bande.zone, col.p);
             // Neige du socle nu au réchauffement m : le rapport e/⟨e⟩_mesure est pris à l'état, m n'entre que par Clausius-Clapeyron
             // (apport) ; sans précipitation, pas de neige (apportPoint).
             const neige = (m) => { const P = c.apport(bande, geo.x[k], 'terre', m); return P === 0 ? 0 : P * col.e / c.eMesure(bande, geo, k, 0, 0); };
@@ -814,6 +837,8 @@
                 };
             };
         };
+        const sebZone = {};
+        for (const z of window.EARTH.ZONES) sebZone[z.cle] = bilanSous(absorbe[z.cle].couverture, HR());
         const c = {
             saisons: saisons, absorbe: absorbe, LOI: LOI,
             /** [kg m⁻² an⁻¹] Eau qui tombe sur une surface GELÉE (calotte, neige des terres, banquise) de la surface 'terre' ou 'mer' à
@@ -858,8 +883,9 @@
                 if (P === 0) return 0;   // pas de précipitation (eau au-delà de son point d'ébullition) : rien à répartir, sans lire de colonne
                 return P * e / c.eMesure(bande, geo, k, phi, dT);
             },
-            /** { c0 [W/m²], c1 [W m⁻² K⁻¹] } à la pression p [Pa] du point, sous les nuages bas et moyens de la colonne. */
-            seb: bilanSous(absorbe.couverture, HR()),
+            /** (zone, p) → { c0 [W/m²], c1 [W m⁻² K⁻¹] } à la pression p [Pa] du point, sous les nuages bas et moyens de la zone
+             *  (absorbe[zone].couverture, physics/meridien.js). */
+            seb: (zone, p) => sebZone[zone](p),
             /** Le même sous la couverture n [m²/m²] (mer d'une zone : absorbe.mer, physics/meridien.js). */
             bilanSous: bilanSous,
             /** Colonnes des cellules de la bande (geo : cellules de la date du calcul), une par cellule non vide. */

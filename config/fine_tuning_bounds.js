@@ -1,8 +1,9 @@
 // File: API_BILAN/config/fine_tuning_bounds.js - Bornes de fine-tuning min/max
 // Desc: En français, dans l'architecture, je définis les bornes d'essais (min, moyenne, max) pour calibrer sans sortir des plages visées.
-// Version 1.8.1
+// Version 1.9.0
 // - v1.8.1 (2026-11-29): source de LWP_MER : 4 scènes d'exemple de Wood & Hartmann 2006, aucune moyenne climatologique (❔).
 // Date: [November 29, 2026]
+// - v1.9.0 (2026-12-01): F_BAS / F_HAUT retirés (fractions GOCCP par zone) ; jauge CHAUD TAU_OPAQUE_LIDAR.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -28,16 +29,16 @@ window.FINE_TUNING_BOUNDS = {
     jauges: {
         FROID: { logo: '☁️', titre: 'nuages bas : gouttes, épaisseur, eau, fraction',
             explication: 'Paramètres qui refroidissent TOUJOURS quand ils augmentent : plus de gouttes (nuages plus brillants, '
-                + 'Twomey), seuil de pluie plus grand (nuages bas continentaux plus épais), plus d\'eau dans les nuages bas marins, plus de nuages bas. 100 % = valeurs les plus CHAUDES '
-                + '(moins de gouttes, seuil 13 µm, 58 g/m² d\'eau marine, 0,36 de nuages bas) : monter la jauge réchauffe.',
-            mesure: 'Bilan net à la graine, borne basse → haute (W/m²) : CDNC −10 à −11 ; seuil de pluie −5 à −6 ; nuages bas −5 à −6 '
-                + '(+3 sur ⛄ : nuages au-dessus de la glace). Jauge entière 0 → 100 % : +10 (🦠) à +21 (📱) W/m².' },
-        CHAUD: { logo: '🌥', titre: 'nuages hauts et humidité',
-            explication: 'Nuages hauts (enclumes, cirrus : froids, ils piègent l\'infrarouge plus qu\'ils ne réfléchissent) et humidité '
-                + 'relative de surface (plus de vapeur) : réchauffent TOUJOURS. 100 % = valeurs les plus CHAUDES (0,37 ; 0,77) : '
+                + 'Twomey), seuil de pluie plus grand (nuages bas continentaux plus épais), plus d\'eau dans les nuages bas marins (stratocumulus, cumulus d\'alizé). '
+                + '100 % = valeurs les plus CHAUDES (moins de gouttes, seuil 13 µm, 58 g/m² d\'eau marine, 37 g/m² aux alizés) : monter la jauge réchauffe.',
+            mesure: 'Bilan net à la graine, borne basse → haute (W/m²) : CDNC −10 à −11 ; seuil de pluie −5 à −6 ; eau des alizés '
+                + '63 → 37 g/m² : +2,4 K à 📱. Jauge entière 0 → 100 % : +10 (🦠) à +21 (📱) W/m².' },
+        CHAUD: { logo: '🌥', titre: 'humidité et seuil d\'opacité du lidar',
+            explication: 'Humidité relative de surface (plus de vapeur) et seuil d\'opacité du lidar CALIPSO (plus haut : moins de '
+                + 'nuages cachés à restituer sous les opaques) : réchauffent TOUJOURS. 100 % = valeurs les plus CHAUDES (0,77 ; 5) : '
                 + 'monter la jauge réchauffe.',
-            mesure: 'Bilan net à la graine, borne basse → haute : nuages hauts 0,29 → 0,37 : +2 à +5 W/m² ; humidité 0,70 → 0,77 : '
-                + '+1 à +1,8. (Avant le retrait du facteur « Iris », l\'humidité changeait de signe selon l\'époque : artefact.)' },
+            mesure: 'Bilan net à la graine, borne basse → haute : humidité 0,70 → 0,77 : +1 à +1,8 W/m² ; seuil d\'opacité du lidar 3 → 5 : '
+                + 'moins de nuages restitués sous les opaques.' },
         SUBTIL: { logo: '🔀', titre: 'exposants d\'époque (sulfate, ozone) : effet incertain suivant le contexte',
             explication: 'Deux exposants rapportés à l\'état actuel, donc sans effet sur 📱 : a de la loi gouttes ∝ (masse de sulfate)^a, '
                 + 'qui réchauffe une époque moins chargée en sulfate qu\'aujourd\'hui et refroidirait une époque plus chargée ; k de la '
@@ -111,35 +112,25 @@ window.FINE_TUNING_BOUNDS = {
             effect: 'negative',
             biblio_ref: 'LWP_MER'
         },
+        // F_BAS (0,41) et F_HAUT (0,33), Stubenrauch et al. 2024, RETIRÉS : les fractions de nuages sont MESURÉES par zone par le
+        // lidar CALIPSO-GOCCP 2010 (EARTH.NUAGES.GOCCP_2010, physics/meridien.js fractionsZones). Reste incertain : le seuil d'opacité.
         {
             group: 'CLOUD_SW',
-            key: 'F_BAS',
-            baryGroup: 'FROID',
-            // Fraction de nuages BAS (vue en colonne, nuages masqués compris) : 0,41 ± 0,05 (Stubenrauch et al. 2024,
-            // Surv. Geophys. 45:1999, CloudSat-CALIPSO + ISCCP corrigé). Plus de nuages bas = plus froid : 100 % (le plus chaud) = 0,36.
-            min: 0.46,
-            max: 0.36,
-            default: 0.41,
-            unit: 'm²/m²',
-            note: 'fraction de nuages bas (en colonne)',
-            source: 'Stubenrauch et al. 2024 Surv. Geophys. 45:1999 : CAL_col 0,41 ± 0,05.',
-            effect: 'negative',
-            biblio_ref: 'F_BAS'
-        },
-        {
-            group: 'CLOUD_SW',
-            key: 'F_HAUT',
+            key: 'TAU_OPAQUE_LIDAR',
             baryGroup: 'CHAUD',
-            // Fraction de nuages HAUTS : 0,29 (capteurs passifs, ISCCP corrigé) à 0,37 (lidar CALIPSO, cirrus fins compris)
-            // (Stubenrauch et al. 2024 §3.1). Plus de nuages hauts = plus chaud : 100 % (le plus chaud) = 0,37.
-            min: 0.29,
-            max: 0.37,
-            default: 0.33,
-            unit: 'm²/m²',
-            note: 'fraction de nuages hauts (enclumes, cirrus)',
-            source: 'Stubenrauch et al. 2024 Surv. Geophys. 45:1999 : CAH 0,29 (ISCCP-CVL) – 0,37 (CALIPSO-ST_top).',
+            // Épaisseur optique visible au-delà de laquelle le lidar CALIPSO est éteint (nuage « opaque ») : il ne voit pas les nuages
+            // dessous ; l'inversion des fractions vues d'en haut en fractions réelles en dépend (physics/meridien.js, fractionsZones).
+            // Guzman et al. 2017, JGR 122:1066 (z_opaque) : τ ≈ 3 à 5 (atténuation aller-retour 2τ avec diffusion multiple).
+            // Seuil plus haut = moins de nuages opaques = moins de nuages cachés à restituer = moins de nuages bas et moyens = plus chaud :
+            // 100 % (le plus chaud) = 5.
+            min: 3,
+            max: 5,
+            default: 4,
+            unit: '-',
+            note: 'seuil d\'opacité du lidar CALIPSO (τ visible)',
+            source: 'Guzman et al. 2017 JGR 122:1066 : opacité du lidar CALIPSO à τ ≈ 3–5.',
             effect: 'positive',
-            biblio_ref: 'F_HAUT'
+            biblio_ref: 'TAU_OPAQUE_LIDAR'
         },
         {
             group: 'H2O',

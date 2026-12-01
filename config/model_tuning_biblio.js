@@ -29,6 +29,11 @@ window.TUNING_BIBLIO = {
             source: "Sans mesure climatologique (extrapole) — Wood & Hartmann 2006 J. Climate 19:1748, doi:10.1175/JCLI3702.1, table 2 : 4 scenes d'exemple MODIS de 256 km, LWP 59, 64, 85 et 92 g/m2 (pixels nuageux, LWP > 5 g/m2 ; Pacifique NE et SE, aout-octobre 2000). La fourchette 58-72 g/m2 n'est pas dans l'article ; il mesure la forme exponentielle de l'eau dans une scene.",
             effect_on_warming_when_increased: "negative"
         },
+        TAU_OPAQUE_LIDAR: {
+            value: 4,
+            source: "Guzman et al. 2017 JGR 122:1066 — altitude d'opacite du lidar CALIPSO (z_opaque) : extinction a tau visible 3 a 5. Inversion des fractions de nuages vues d'en haut par CALIPSO-GOCCP 2010 (Chepfer et al. 2010) en fractions reelles par zone.",
+            effect_on_warming_when_increased: "positive"
+        },
         SULFATE_CCN_EXPONENT: {
             value: 0.22,
             source: "McCoy et al. 2018 ACP 18:2035 Table 1 — exposant a de CDNC proportionnel a (masse SO4)^a, mesure sur 19 regions : mediane 0.22, quartiles [0.11 , 0.29]. Forme : Boucher & Lohmann 1995 Tellus B 47:281.",

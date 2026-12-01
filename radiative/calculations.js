@@ -1,6 +1,7 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
-// Version 1.24.0
+// Version 1.25.0
+// - v1.25.0 (2026-12-01): pôles : stabilité globale de la zone barocline (Schneider & Walker 2006) au lieu de la parcelle seule.
 // - v1.24.0 (2026-12-01): latitudes moyennes : tropopause de Held 1982 (gradient de Stone sur la profondeur de la troposphère, hauteur
 //   par le raccord à la stratosphère en équilibre radiatif) ; sans tropopause dans la grille : crash.
 // - v1.23.0 (2026-12-01): stratosphère résolue à la tolérance (marche en temps implicite, graine grise du transfert) ; tranches de
@@ -17,6 +18,7 @@
 // - v1.16.0 (2026-10-30): sections efficaces à la pression de la couche (tables σ(λ, T, P), ln σ linéaire en ln P) au lieu de
 //   σ(1 atm)·√(P/P₀).
 // Date: [November 16, 2026]
+// - v1.25.0 (2026-12-01): fractions de nuages par zone (CALIPSO-GOCCP) ; colonne IR aux fractions moyennes d'aire.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 
@@ -384,6 +386,9 @@ function coordStrate(p, pTrop) {
  *  Une tranche à cheval sur deux couches en donne à chacune sa part : l'épaisseur optique d'une couche varie continûment avec la
  *  tropopause (une tranche entière qui change de couche faisait une marche d'OLR). */
 function partsStrates(sBas, sHaut) {
+    // tranche toute dans la dernière couche (au-dessus de la stratopause) : à elle seule, y compris une tranche qui monte au vide
+    // (p du haut sous-dépassé à 0 : sHaut = ∞, la part ∞/∞ de la boucle ; atmosphère de vapeur de 🔥 en tranches de ~100 km)
+    if (sBas >= N_STRATES - 1) return { k: [N_STRATES - 1], w: [1] };
     const k = [], w = [], L = sHaut - sBas;
     if (!(L > 0)) { const kk = Math.min(N_STRATES - 1, Math.floor(sBas)); return { k: [kk], w: [1] }; }
     for (let kk = Math.min(N_STRATES - 1, Math.floor(sBas)); kk < N_STRATES; kk++) {
@@ -431,11 +436,26 @@ const OZONE_FORME = (function () {
  *     bilan méridien, T₂ = 🧮 🌡️🎱) à la latitude centrale de la zone, sur la profondeur H_T de la troposphère (Held 1978, 1982),
  *     et H_T fixée par le raccord à la stratosphère en équilibre radiatif (contrainte radiative de Held 1982) — Held 1982 §4 : la
  *     contrainte qui donne la plus grande stabilité l'emporte ;
- *   · PÔLES : la parcelle (❔ déclaré : au-delà de ~70° le critère de Stone perd sa signification, Stone 1978 §2).
+ *   · PÔLES : la stabilité globale Δ de la zone barocline (celle de mid), Schneider & Walker 2006 (au-delà de ~70° le critère
+ *     LOCAL de Stone perd sa signification, Stone 1978 §2 ; la parcelle seule, quasi sèche à 264 K, donnait 9,1 K/km).
  * Chaque profil s'arrête à la stratosphère (min T_strato). Une moyenne de TEMPÉRATURES (pas de densités : C15) ; la vapeur suit
  * ensuite la loi d'humidité sur cette température. Par pas de 100 m jusqu'à la tropopause de chaque zone, interpolé.
  * Sonde : doc/CONSTATS.md C22–C23 (la colonne de la parcelle de la surface moyenne était trop froide de 4–10 K en altitude).
  */
+/**
+ * Stabilité globale Δ [K] de la zone barocline extratropicale (Held 1982 §4, Schneider & Walker 2006) : la différence de θ
+ * horizontale de la zone mid (latitude centrale), ramenée en T à l'interface σ_I = p_I/p_s = 0,6 de Stone :
+ * Δ = σ_I^κ (−∂T/∂φ) tan φ, κ = R/(M_a c_p), c_p = g/Γ_d (gSec [K/m], Γ_d à la température de la parcelle de mid à p_I).
+ * Le gradient méridien est celui de l'état (MERIDIEN.penteSym). Lue par temperatureEnvironnement et par la colonne d'un point
+ * des calottes (physics/calottes.js) : une stabilité pour toute la zone barocline.
+ */
+function stabiliteExtratropicale(gSec, sigmaI) {
+    const LOI = loiAdiabatique(), ZMID = window.EARTH.ZONES.find((zn) => zn.cle === 'mid');
+    const phi = Math.asin((ZMID.x0 + ZMID.x1) / 2), kappa = window.CONST.R_GAS / (LOI.M_a * LOI.g / gSec);
+    const dTdPhi = window.MERIDIEN.penteSym(Math.sin(phi)) * Math.cos(phi);   // gradient moyen des deux hémisphères (zone)
+    return Math.pow(sigmaI, kappa) * -dTdPhi * Math.tan(phi);
+}
+
 function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
     const LOI = loiAdiabatique(), PHYS = window.PHYS, CONST = window.CONST;
     const dT = window.MERIDIEN.ecarts();
@@ -463,9 +483,28 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
         if (n < 2) return 0;
         return pts[n - 2].z + PAS * (pts[n - 2].T - T_strato) / (pts[n - 2].T - pts[n - 1].T);
     };
+    // Gradient de la troposphère d'une zone à la stabilité globale Δ [K] (Held 1982 §4 : Δθ vertical = Δθ horizontal) :
+    // H_T = (T_s − T_strato + Δ)/Γ_d, Γ = Γ_d − Δ/H_T ; la parcelle reste la borne chaude ; au-dessus de H_T : T_strato.
+    const zoneHeld = (zn, Ts, pts, delta, gSec) => {
+        const HT = (Ts - T_strato + delta) / gSec;                                 // [m] hauteur de la tropopause de Held
+        const gammaHeld = gSec - delta / HT;                                       // [K/m]
+        return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => Math.max(aZ(pts, z), T_strato, z < HT ? Ts - gammaHeld * z : T_strato),
+            gammaHeld: gammaHeld, HT: HT, delta: delta, zStrato: Math.max(zAtteint(pts), HT) };
+    };
+    const pI = 0.6 * P_s;
+    const gSecI = (pts) => { let iI = pts.findIndex((q) => q.p <= pI); if (iI < 0) iI = pts.length - 1; return LOI.gammaSec(pts[iI].T, 0); };
+    const TsMid = T_s - dT.mid, ptsMid = ascension(TsMid);
+    const gSecMid = gSecI(ptsMid);
+    const deltaExtra = stabiliteExtratropicale(gSecMid, pI / P_s);   // [K] stabilité globale des extratropiques
     const zones = window.EARTH.ZONES.map((zn) => {
-        const Ts = T_s - dT[zn.cle], pts = ascension(Ts);
-        if (zn.cle !== 'mid') return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => aZ(pts, z), zStrato: zAtteint(pts) };
+        const Ts = T_s - dT[zn.cle], pts = zn.cle === 'mid' ? ptsMid : ascension(Ts);
+        if (zn.cle === 'trop') return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => aZ(pts, z), zStrato: zAtteint(pts) };
+        // PÔLES : la stabilité globale Δ_v de la zone barocline extratropicale (Schneider & Walker 2006, J. Atmos. Sci. 63:1569,
+        // éq. 3–4 : Δ_v ≈ θ_t − θ_s, S_c = −(f/β) ∂_y θ̄_s / Δ_v ~ 1, moyennes sur la zone barocline, f et β à la latitude du
+        // flux de chaleur des tourbillons maximal ; Schneider 2004, J. Atmos. Sci. 61:1317) : UNE stabilité pour toute la zone
+        // barocline, celle de mid (latitude centrale 45°), appliquée au T_s polaire. Le critère local (a·tan φ au-delà de 65–70°)
+        // n'a pas de sens au pôle (ECHECS 2026-12-01) ; ❔ déclaré : 60–90° n'est barocline que dans sa partie équatoriale.
+        if (zn.cle === 'pol') return zoneHeld(zn, Ts, pts, deltaExtra, gSecI(pts));
         // Held 1982 (J. Atmos. Sci. 39:412), deux contraintes JOINTES, par zone :
         //   · DYNAMIQUE (le GRADIENT) : la stabilité de l'ajustement barocline de Stone 1978 (éq. 4), dθ/dz = −(∂T/∂φ) tan φ / h,
         //     où h est la profondeur que pénètrent les tourbillons baroclines instables, h = (f/β)(−∂θ/∂y)/(∂θ/∂z) (Held 1978,
@@ -477,16 +516,7 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
         // Δ = (p_I/p_s)^κ (−∂T/∂φ) tan φ [K] (la différence de θ horizontale de la zone, ramenée en T) : Γ·H_T = Γ_d·H_T − Δ, d'où
         //     H_T = (T_s − T_strato + Δ)/Γ_d,   Γ = Γ_d − Δ/H_T   (Δθ vertical de la troposphère = Δθ horizontal : Held 1982 §4).
         // La parcelle reste la borne chaude (la contrainte la plus stable l'emporte, Held 1982 §4) ; au-dessus de H_T : T_strato.
-        const pI = 0.6 * P_s;
-        let iI = pts.findIndex((q) => q.p <= pI); if (iI < 0) iI = pts.length - 1;
-        const TI = pts[iI].T, phi = Math.asin((zn.x0 + zn.x1) / 2);
-        const gSec = LOI.gammaSec(TI, 0), cp = LOI.g / gSec, kappa = CONST.R_GAS / (LOI.M_a * cp);
-        const dTdPhi = window.MERIDIEN.penteSym(Math.sin(phi)) * Math.cos(phi);   // gradient moyen des deux hémisphères (zone)
-        const delta = Math.pow(pI / P_s, kappa) * -dTdPhi * Math.tan(phi);         // [K]
-        const HT = (Ts - T_strato + delta) / gSec;                                 // [m] hauteur de la tropopause de Held
-        const gammaHeld = gSec - delta / HT;                                       // [K/m]
-        return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => Math.max(aZ(pts, z), T_strato, z < HT ? Ts - gammaHeld * z : T_strato),
-            gammaHeld: gammaHeld, HT: HT, delta: delta, zStrato: Math.max(zAtteint(pts), HT) };
+        return zoneHeld(zn, Ts, pts, deltaExtra, gSecMid);
     });
     // Toutes les zones dans la stratosphère : la moyenne EST T_strato. Σ f·T_strato ne vaut T_strato qu'à un arrondi près (Σ f = 1 ± 1 ulp) ;
     // un cheveu au-dessus, le test « Te ≤ T_strato » de profilAtmosphere ne passait jamais : pas de stratosphère, humidité de troposphère
@@ -544,7 +574,8 @@ function profilAtmosphere(z_range) {
             nuage: { W: 0, tauSW: 0, tauIR: 0, base: 0, sommet: 0, lwcPluie: 0,
                 populations: [{ nom: 'aucun', marin: false, poids: 1, tranches: { profondeur: [0], tauSW: [0], tauIR: [0], wMoyen: [0], wSature: [0], tauLiq: [0], tauRLiq: [0] }, tauSW: 0, W: 0, sommet: 0 }],
                 wTotal: 0, wSousBase: 0, wSousMoyen: 0,
-                fBas: 0, fMoyen: 0, fLiqMoyen: 0, fHaut: 0, tHaut: 0 } };
+                fBas: 0, fMoyen: 0, fLiqMoyen: 0, fHaut: 0, tHaut: 0,
+                fZones: Object.fromEntries(window.EARTH.ZONES.map((z) => [z.cle, { fBas: 0, fMoyen: 0, fHaut: 0 }])) } };
     }
     const M_a = LOI.M_a, M_c = LOI.M_c;
     const xa = [DATA['🫧']['🍰🫧🏭'] / CONST.M_CO2 / nA, DATA['🫧']['🍰🫧🐄'] / CONST.M_CH4 / nA];
@@ -614,14 +645,13 @@ function profilAtmosphere(z_range) {
     // Partition de phase (Hu et al. 2010, CALIPSO) : glace au rayon déclaré ; le seuil de précipitation porte sur le condensat total. La FRACTION f (🍰🪩⛅) est MESURÉE (calculations_albedo) : la dynamique 3D qui la fixe n'a pas
     // d'équation en 1D. Essais rejetés le 2026-10-13 : Ackerman & Marley (colonne saturée, W ≈ 2 kg/m²) et schéma
     // statistique (nuages étalés sur 5 km, W/C ≈ 0,5–1,3 kg/m²) — tous deux sans inversion, donc sans sommet.
-    // Fractions MESURÉES (jauges FROID / CHAUD, fine_tuning_bounds.js) : sans eau, pas de nuage (branche physique).
+    // Fractions MESURÉES par zone (CALIPSO-GOCCP, MERIDIEN.fractionsZones) : sans eau, pas de nuage (branche physique).
     const avecEau = w_c > 0;
-    // Nuages bas : la fraction mesurée (jauge F_BAS) moins la rétroaction de couverture MESURÉE (EARTH.NUAGES.K_MER, Klein et al. 2017),
+    // Nuages bas : la fraction mesurée de chaque zone plus la rétroaction de couverture MESURÉE (EARTH.NUAGES.K_MER, Klein et al. 2017),
     // sur la mer libre de l'époque (🍰🪩🌊, posée par calculateAlbedo à l'évaluation précédente : point fixe du solveur).
     // L'écart de T̄ est borné au domaine où la pente est MESURÉE (±N.DT_DOMAINE_K_MER) : au-delà, elle est inconnue (EARTH.NUAGES).
     const dTmer = Math.max(-N.DT_DOMAINE_K_MER, Math.min(N.DT_DOMAINE_K_MER, DATA['🧮']['🧮🌡️'] - window.INTERIEUR.CONST.T_S0));
-    const fBas = avecEau ? Math.min(1, Math.max(0, DATA['🎚️'].CLOUD_SW.F_BAS - N.K_MER * DATA['🪩']['🍰🪩🌊'] * dTmer)) : 0;
-    const fHaut = avecEau ? DATA['🎚️'].CLOUD_SW.F_HAUT : 0;
+    const dBas = -N.K_MER * DATA['🪩']['🍰🪩🌊'] * dTmer;
     const oc = window.ALBEDO.fractionMaritime();                   // masse d'air maritime (bassins, banquise comprise) / continentale
     // DEUX NUAGES BAS, un par masse d'air, chacun avec SES gouttes : maritime (k de Martin 0,80, N jauge Bennartz 2007) et
     // continentale (k 0,67, N 200 cm⁻³, Gultepe & Isaac 2004). Le seuil de pluie LWC_pluie ∝ k N fixe la profondeur, donc
@@ -815,6 +845,16 @@ function profilAtmosphere(z_range) {
     const D = window.EARTH.DIFFUSIVITE;
     // Deux populations (océan, continent) pondérées : émissivité moyenne, τ_IR réparti au prorata de leur profil pondéré.
     const populations = nuagesBas.map((c) => ({ nom: c.nom, marin: c.marin, poids: c.poids, tranches: c.tranches, tauSW: c.tauSW, W: c.W, sommet: c.zSommet }));
+    // FRACTIONS PAR ZONE (CALIPSO-GOCCP, MERIDIEN.fractionsZones) : le transfert solaire les lit par zone ; la colonne IR globale
+    // prend leur moyenne sur l'aire (Σ_z f_z). ⚠️ hypothèse déclarée : un seul transfert IR, aux fractions moyennes d'aire.
+    const iHaut = iEnclume >= 0 ? iEnclume : iTrop - 1;
+    const tHaut = iEnclume >= 0 ? tEnclume : T_strato;
+    const hautPossible = (iEnclume >= 0 || strato) && iHaut >= 0 && tHaut < N.T_TOUT_GLACE;
+    const avecMoyen = avecEau && iMoyen >= 0;
+    const fLiqMoyen = avecMoyen ? fLiquide(tMoyen) : 0;   // au pas fin de l'intégration (les couches de l'appelant peuvent être 2)
+    const fZones = window.MERIDIEN.fractionsZones({ populations: populations, fLiqMoyen: fLiqMoyen, dBas: dBas, bas: avecEau, moyen: avecMoyen, haut: avecEau && hautPossible });
+    const moyZ = (cle) => window.EARTH.ZONES.reduce((a, z) => a + z.f * fZones[z.cle][cle], 0);
+    const fBas = moyZ('fBas'), fHaut = moyZ('fHaut'), fMoyen = moyZ('fMoyen');
     const epsBas = window.SOLAIRE.moyennePopulation(populations, (c) => 1 - Math.exp(-D * c.tauIR));
     const tauEffBas = -Math.log(1 - fBas * epsBas) / D;
     const tauIRCouche = z_range.map((_, i) => nuagesBas.reduce((a, c) => a + c.poids * c.tauIRCouche[i], 0));
@@ -828,9 +868,6 @@ function profilAtmosphere(z_range) {
     // linéairement en température, pour que le nuage émette à T_ENCLUME et non à la température de la couche du dessous.
     // À la tropopause, il est dans la dernière couche de la troposphère. Une colonne partie sous T_ENCLUME (boule de neige)
     // n'a pas de niveau T_ENCLUME : le nuage reste dans sa première couche.
-    const iHaut = iEnclume >= 0 ? iEnclume : iTrop - 1;
-    const tHaut = iEnclume >= 0 ? tEnclume : T_strato;
-    const hautPossible = (iEnclume >= 0 || strato) && iHaut >= 0 && tHaut < N.T_TOUT_GLACE;
     const epsHaut = window.SOLAIRE.moyenneHauts((tau) => 1 - Math.exp(-D * tau / 2));
     const franchit = iEnclume >= 0 && couches[iHaut].T > N.T_ENCLUME;
     const wHaut = franchit ? (couches[iHaut].T - N.T_ENCLUME) / (couches[iHaut].T - couches[iHaut + 1].T) : 0;
@@ -845,8 +882,6 @@ function profilAtmosphere(z_range) {
     // Phase : la part liquide f_liq de LEUR température (fLiquide, Hu et al. 2010) ; le condensat se partage EN MASSE entre gouttes
     // et cristaux (SOLAIRE.etatMoyen, τ = 3W/2ρr) : un nuage qui se glace s'amincit (cristaux plus gros, McCoy et al. 2015, JGR
     // 120:9539) sans perdre sa glace (ISCCP-H 2010 : τ ≈ 9–12 aux nuages moyens de glace de sommet 230–250 K).
-    const fMoyen = avecEau && iMoyen >= 0 ? N.F_MOYEN : 0;
-    const fLiqMoyen = fMoyen > 0 ? fLiquide(tMoyen) : 0;   // au pas fin de l'intégration (les couches de l'appelant peuvent être 2)
     if (fMoyen > 0) {
         const epsMoyen = window.SOLAIRE.moyennePopulation(populations, (c) => 1 - Math.exp(-D * window.SOLAIRE.etatMoyen(c, fLiqMoyen).tauIR));
         const tauMoyen = -Math.log(1 - fMoyen * epsMoyen) / D;
@@ -862,7 +897,7 @@ function profilAtmosphere(z_range) {
     return { couches: couches, iTrop: iTrop,
         nuage: { W: moy('W'), tauSW: moy('tauSW'), tauIR: tauIR, base: zBase, sommet: moy('zSommet'), lwcPluie: moy('lwcPluie'),
             populations: populations, wTotal: wTotal, wSousBase: wSousBase, wSousMoyen: wSousMoyen,
-            fBas: fBas, fMoyen: fMoyen, fLiqMoyen: fLiqMoyen, fHaut: hautPossible ? fHaut : 0, tHaut: hautPossible ? tHaut : 0 } };
+            fBas: fBas, fMoyen: fMoyen, fLiqMoyen: fLiqMoyen, fHaut: fHaut, tHaut: hautPossible ? tHaut : 0, fZones: fZones } };
 }
 
 /** Colonne nuageuse à l'état courant (T, composition) : le profil intégré jusqu'au sommet de l'atmosphère. */
@@ -874,6 +909,7 @@ function colonneNuageuse() {
 window.RADIATIVE = {
     computePWV: computePWV,
     profilAtmosphere: profilAtmosphere,  // diagnostic : profil T, vapeur, nuages couche par couche
+    stabiliteExtratropicale: stabiliteExtratropicale,     // Δ [K] de la zone barocline (Held 1982), lue aussi par la colonne des calottes
     temperatureEnvironnement: temperatureEnvironnement,   // diagnostic : profil de chaque zone, tropopause par zone (Te.zones)
     loiAdiabatique: loiAdiabatique,      // loi du gradient vertical (profil, temperatureAtZ, vapeur, colonne d'une calotte)
     gradientSurface: gradientSurface,    // [K/m] gradient de la parcelle de surface de la colonne moyenne
@@ -1637,7 +1673,7 @@ async function computeEdsRemovalShares() {
         // Retrait dans le TRANSFERT seulement (calculateFluxForT0(retrait), RETRAIT_COUCHE) : T, profil, vapeur et nuages
         // restent ceux de l'état convergé, comme chez Schmidt. Poser la vapeur à 0 dans DATA retirerait aussi les nuages
         // (sans eau, pas de condensat) et remplacerait l'adiabatique humide par la sèche ; poser ☁️ à 0 ne retirerait rien
-        // (l'IR lit les fractions F_BAS, F_MOYEN, F_HAUT).
+        // (l'IR lit les fractions de nuages par zone, CALIPSO-GOCCP).
         for (const k of ['⛅', '🏭', '💧', '🐄']) {
             await calculateFluxForT0(k);
             eff[k] = DATA['📊'].total_flux - olrRef;

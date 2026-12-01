@@ -5,7 +5,8 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
-// Version 1.14.0
+// Version 1.15.0
+// - v1.15.0 (2026-12-01): part des nuages moyens opaques au lidar intégrée sur la loi continue (partMoyenAuDela), non plus sur 5 nœuds.
 // - v1.14.0 (2026-12-01): au-delà du seuil de coalescence, l'eau nuageuse en excès pleut (Kessler 1969) : gouttes au rayon du sommet.
 // - v1.13.0 (2026-12-01): nuages moyens : le condensat se partage en masse entre gouttes et cristaux (etatMoyen) ; la glace reste.
 // Date: [December 01, 2026]
@@ -283,13 +284,25 @@
     // Réf : Wood & Hartmann 2006, J. Climate 19:1748 — doc/equation.html#eq-population-nuages-bas
     function profondeurs(pop, n) {
         const u = [];
-        const echelle = pop.marin ? eauMer(pop) : 0;
-        for (let j = 0; j < n; j++) {
-            const q = (j + 0.5) / n;
-            const w = -Math.log(1 - q) * echelle;                    // W/W_s du nœud
-            u.push(pop.marin ? (w <= 1 ? Math.sqrt(w) : (1 + w) / 2) : q);
-        }
+        for (let j = 0; j < n; j++) u.push(profondeur(pop, (j + 0.5) / n));
         return u;
+    }
+    /** Profondeur relative u du quantile q ∈ [0, 1[ d'une population de nuages bas (même loi que profondeurs). */
+    function profondeur(pop, q) {
+        if (!pop.marin) return q;
+        const w = -Math.log(1 - q) * eauMer(pop);                    // W/W_s du quantile
+        return w <= 1 ? Math.sqrt(w) : (1 + w) / 2;
+    }
+    /** Part [0, 1] d'une population de nuages bas dont le nuage MOYEN tiré d'elle (etatMoyen, part liquide fLiq) est plus épais que
+     *  tauSeuil. τ croît avec la profondeur u, donc avec le quantile q : la part est 1 − q*, τ(q*) = tauSeuil, résolu par dichotomie
+     *  en q jusqu'à la précision du double (plus de milieu représentable). La part d'une loi CONTINUE au-delà d'un seuil est une
+     *  intégrale de fonction en escalier : les n nœuds de profondeurs la rendent par paliers de 1/n (r36 : pli de la jauge CHAUD). */
+    function partMoyenAuDela(pop, fLiq, tauSeuil) {
+        let a = 0, b = 1;
+        for (let m = 0.5; m > a && m < b; m = (a + b) / 2) {
+            if (etatMoyen(etatNuage(pop.tranches, profondeur(pop, m)), fLiq).tauSW > tauSeuil) b = m; else a = m;
+        }
+        return 1 - b;
     }
     /** W̄/W_s d'une population marine : eau moyenne de la jauge LWP_MER (part liquide) rapportée à l'eau du nuage adiabatique au seuil de pluie.
      *  Sans gouttes (pas de tranche, ou condensat sans noyau de condensation : τ nul au sommet) : 0, etatNuage rend une épaisseur
@@ -632,6 +645,7 @@
         nuageVisible: nuageVisible,
         etatNuage: etatNuage,
         profondeurs: profondeurs,
+        partMoyenAuDela: partMoyenAuDela,
         // Tables et constantes du schéma, lues aussi par les graphiques de doc/equation.html (doc/js/donnees_solaire.js) :
         // la même référence, aucune copie.
         deltaEddington: deltaEddington,

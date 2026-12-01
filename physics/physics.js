@@ -337,7 +337,7 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
     for (i = 0; i < BANDES.length; i++) {
         b = BANDES[i];
         var aSec = window.ALBEDO.albedoGlaceSeche(b.zone), abMer = absorbe.mer[b.zone];
-        var bilan = { terre: { ab: absorbe[b.zone], seb: liquide ? c.seb(pNiveauMer) : null }, mer: { ab: abMer, seb: liquide ? c.bilanSous(abMer.couverture, EARTH.HR_BANQUISE)(pNiveauMer) : null } };
+        var bilan = { terre: { ab: absorbe[b.zone], seb: liquide ? c.seb(b.zone, pNiveauMer) : null }, mer: { ab: abMer, seb: liquide ? c.bilanSous(abMer.couverture, EARTH.HR_BANQUISE)(pNiveauMer) : null } };
         // Forêt de chaque latitude de la bande (ALBEDO.poserForet → 🗻.🍰🗻🌳) : elle masque la neige de sa latitude (forêt enneigée
         // 🪩🍰🌳❄️) ; rien sur la mer.
         var foret = { terre: window.ALBEDO.poserForet(b, saisons[b.cle].terre.arcs), mer: saisons[b.cle].mer.arcs.map(function () { return 0; }) };
@@ -570,10 +570,10 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     //     16:527 ; Lacis & Hansen 1974, J. Atmos. Sci. 31:118). Réflectance deux-flux d'un nuage conservatif :
     //     R = √3(1−g)τ / (2 + √3(1−g)τ) = 0,13 τ / (1 + 0,13 τ) pour g = 0,85.
     G_ASYMETRIE: 0.85,         // [-]
-    // ─── FRACTIONS — MESURÉES, pas prévisibles en 1D (Windsor et al. 2022 §3.2) : jauges FROID (F_BAS) et CHAUD (F_HAUT)
-    //     dans DATA['🎚️'].CLOUD_SW (fine_tuning_bounds.js, GEWEX 2024).
+    // ─── FRACTIONS — MESURÉES, pas prévisibles en 1D (Windsor et al. 2022 §3.2) : par zone, lidar CALIPSO-GOCCP (GOCCP_2010
+    //     ci-dessous, inversées en fractions réelles par physics/meridien.js fractionsZones).
     // ─── Nuages MOYENS (altocumulus, altostratus, nimbostratus : sommet entre 440 et 680 hPa, ISCCP). Fraction en colonne,
-    //     nuages masqués compris, MESURÉE comme F_BAS et F_HAUT : CAMcol = 0,23 ± 0,03 (Stubenrauch et al. 2024, Surv. Geophys.
+    //     fraction par zone (GOCCP_2010) ; contrôle global CAMcol = 0,23 ± 0,03 (Stubenrauch et al. 2024, Surv. Geophys.
     //     45:1999, ISCCP-CVL ; CloudSat-CALIPSO 0,26–0,31). Niveau : milieu de 440–680 hPa rapporté à la surface actuelle,
     //     σ = p/p_s = 560/1013,25 (autre pression de surface : même σ). Recouvrement aléatoire avec les nuages bas et hauts.
     //     ⚠️ Épaisseurs optiques : la POPULATION des nuages bas (même parcelle, mêmes τ ; τ moyen ≈ 12 sur 📱, dans la classe
@@ -587,7 +587,7 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     //     Dans chaque classe, ln τ uniforme : nœud au milieu géométrique des bornes (radiative/solaire.js, populationHauts).
     //     ⚠️ Bornes ❔ : TAU_MIN 0,01 (seuil de détection du lidar, ordre de grandeur) ; la dernière classe est bornée à 100,
     //     le 0,5 % au-delà y est compté. ⚠️ Les nuages de glace de DARDAR comprennent ceux des latitudes moyennes et hautes
-    //     sous 5 km (Hong & Liu fig. 8) ; le modèle les met tous au niveau T_ENCLUME. F_HAUT (jauge) fixe le total.
+    //     sous 5 km (Hong & Liu fig. 8) ; le modèle les met tous au niveau T_ENCLUME. GOCCP_2010 (H) fixe le total.
     // Altitude des enclumes : la convection se détend là où la vapeur devient trop rare pour refroidir l'air par
     // rayonnement ; ce niveau est fixé par la pression de vapeur saturante, donc par une TEMPÉRATURE (« fixed anvil
     // temperature », Hartmann & Larson 2002, GRL 29:1951). ⚠️ MESURE posée EN ATTENDANT le niveau calculé par le modèle (là où
@@ -598,7 +598,10 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     T_ENCLUME: 226.3,          // [K]
     // Classes de τ des nuages de glace (Hong & Liu 2015) : bornes [-] et parts [-] (somme 1).
     HAUTS_GLACE: { BORNES: [0.01, 0.03, 0.3, 3, 20, 100], PARTS: [0.09, 0.31, 0.39, 0.16, 0.05] },
-    F_MOYEN: 0.23,             // [m²/m²] Stubenrauch et al. 2024 (CAMcol, ISCCP-CVL)
+    // Fractions VUES D'EN HAUT par le lidar CALIPSO-GOCCP v3.1.2, 2010 (Chepfer et al. 2010), moyennes annuelles cos φ des deux
+    // hémisphères ; inversées en fractions réelles par zone dans physics/meridien.js (fractionsZones) pour le transfert SOLAIRE.
+    GOCCP_2010: { trop: { L: 0.313, M: 0.128, H: 0.340 }, mid: { L: 0.438, M: 0.208, H: 0.326 }, pol: { L: 0.463, M: 0.298, H: 0.259 } },
+    // Seuil d'opacité du lidar (τ 3–5, Guzman et al. 2017) : jauge TAU_OPAQUE_LIDAR (config/fine_tuning_bounds.js).
     // ─── Rétroaction de COUVERTURE des nuages bas, MESURÉE par satellite : dans les régions océaniques de subsidence
     //     (stratocumulus, cumulus d'alizé), la couverture baisse quand la surface se réchauffe, à facteurs de contrôle constants,
     //     ~1 point de % par K (Zhai et al. 2015 : −1,28 %/K de SST, saisons). Méta-analyse des cinq études satellite (Qu 2015,
@@ -606,7 +609,7 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     //     Geophys. 38:1307 (CC BY) — +0,25 ± 0,18 W m⁻² K⁻¹ sur le globe (90 %), à −1 W/m² par point de % de nuages bas
     //     (Klein & Hartmann 1993) : −0,25 point de couverture du globe par K. Marine : rapportée à l'océan actuel (0,71), elle
     //     s'applique à la MER LIBRE de l'époque (🪩.🍰🪩🌊) — pas de stratocumulus sur une boule de neige.
-    //     F_bas = F_BAS − K_MER · mer libre · (T̄ − T_s0), dans [0, 1] (radiative/calculations.js).
+    //     F_bas = F_bas,zone − K_MER · mer libre · (T̄ − T_s0), dans [0, 1] (radiative/calculations.js).
     //     ⚠️ Mesurée sur les variations actuelles (saisons, interannuel) ; appliquée loin d'elles (Éocène, Hadéen) : extrapolation
     //     déclarée. T_s0 : la Terre des mesures de fraction, INTERIEUR.CONST.T_S0 (la seule).
     //     Ce que Klein 2017 mesure : la rétroaction LOCALE des régions océaniques de subsidence tropicales, 1,0 ± 0,7 W m⁻² K⁻¹ (90 %),

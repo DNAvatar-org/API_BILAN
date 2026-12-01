@@ -53,8 +53,8 @@
         // FROID 60 (2026-11-18, après C39–C45) : chemin 1750 → 2025 à FROID 61 : 14,01 / 14,88 / 15,46 °C, forme juste (+1,45 K),
         // hauteur +0,55 K ; −0,47 K par point de FROID (balayage 61 → 50 : −5,2 K ; plus bas = plus de nuages bas = plus froid).
         // ⚠️ les commentaires ci-dessus datent d'une autre physique : leur sens n'est plus celui-ci.
-        // FROID 13 / CHAUD 40 / SUBTIL 70 : bary de tous les bancs depuis le round 11 (📱 14,26 °C, 2000 = 14,26 sur l'échelle Copernicus).
-        baryByGroup: { FROID: 13, CHAUD: 40, SUBTIL: 70 },
+        // FROID 10 / CHAUD 55 / SUBTIL 70 : bary mesuré avec les fractions de nuages par zone CALIPSO-GOCCP (📱 14,40 °C).
+        baryByGroup: { FROID: 10, CHAUD: 55, SUBTIL: 70 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page
@@ -77,9 +77,8 @@
             // Eau liquide moyenne des nuages bas marins — jauge 58–72 g/m² sans mesure climatologique (❔) : la table 2 de Wood &
             // Hartmann 2006 ne donne que 4 scènes d'exemple MODIS, 59–92 g/m² (config/fine_tuning_bounds.js).
             LWP_MER: 65e-3,                  // [kg/m²] valeur d'amorce, réinterpolée par tuning.js au chargement
-            // Fractions de nuages bas / hauts (GEWEX 2024) — jauges FROID / CHAUD ; interpolées par tuning.js.
-            F_BAS: 0.41,                     // [m²/m²]
-            F_HAUT: 0.33                     // [m²/m²]
+            // Seuil d'opacité du lidar CALIPSO (Guzman et al. 2017, τ 3–5) : inversion des fractions GOCCP par zone ; interpolé par tuning.js.
+            TAU_OPAQUE_LIDAR: 4              // [sans dimension (épaisseur optique visible)]
         },
 
         // Note : paramètres SOLVER (tolérance, caps, FIRST_SEARCH_STEP_CAP_K, DELTA_T_ACCELERATION_DAYS) →

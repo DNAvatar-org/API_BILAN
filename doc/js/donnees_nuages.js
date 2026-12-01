@@ -17,24 +17,22 @@
     const I = window.ISCCP_H_2010;
 
     T.carte('eq-fractions-nuages-bas-hauts', () => {
-        const b = bornes('F_BAS'), h = bornes('F_HAUT');
+        const G = N.GOCCP_2010, Z = window.EARTH.ZONES, niv = [['L', 'bas'], ['M', 'moyens'], ['H', 'hauts']];
+        const glob = (k) => Z.reduce((a, z) => a + z.f * G[z.cle][k], 0);
         return {
-            titre: 'Fractions des jauges (colonne) et nuages vus d’en haut par ISCCP-H',
+            titre: 'Fractions de nuages vues d’en haut : CALIPSO-GOCCP par zone et ISCCP-H',
             panneaux: [{
                 x: { min: 0, max: 0.5, titre: 'fraction du ciel' }, y: { cats: ['bas', 'moyens', 'hauts'] },
-                series: [
-                    { type: 'intervalles', c: 7, nom: 'jauges FROID / CHAUD (CloudSat-CALIPSO + ISCCP corrigé)', decal: -3, pts: [
-                        { y: 0, de: b[0], a: b[1], t: 'bas ' + fr(b[0]) + '–' + fr(b[1]) }, { y: 2, de: h[0], a: h[1], t: 'hauts ' + fr(h[0]) + '–' + fr(h[1]) }] },
-                    { type: 'points', c: 1, nom: 'nuages moyens du moteur (en colonne)', decal: -3, pts: [{ y: 1, x: N.F_MOYEN, t: 'F_MOYEN ' + fr(N.F_MOYEN) }] },
-                    { type: 'points', c: 3, forme: 'losange', nom: '🎯 ISCCP-H 2010, vus d’en haut', decal: 4, pts: [
+                series: Z.map((z, i) => ({ type: 'points', c: 1 + i, nom: '🎯 CALIPSO-GOCCP 2010, zone ' + z.cle, decal: -4 + 3 * i,
+                    pts: niv.map((n, j) => ({ y: j, x: G[z.cle][n[0]], t: n[1] + ' ' + fr(G[z.cle][n[0]], 3) })) })).concat([
+                    { type: 'points', c: 7, forme: 'losange', nom: '🎯 ISCCP-H 2010, globe', decal: 6, pts: [
                         { y: 0, x: I.niveaux.L.a, t: 'bas (> 680 hPa) ' + fr(I.niveaux.L.a, 3) },
                         { y: 1, x: I.niveaux.M.a, t: 'moyens (440–680 hPa) ' + fr(I.niveaux.M.a, 3) },
-                        { y: 2, x: I.niveaux.H.a, t: 'hauts (< 440 hPa) ' + fr(I.niveaux.H.a, 3) }] }
-                ]
+                        { y: 2, x: I.niveaux.H.a, t: 'hauts (< 440 hPa) ' + fr(I.niveaux.H.a, 3) }] }])
             }],
-            legende: 'Deux grandeurs différentes : la jauge compte chaque niveau dans la colonne, nuages masqués compris ; ISCCP-H '
-                + '(data/isccp_h_2010.js, Young et al. 2018) ne voit que le nuage le plus haut — les bas, cachés sous les hauts, y sont '
-                + 'moins nombreux. Couverture totale ISCCP-H : ' + fr(I.total.a, 3) + '.'
+            legende: 'Les deux capteurs ne voient que le nuage le plus haut. Le moteur prend le lidar CALIPSO-GOCCP (Chepfer et al. 2010) '
+                + 'par zone et l’inverse en fractions réelles (physics/meridien.js, fractionsZones). Globe GOCCP : bas ' + fr(glob('L'), 3)
+                + ', moyens ' + fr(glob('M'), 3) + ', hauts ' + fr(glob('H'), 3) + ' ; couverture totale ISCCP-H : ' + fr(I.total.a, 3) + '.'
         };
     });
 
