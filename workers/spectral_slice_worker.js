@@ -1,6 +1,7 @@
 // File: API_BILAN/workers/spectral_slice_worker.js - Tranche spectrale pour parallélisation (découpage bande λ)
 // Desc: Tranche (lambda_range, layers) → transfert radiatif → Float32Array transféré au main (Transferable, zero-copy).
-// Version 0.16.0
+// Version 0.17.0
+// - v0.17.0 (2026-12-01): une tranche à cheval sur deux couches de stratosphère compte dans chacune pour sa part (L.strates, L.parts).
 // - v0.16.0 (2026-11-16): CO₂ et CH₄ lus à la pression de leur auto-élargissement (iPCO2, iPCH4), comme H₂O.
 // - v0.15.0 (2026-11-06): transmission de chaque couche de stratosphère par λ (leur équilibre radiatif) ; O₃ et N₂O (raies HITRAN).
 // - v0.14.0 (2026-10-30): σ à la (T, P) de la couche : tables σ[iT·nP + iP], ln σ linéaire en ln P (au lieu de σ·√(P/P₀)).
@@ -80,7 +81,7 @@ function spectralSliceWorkerMain() {
         var blk_CH4 = new Float64Array(nL), blk_cld = new Float64Array(nL);
         var sum_blocked_cont = 0;
         // Transmission de CHAQUE couche de stratosphère par λ (layout [k·nL + j]) : leurs émissivités 1 − t servent à leur équilibre
-        // radiatif (equilibreStratosphere, calculations.js). L.strate : la couche de la stratosphère, −1 dans la troposphère.
+        // radiatif (equilibreStratosphere, calculations.js). L.strates / L.parts : les couches de la stratosphère que la tranche couvre et ses parts ([] dans la troposphère).
         var nS = p.nStrates;
         var t_strato = new Float64Array(nS * nL).fill(1);
 
@@ -133,7 +134,7 @@ function spectralSliceWorkerMain() {
                     sum_blocked_cont += flux_in[j] * (1 - Math.exp(-Math.max(0, D * kappa_cont * delta_z_real)));
                     blk_CH4[j] += flux_in[j] * (1 - Math.exp(-Math.max(0, D * kappa_CH4 * delta_z_real)));
                     blk_cld[j] += flux_in[j] * (1 - Math.exp(-D * tau_cloud_layer));
-                    if (L.strate >= 0) t_strato[L.strate * nL + j] *= transmission;
+                    for (var m = 0; m < L.strates.length; m++) t_strato[L.strates[m] * nL + j] *= L.parts[m] === 1 ? transmission : Math.exp(-L.parts[m] * tau);
                 }
                 resultBuf[i * nL + j] = upval;
                 flux_in[j] = upval;

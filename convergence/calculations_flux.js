@@ -1,7 +1,9 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
-// Version 1.14.1
+// Version 1.15.0
+// - v1.15.0 (2026-12-01): stratosphère au point fixe entre transferts, à la tolérance (pas amorti + Anderson), à l'Init comme à chaque
+//   évaluation ; sans point fixe : crash.
 // - v1.14.1 (2026-11-30): l'arrêt par encadrement prend max(📜🧲🔬, MERIDIEN.TOLERANCE_K) : un crochet plus serré que le point fixe
 //   méridien ne distingue plus deux états (📱 : 0,002 K demandés, T₂ résolu à 0,01 K).
 // - v1.14.0 (2026-11-30): Δ(T̄) est une fonction : chaque évaluation part de l'état d'entrée du clic (même graine), à la résolution
@@ -323,19 +325,13 @@ function initForConfig() {
  *  pas saute 4 K, arrive avec la glace en retard et ne trouve plus l'équilibre (1a à −67 °C). Le chemin en deux pas de Planck
  *  ne coûte rien de plus : 111 calculs radiatifs contre 110 sur les frises des 21 époques. */
 let dernierPointRecherche = null;
-// Point fixe de la stratosphère à l'Init (computeRadiativeTransfer) : plus aucune couche ne bouge de 0,5 K [K] ; au plus 10 transferts
-// (au-delà, pas de point fixe : erreur, pas une sortie muette). L'itération oscille de quelques dixièmes de K autour du point fixe
-// (🦣 à 25 ka : 0,23 K après 10 transferts) ; la boucle du solveur continue de la relaxer à chaque évaluation.
-const STRATO_INIT_TOL_K = 0.5;
-const STRATO_INIT_MAX = 10;
-// Une évaluation du solveur (T, Δ) : le transfert calcule l'OLR avec la stratosphère de l'évaluation précédente, puis pose celle
-// de la sienne. Après un saut de T, l'OLR porte ce retard : à 📱 2025, ±0,14 W/m² pour 0,85 K, quatorze fois la tolérance — la
-// dichotomie lisait du bruit et finissait en « oscillation », sans engager les calottes. Le transfert est refait tant qu'une couche
-// bouge de plus de STRATO_EVAL_TOL_K (~0,01 W/m² d'OLR), au plus STRATO_EVAL_MAX fois ; au-delà (stratosphère qui oscille d'elle-même
-// de quelques dixièmes de K, C32), l'évaluation garde le dernier transfert : son écart reste dans le Δ. Dans toutes les phases :
-// chaque évaluation repart de la stratosphère de l'Init (figerEtatEval), un seul transfert rendrait un Δ qui dépend de la phase.
-const STRATO_EVAL_TOL_K = 0.02;
-const STRATO_EVAL_MAX = 4;
+// Une évaluation du solveur (T, Δ) : chaque transfert pose l'équilibre radiatif de la stratosphère SOUS ce transfert
+// (RADIATIVE.equilibreStratosphere, à sa tolérance) ; la tropopause, la masse et les transmissions des couches dépendent du profil, d'où
+// un point fixe entre transferts (transfertStratoStable) : atteint quand plus aucune couche ne bouge de STRATO_EVAL_TOL_K (~0,01 W/m²
+// d'OLR) ; sans contraction en STRATO_EVAL_MAX transferts : erreur. Dans toutes les phases, chaque évaluation repart de la stratosphère
+// de l'Init (figerEtatEval) : Δ est une fonction de T̄.
+const STRATO_EVAL_TOL_K = 0.05;
+const STRATO_EVAL_MAX = 40;
 // ─── OCÉAN PROFOND (EARTH.OCEAN_PROFOND, modèle à deux couches) ───
 // Tictime d'un monde à océan : la surface (couche de mélange à l'équilibre) cède γ_eff (T − T₀) à l'océan profond, T₀ celle de la
 // fin du clic précédent, γ_eff = γ C₀/(C₀ + γ Δt) — l'océan profond avancé en Euler implicite sur la durée Δt du clic
@@ -359,12 +355,39 @@ function avancerOceanProfond(T) {
 
 async function transfertStratoStable() {
     const DATA = window.DATA;
+    // Point fixe x = G(x) du profil de la stratosphère entre transferts (G : l'équilibre radiatif sous le transfert du profil x). La
+    // tropopause est là où la troposphère atteint la 1ʳᵉ couche : son altitude, la masse des couches et leurs transmissions dépendent
+    // du profil, et la réponse de G dépasse 1 (pas plein : cycle à deux temps entre stratosphère épaisse et vide). Pas pseudo-temporel
+    // x ← x + ω r (r = G(x) − x), accéléré par mélange d'Anderson d'ordre 1 (Walker & Ni 2011, SIAM J. Numer. Anal. 49:1715) :
+    // x ← x + ω r − γ (Δx + ω Δr), γ = Δr·r / Δr·Δr ; ω part de 1, divisé par deux à chaque transfert où |r|∞ ne décroît pas (ce
+    // pas-là sans Anderson), regagne ×1,5 (jusqu'au pas entier) quand il décroît. Même suite depuis le même état d'entrée (figerEtatEval) : aucune mémoire des évaluations précédentes.
+    // L'albédo et l'état méridien restent ceux de l'évaluation (calculateAlbedo avant la boucle) : chaque transfert est une fonction
+    // du seul profil de la stratosphère, sans quoi le bord de glace (saut méridien) rendait au même profil des équilibres à ±1 K.
+    let ecart = Infinity, omega = 1, xA = null, rA = null;
     for (let k = 0; k < STRATO_EVAL_MAX; k++) {
-        if (k > 0) window.ALBEDO.calculateAlbedo();   // colonne nuageuse à la stratosphère que ce transfert lit : albédo et OLR d'un même état
-        const avant = DATA['🫧']['🌡️🫧🛩'].slice();
+        const x = DATA['🫧']['🌡️🫧🛩'].slice();
         await window.calculateFluxForT0();
-        if (Math.max(...DATA['🫧']['🌡️🫧🛩'].map((t, i) => Math.abs(t - avant[i]))) < STRATO_EVAL_TOL_K) return;
+        const r = DATA['🫧']['🌡️🫧🛩'].map((t, i) => t - x[i]);
+        const e = Math.max(...r.map(Math.abs));
+        if (e < STRATO_EVAL_TOL_K) { DATA['🫧']['🌡️🫧🛩'] = x; return; }   // le profil que ce transfert a lu : OLR et profil d'un même état
+        const recule = e >= ecart;   // l'écart ne décroît pas : pas deux fois plus court, sans l'histoire d'Anderson
+        omega = recule ? omega / 2 : Math.min(1, 1.5 * omega);
+        ecart = e;
+        let suivant = x.map((t, i) => t + omega * r[i]);
+        if (xA && !recule) {
+            const dx = x.map((t, i) => t - xA[i]), dr = r.map((v, i) => v - rA[i]);
+            const dd = dr.reduce((s, v) => s + v * v, 0);
+            if (dd > 0) {
+                const g = dr.reduce((s, v, i) => s + v * r[i], 0) / dd;
+                suivant = suivant.map((t, i) => t - g * (dx[i] + omega * dr[i]));
+            }
+        }
+        xA = x; rA = r;
+        DATA['🫧']['🌡️🫧🛩'] = suivant;
     }
+    throw new Error('[transfertStratoStable] ' + DATA['📅']['📅'] + ' : stratosphère sans point fixe après ' + STRATO_EVAL_MAX
+        + ' transferts à T̄ = ' + (DATA['🧮']['🧮🌡️'] - window.CONST.KELVIN_TO_CELSIUS).toFixed(3) + ' °C (écart ' + ecart.toFixed(3) + ' K, ω '
+        + omega + ', ' + DATA['🫧']['🌡️🫧🛩'].map((t) => t.toFixed(2)).join('/') + ')');
 }
 
 /** Calcule l'incrément Search (incTemp) en K.
@@ -681,30 +704,13 @@ async function computeRadiativeTransfer(callback) {
     DATA['🧮']['🧮⚧'] = phaseBeforeFirstFlux;
     await respirer(callback, 'Init', 'albédo');
 
-    // Stratosphère : la graine grise de peau (calculateT0) n'est pas son équilibre ; chaque transfert pose l'équilibre SOUS ce transfert
-    // pour l'évaluation suivante. Itéré ici à T₀ jusqu'à son point fixe (plus aucune couche ne bouge de STRATO_INIT_TOL_K) avant le
-    // premier Δ, l'albédo avec elle : sa colonne nuageuse lit la tropopause (la 1ʳᵉ couche). Sans cela le premier Δ portait une
-    // stratosphère grise isotherme (234 K sur 📱) : OLR faux de 8 W/m², albédo de 30,1 % au lieu de 32,5 %, puis une stratosphère qui
-    // bouge de 20 à 40 K d'une évaluation à l'autre, et le solveur bâtissait ses crochets sur ces Δ périmés (doc/CONSTATS.md C32).
-    // Coût : quelques transferts par calcul.
-    let ecartAvant = Infinity, relaxe = false;
-    for (let k = 0; ; k++) {
-        const avant = DATA['🫧']['🌡️🫧🛩'].slice();
-        await window.calculateFluxForT0();
-        if (window.ABORT_COMPUTE) { DATA['🧮']['🧮🛑'] = 'abort'; return null; }
-        await respirer(callback, 'Init', 'stratosphère');
-        // Itération qui ne se contracte plus (la stratosphère et l'albédo se renvoient l'écart, oscillation) : on avance de la moitié
-        // du pas, moyenne des deux derniers profils — même point fixe, convergence garantie pour une oscillation d'ordre 2. Numérique.
-        const brut = Math.max(...DATA['🫧']['🌡️🫧🛩'].map((t, i) => Math.abs(t - avant[i])));
-        if (relaxe || brut >= ecartAvant) { relaxe = true; DATA['🫧']['🌡️🫧🛩'] = DATA['🫧']['🌡️🫧🛩'].map((t, i) => (t + avant[i]) / 2); }
-        ecartAvant = brut;
-        window.ALBEDO.calculateAlbedo();
-        await respirer(callback, 'Init', 'albédo');
-        const ecart = brut;   // résidu du transfert (avant relaxation) : le point fixe est atteint quand le transfert ne bouge plus la couche
-        if (ecart < STRATO_INIT_TOL_K) break;
-        if (k + 1 >= STRATO_INIT_MAX) throw new Error('[computeRadiativeTransfer] Init : stratosphère sans point fixe après ' + STRATO_INIT_MAX
-            + ' transferts (écart ' + ecart.toFixed(2) + ' K, ' + DATA['🫧']['🌡️🫧🛩'].map((t) => t.toFixed(1)).join('/') + ')');
-    }
+    // Stratosphère : la graine grise de peau (calculateT0) n'est pas son équilibre ; le premier Δ la veut à l'équilibre sous l'état de
+    // départ (transfertStratoStable, à la tolérance), l'albédo avec elle (sa colonne nuageuse lit la tropopause — doc/CONSTATS.md C32).
+    await transfertStratoStable();
+    if (window.ABORT_COMPUTE) { DATA['🧮']['🧮🛑'] = 'abort'; return null; }
+    await respirer(callback, 'Init', 'stratosphère');
+    window.ALBEDO.calculateAlbedo();
+    await respirer(callback, 'Init', 'albédo');
     const flux_solaire_absorbe_init = DATA['☀️']['🧲☀️🎱'] * (1 - DATA['🪩']['🍰🪩📿']);
     const spectral_result_init = window.RADIATIVE.getSpectralResultFromDATA();
     // Intérieur fondu : ce qu'il perd est ce qui part vers l'espace moins ce que le Soleil apporte (surface = magma).
