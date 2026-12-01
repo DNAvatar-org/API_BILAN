@@ -10,7 +10,9 @@
 //         · forçage : harmoniques de l'insolation journalière moyennée sur la bande, À LA DATE (orbite La2004 de physics/orbite.js :
 //           obliquité, excentricité et précession — le terme en e cos(λ − ϖ) compris), sur le calendrier de Kepler de 73 pas
 //           depuis l'équinoxe ; × co-albédo de la COLONNE de la boîte (calotte, terre libre ou mer libre, physics/meridien.js) × Soleil
-//           de l'époque.
+//           de l'époque ; la TERRE DE CHAQUE LATITUDE est forcée par l'insolation de sa latitude (Berger 1978 : celle du point, non
+//           la moyenne de la bande — à 31° N, 0,73 fois celle de 30–60° N ; à 28° N, 2,1 fois celle de 0–30° N), la mer et la
+//           calotte de la bande à leur cycle de bande ;
 //           Insolation de la date = insolation de l'orbite de 1950 (ORBITE.REFERENCE) + écart d'ORBITE à 1950 ; hors de
 //           la solution (avant −51 Ma) : orbite circulaire à l'obliquité de l'époque (❔ moyenne sur une précession inconnue) ;
 //         · moyenne annuelle (n = 0) : la bande du bilan méridien (T̄ − dT_b, MERIDIEN.ecartsBandes : le profil des deux hémisphères
@@ -67,7 +69,7 @@
 //       pondérée par sa part de l'année g, au cycle de la fin du clic ; ⚠️ chaque latitude de mer échange avec la mer moyenne de sa
 //       bande, pas avec ses voisines ; ⚠️ mesures posées faute d'équation : couche de mélange, vitesse de l'air et part de la
 //       colonne d'air qu'elle advecte, effusivité du sol. Calendrier de Kepler et insolation d'une orbite : ceux de physics/orbite.js.
-// Version 2.15.0 — moyenne de bande lue sur le profil des deux hémisphères.
+// Version 2.16.0 — terre de chaque latitude forcée par l'insolation de sa latitude.
 // Date: [November 30, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -285,15 +287,19 @@
         const N = window.ORBITE.N_PAS, out = {};
         for (const b of window.CALOTTES.BANDES) {
             let S0 = 0, s1 = 0, c1 = 0, s2 = 0, c2 = 0;
+            const pts = [];
             for (const p of points(b)) {
                 const L = P.ligne(p.lat);
+                let q1 = 0, k1 = 0, q2 = 0, k2 = 0;
                 for (let j = 0; j < N; j++) {
                     const f = L[j + 1] - L[j], th = 2 * Math.PI * (j + 0.5) / N;
-                    S0 += f; s1 += f * Math.sin(th); c1 += f * Math.cos(th); s2 += f * Math.sin(2 * th); c2 += f * Math.cos(2 * th);
+                    S0 += f; q1 += f * Math.sin(th); k1 += f * Math.cos(th); q2 += f * Math.sin(2 * th); k2 += f * Math.cos(2 * th);
                 }
+                s1 += q1; c1 += k1; s2 += q2; c2 += k2;
+                pts.push({ F1: [2 * q1 / N, 2 * k1 / N], F2: [2 * k2 / N, -2 * q2 / N] });
             }
             const n = N * K.N_X;
-            out[b.cle] = { S0: S0 / n, F1: [2 * s1 / n, 2 * c1 / n], F2: [2 * c2 / n, -2 * s2 / n] };
+            out[b.cle] = { S0: S0 / n, F1: [2 * s1 / n, 2 * c1 / n], F2: [2 * c2 / n, -2 * s2 / n], pts: pts };
         }
         return out;
     }
@@ -310,7 +316,8 @@
 
     /**
      * Forçage solaire de chaque bande à la date o = { k, w, hors } (ORBITE.encadrement, hors = date hors de la solution) :
-     * { cle: { S0, F1, F2 } } [W/m², Soleil actuel] — référence + écart de la ligne k + w × (écart de la ligne k + 1 − celui de k).
+     * { cle: { S0, F1, F2, pts } } [W/m², Soleil actuel] — pts : { F1, F2 } de chacune des N_X latitudes de la bande (SAISONS.points),
+     * l'insolation de la latitude elle-même, dont la moyenne est celle de la bande — ; référence + écart de la ligne k + w × (écart de la ligne k + 1 − celui de k).
      * Réf : Berger 1978, J. Atmos. Sci. 35:2362 ; Laskar et al. 2004, A&A 428:261 — doc/equation.html#eq-fonte-insolation-orbite
      */
     function forcage(o) {
@@ -323,7 +330,8 @@
         const m = (a, b) => [(1 - w) * a[0] + w * b[0], (1 - w) * a[1] + w * b[1]];
         for (const b of window.CALOTTES.BANDES) {
             const x = R[b.cle], u = A0[b.cle], v = A1[b.cle];
-            out[b.cle] = { S0: x.S0 + (1 - w) * u.S0 + w * v.S0, F1: add(x.F1, m(u.F1, v.F1)), F2: add(x.F2, m(u.F2, v.F2)) };
+            out[b.cle] = { S0: x.S0 + (1 - w) * u.S0 + w * v.S0, F1: add(x.F1, m(u.F1, v.F1)), F2: add(x.F2, m(u.F2, v.F2)),
+                pts: x.pts.map((xp, i) => ({ F1: add(xp.F1, m(u.pts[i].F1, v.pts[i].F1)), F2: add(xp.F2, m(u.pts[i].F2, v.pts[i].F2)) })) };
         }
         return out;
     }
@@ -645,17 +653,20 @@
             // f = 0 : la terre de la latitude est la mer ; f = p_L partout : la terre libre de la bande. Sens unique : la mer et la calotte
             // de la bande échangent avec la terre libre de la bande (système à trois boîtes ci-dessus).
             // Poids de chaque latitude dans la terre de la bande : sa part de terre ; une bande toute terre ou toute mer, à poids égaux.
-            const lat = (f, x) => {
+            const lat = (f, x, i) => {
                 const nuL = K.VENT_M_S * Cair / (2 * Math.PI * R * Math.sqrt(1 - x * x));   // [W m⁻² K⁻¹] ν_φ
+                // Forçage de la latitude : son insolation Fp (Berger 1978), la mer et la calotte de la bande à leur cycle (réponse mm
+                // × forçage de la bande Fb). Rendu en réponse équivalente au forçage de la bande (÷ Fb) : cycleDe(·, Fb) le relit.
                 const z = (n, mm) => {
-                    const wn = n * omega, Dn = NCC.B + n * (n + 1) * Dt, r = Math.sqrt(wn / 2);
-                    return div([f * aT * sol + nuL * mm.mer[0] + f * kp * mm.calotte[0], nuL * mm.mer[1] + f * kp * mm.calotte[1]],
-                        [f * (Dn + K.EFFUSIVITE_SOL * r + kp) + nuL, f * (wn * Cair + K.EFFUSIVITE_SOL * r)]);
+                    const wn = n * omega, Dn = NCC.B + n * (n + 1) * Dt, r = Math.sqrt(wn / 2), Fn = n === 1 ? Fb.F1 : Fb.F2, Fp = n === 1 ? Fb.pts[i].F1 : Fb.pts[i].F2;
+                    const Mn = mul(mm.mer, Fn), Cn = mul(mm.calotte, Fn);
+                    return div(div([f * aT * sol * Fp[0] + nuL * Mn[0] + f * kp * Cn[0], f * aT * sol * Fp[1] + nuL * Mn[1] + f * kp * Cn[1]],
+                        [f * (Dn + K.EFFUSIVITE_SOL * r + kp) + nuL, f * (wn * Cair + K.EFFUSIVITE_SOL * r)]), Fn);
                 };
-                return fT === 0 || fT === 1 || p.L === 0 || p.M === 0 ? { T: Tterre, G1: m1.terre, G2: m2.terre }
+                return fT === 0 || fT === 1 || p.L === 0 || p.M === 0 ? { T: Tterre, G1: div(mul(m1.terre, Fb.pts[i].F1), Fb.F1), G2: div(mul(m2.terre, Fb.pts[i].F2), Fb.F2) }
                     : { T: (f * ((aT - aB[b.cle]) * sol * Fb.S0 - Q + NCC.B * Tbande + kp * Tcal) + nuL * Tmer) / (f * (NCC.B + kp) + nuL), G1: z(1, m1), G2: z(2, m2) };
             };
-            const terresLat = fL.map((f, i) => lat(f, pts[i].x));
+            const terresLat = fL.map((f, i) => lat(f, pts[i].x, i));
             const terre = Object.assign({ T: Tterre, G1: m1.terre, G2: m2.terre, latitudes: terresLat.map((l, i) => Object.assign({ x: pts[i].x, poids: fL[i] }, l)),
                 arcs: pts.map((p, i) => Object.assign(arcPoint(p, temperaturePoint(terresLat[i].T, b, p.x, pentes[b.cle].terre), cycleDe(terresLat[i], Fb), window.CONST.T0_WATER), { poids: fL[i] })) }, cT);
             // Surface de la glace de mer de chaque latitude : sa dalle seule (part gelée 1 à son épaisseur h_i), couplée à la mer de la
