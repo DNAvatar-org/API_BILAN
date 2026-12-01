@@ -545,8 +545,8 @@
             while (P[iI] > 0.6 * p0) { iI++; etendre(iI + 1); }
             const gSec = c.LOI.gammaSec(T[iI], 0), delta = window.RADIATIVE.stabiliteExtratropicale(gSec, 0.6);
             const HT = (T0 - Tstrato + delta) / gSec, gamma = gSec - delta / HT;          // [m], [K/m] (Held 1982 §4)
-            if (!(HT > 0 && gamma > 0)) throw new Error('[CALOTTES.colonne] Held hors domaine : T0 = ' + T0.toFixed(2) + ' K, T_strato = '
-                + Tstrato.toFixed(2) + ' K, Δ = ' + delta.toFixed(2) + ' K, H_T = ' + HT.toFixed(0) + ' m, Γ = ' + (gamma * 1000).toFixed(3) + ' K/km');
+            // Surface plus froide que la stratosphère (boule de neige) : Γ ≤ 0, la droite de Held est une inversion qui rejoint
+            // T_strato à H_T (H_T ≤ 0 : air libre à T_strato), comme dans le transfert (RADIATIVE, zoneHeld).
             return (z) => {
                 const u = Math.max(0, z) / K.PAS_COLONNE_M, i = Math.floor(u), f = u - i;
                 etendre(i + 2);
