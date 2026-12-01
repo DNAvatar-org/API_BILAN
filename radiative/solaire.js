@@ -5,10 +5,10 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
-// Version 1.13.0
+// Version 1.14.0
+// - v1.14.0 (2026-12-01): au-delà du seuil de coalescence, l'eau nuageuse en excès pleut (Kessler 1969) : gouttes au rayon du sommet.
 // - v1.13.0 (2026-12-01): nuages moyens : le condensat se partage en masse entre gouttes et cristaux (etatMoyen) ; la glace reste.
-// - v1.12.0 (2026-11-29): nuages moyens sans vapeur saturée propre (leur vapeur est celle de la colonne) ; LWP_MER ❔.
-// Date: [November 29, 2026]
+// Date: [December 01, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -241,15 +241,25 @@
     }
 
     /** État cumulé du nuage à la profondeur relative u (interpolation dans les tranches du profil). Au-delà du sommet (u > 1 :
-     *  nuage marin qui bruine, profondeurs) le même nuage adiabatique continue : LWC ∝ hauteur, donc τ ∝ u^5/3, τ·r_eff ∝ u²,
-     *  vapeur traversée ∝ u (⚠️ phase et densité de la tranche du sommet gardées). */
+     *  nuage marin qui bruine, profondeurs) le nuage continue, mais ses GOUTTES ne grossissent plus : le sommet u = 1 est le
+     *  seuil de coalescence (r_eff = R_EFF_PLUIE, calculations.js), au-delà duquel une goutte balaie les autres par collision
+     *  (efficacité de collision nulle sous ~18 µm de rayon du collecteur, rapide au-dessus : Langmuir 1948, J. Meteor. 5:175 ;
+     *  Hocking 1959, Q. J. R. Meteorol. Soc. 85:44) et tombe. Conversion de Kessler 1969 (Meteor. Monogr. 32) à seuil : l'eau
+     *  nuageuse au-delà du seuil q_c0 devient pluie, q_c ≤ q_c0 ; ⚠️ limite de conversion instantanée déclarée (la pluie quitte
+     *  la colonne, son optique est négligée : τ_pluie/τ_nuage = r_nuage/r_pluie à eau égale, ≲ 0,1 à r_pluie ≳ 150 µm, Q_ext → 2
+     *  de van de Hulst 1957). Au-dessus du sommet, LWC et r_eff restent ceux du sommet : τ, τ·r_eff, eau et vapeur traversée
+     *  croissent comme la profondeur, aux pentes du nuage adiabatique au sommet (LWC ∝ z, r ∝ z^⅓ : dτ/du = 5/3 τ_s,
+     *  d(τr)/du = 2 (τr)_s, dW/du = 2 W_s), soit τ = τ_s (1 + 5/3 (u − 1)), τr = (τr)_s (1 + 2 (u − 1)) ; rayon des gouttes
+     *  au-delà du sommet = celui du sommet, 6/5 du rayon moyen du nuage adiabatique. (Avant : le nuage adiabatique continuait,
+     *  r_eff ∝ u^⅓ sans borne ; dans l'atmosphère de vapeur de 🦠, nuage au seuil épais de 1,5 mm et eau LWP_MER, u ~ 500 et
+     *  r_eff 101 µm, hors des tables de Chou & Suarez — NaN au SW.) Phase et densité de la tranche du sommet gardées (⚠️). */
     function etatNuage(tranches, u) {
         const P = tranches.profondeur;
         if (P.length === 1) return { tauSW: 0, tauIR: 0, wMoyen: 0, wSature: 0, tauLiq: 0, tauRLiq: 0 };   // pas de nuage : épaisseur nulle
         if (u > 1) {
-            const k = P.length - 1, e = Math.pow(u, 5 / 3);
+            const k = P.length - 1, e = 1 + 5 / 3 * (u - 1);
             return { tauSW: tranches.tauSW[k] * e, tauIR: tranches.tauIR[k] * e, tauLiq: tranches.tauLiq[k] * e,
-                tauRLiq: tranches.tauRLiq[k] * u * u, wMoyen: tranches.wMoyen[k] * u, wSature: tranches.wSature[k] * u };
+                tauRLiq: tranches.tauRLiq[k] * (1 + 2 * (u - 1)), wMoyen: tranches.wMoyen[k] * u, wSature: tranches.wSature[k] * u };
         }
         const d = u * P[P.length - 1];
         let i = 1;
@@ -268,14 +278,16 @@
      *    64, 85 et 92 g/m² moyennés sur les pixels nuageux, Pacifique NE et SE, août–octobre 2000. Le seuil de pluie marque le
      *    début de la bruine, un stratocumulus qui bruine monte jusqu'à l'inversion, son eau ne suit donc pas le seuil. Seule la part liquide reste (règle de Wegener–Bergeron–Findeisen
      *    des nuages bas, calculations.js) : W̄ × τ_liq/τ au sommet du nuage adiabatique. Nuage adiabatique W ∝ u² : q au milieu de
-     *    n quantiles égaux, W = −W̄ ln(1 − q), u = √(W/W_s), W_s l'eau au seuil de pluie — au-delà du sommet : etatNuage. */
+     *    n quantiles égaux, W = −W̄ ln(1 − q), W_s l'eau au seuil de pluie : u = √(W/W_s) jusqu'au sommet, au-delà l'eau croît
+     *    comme la profondeur à LWC du seuil (conversion de Kessler, etatNuage) : W = W_s (1 + 2 (u − 1)), u = (1 + W/W_s)/2. */
     // Réf : Wood & Hartmann 2006, J. Climate 19:1748 — doc/equation.html#eq-population-nuages-bas
     function profondeurs(pop, n) {
         const u = [];
         const echelle = pop.marin ? eauMer(pop) : 0;
         for (let j = 0; j < n; j++) {
             const q = (j + 0.5) / n;
-            u.push(pop.marin ? Math.sqrt(-Math.log(1 - q) * echelle) : q);
+            const w = -Math.log(1 - q) * echelle;                    // W/W_s du nœud
+            u.push(pop.marin ? (w <= 1 ? Math.sqrt(w) : (1 + w) / 2) : q);
         }
         return u;
     }

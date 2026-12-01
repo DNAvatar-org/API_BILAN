@@ -359,8 +359,9 @@ async function transfertStratoStable() {
     // tropopause est là où la troposphère atteint la 1ʳᵉ couche : son altitude, la masse des couches et leurs transmissions dépendent
     // du profil, et la réponse de G dépasse 1 (pas plein : cycle à deux temps entre stratosphère épaisse et vide). Pas pseudo-temporel
     // x ← x + ω r (r = G(x) − x), accéléré par mélange d'Anderson d'ordre 1 (Walker & Ni 2011, SIAM J. Numer. Anal. 49:1715) :
-    // x ← x + ω r − γ (Δx + ω Δr), γ = Δr·r / Δr·Δr ; ω part de 1, divisé par deux à chaque transfert où |r|∞ ne décroît pas (ce
-    // pas-là sans Anderson), regagne ×1,5 (jusqu'au pas entier) quand il décroît. Même suite depuis le même état d'entrée (figerEtatEval) : aucune mémoire des évaluations précédentes.
+    // x ← x + ω r − γ (Δx + ω Δr), γ = Δr·r / Δr·Δr, pas ramené à la région de confiance de la sécante ; ω part de 1, divisé par
+    // deux à chaque transfert où |r|∞ ne décroît pas ET r a changé de sens (dépassement ; ce pas-là sans Anderson), gardé quand
+    // |r|∞ croît sans changer de sens (relaxation vers un équilibre éloigné), regagne ×1,5 (jusqu'au pas entier) quand il décroît. Même suite depuis le même état d'entrée (figerEtatEval) : aucune mémoire des évaluations précédentes.
     // L'albédo et l'état méridien restent ceux de l'évaluation (calculateAlbedo avant la boucle) : chaque transfert est une fonction
     // du seul profil de la stratosphère, sans quoi le bord de glace (saut méridien) rendait au même profil des équilibres à ±1 K.
     let ecart = Infinity, omega = 1, xA = null, rA = null;
@@ -370,8 +371,15 @@ async function transfertStratoStable() {
         const r = DATA['🫧']['🌡️🫧🛩'].map((t, i) => t - x[i]);
         const e = Math.max(...r.map(Math.abs));
         if (e < STRATO_EVAL_TOL_K) { DATA['🫧']['🌡️🫧🛩'] = x; return; }   // le profil que ce transfert a lu : OLR et profil d'un même état
-        const recule = e >= ecart;   // l'écart ne décroît pas : pas deux fois plus court, sans l'histoire d'Anderson
-        omega = recule ? omega / 2 : Math.min(1, 1.5 * omega);
+        // Le pas a DÉPASSÉ l'équilibre (r change de sens : r·r_préc < 0) sans réduire l'écart : pas deux fois plus court, sans
+        // l'histoire d'Anderson. Un écart qui croît SANS changer de sens n'est pas un dépassement : le profil relaxe vers un
+        // équilibre éloigné (réponse de G > 1 : une stratosphère plus chaude abaisse la tropopause, s'épaissit et se réchauffe
+        // encore ; atmosphère de vapeur à ~1800 K, 🔥). Le point fixe qu'il quitte est instable aussi en temps physique
+        // (dx/dt ∝ G(x) − x, de pente G' − 1 > 0) : le pas plein le suit, comme la relaxation radiative le ferait. Raccourcir le
+        // pas là arrêtait le profil en chemin (ω → 2e-9, écart figé à 57,6 K).
+        const depasse = rA !== null && r.reduce((s, v, i) => s + v * rA[i], 0) < 0;
+        const recule = e >= ecart;   // l'écart ne décroît pas : sans l'histoire d'Anderson (sécante d'un autre régime)
+        omega = recule ? (depasse ? omega / 2 : omega) : Math.min(1, 1.5 * omega);
         ecart = e;
         let suivant = x.map((t, i) => t + omega * r[i]);
         if (xA && !recule) {
@@ -379,7 +387,13 @@ async function transfertStratoStable() {
             const dd = dr.reduce((s, v) => s + v * v, 0);
             if (dd > 0) {
                 const g = dr.reduce((s, v, i) => s + v * r[i], 0) / dd;
-                suivant = suivant.map((t, i) => t - g * (dx[i] + omega * dr[i]));
+                const sA = suivant.map((t, i) => t - g * (dx[i] + omega * dr[i]));
+                // Région de confiance de la sécante (Dennis & Schnabel 1983, ch. 6) : son pas est ramené à la distance entre ses
+                // deux points plus le pas simple. Quand r ne change presque pas d'un point à l'autre (tropopause qui traverse des
+                // dizaines de mailles, 🔥 à ~1660 K : pente −0,04), la sécante annonçait un équilibre 1000 K plus bas, sous 0 K.
+                const pasA = Math.max(...sA.map((t, i) => Math.abs(t - x[i]))), rayon = Math.max(...dx.map(Math.abs)) + omega * e;
+                const f = Math.min(1, rayon / pasA);
+                suivant = sA.map((t, i) => x[i] + f * (t - x[i]));
             }
         }
         xA = x; rA = r;
