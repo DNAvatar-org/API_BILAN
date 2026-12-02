@@ -2,3 +2,6 @@ data/.DS_Store
 *.DS_Store
 /graphify-out
 .private/
+
+# essais locaux (patchs, sondes) : jamais dans le dépôt
+doc/essais/
