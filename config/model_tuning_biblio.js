@@ -29,6 +29,16 @@ window.TUNING_BIBLIO = {
             source: "Sans mesure climatologique (extrapole) — Wood & Hartmann 2006 J. Climate 19:1748, doi:10.1175/JCLI3702.1, table 2 : 4 scenes d'exemple MODIS de 256 km, LWP 59, 64, 85 et 92 g/m2 (pixels nuageux, LWP > 5 g/m2 ; Pacifique NE et SE, aout-octobre 2000). La fourchette 58-72 g/m2 n'est pas dans l'article ; il mesure la forme exponentielle de l'eau dans une scene.",
             effect_on_warming_when_increased: "negative"
         },
+        H_CATABATIQUE_M: {
+            value: 300,
+            source: "Profondeur de la couche du vent de pente (Ball 1960 Austral. Met. Mag. 30:13 ; Parish & Bromwich 1987 Nature 328:51 ; Connolley 1996 Int. J. Climatol. 16:1333) : ~100 a ~500 m sur l'Antarctique.",
+            effect_on_warming_when_increased: "positive"
+        },
+        VENT_FOND_N_M_S: {
+            value: 4.5,
+            source: "Vent moyen annuel au sommet du Groenland (Summit, 72,6 N, 3216 m ; pente nulle) : Steffen & Box 2001 JGR 106:33951 (GC-Net) ; van den Broeke et al. 2008 : 4-5 m/s.",
+            effect_on_warming_when_increased: "positive"
+        },
         TAU_OPAQUE_LIDAR: {
             value: 4,
             source: "Guzman et al. 2017 JGR 122:1066 — altitude d'opacite du lidar CALIPSO (z_opaque) : extinction a tau visible 3 a 5. Inversion des fractions de nuages vues d'en haut par CALIPSO-GOCCP 2010 (Chepfer et al. 2010) en fractions reelles par zone.",

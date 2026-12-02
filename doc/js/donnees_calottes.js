@@ -1,6 +1,6 @@
 // File: API_BILAN/doc/js/donnees_calottes.js
 // Desc: Figures des cartes des calottes (doc/equation.html) : nombre de dômes des PaleoDEM, volumes contre Bedmap2 / BedMachine,
-//       inversion de Jouzel & Merlivat, rebond du socle contre la Laurentide, précipitation GPCP et sa mise à l'échelle de
+//       surface du plateau antarctique contre les stations, rebond du socle contre la Laurentide, précipitation GPCP et sa mise à l'échelle de
 //       Clausius-Clapeyron, écart-type de Seguinot & Rogozhina, Braithwaite, stations du Groenland ouest, cycle saisonnier contre
 //       University of Delaware, temps de renouvellement. Constantes : CALOTTES.K, PALEOGEO, PHYS, MERIDIEN du moteur.
 // Version 1.0.0
@@ -16,7 +16,6 @@
     T.carte('eq-calottes-bilan-integre', () => {
         const P = window.PALEOGEO, f = P.fractions_libre;
         const n = (b) => P.n_morceaux[b][0].map((v, i) => [f[i], v]);
-        const jm = (ts) => K.JM_PENTE * ts + K.JM_ORIGINE;
         return {
             titre: 'Dômes, volumes et inversion de surface',
             panneaux: [{
@@ -38,16 +37,21 @@
                     { type: 'points', c: 3, forme: 'losange', nom: '🎯 même loi sur l’empreinte réelle', decal: 4, pts: [{ y: 0, x: 24.92 / 26.54, t: 'Antarctique 24,92·10⁶ km³ (−6,1 %)' }] }
                 ]
             }, {
-                titre: 'Inversion de Jouzel & Merlivat 1984 (mesurée en Antarctique)',
-                x: { min: 200, max: 275, titre: 'T de surface [K]' }, y: { min: 200, max: 275, titre: 'T_inv [K]' }, hauteur: 190,
+                titre: 'Surface du plateau antarctique : bilan d’énergie de la neige et vent de pente, contre les stations',
+                x: { min: -58, max: -46, titre: 'T de surface annuelle [°C]' }, y: { cats: ['Pôle Sud', 'Dôme C', 'Vostok'] },
                 series: [
-                    { type: 'ligne', c: 7, tirets: true, nom: 'sans inversion (T_inv = T_s)', pts: [[200, 200], [275, 275]] },
-                    { type: 'ligne', c: 1, nom: 'T_inv = ' + fr(K.JM_PENTE) + ' T_s + ' + fr(K.JM_ORIGINE) + ' K (CALOTTES.K)', pts: T.courbe(jm, 200, 275, 10) }
+                    { type: 'points', c: 2, forme: 'losange', nom: '🎯 stations (Fortuin & Oerlemans 1990 ; Aristidi 2005)', decal: -3, pts: [
+                        { y: 0, x: -49.3, t: 'Pôle Sud −49,3 °C, 2835 m' }, { y: 1, x: -54.5, t: 'Dôme C −54,5 °C, 3233 m' }, { y: 2, x: -55.3, t: 'Vostok −55,3 °C, 3488 m' }] },
+                    { type: 'points', c: 1, nom: 'moteur, 📱', decal: 3, pts: [
+                        { y: 0, x: -50.37, t: 'Pôle Sud −50,37 °C (inversion 13,0 K, vent 5,3 m/s)' }, { y: 1, x: -53.93, t: 'Dôme C −53,93 °C (inversion 19,0 K, vent 2,9 m/s)' },
+                        { y: 2, x: -54.77, t: 'Vostok −54,77 °C (inversion 16,2 K, vent 4,5 m/s)' }] }
                 ]
             }],
             legende: '<span class="ecart">ÉCART</span> déclaré : le Groenland, étroit en longitude, manque 24 à 36 % de son volume — un dôme '
-                + 'zonal ne voit pas sa forme. Sur 📱, l’Antarctique posé a sa surface à −35,6 °C (mesurée ~−37 °C). L’inversion s’annule à '
-                + fr(K.JM_ORIGINE / (1 - K.JM_PENTE), 4) + ' K : au-dessus, la surface suit l’air libre.'
+                + 'zonal ne voit pas sa forme. La surface de la glace sort d’un bilan d’énergie '
+                + 'de la neige par saison, sous l’air libre de la zone et le vent de pente (Ball 1960) : inversion d’hiver forte au plateau, '
+                + 'faible en été sur la neige qui fond (Groenland, été 1–3 K). Groenland : pente de surface 7,0 K/km (Fausto 2009 : 6,3) ; '
+                + '<span class="ecart">ÉCART</span> de niveau −7 K, hérité de l’air polaire trop froid.'
         };
     });
 

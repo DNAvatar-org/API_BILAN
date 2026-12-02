@@ -133,6 +133,36 @@ window.FINE_TUNING_BOUNDS = {
             biblio_ref: 'TAU_OPAQUE_LIDAR'
         },
         {
+            group: 'GLACE',
+            key: 'H_CATABATIQUE_M',
+            baryGroup: 'CHAUD',
+            // Profondeur h de la couche d'inversion qui porte le vent de pente au-dessus de la glace (Ball 1960 ; physics/calottes.js,
+            // colonne) : couche plus profonde = moins de frottement = plus de vent = moins d'inversion = glace plus chaude : 100 % = 500.
+            min: 100,
+            max: 500,
+            default: 300,
+            unit: 'm',
+            note: 'profondeur de la couche du vent catabatique',
+            source: '❔ Parish & Bromwich 1987 Nature 328:51 ; Connolley 1996 Int. J. Climatol. 16:1333 : inversion et couche catabatique de l\'Antarctique de ~100 à ~500 m.',
+            effect: 'positive',
+            biblio_ref: 'H_CATABATIQUE_M'
+        },
+        {
+            group: 'GLACE',
+            key: 'VENT_FOND_N_M_S',
+            baryGroup: 'CHAUD',
+            // Vent de fond (synoptique) au-dessus des calottes du nord, mesuré au sommet du Groenland (Summit, pente nulle : pas de
+            // vent de Ball) ; physics/calottes.js, colonne. Plus de vent = moins d'inversion = glace plus chaude : 100 % = 5.
+            min: 4,
+            max: 5,
+            default: 4.5,
+            unit: 'm/s',
+            note: 'vent de fond au sommet des calottes du nord',
+            source: '📡 Steffen & Box 2001 JGR 106:33951 (GC-Net, Summit) ; van den Broeke et al. 2008 : vent moyen annuel à Summit ≈ 4–5 m/s.',
+            effect: 'positive',
+            biblio_ref: 'VENT_FOND_N_M_S'
+        },
+        {
             group: 'H2O',
             key: 'H2O_SURFACE_RH_01',
             baryGroup: 'CHAUD',

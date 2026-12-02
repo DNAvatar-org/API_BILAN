@@ -201,9 +201,31 @@
         RHO_NEIGE_SECHE: 300,    // [kg/m³] névé sec (Janssens & Huybrechts 2000, d'après Pfeffer et al. 1991)
         RHO_NEIGE_MOUILLEE: 960, // [kg/m³] névé saturé d'eau (même source)
         NOEUDS: 24,              // nœuds de l'année du cycle annuel (degrés-jours stochastiques) — résolution, pas un réglage
-        // Inversion de surface (Jouzel & Merlivat 1984) : T_inv = JM_PENTE T_s + JM_ORIGINE, mesurée en Antarctique (❔ ailleurs)
-        JM_PENTE: 0.67,          // [-]
-        JM_ORIGINE: 88.9,        // [K]
+        // Inversion de surface : BILAN D'ÉNERGIE de la neige sèche (colonne, surfaceSous). Stabilité de Louis 1979 (Boundary-Layer
+        // Meteorol. 17:187, éq. 15) : F_h = 1/(1 + 3b Ri √(1 + d Ri)), b = d = 5 (ajustés par Louis sur Businger-Dyer).
+        LOUIS_B: 5,              // [-]
+        LOUIS_D: 5,              // [-]
+        NEWTON_MAX: 40,          // pas de Newton au plus du bilan de surface couplé au vent — numérique
+        // VENT DE SURFACE AU-DESSUS DE LA GLACE SÈCHE : vent de pente d'une couche d'inversion (Ball 1960, Austral. Met. Mag. 30:13 ;
+        // Parish & Bromwich 1987, Nature 328:51 ; 2007, MWR 135:1961), équilibre flottabilité / Coriolis / frottement d'une couche
+        // de profondeur h : g (Δθ/θ) h sin α = V √(C_D² V² + f² h²), Δθ = Ta − Ts l'inversion du bilan de surface (couplés : point
+        // fixe), sin α = τ/(ρ_i g H) la pente du dôme plastique (Nye 1952) au point, C_D neutre à Z_VENT sur Z0_M, f = 2Ω sin φ.
+        // ❔ Ω de la Terre actuelle (IERS : 7,2921e-5 rad/s) à toute époque.
+        OMEGA_RAD_S: 7.2921e-5,  // [rad/s]
+        // VENT DE FOND (synoptique) au-dessus de la glace, MESURÉ au SOMMET d'un dôme, là où la pente et donc le vent de Ball sont
+        // nuls : Dôme C 2,9 m/s (Aristidi et al. 2005, PASP 117:1085, moyenne annuelle de la station automatique) pour le sud ;
+        // le nord : jauge GLACE.VENT_FOND_N_M_S (Summit, sommet du Groenland). Composé au vent de pente en quadrature (vent de
+        // pente le long de la pente, vent de fond de direction quelconque : ❔ composantes indépendantes, ⟨U²⟩ = V² + U_f²).
+        // ❔ la mesure d'aujourd'hui de chaque hémisphère pour toute calotte de cet hémisphère.
+        VENT_FOND_S_M_S: 2.9,    // [m/s]
+        // Profil de surface d'un dôme en loi de Glen n = 3 sur socle plat (Vialov 1958 ; Paterson 1994 éq. 11.13) :
+        // H = H₀ (1 − (ρ/R)^(4/3))^(3/8) — pente NULLE au sommet, contrairement au dôme plastique (cuspide τ/(ρ_i g H₀)).
+        VIALOV_N: 3,
+        // Couverture des nuages bas et moyens MESURÉE AU-DESSUS DE LA GLACE (CALIPSO-GOCCP v3.1.2 2010, Chepfer et al. 2010 ;
+        // CO2/scripts/mesures/goccp_calottes.py, moyenne annuelle, 1 − (1 − bas)(1 − moyens) comme la couverture du modèle) :
+        // Groenland 65–80° N, 55–25° W : bas 0,238, moyens 0,354 → 0,508 ; plateau antarctique : bas 0,128, moyens 0,222 → 0,321.
+        // ❔ la glace d'aujourd'hui de chaque hémisphère pour toute calotte de cet hémisphère (comme GPCP pour la précipitation).
+        COUVERTURE_GLACE: { N: 1 - (1 - 0.2381) * (1 - 0.3539), S: 1 - (1 - 0.1275) * (1 - 0.2217) },
         PAS_COLONNE_M: 100,      // [m] pas de la table T(z), p(z) de la colonne d'un point (montée de la loi adiabatique) — numérique
         // ⚠️ MESURE POSÉE : viscosité moyenne du manteau jusqu'à ~1 400 km, tirée du soulèvement daté de la Fennoscandie par
         // l'équation du demi-espace visqueux (Haskell 1935 ; Mitrovica 1996, JGR 101:555 : 0,65–1,1e21 Pa·s)
@@ -228,6 +250,13 @@
     }
     /** Rapport ρ_i/ρ_m de l'isostasie d'Airy : enfoncement du socle par mètre de glace. */
     const isostasie = () => window.CONST.RHO_GLACE / K.RHO_MANTEAU;
+    /** Pente de surface sin α AU POINT ρ [m] d'un dôme de rayon R [m] : profil de Vialov 1958 (Glen n = 3, Paterson 1994 éq. 11.13)
+     *  de même hauteur H₀ = C √R et même rayon que le dôme plastique de la géométrie, surface = (1 − ρ_i/ρ_m) H sur socle d'Airy :
+     *  sin α = (1 − ρ_i/ρ_m) (H₀/2R) (ρ/R)^(1/3) (1 − (ρ/R)^(4/3))^(−5/8) — nulle au sommet (pas la cuspide plastique τ/(ρ_i g H₀)). */
+    const pente = (rho, R) => {
+        const u = rho / R, n = K.VIALOV_N, H0 = plastique() * Math.sqrt(R);
+        return (1 - isostasie()) * H0 / (2 * R) * Math.pow(u, 1 / n) * Math.pow(1 - Math.pow(u, (n + 1) / n), -(n + 2) / (2 * n + 2));
+    };
     /** Classes de socle de la table et cellules d'une bande (tranches × classes, indice j · NCLASSES + k). */
     const nClasses = () => window.PALEOGEO.socle_bornes_m.length + 1;
     const nCellules = () => window.PALEOGEO.tranches * nClasses();
@@ -336,6 +365,7 @@
     function geometrie(a, bande, gb) {
         const N = nDomes(gb, a), Ab = aireBande(bande), A = a * Ab / N, R = Math.sqrt(A / Math.PI), C = plastique();
         const f = new Float64Array(gb.N), H = new Float64Array(gb.N), phi = new Float64Array(gb.N), bord = new Float64Array(gb.N), couvertes = [];
+        const rm = new Float64Array(gb.N);   // [m] rayon médian (en aire) de l'anneau de chaque cellule : son point pour la pente
         let S = 0;
         for (const i of gb.rang) {
             if (!(S < A)) break;
@@ -345,6 +375,7 @@
             const P3 = u0 + m + u1, P5 = u0 * u0 + u0 * m + u0 * u1 + u1 * m + u1 * u1;
             H[i] = 2 * C * (2 / 3 * R * P3 - 2 / 5 * P5) / ((r0 + r1) * (Math.sqrt(u0) + Math.sqrt(u1)));
             f[i] = c / w;
+            rm[i] = Math.sqrt((r0 * r0 + r1 * r1) / 2);
             // Part de l'air de la boîte calotte dans l'anneau [r0, r1] : sa distance moyenne au bord, R − (2/3)(r1² + r0 r1 + r0²)/(r1 + r0),
             // rapportée à celle du disque, R/3 (l'air entre par le bord avec la terre libre), plafonnée à 1 au-delà.
             phi[i] = Math.min(1, 3 * (R - 2 / 3 * (r1 * r1 + r0 * r1 + r0 * r0) / (r1 + r0)) / R);
@@ -357,7 +388,7 @@
             couvertes.push(i);
             S += c;
         }
-        return { f: f, H: H, phi: phi, bord: bord, couvertes: couvertes, N: N, R: R, V: N * volumeDome(R) };
+        return { f: f, H: H, phi: phi, bord: bord, couvertes: couvertes, N: N, R: R, V: N * volumeDome(R), rm: rm };
     }
 
     /** [m] Socle moyen de la part f d'une cellule que couvre la calotte (f = 0 : son point le plus haut). La marge gagne une
@@ -459,29 +490,40 @@
 
     /**
      * Bilan de masse annuel [kg m⁻² an⁻¹] en un point de calotte :
-     *   Ts : température annuelle de surface [K] (latitude et altitude comprises) ; dI [K] : inversion de surface due à l'altitude du
-     *   point (au-delà de celle du niveau de la mer, déjà dans sa boîte), hivernale ; cyc = { a1, d1, r2, i2 } : cycle annuel de la
+     *   Ta : air libre annuel au-dessus du point [K] ; srf : surface de la glace (racine du bilan de la neige sèche et ses dérivées,
+     *   colonne) ou null pour un sol nu ; cyc = { a1, d1, r2, i2 } : cycle annuel de la
      *   boîte de son point (calotte ; terre libre pour la marge et un sol nu) à la date (physics/saisons.js) ; Sn : insolation moyenne de chaque nœud de l'année à la date, à sa
      *   latitude [W/m², Soleil de l'époque] ; absorbe = { sec, neige, glace } : part de l'insolation absorbée au sol par une neige
      *   sèche, mouillée, une glace nue ; seb = { c0 [W/m²], c1 [W m⁻² K⁻¹] } : bilan d'énergie d'une surface qui fond,
      *   Q = absorbé + c0 + c1 (T_a − T₀) ; apport : eau qui tombe sur le point s'il est gelé, P [kg m⁻² an⁻¹] (contexte.apportPoint).
      *   Albédos des matériaux : DATA['🪩🍰'].
-     * Nœud k de l'année (θ = 2π t / an depuis l'équinoxe de printemps) : T = Ts + dI (1 − w_k) + a1 sin(θ − d1) + r2 cos 2θ − i2 sin 2θ,
-     * w_k = (S_max − S_k)/(S_max − S̄) ; fonte du nœud par fonteJour (part gelée, degrés-jours positifs pour le diagnostic, fonte
+     * Nœud k de l'année (θ = 2π t / an depuis l'équinoxe de printemps) : air T = Ta + a1 sin(θ − d1) + r2 cos 2θ − i2 sin 2θ ; fonte du nœud par fonteJour (part gelée, degrés-jours positifs pour le diagnostic, fonte
      * d'une neige qui part sèche et d'une glace nue).
      */
-    function bilanPoint(Ts, dI, cyc, Sn, absorbe, seb, apport) {
-        const mu = Ts - window.CONST.T0_WATER, M = window.DATA['🪩🍰'];  // [°C] ; albédos des matériaux
+    function bilanPoint(Ta, srf, cyc, Sn, absorbe, seb, apport) {
+        // BILAN D'ÉNERGIE DE SURFACE PAR SAISON (nœuds de l'année). Chaque nœud a son AIR, Ta + cycle (❔ le cycle de la boîte du
+        // point pour l'air du point), et son insolation Sn[k]. fonteJour est le bilan d'une surface à 0 °C sous cet air
+        // (Q = ab S + c0 + c1 (Ta − T₀), seb) : la neige qui fond est plafonnée à 0 °C et l'excès d'énergie part dans la fonte
+        // (Calov & Greve 2005 ; van den Broeke et al. 2008, K-transect) — la MÊME voie que le bilan de masse, l'énergie convertie en
+        // kg/m² par L_f ; les degrés-jours ne sont qu'un diagnostic. Sur la glace (srf = { Ts, gA, gS } : racine du bilan de la
+        // neige sèche sous l'air annuel et ses dérivées, colonne), la surface de chaque nœud est cette racine suivie au premier
+        // ordre, Ts_k = min(T₀, Ts + gA δ_k + gS ab_sec (S_k − S̄)) : l'inversion d'hiver vient du bilan, celle d'été disparaît
+        // quand la surface atteint 0 °C ; la Ts annuelle (névé froid du regel, diagnostic) est la moyenne des nœuds.
+        // Sol nu (srf = null) : surface = air.
+        const T0 = window.CONST.T0_WATER, M = window.DATA['🪩🍰'];  // albédos des matériaux
         const h = window.CONST.AN_TROPIQUE_JOURS / K.NOEUDS, w = 2 * Math.PI / K.NOEUDS;
-        // Inversion propre à l'altitude du point, dI (moyenne annuelle), répartie sur l'année là où le sol ne reçoit pas le soleil :
-        // poids (S_max − S)/(S_max − S̄), de moyenne 1, nul au maximum d'insolation (en été, la surface suit l'air libre).
-        let sMax = 0, sMoy = 0;
-        for (let k = 0; k < K.NOEUDS; k++) { sMax = Math.max(sMax, Sn[k]); sMoy += Sn[k] / K.NOEUDS; }
-        let pdd = 0, gel = 0, mN = 0, mG = 0, sS = 0, sSf = 0;
+        let sMoy = 0;
+        for (let k = 0; k < K.NOEUDS; k++) sMoy += Sn[k] / K.NOEUDS;
+        let pdd = 0, gel = 0, mN = 0, mG = 0, sS = 0, sSf = 0, tS = 0, iE = 0, iH = 0, tE = 0;
         for (let k = 0; k < K.NOEUDS; k++) {
             const th = w * (k + 0.5);
-            const T = mu + dI * (1 - (sMax - Sn[k]) / (sMax - sMoy))
-                + cyc.a1 * Math.sin(th - cyc.d1) + cyc.r2 * Math.cos(2 * th) - cyc.i2 * Math.sin(2 * th);
+            const dk = cyc.a1 * Math.sin(th - cyc.d1) + cyc.r2 * Math.cos(2 * th) - cyc.i2 * Math.sin(2 * th);
+            const T = Ta - T0 + dk;                                     // [°C] air du nœud
+            const tk = srf === null ? Ta + dk : Math.min(T0, srf.Ts + srf.gA * dk + srf.gS * absorbe.sec * (Sn[k] - sMoy));
+            tS += tk / K.NOEUDS;
+            // Diagnostic : inversion air − surface de l'été et de l'hiver de l'hémisphère nord (JJA : θ ∈ [75°, 165°], DJF : [255°, 345°]).
+            if (k >= 5 && k <= 10) { iE += (Ta + dk - tk) / 6; tE += tk / 6; }
+            if (k >= 17 && k <= 22) iH += (Ta + dk - tk) / 6;
             const j = fonteJour(T, Sn[k], absorbe, seb);
             pdd += h * j.pdd;                                           // [°C·jour]
             gel += j.gel / K.NOEUDS;                                    // part de l'année sous 0 °C
@@ -498,13 +540,14 @@
         // E_r = min(P_r, M), P_r = (c_i/L_f) |T̄| C + (C − M)(ρ_e/ρ_o − 1) — froid du névé de l'année (nul à T̄ ≥ 0 °C) et eau retenue
         // par capillarité dans la neige restante. En zone d'ablation (M > C), le second terme est négatif et le regel s'annule
         // (P_r ≥ 0). La borne de J&H par la précipitation de l'année tient d'elle-même : E_r ≤ M ≤ C, ou P_r < C dès que M > C.
+        const mu = tS - T0;                                             // [°C] surface annuelle
         const R = Math.max(0, Math.min(Mfonte, window.CONST.CP_GLACE / window.CONST.L_FUSION_GLACE * Math.max(0, -mu) * neige
             + (K.RHO_NEIGE_MOUILLEE / K.RHO_NEIGE_SECHE - 1) * (neige - Mfonte)));
         const fonte = Mfonte - R;
         // Albédo de l'année pondéré par l'insolation : neige sèche hors fonte ; pendant la fonte (probabilité de chaque nœud),
         // neige mouillée sur la part p de la saison, glace nue sur le reste.
         const aFonte = p * M['🪩🍰🧊'] + (1 - p) * M['🪩🍰🏊'];
-        return { B: neige - fonte, accumulation: neige, fonte: fonte, pdd: pdd, mNeige: mN, mGlace: mG,
+        return { B: neige - fonte, accumulation: neige, fonte: fonte, pdd: pdd, mNeige: mN, mGlace: mG, Ts: tS, invJJA: iE, invDJF: iH, TsJJA: tE,
             sS: sS, sA: M['🪩🍰❄️'] * sS - (M['🪩🍰❄️'] - aFonte) * sSf };
     }
 
@@ -523,7 +566,7 @@
      */
     function colonne(bande, x, c) {
         const D = window.DATA, PHYS = window.PHYS, sb = c.saisons[bande.cle];
-        const Tc0 = window.SAISONS.temperaturePoint(sb.calotte.T, bande, x, sb.pente.calotte), Tl0 = window.SAISONS.temperaturePoint(sb.terre.T, bande, x, sb.pente.terre);
+        const Tl0 = window.SAISONS.temperaturePoint(sb.terre.T, bande, x, sb.pente.terre);
         const p0 = D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA, HR = D['🎚️'].H2O.H2O_SURFACE_RH_01;
         // L'AIR LIBRE est celui du profil de la ZONE de la bande (radiative/calculations.js, temperatureEnvironnement, Te.zones),
         // parti de la surface du point : tropiques = la parcelle ; latitudes moyennes et pôles = le gradient de Held 1982 à la
@@ -559,18 +602,112 @@
                 return { T: Th[i] + f * (Th[i + 1] - Th[i]), p: Ph[i] + f * (Ph[i + 1] - Ph[i]) };
             };
         };
-        /** Lecture sous l'inversion de J&M, au-dessus d'une surface de température T0 au niveau de la mer. */
-        const sous = (T0) => {
-            const Ti0 = Math.max(T0, K.JM_PENTE * T0 + K.JM_ORIGINE), inversion = montee(Ti0);
-            return (z) => {
-                const a = inversion(z), Ts = Math.min(a.T, (a.T - K.JM_ORIGINE) / K.JM_PENTE);
-                return { Ts: Ts, dI: (a.T - Ts) - (Ti0 - T0), e: PHYS.pSatEau(a.T), p: a.p };
+        // BILAN D'ÉNERGIE DE SURFACE d'une NEIGE SÈCHE en moyenne annuelle (Kuipers Munneke et al. 2009 ; Miller et al. 2013,
+        // Summit), sous l'air libre Ta (sommet de la couche limite) :
+        //   0 = ab_sec S̄ + ε_a σ Ta⁴ − σ Ts⁴ + ρ c_p C_n F_h(Ri) U (Ta − Ts),
+        //   S̄ = insolation moyenne annuelle du point (orbite de référence × Soleil de l'époque), ab_sec = part absorbée au sol par la
+        //   neige sèche (transfert solaire du modèle, physics/meridien.js) ; ε_a = ε_clair (1 − n) + n, ε_clair = 1,24 (HR e*(Ta)/Ta)^(1/7)
+        //   (Brutsaert 1975), n = nuages bas et moyens MESURÉS AU-DESSUS DE LA GLACE (K.COUVERTURE_GLACE, CALIPSO-GOCCP), noirs à Ta ;
+        //   C_n neutre (le même que la fonte), F_h de Louis 1979 en stable, Ri = g z_v (Ta − Ts)/(Ta U²) ; ❔ instable : neutre ;
+        //   ❔ sublimation et flux du névé négligés en moyenne annuelle ; U = vent mesuré (van den Broeke et al. 2008).
+        // Il remplace la régression de Jouzel & Merlivat 1984 (plateau antarctique, hors domaine au Groenland).
+        const absZ = c.absorbe[bande.zone], nG = K.COUVERTURE_GLACE[bande.h < 0 ? 'S' : 'N'], sig = window.CONST.STEFAN_BOLTZMANN;
+        const latP = bande.h * Math.round(Math.asin(x) * 180 / Math.PI);
+        // Insolation MOYENNE ANNUELLE du point (BES annuel : la saison ne vaut que −0,4 K au plateau, r38).
+        const Sk = window.SAISONS.sommesNoeuds(window.ORBITE.REFERENCE, latP, K.NOEUDS);
+        let Sm = 0;
+        for (const S of Sk) Sm += S;
+        const Sa = absZ.sec * window.SAISONS.soleil() * Sm / K.NOEUDS;
+        const Cn = K.KARMAN * K.KARMAN / (Math.log(K.Z_VENT / K.Z0_M) * Math.log(K.Z_TEMPERATURE / K.Z0_M));
+        const Uf = bande.h < 0 ? K.VENT_FOND_S_M_S : D['🎚️'].GLACE.VENT_FOND_N_M_S;
+        const fCor = 2 * K.OMEGA_RAD_S * Math.abs(x), Cd = Math.pow(K.KARMAN / Math.log(K.Z_VENT / K.Z0_M), 2), hK = D['🎚️'].GLACE.H_CATABATIQUE_M;
+        /** Vent de pente de Ball 1960 [m/s] sous l'inversion dT [K] à l'air Ta, pente sa : racine de C_D² V⁴ + f² h² V² = (g' h sa)² ;
+         *  sans couche froide (dT ≤ 0) il n'y a pas d'écoulement de pente (Ball : flottabilité motrice nulle ou de sens contraire). */
+        const ball = (dT, Ta, sa) => {
+            if (dT <= 0) return 0;
+            const gh = c.LOI.g * dT / Ta * hK * sa, fh2 = fCor * fCor * hK * hK;
+            return Math.sqrt((Math.sqrt(fh2 * fh2 + 4 * Cd * Cd * gh * gh) - fh2) / (2 * Cd * Cd));
+        };
+        /** Surface et vent du point COUPLÉS, résolus ENSEMBLE (une seule équation en Ts : le vent est une fonction explicite de
+         *  l'inversion) : 0 = bilan de la neige sèche (ci-dessus) à U = √(ball(Ta − Ts)² + U_f²). Newton depuis Ta, à DÉRIVÉE ANALYTIQUE
+         *  (même équation que le bilan et ball, termes ne dépendant que de Ta et p calculés une fois par appel) :
+         *    f(Ts) = S_a + ε_a σ Ta⁴ − σ Ts⁴ + K_h G(d), d = Ta − Ts, K_h = ρ c_p C_n, G = F_h(Ri) U d, Ri = (g z_v/Ta) d/U²,
+         *    U² = v² + U_f², v² = (Q − f²h²)/(2 C_D²), Q = √(f⁴h⁴ + 4 C_D² q² d²), q = g h sin α/Ta (d > 0 ; v = 0 sinon) ;
+         *    f'(Ts) = −4σTs³ − K_h dG/dd, dG/dd = F_h U + d (F_h' Ri' U + F_h U'), dU²/dd = 2q²d/Q,
+         *    Ri' = (g z_v/Ta)(1/U² − d (dU²/dd)/U⁴), F_h' = −3b (s + d_L Ri/(2s))/(1 + 3b Ri s)², s = √(1 + d_L Ri) (Ri ≥ 0, Louis 1979).
+         *  Crash avec diagnostic s'il ne converge pas. */
+        /** Termes du bilan qui ne dépendent que de l'air (Ta, p) : calculés une fois par air (le niveau de la mer d'une montée est
+         *  relu à chaque pente). */
+        const airBilan = (Ta, p) => {
+            const eC = K.BRUTSAERT_A * Math.pow(HR * PHYS.pSatEau(Ta) / 100 / Ta, 1 / K.BRUTSAERT_N), epsA = eC * (1 - nG) + nG;
+            // dF0/dTa [W m⁻² K⁻¹] : d[ε_a σ Ta⁴]/dTa, ε_clair ∝ (e*(Ta)/Ta)^(1/7) (Brutsaert 1975) : dε/dTa = (1 − n) ε_clair/7 (d ln e*/dTa − 1/Ta).
+            const dLn = Math.log(PHYS.pSatEau(Ta + 0.5) / PHYS.pSatEau(Ta - 0.5));
+            const dEps = (1 - nG) * eC / K.BRUTSAERT_N * (dLn - 1 / Ta);
+            return { Ta: Ta, p: p, F0: Sa + epsA * sig * Ta * Ta * Ta * Ta, Kh: p * D['🫧']['🧪'] / (window.CONST.R_GAS * Ta) * c.LOI.cpa(Ta) * Cn,
+                Ag: c.LOI.g * K.Z_VENT / Ta, dF0: 4 * epsA * sig * Ta * Ta * Ta + dEps * sig * Ta * Ta * Ta * Ta };
+        };
+        const surfaceVent = (air, sa) => {
+            const Ta = air.Ta, p = air.p;
+            // Anneau de largeur nulle au bord (ρ = R) : la pente de Vialov y est infinie, le vent de Ball aussi dès que d > 0, et la
+            // racine du bilan est sa limite Ts = Ta (pas d'inversion) ; vent rendu = vent de fond (ce que donnait le Newton à
+            // différences centrées de r40 sur ce point, où f(Ta − 0,005) = +∞ donnait un pas nul).
+            if (sa === Infinity) return { Ts: Ta, V: Uf, gA: 1, gS: 0 };
+            const F0 = air.F0, Kh = air.Kh, Ag = air.Ag;
+            const q = c.LOI.g / Ta * hK * sa, fh2 = fCor * fCor * hK * hK, Uf2 = Uf * Uf, Cd2 = Cd * Cd, b3 = 3 * K.LOUIS_B, dL = K.LOUIS_D;
+            let t = Ta, U = Uf;
+            for (let i = 0; i < K.NEWTON_MAX; i++) {
+                const d = Ta - t;
+                let U2 = Uf2, dU2 = 0;
+                if (d > 0) {
+                    const Q = Math.sqrt(fh2 * fh2 + 4 * Cd2 * q * q * d * d);
+                    U2 = (Q - fh2) / (2 * Cd2) + Uf2; dU2 = 2 * q * q * d / Q;
+                }
+                U = Math.sqrt(U2);
+                const Ri = Ag * d / U2;
+                let Fh = 1, dFh = 0;
+                if (Ri > 0) {
+                    const sq = Math.sqrt(1 + dL * Ri), den = 1 + b3 * Ri * sq;
+                    Fh = 1 / den;
+                    dFh = -b3 * (sq + dL * Ri / (2 * sq)) / (den * den) * Ag * (1 / U2 - d * dU2 / (U2 * U2));
+                } else if (d >= 0) {
+                    // d = 0 (départ du Newton) : dérivée du côté stable (d > 0), là où la surface descend sous l'air.
+                    dFh = -b3 * Ag / U2;
+                }
+                const t3 = t * t * t, f = F0 - sig * t3 * t + Kh * Fh * U * d;
+                const dG = Fh * U + d * (dFh * U + Fh * dU2 / (2 * U));
+                const dx = -f / (-4 * sig * t3 - Kh * dG);
+                t += dx;
+                if (Math.abs(dx) < 1e-3) {
+                    // Réponse de la racine aux saisons (bilanPoint) : dTs = gA dTa + gS d(S absorbé), dérivées du MÊME bilan à sa racine
+                    // (−∂f/∂Ts = 4σTs³ + K_h dG/dd ; ∂f/∂Ta = dF0/dTa + K_h dG/dd, à K_h, g z_v/Ta et q pris à l'air annuel).
+                    const v = ball(Ta - t, Ta, sa), mf = 4 * sig * t3 + Kh * dG;
+                    return { Ts: t, V: Math.sqrt(v * v + Uf2), gA: (air.dF0 + Kh * dG) / mf, gS: 1 / mf };
+                }
+            }
+            throw new Error('[CALOTTES.colonne] bilan de la neige au vent couplé : Newton non convergé (' + bande.cle + ', Ta = ' + Ta.toFixed(2) + ' K, p = ' + p.toFixed(0) + ' Pa, pente ' + sa.toExponential(2) + ')');
+        };
+        // ANCRAGE DE L'AIR LIBRE (r38 B) : l'air libre au-dessus de la glace est le profil ATMOSPHÉRIQUE de la zone, parti de la
+        // température zonale de surface au niveau de la mer à la latitude du point (T̄ + MERIDIEN.ecart(h x)), pas de la surface
+        // de la calotte ; la surface de la glace sort de son bilan d'énergie et de son vent sous cet air.
+        const Tzone0 = D['🧮']['🧮🌡️'] + window.MERIDIEN.ecart(bande.h * x);
+        /** Glace sous l'air libre parti de Ta0 au niveau de la mer : (z, sa) → surface du bilan au vent de pente du point (pente sa).
+         *  dI : inversion Ta − Ts du point moins celle du niveau de la mer à la même pente. */
+        const sous = (Ta0) => {
+            const air = montee(Ta0), niveau = new Map(), air0 = airBilan(Ta0, p0);   // surface au niveau de la mer, par pente (ne dépend pas de z)
+            let zM = NaN, sM = NaN, rM = null;   // dernier point lu : la glace lit deux fois la même colonne quand ⌊dC⌋ et ⌊dL⌋ se touchent
+            return (z, sa) => {
+                if (z === zM && sa === sM) return rM;
+                if (!niveau.has(sa)) niveau.set(sa, surfaceVent(air0, sa));
+                const a = air(z), s = surfaceVent(airBilan(a.T, a.p), sa), s0 = niveau.get(sa);
+                zM = z; sM = sa;
+                rM = { Ts: s.Ts, dI: (a.T - s.Ts) - (Ta0 - s0.Ts), e: PHYS.pSatEau(a.T), p: a.p, Ta: a.T, V: s.V, gA: s.gA, gS: s.gS };
+                return rM;
             };
         };
         /** Air libre de la terre libre, parti de T0 au niveau de la mer. */
         const libreDe = (T0) => {
             const air = montee(T0);
-            return (z) => { const a = air(z); return { Ts: a.T, dI: 0, e: PHYS.pSatEau(a.T), p: a.p }; };
+            return (z) => { const a = air(z); return { Ts: a.T, dI: 0, e: PHYS.pSatEau(a.T), p: a.p, Ta: a.T, V: 0, gA: 1, gS: 0 }; };
         };
         // Colonnes EXACTES aux boîtes décalées d'un nombre entier de kelvins (cache par décalage) ; un décalage dT [K] se lit
         // linéairement entre les deux qui l'encadrent, ⌊dT⌋ et ⌊dT⌋ + 1 (adiabatiques voisines, 1 K d'écart) — à tout écart de
@@ -578,21 +715,31 @@
         const parDegre = (fabrique, T0) => {
             const cache = new Map();
             const de = (k) => { if (!cache.has(k)) cache.set(k, fabrique(T0 + k)); return cache.get(k); };
-            return (z, dT) => {
-                const k = Math.floor(dT), t = dT - k, u = de(k)(z), u1 = de(k + 1)(z);
+            return (z, dT, sa) => {
+                const k = Math.floor(dT), t = dT - k, u = de(k)(z, sa), u1 = de(k + 1)(z, sa);
                 return { Ts: u.Ts + t * (u1.Ts - u.Ts), dI: u.dI + t * (u1.dI - u.dI),
-                    e: u.e + t * (u1.e - u.e), p: u.p + t * (u1.p - u.p) };
+                    e: u.e + t * (u1.e - u.e), p: u.p + t * (u1.p - u.p), Ta: u.Ta + t * (u1.Ta - u.Ta), V: u.V + t * (u1.V - u.V),
+                    gA: u.gA + t * (u1.gA - u.gA), gS: u.gS + t * (u1.gS - u.gS) };
             };
         };
-        const lire = sous(Tc0), libre = libreDe(Tl0);
-        const calotteA = parDegre(sous, Tc0), bordA = parDegre(sous, Tl0), libreA = parDegre(libreDe, Tl0);
+        const lire = sous(Tzone0), libre = libreDe(Tl0);
+        const airGlace = new Map();   // montées de l'air libre au-dessus de la glace, par température de départ (eGlace)
+        const calotteA = parDegre(sous, Tzone0), libreA = parDegre(libreDe, Tl0);
         return {
             x: x, lire: lire, libre: libre,
             /** Sous la calotte, à la part phi de l'air de la boîte calotte (le reste : l'air de la terre libre qui entre par le bord),
              *  boîtes calotte et terre libre décalées de dC et dL de celles de l'état (SAISONS : boîtes pour la calotte du calcul). */
-            glace: (z, phi, dC, dL) => {
-                const u = calotteA(z, dC), v = bordA(z, dL), m = (p, q) => phi * p + (1 - phi) * q;
-                return { Ts: m(u.Ts, v.Ts), dI: m(u.dI, v.dI), e: m(u.e, v.e), p: m(u.p, v.p) };
+            glace: (z, phi, dC, dL, sa) => {
+                const u = calotteA(z, dC, sa), v = calotteA(z, dL, sa), m = (p, q) => phi * p + (1 - phi) * q;
+                return { Ts: m(u.Ts, v.Ts), dI: m(u.dI, v.dI), e: m(u.e, v.e), p: m(u.p, v.p), Ta: m(u.Ta, v.Ta), V: m(u.V, v.V), gA: m(u.gA, v.gA), gS: m(u.gS, v.gS) };
+            },
+            /** Vapeur saturante de l'air libre au-dessus de la glace (ne dépend pas de la surface). */
+            eGlace: (z, phi, dC, dL) => {
+                // Même montée exacte que r40 ; sa table est gardée par air de départ T0 (eMesure la relit pour chaque classe de la
+                // tranche, au même décalage) au lieu d'être refaite à chaque lecture.
+                const T0 = Tzone0 + phi * dC + (1 - phi) * dL;
+                if (!airGlace.has(T0)) airGlace.set(T0, montee(T0));
+                return PHYS.pSatEau(airGlace.get(T0)(z).T);
             },
             /** Sol nu, terre libre décalée de dL. */
             nu: (z, dL) => libreA(z, dL)
@@ -623,21 +770,22 @@
             const w = a === 0 ? 1 : g.f[k] * geo.aire[k];   // aire nulle : le sommet seul, à son point le plus haut
             const zk = socleCouvert(geo, k, a === 0 ? 0 : g.f[k]) + (1 - isostasie()) * g.H[k] - e[k];
             const glace = a > 0;
-            return { k: k, w: w, zk: zk, glace: glace, phi: g.phi[k], col: glace ? cols[k].glace(zk, g.phi[k], dC, dL) : cols[k].nu(zk, dL) };
+            return { k: k, w: w, zk: zk, glace: glace, phi: g.phi[k], col: glace ? cols[k].glace(zk, g.phi[k], dC, dL, pente(g.rm[k], g.R)) : cols[k].nu(zk, dL) };
         });
         // Neige du point : la précipitation mesurée de sa latitude à la vapeur saturante du point rapportée à celle de la surface
         // de la mesure (contexte.apportPoint) — glace sous son inversion, à la part phi de l'air calotte ; sol nu à son socle.
-        for (const { k, w, zk, glace, phi, col } of points) {
+        for (const q of points) {
+            const { k, w, zk, glace, phi, col } = q;
             const ph = glace ? phi : 0;
-            const mp = bilanPoint(col.Ts, col.dI, c.cycleGlace(bande, o, ph, a), c.insolation(o, bande.h * geo.lat[k]), ab, c.seb(bande.zone, col.p),
+            const mp = bilanPoint(col.Ta, glace ? col : null, c.cycleGlace(bande, o, ph, a), c.insolation(o, bande.h * geo.lat[k]), ab, c.seb(bande.zone, col.p),
                 c.apportPoint(bande, geo, k, col.e, ph, dT));
-            B += w * mp.B; acc += w * mp.accumulation; fonte += w * mp.fonte; Ts += w * col.Ts; z += w * zk; lat += w * geo.lat[k];
+            B += w * mp.B; acc += w * mp.accumulation; fonte += w * mp.fonte; Ts += w * mp.Ts; q.mp = mp; z += w * zk; lat += w * geo.lat[k];
             H += w * g.H[k]; poids += w; pdd += w * mp.pdd; mN += w * mp.mNeige; mG += w * mp.mGlace; sS += w * mp.sS; sA += w * mp.sA;
         }
         const marin = a === 0 ? 0 : perteMarine(g, geo, e, c.niveau);
         B -= marin * poids;
         return { B: B / poids, accumulation: acc / poids, fonte: fonte / poids, marin: marin, Ts: Ts / poids, z: z / poids, lat: lat / poids,
-            H: H / poids, marge: g.R / 1000, pdd: pdd / poids, ddf_neige: mN / pdd, ddf_glace: mG / pdd, albedo: sA / sS };
+            H: H / poids, marge: g.R / 1000, points: points.map((q) => ({ lat: geo.lat[q.k], w: q.w, z: q.zk, H: g.H[q.k], pente: q.glace ? pente(g.rm[q.k], g.R) : null, Ts: q.mp.Ts, TsSec: q.col.Ts, invJJA: q.mp.invJJA, invDJF: q.mp.invDJF, TsJJA: q.mp.TsJJA, fonte: q.mp.fonte, acc: q.mp.accumulation, Ta: q.col.Ta, V: q.col.V })), pdd: pdd / poids, ddf_neige: mN / pdd, ddf_glace: mG / pdd, albedo: sA / sS };
     }
 
     /** Cellules de la bande rangées par la ROBUSTESSE du bilan de leur SOL NU : ΔT*, le réchauffement que ce bilan supporte avant
@@ -655,7 +803,7 @@
             let lo = -K.PLAGE_RANG_K, hi = K.PLAGE_RANG_K;
             for (let j = 0; j < 10; j++) {
                 const m = (lo + hi) / 2;
-                if (bilanPoint(col.Ts + m, 0, cyc, Sn, ab, seb, neige(m)).B > 0) lo = m; else hi = m;
+                if (bilanPoint(col.Ts + m, null, cyc, Sn, ab, seb, neige(m)).B > 0) lo = m; else hi = m;
             }
             dT[k] = lo; Ts[k] = col.Ts;
         }
@@ -869,7 +1017,7 @@
                 }
                 const m = mesures.get(cle), col = c.colonnes(bande, geo)[k];
                 let S = 0;
-                for (const [a, z] of m.glace) S += a * col.glace(z, phi, dT, dT).e;
+                for (const [a, z] of m.glace) S += a * col.eGlace(z, phi, dT, dT);
                 for (const [a, z] of m.nu) S += a * col.nu(Math.max(0, z), dT).e;
                 return S / m.w;
             },
@@ -1056,7 +1204,7 @@
             const place = rangBilan(b, gb, c, robustesse(b, gb, c, oFin), a0, portes[b.cle], e, oDepart, oFin), aEq = place.aEq;
             // Tolérance du point fixe méridien ramenée en altitude : gradient de surface Γ_s de la colonne du sommet, sur son socle.
             const sommet = c.colonnes(b, gb)[gb.rang[0]], zs = gb.socle[gb.rang[0]];
-            const gs = (sommet.lire(zs).Ts - sommet.lire(zs + K.PAS_COLONNE_M).Ts) / K.PAS_COLONNE_M;   // [K/m]
+            const gs = (sommet.libre(zs).Ts - sommet.libre(zs + K.PAS_COLONNE_M).Ts) / K.PAS_COLONNE_M;   // [K/m] (air libre du sommet)
             const tolZ = window.MERIDIEN.TOLERANCE_K / gs;                                            // [m]
             // Climat vu par la calotte au temps t du clic : interpolé linéairement entre celui de son départ (l'état porté, 🌡️🗻🧊 : T̄ et
             // T₂ du calcul qui l'a daté) et celui de son arrivée (ce calcul) — un clic qui va d'un extremum de la courbe à l'autre ne tient
@@ -1141,7 +1289,7 @@
             res[b.cle] = { a: a, aEq: aEq, terre: terre, H: mb.H, z: mb.z, accumulation: mb.accumulation, fonte: mb.fonte, marin: mb.marin, Ts: mb.Ts, lat: mb.lat, tau: tau,
                 marge: mb.marge, socle: Array.from(e, (v) => -v / 1000), tauSocle: tauB, sousPas: n, ecart_m: Math.max(...e.map(Math.abs)),
                 pdd: mb.pdd, ddf_neige: mb.ddf_neige, ddf_glace: mb.ddf_glace, albedo: mb.albedo, Gamma_s: 1000 * gs,
-                sommet: a > 0 ? place.s : null };   // une calotte d'aire nulle n'a pas de sommet : la prochaine naît
+                sommet: a > 0 ? place.s : null, points: mb.points };   // une calotte d'aire nulle n'a pas de sommet : la prochaine naît
             masseTotale += CONST.RHO_GLACE * g.V;
         }
         res.masse = masseTotale;

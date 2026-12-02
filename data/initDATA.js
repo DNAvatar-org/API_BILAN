@@ -92,6 +92,12 @@
         // Exposant k de la colonne d'ozone ∝ (pO₂/PAL)^k (radiative/solaire.js) — jauge SUBTIL ; interpolée par tuning.js.
         OZONE: {
             O3_O2_EXPONENT: 0.19             // [sans dimension (exposant de la colonne d'ozone en pO₂)]
+        },
+        // Profondeur de la couche du vent de pente au-dessus de la glace (Ball 1960 ; physics/calottes.js, colonne) — jauge CHAUD ;
+        // interpolée par tuning.js.
+        GLACE: {
+            H_CATABATIQUE_M: 300,            // [m] valeur d'amorce, réinterpolée par tuning.js au chargement
+            VENT_FOND_N_M_S: 4.5             // [m/s] vent de fond au sommet des calottes du nord (Summit), réinterpolé par tuning.js
         }
     };
 
