@@ -822,7 +822,7 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
     1,7 W/m²/K, surtout par la glace de mer de 30–60°.
 - **essais écartés** (sondes, même jour ; chacun garde la physique mais n'y suffit pas) :
   - **φ = ½ au bord, perte à la ligne d'échouage (Schoof 2007, A et C de MISMIP3d), terre émergée avant le plateau dans le rang**
-    (diffs dans `doc/essais/C50_versionX_*.patch`) :
+    (diffs dans historique git avant b6835c4, `doc/essais/C50_versionX_*.patch`) :
     - le bilan mesuré à S5 est reproduit (−4,03 contre −4,0 m d'eau par an) ;
     - l'Antarctique naît à l'EOT (0,27 à 18 Ma) et ne déborde plus sur le plateau (0,33 à 2,58 Ma, 0,36 posé) ;
     - les calottes du nord atteignent la taille du DMG vers 0,75 Ma (N_pol 0,44, N_mid 0,10) ;
@@ -899,14 +899,14 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
     est déclaré.
   - Conséquence : DMG trop froid. Le noyau d'albédo polaire est juste (Pistone et al. 2014, CERES : Arctique 0,48–0,52, 0,39 par
     unité de banquise ; modèle 0,50).
-- **essais écartés** (même jour ; `doc/essais/C51_modes_latente_parlatitude.patch`) :
+- **essais écartés** (même jour ; historique git avant b6835c4, `doc/essais/C51_modes_latente_parlatitude.patch`) :
   - profil de North à 12 modes (deux hémisphères) : juste en principe, mais T₁ s'emballe (−3,7 → −14 K) sous les calottes du
     nord et le DMG gèle ;
   - chaleur latente de la banquise (elle ne disparaît qu'à T_f + ρ_i L_f h/C_mer) : glace pérenne au nord, DMG gelé ; le
     minimum d'été reste nul (pôle trop chaud) ;
   - nébulosité polaire mesurée sur la seule courte longueur d'onde : préindustriel −1,9 K, DMG pire.
 - **en cours** : nuages par zone ISCCP-H 2010 (Young et al. 2018 ; rapports zone/globe des fractions, essai d'octobre repris,
-  `doc/essais/C36_nuages_zonaux_isccp.patch`) : co-albédos 0,740 / 0,644 / 0,501 (cible North & Coakley 0,758 / 0,642 / 0,520),
+  historique git avant b6835c4, `doc/essais/C36_nuages_zonaux_isccp.patch`) : co-albédos 0,740 / 0,644 / 0,501 (cible North & Coakley 0,758 / 0,642 / 0,520),
   T₂ −26 ; le DMG ne gèle plus (FROID 67 : 14,85 → 5,94 °C, gaz −3,8 K, calottes −5,1 K) mais reste trop froid (cible −6,1).
 - **reste** : l'amplitude de l'amincissement des nuages bas au réchauffement, à confronter à une contrainte observationnelle
   globale ; tant qu'elle est trop forte, l'ECS et le DMG le sont aussi.
