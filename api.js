@@ -111,6 +111,8 @@ BilanRadiatifAPI.prototype.snapshot = function () {
             co2: D['📛']['🧲📛🏭'],
             h2o: D['📛']['🧲📛💧'],
             ch4: D['📛']['🧲📛🐄'],
+            n2o: D['📛']['🧲📛🍳'],
+            o3: D['📛']['🧲📛🛡'],
             cloud: D['📛']['🧲📛⛅']
         },
         masses: {

@@ -420,8 +420,9 @@ Licensed under Apache License 2.0 with Commons Clause.
         <div class="titre"><span class="cl P">P</span> OLR, effet de serre et sa répartition</div>
         <div class="f" data-tex="\text{OLR} = \sum_\lambda F_{\text{sommet}}(\lambda),\qquad \text{EDS} = \sum_\lambda F_0(\lambda) - \text{OLR},\qquad \text{part}_X \propto \text{OLR}_{\text{sans }X} - \text{OLR}"></div>
         <p>Répartition par retrait à température figée (Schmidt et al. 2010 ; Lacis et al. 2010), normalisée à 100 % —
-            les retraits ne somment pas à l'EDS (recouvrement). Chaque absorbeur est retiré du transfert seul (raies, CIA,
-            continuum ou opacité des nuages à 0 dans les couches) ; T, profil, vapeur et nuages restent ceux de l'état convergé.</p>
+            les retraits ne somment pas à l'EDS (recouvrement). Chaque absorbeur — nuages, CO₂, H₂O, CH₄, N₂O, O₃ — est retiré du transfert seul (raies, CIA,
+            continuum ou opacité des nuages à 0 dans les couches ; l'ozone dans l'IR seulement, son chauffage solaire de la
+            stratosphère reste) ; T, profil, vapeur et nuages restent ceux de l'état convergé.</p>
         <p class="code">calculations.js → calculateFluxForT0, computeEdsRemovalShares</p>
     </div>
     <div class="eq N" id="eq-bornes-numeriques-transfert">

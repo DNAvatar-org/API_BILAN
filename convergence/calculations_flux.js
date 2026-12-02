@@ -1,7 +1,8 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
-// Version 1.15.0
+// Version 1.16.0
+// - v1.16.0 (2026-12-02): parts EDS de l'O₃ (🛡) et du N₂O (🍳) par retrait.
 // - v1.15.0 (2026-12-01): stratosphère au point fixe entre transferts, à la tolérance (pas amorti + Anderson), à l'Init comme à chaque
 //   évaluation ; sans point fixe : crash.
 // - v1.14.1 (2026-11-30): l'arrêt par encadrement prend max(📜🧲🔬, MERIDIEN.TOLERANCE_K) : un crochet plus serré que le point fixe
@@ -120,7 +121,10 @@ function buildEdsBreakdown(b) {
         '🧲📛🏭': E * b.CO2.pct,
         '🧲📛💧': E * b.H2O.pct,
         '🧲📛🐄': E * b.CH4.pct,
-        '🧲📛⛅': E * pCloud
+        '🧲📛⛅': E * pCloud,
+        // O₃ et N₂O : la somme par couches du worker ne les sépare pas (aucune des quatre interceptions) ; leur part
+        // n'existe que par retrait (computeEdsRemovalShares), qui écrase ces zéros à la convergence.
+        '🍰📛🍳': 0, '🍰📛🛡': 0, '🧲📛🍳': 0, '🧲📛🛡': 0
     };
 }
 
@@ -982,7 +986,7 @@ async function computeRadiativeTransfer(callback) {
             }
             // ── ATTRIBUTION EDS PAR RETRAIT ──────────────────────────────────────────────
             // Ici et nulle part ailleurs : l'époque est convergée, à sa température finale et à sa
-            // résolution spectrale finale. Quatre passes de plus, pas quarante.
+            // résolution spectrale finale. Sept passes de plus, pas quarante.
             // Écrase les 🍰📛❀ / 🧲📛❀ que buildEdsBreakdown vient de poser depuis `sum_blocked`,
             // qui compte les traversées de couches et pas l'effet de serre : il donnait les nuages
             // à 3 % de l'EDS quand le retrait en mesure 37 %. Voir doc/DIAGNOSTIC_ATTRIBUTION_EDS.md.
@@ -995,10 +999,14 @@ async function computeRadiativeTransfer(callback) {
                     DATA['📛']['🍰📛💧'] = shares.pct['💧'];
                     DATA['📛']['🍰📛🐄'] = shares.pct['🐄'];
                     DATA['📛']['🍰📛⛅'] = shares.pct['⛅'];
+                    DATA['📛']['🍰📛🍳'] = shares.pct['🍳'];
+                    DATA['📛']['🍰📛🛡'] = shares.pct['🛡'];
                     DATA['📛']['🧲📛🏭'] = E * shares.pct['🏭'];
                     DATA['📛']['🧲📛💧'] = E * shares.pct['💧'];
                     DATA['📛']['🧲📛🐄'] = E * shares.pct['🐄'];
                     DATA['📛']['🧲📛⛅'] = E * shares.pct['⛅'];
+                    DATA['📛']['🧲📛🍳'] = E * shares.pct['🍳'];
+                    DATA['📛']['🧲📛🛡'] = E * shares.pct['🛡'];
                     // 🔺📛💧 (ΔF H₂O) se dérive de 🧲📛💧 : à refaire après l'écrasement.
                     window.H2O.calculateH2OGreenhouseForcing();
                 }

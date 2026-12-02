@@ -1,6 +1,7 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
-// Version 1.25.0
+// Version 1.26.0
+// - v1.26.0 (2026-12-02): attribution EDS par retrait : O₃ (🛡) et N₂O (🍳) retirés à leur tour (deux passes spectrales de plus).
 // - v1.25.0 (2026-12-01): pôles : stabilité globale de la zone barocline (Schneider & Walker 2006) au lieu de la parcelle seule.
 // - v1.24.0 (2026-12-01): latitudes moyennes : tropopause de Held 1982 (gradient de Stone sur la profondeur de la troposphère, hauteur
 //   par le raccord à la stratosphère en équilibre radiatif) ; sans tropopause dans la grille : crash.
@@ -938,7 +939,7 @@ function methaneFractionAtZ(z) {
 // Flux entrants/sortants absolus : π B_λ(T), τ = κ×Δz (HITRAN), transmission = exp(-τ), Kirchhoff.
 // Convergence = équilibre flux_entrant (solaire absorbé + géothermique) vs flux_sortant (OLR).
 // Les "forcing" (calculateCO2Forcing, etc.) sont calculés ailleurs pour affichage uniquement (climate.js).
-// retrait : '🏭' | '💧' | '🐄' | '⛅' — cet absorbeur ne compte plus dans le TRANSFERT, le profil (T, vapeur, nuages) restant
+// retrait : '🏭' | '💧' | '🐄' | '🍳' | '🛡' | '⛅' — cet absorbeur ne compte plus dans le TRANSFERT, le profil (T, vapeur, nuages) restant
 // celui de l'état courant (attribution par retrait, computeEdsRemovalShares) ; absent : tous les absorbeurs comptent.
 // sonde : true pour un transfert hors du calcul de l'époque (CONVERGE.olrNetA, océan de magma) — la stratosphère y garde sa
 // température : l'équilibre n'a de sens que pour l'état que le solveur cherche.
@@ -946,6 +947,8 @@ const RETRAIT_COUCHE = {
     '🏭': (c) => { c.n_CO2 = 0; },                      // raies et CIA CO₂–CO₂
     '💧': (c) => { c.n_H2O = 0; c.contSelf = 0; c.contForeign = 0; },   // raies et continuum MT_CKD
     '🐄': (c) => { c.n_CH4 = 0; },
+    '🍳': (c) => { c.n_N2O = 0; },
+    '🛡': (c) => { c.n_O3 = 0; },                      // IR seulement (9,6 µm) : le chauffage solaire de la stratosphère reste
     '⛅': (c) => { c.tauNuage = 0; }                    // nuages bas, moyens et hauts
 };
 // Réf : Schmidt et al. 2010, J. Geophys. Res. 115:D20106 ; Lacis et al. 2010, Science 330:356 — doc/equation.html#eq-olr-effet-serre-repartition
@@ -1658,8 +1661,8 @@ var RADIATIVE = window.RADIATIVE;   // créé plus haut (computePWV / computeMtC
  * ferment à 100 %. Les effets bruts restent exposés dans window.EDS_ATTRIBUTION, non normalisés.
  *
  * ─── COÛT ─────────────────────────────────────────────────────────────────────────────────
- * CINQ passes spectrales de plus, UNE FOIS par époque à la convergence — pas à chaque itération
- * du solveur. Quatre retraits, plus une passe de remise en état (les retraits laissent DATA['📊']
+ * SEPT passes spectrales de plus, UNE FOIS par époque à la convergence — pas à chaque itération
+ * du solveur. Six retraits, plus une passe de remise en état (les retraits laissent DATA['📊']
  * et window.EDS_SPECTRAL dans l'état du dernier absorbeur enlevé). Désactivable par CONFIG_COMPUTE.edsAttributionByRemoval = false.
  *
  * @returns {Promise<object|null>} { pct, effects_Wm2, sum_effects_Wm2, olr_ref_Wm2, T_K }
@@ -1674,18 +1677,18 @@ async function computeEdsRemovalShares() {
         // restent ceux de l'état convergé, comme chez Schmidt. Poser la vapeur à 0 dans DATA retirerait aussi les nuages
         // (sans eau, pas de condensat) et remplacerait l'adiabatique humide par la sèche ; poser ☁️ à 0 ne retirerait rien
         // (l'IR lit les fractions de nuages par zone, CALIPSO-GOCCP).
-        for (const k of ['⛅', '🏭', '💧', '🐄']) {
+        for (const k of ['⛅', '🏭', '💧', '🍳', '🛡', '🐄']) {
             await calculateFluxForT0(k);
             eff[k] = DATA['📊'].total_flux - olrRef;
         }
     } finally {
-        // ⚠️ Les quatre passes ont laissé DATA['📊'] (total_flux, upward_flux, lambda_range…) et
+        // ⚠️ Les six passes ont laissé DATA['📊'] (total_flux, upward_flux, lambda_range…) et
         // window.EDS_SPECTRAL dans l'état de la DERNIÈRE, c'est-à-dire « sans CH₄ ». Le spectre
         // affiché et getSpectralResultFromDATA() liraient ça. D'où une cinquième passe, sans
         // retrait, dont le seul rôle est de rendre l'état de référence. C'est le prix de la méthode.
         await calculateFluxForT0();
     }
-    const keys = ['🏭', '💧', '🐄', '⛅'];
+    const keys = ['🏭', '💧', '🐄', '🍳', '🛡', '⛅'];
     let sum = 0;
     for (let i = 0; i < keys.length; i++) {
         // Un effet négatif n'a pas de sens physique ici (retirer un absorbeur ne peut pas faire

@@ -1931,7 +1931,7 @@ window.CONFIG_COMPUTE.CARBON_SINKS = {
 // edsAttributionByRemoval : l'attribution EDS par gaz (DATA['📛']) est calculée en RETIRANT chaque
 // absorbeur à température figée et en lisant la remontée d'OLR — méthode Schmidt et al. 2010 (JGR
 // 115:D20106) et Lacis et al. 2010 (Science 330:356), celle dont sortent les chiffres de la littérature.
-// Coût : 4 passes spectrales de plus, UNE FOIS par époque à la convergence — pas à chaque itération.
+// Coût : 7 passes spectrales de plus (6 retraits : ⛅ 🏭 💧 🐄 🍳 🛡, et la remise en état), UNE FOIS par époque à la convergence — pas à chaque itération.
 // false → repli sur l'ancienne attribution `sum_blocked` du worker, qui somme les interceptions couche
 // par couche : elle recompte 50 fois une bande saturée et une seule fois une fenêtre transparente, et
 // donnait les nuages à 3 % de l'EDS quand le retrait en mesure 37 %. Voir doc/DIAGNOSTIC_ATTRIBUTION_EDS.md.

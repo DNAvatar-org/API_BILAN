@@ -34,7 +34,7 @@ const KEYS = {
     '🌕': ['🧲🌕', '🔋🌕', '🌡️🌕', '📅🌕', '📅🧊🌕'],
     // EDS breakdown (🧲📛, 🍰📛❀, 🧲📛❀) ; 🔺📛❀ = diagnostic ΔF (convention affichage, pas calcul T)
     // 🔺📛🏭, 🔺📛🐄 et 🔺📿📛 retirées le 2026-09-23 : jamais écrites ni lues (page 🔎 Paramètres).
-    '📛': ['🧲📛', '🧲📛🏭', '🧲📛💧', '🧲📛🐄', '🧲📛⛅', '🍰📛🏭', '🍰📛💧', '🍰📛🐄', '🍰📛⛅', '🔺📛💧'],
+    '📛': ['🧲📛', '🧲📛🏭', '🧲📛💧', '🧲📛🐄', '🧲📛⛅', '🍰📛🏭', '🍰📛💧', '🍰📛🐄', '🍰📛⛅', '🧲📛🍳', '🧲📛🛡', '🍰📛🍳', '🍰📛🛡', '🔺📛💧'],
     // Géologie (Surfaces géologiques - Couche A)
     '🗻': ['🍰🗻🌊', '🍰🗻🏔', '🍰🗻🌍', '🍰🗻🧊', '📅🗻🧊', '🌡️🗻🧊', '🧮🍰🗻🧊', '🔺📏🗻🧊', '🧮🔺📏🗻🧊', '📿🗻🧊', '🧮📿🗻🧊', '⚖️🗻🧊', '🧮⚖️🗻🧊', '🧮🪩🗻🧊', '🍰🗻🌳'],
     // Constantes physiques
@@ -177,6 +177,10 @@ const DESC = {
         '🍰📛💧': 'Part EDS H₂O (vapeur) [0,1]',
         '🍰📛🐄': 'Part EDS CH₄ [0,1]',
         '🍰📛⛅': 'Part EDS nuages [0,1]',
+        '🧲📛🍳': 'EDS N₂O W/m² — part mesurée PAR RETRAIT (Schmidt 2010)',
+        '🧲📛🛡': 'EDS O₃ W/m² — part mesurée PAR RETRAIT (Schmidt 2010) ; l\'ozone chauffe aussi la stratosphère par le solaire (🍰☀️🫧🛩), hors EDS',
+        '🍰📛🍳': 'Part EDS N₂O [0,1]',
+        '🍰📛🛡': 'Part EDS O₃ [0,1]',
         '🔺📛💧': 'ΔF H₂O affichage (W/m², convention)',
     },
     '🗻': {

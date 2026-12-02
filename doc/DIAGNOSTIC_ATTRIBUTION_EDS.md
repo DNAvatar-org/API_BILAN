@@ -81,8 +81,8 @@ presque rien).
 
 ### Coût
 
-**Cinq passes spectrales de plus par époque**, une seule fois, à la convergence — quatre retraits
-plus une remise en état (les retraits laissent `DATA['📊']` et `window.EDS_SPECTRAL` dans l'état du
+**Sept passes spectrales de plus par époque**, une seule fois, à la convergence — six retraits
+(nuages, CO₂, H₂O, CH₄, N₂O, O₃) plus une remise en état (les retraits laissent `DATA['📊']` et `window.EDS_SPECTRAL` dans l'état du
 dernier absorbeur enlevé, il faut les rendre). Pas à chaque itération du solveur.
 Banc 19 époques : **aucun écart de température**, l'attribution est un diagnostic, pas un terme du
 bilan. Coupable par `CONFIG_COMPUTE.edsAttributionByRemoval = false`.
