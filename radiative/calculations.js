@@ -1,6 +1,7 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
-// Version 1.26.0
+// Version 1.26.1
+// - v1.26.1 (2026-12-02): colonne d'ozone lue dans DATA['🫧']['🛡'] (référence unique).
 // - v1.26.0 (2026-12-02): attribution EDS par retrait : O₃ (🛡) et N₂O (🍳) retirés à leur tour (deux passes spectrales de plus).
 // - v1.25.0 (2026-12-01): pôles : stabilité globale de la zone barocline (Schneider & Walker 2006) au lieu de la parcelle seule.
 // - v1.24.0 (2026-12-01): latitudes moyennes : tropopause de Held 1982 (gradient de Stone sur la profondeur de la troposphère, hauteur
@@ -592,13 +593,13 @@ function profilAtmosphere(z_range) {
     // hydrostatique, vapeur, tropopause, enclumes) — temperatureEnvironnement, la moyenne des zones.
     const TeDe = temperatureEnvironnement(T_s, x_c0, P_s, T_strato, z_range[z_range.length - 1]);
     let Te = T_s;
-    // OZONE : toute la colonne de l'époque (SOLAIRE.colonneOzone, cm STP — la même que le transfert solaire), de la SURFACE au
+    // OZONE : toute la colonne de l'époque (DATA['🫧']['🛡'], cm STP — la même que le transfert solaire), de la SURFACE au
     // sommet, avec la FORME verticale mesurée (OZONE_FORME) rapportée à la tropopause (la couche d'ozone suit la tropopause,
     // Cooke et al. 2022) : x_O₃(p) = f·x_forme(p·r), r = p_t,AFGL/p_t, f tel que la colonne au-dessus de la surface soit N_O₃ —
     // N(au-dessus de p_s) = f·I(p_s·r)/r·N_A/(M̄ g). La troposphère en porte sa part mesurée (AFGL : 8 % sous sa tropopause ;
     // charge troposphérique mesurée par satellite ~300–350 Tg ≈ 28–32 DU, TOAR, Gaudel et al. 2018, Elementa 6:39), l'ozone le
     // plus efficace par DU (Stevenson et al. 2013, Atmos. Chem. Phys. 13:3063 : 42 mW/m²/DU).
-    const N_O3 = window.SOLAIRE.colonneOzone() * 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS);   // [molécules/m²]
+    const N_O3 = DATA['🫧']['🛡'] * 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS);   // [molécules/m²]
     let strato = Te <= T_strato, x_c_strato = p_c / (p_a + p_c);
     let pTrop = strato ? P_s : NaN;                                 // [Pa] pression de la tropopause (posée en y entrant)
     const couches = [];

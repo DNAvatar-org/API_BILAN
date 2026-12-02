@@ -41,7 +41,7 @@
 //       transfert solaire d'une zone interpolé (cubique) entre six albédos de surface ; boîtes du cycle saisonnier forcées par les
 //       co-albédos de l'itération précédente (à la première : calottes de départ, en neige sèche, sans glace saisonnière, forêt du
 //       calcul précédent).
-// Version 1.19.0 — profil par hémisphère, x ∈ [−1, 1].
+// Version 1.19.1 — colonne d'ozone lue dans DATA['🫧']['🛡'] ; profil par hémisphère, x ∈ [−1, 1].
 // - (2026-12-01): parts opaques au lidar (fractionsZones) intégrées sur les lois continues des moyens et des hauts, non sur leurs nœuds.
 // Date: [November 30, 2026]
 // - (2026-12-01): fractions de nuages par zone inversées de CALIPSO-GOCCP 2010 (fractionsZones), lues par toutes les voies solaires et la fonte.
@@ -633,7 +633,7 @@
         // Soleil de l'époque rapporté à celui des intégrales J (astronomie.SOLAR_CONSTANT) : la constante s'y simplifie.
         const echelle = DATA['☀️']['🧲☀️'] / window.astronomie.SOLAR_CONSTANT;
         const cz = colonnesZones(colonne);
-        const tab = tableColonne(cz, Q, window.SOLAIRE.facteurRayleigh(), window.SOLAIRE.colonneOzone());
+        const tab = tableColonne(cz, Q, window.SOLAIRE.facteurRayleigh(), window.DATA['🫧']['🛡']);
         const w = poidsInsolation(DATA['📜']['⚾']);
         const coAlbedo = {}, Rg = {};
         // Part de l'insolation absorbée au sol par une neige sèche (🪩🍰❄️ : seuil de sa fonte), une neige mouillée (🪩🍰🧊) et une glace
@@ -647,7 +647,7 @@
         // (EARTH.NUAGES.F_POLAIRE_MER), nuages moyens et hauts de la zone polaire et nuages bas complétés, mêmes populations ;
         // ailleurs, la colonne de la zone.
         const nPol = window.EARTH.NUAGES.F_POLAIRE_MER, cPol = Object.assign({}, cz.pol, { fBas: 1 - (1 - nPol) / (1 - cz.pol.fMoyen) });
-        const tabPol = tableColonne({ trop: cPol, mid: cPol, pol: cPol }, Q, window.SOLAIRE.facteurRayleigh(), window.SOLAIRE.colonneOzone()).pol;
+        const tabPol = tableColonne({ trop: cPol, mid: cPol, pol: cPol }, Q, window.SOLAIRE.facteurRayleigh(), window.DATA['🫧']['🛡']).pol;
         absorbe.mer = { pol: { couverture: nPol, sec: tabPol.S(M['🪩🍰❄️']), neige: tabPol.S(M['🪩🍰🧊']), glace: tabPol.S(M['🪩🍰🏊']) } };
         for (const z of ['mid', 'trop']) absorbe.mer[z] = absorbe[z];
         // Surfaces de la planète sans glace (ALBEDO.surfacesSansGlace, la seule) : lave l, part du bassin à sec, terres libres et leur

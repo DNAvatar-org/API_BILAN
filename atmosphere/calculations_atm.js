@@ -1,6 +1,7 @@
 // File: API_BILAN/atmosphere/calculations_atm.js - Calculs composition atmosphérique
 // Desc: En français, dans l'architecture, je suis le module de calculs atmosphériques
-// Version 1.3.3
+// Version 1.3.4
+// - v1.3.4 (2026-12-02): pose la colonne d'ozone DATA['🫧']['🛡'] avec la pression.
 // - v1.3.3 (2026-10-29): gravité lue par un seul chemin, DATA['📅']['🍎'] (l'époque courante) ; rayon courant 📜📐.
 // - v1.3.2 (2026-10-13): calculateTropopauseHeight = RT/Mg (limite de la grille fine) ; facteur 1,0261 [CALIB] retiré.
 // - v1.3.1 (2026-10-12): facteur de tropopause = CONFIG_COMPUTE.factorTropopause (constante ; plus de drapeau ni de cible fixe).
@@ -137,6 +138,7 @@ function calculatePressureAtm() {
     const pressure_pa = (atm_mass_total * gravity) / surface_area;
 
     DATA['🫧']['🎈'] = pressure_pa / CONV.STANDARD_ATMOSPHERE_PA;
+    DATA['🫧']['🛡'] = window.SOLAIRE.colonneOzone();   // colonne d'ozone [cm STP] : suit la pression et l'O₂ de l'air sec
 
     return true;
 }

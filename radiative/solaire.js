@@ -5,7 +5,8 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
-// Version 1.15.0
+// Version 1.15.1
+// - v1.15.1 (2026-12-02): colonne d'ozone depuis les masses ⚖️, posée dans DATA['🫧']['🛡'] (référence unique).
 // - v1.15.0 (2026-12-01): part des nuages moyens opaques au lidar intégrée sur la loi continue (partMoyenAuDela), non plus sur 5 nœuds.
 // - v1.14.0 (2026-12-01): au-delà du seuil de coalescence, l'eau nuageuse en excès pleut (Kessler 1969) : gouttes au rayon du sommet.
 // - v1.13.0 (2026-12-01): nuages moyens : le condensat se partage en masse entre gouttes et cristaux (etatMoyen) ; la glace reste.
@@ -367,15 +368,16 @@
         return { R: a.R + a.T * a.T * Rg / d, Db: a.T / d };
     }
 
-    /** Colonne d'ozone [cm STP] (OZONE ci-dessus). */
+    /** Colonne d'ozone [cm STP] (OZONE ci-dessus), depuis les MASSES de l'air sec (⚖️) et la pression 🎈 : posée dans DATA['🫧']['🛡']
+     *  par ATM.calculatePressureAtm, seule écriture ; tous les lecteurs lisent DATA. */
     // Réf : Segura et al. 2003, Astrobiology 3:689 ; Cooke et al. 2022, Royal Society Open Science 9:211165 — doc/equation.html#eq-colonne-ozone-selon-oxygene
     function colonneOzone() {
         const DATA = window.DATA;
         const CONST = window.CONST;
-        const f = DATA['🫧'];
+        const m = DATA['⚖️'];
         if (DATA['🫧']['🎈'] === 0) return 0;                       // sans atmosphère (⚫) : pas d'ozone
-        const n = f['🍰🫧🏭'] / CONST.M_CO2 + f['🍰🫧🐄'] / CONST.M_CH4 + f['🍰🫧🫁'] / CONST.M_O2 + f['🍰🫧💨'] / CONST.M_N2;
-        const pO2 = (f['🍰🫧🫁'] / CONST.M_O2) / n * DATA['🫧']['🎈'];
+        const n = m['⚖️🏭'] / CONST.M_CO2 + m['⚖️🐄'] / CONST.M_CH4 + m['⚖️🫁'] / CONST.M_O2 + m['⚖️💨'] / CONST.M_N2;
+        const pO2 = (m['⚖️🫁'] / CONST.M_O2) / n * DATA['🫧']['🎈'];
         return OZONE.COLONNE_ACTUELLE_CM * Math.pow(pO2 / OZONE.P_O2_ACTUELLE_ATM, DATA['🎚️'].OZONE.O3_O2_EXPONENT);
     }
 
@@ -615,7 +617,7 @@
      */
     function albedo(Rg, colonne) {
         const s = facteurRayleigh();
-        const u = colonneOzone();
+        const u = window.DATA['🫧']['🛡'];
         let A = 0, Aclair = 0, Abas = 0, Ahaut = 0, S = 0, Sclair = 0, ozone = 0;
         for (let q = 0; q < GL_X.length; q++) {
             const r = albedoMu(GL_X[q], Rg, colonne, s, u);
