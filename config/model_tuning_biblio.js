@@ -31,7 +31,7 @@ window.TUNING_BIBLIO = {
         },
         H_CATABATIQUE_M: {
             value: 300,
-            source: "Profondeur de la couche du vent de pente (Ball 1960 Austral. Met. Mag. 30:13 ; Parish & Bromwich 1987 Nature 328:51 ; Connolley 1996 Int. J. Climatol. 16:1333) : ~100 a ~500 m sur l'Antarctique.",
+            source: "Profondeur de la couche du vent de pente (Ball 1960, Antarctic Meteorology, Pergamon, 9-16 ; Parish & Bromwich 1987 Nature 328:51 ; Connolley 1996 Int. J. Climatol. 16:1333) : ~100 a ~500 m sur l'Antarctique.",
             effect_on_warming_when_increased: "positive"
         },
         VENT_FOND_N_M_S: {

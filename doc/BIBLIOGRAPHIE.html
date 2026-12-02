@@ -2975,7 +2975,7 @@
     <div class="authors">Jouzel, J. &amp; Merlivat, L.</div>
     <div class="title">Deuterium and oxygen 18 in precipitation: modeling of the isotopic effects during snow formation</div>
     <div class="venue">J. Geophys. Res., 89(D7):11749–11757 (1984)</div>
-    <div class="used-in">Température de formation de la neige au sommet de l’inversion : T_inv = 0,67 T_s + 88,9 K (Antarctique). Accumulation des calottes à la saturation de l’inversion, sous la calotte seulement ; un sol sans glace suit l’air libre, hors du domaine de la mesure.</div>
+    <div class="used-in">Température de formation de la neige au sommet de l’inversion, T_inv = 0,67 T_s + 88,9 K : régression du plateau antarctique, hors de son domaine sur le Groenland et sur les terres où naissent les calottes. Le moteur n’en tire rien : la surface des calottes et leur inversion sortent du bilan d’énergie de la neige au vent de pente (<code>doc/equation.html</code>, calottes).</div>
 </article>
 <article class="ref" id="siler2018" data-tags="hydrologic-cycle energy-balance moisture-transport">
     <div class="cite-key">[siler2018]</div>
@@ -3159,7 +3159,7 @@
     <div class="title">Partitioning of melt energy and meltwater fluxes in the ablation zone of the west Greenland ice sheet</div>
     <div class="venue">The Cryosphere, 2(2):179–189 (2008)</div>
     <div class="doi"><a href="https://doi.org/10.5194/tc-2-179-2008">10.5194/tc-2-179-2008</a></div>
-    <div class="used-in">Stations S5, S6, S9 (67° N) : vent à 10 m et rugosité de la neige du bilan d’énergie de surface (<code>physics/calottes.js</code>, K.VENT_SURFACE_M_S, K.Z0_M) ; température à 2 m en moyenne annuelle, contrôle 🎯 de J&amp;M appliquée au Groenland, de l’air libre et de la boîte calotte mêlée à la terre libre selon la distance au bord (la forme de l’inversion hivernale ne la règle pas) ; bilan de masse des stations : 📖, regardé pour choisir la forme de l’inversion hivernale (🔧).</div>
+    <div class="used-in">Stations S5, S6, S9 (67° N) : vent à 10 m et rugosité de la neige du bilan d’énergie de surface (<code>physics/calottes.js</code>, K.VENT_SURFACE_M_S, K.Z0_M) ; température à 2 m en moyenne annuelle, contrôle 🎯 de l’air libre, de la boîte calotte mêlée à la terre libre selon la distance au bord et du bilan d’énergie de la neige ; inversions d’été du transect K, contrôle 🎯 des saisons de ce bilan ; bilan de masse des stations : 📖, leur vent et leur rugosité entrent dans le bilan de fonte.</div>
 </article>
 
 <article class="ref" id="vandeWal2012" data-tags="greenland ablation mass-balance transect">
@@ -3169,6 +3169,112 @@
     <div class="venue">Earth System Science Data, 4:31–35 (2012)</div>
     <div class="doi"><a href="https://doi.org/10.5194/essd-4-31-2012">10.5194/essd-4-31-2012</a></div>
     <div class="used-in">Bilan de masse de surface mesuré de 390 à 1 850 m à 67° N (1990–2011) : ligne d’équilibre moyenne 1 553 m, gradient 3,8 × 10⁻³ m d’eau par mètre. Contrôle 🎯 de l’air sur la glace des calottes (<code>physics/calottes.js</code>, profil de la terre libre au bord à la boîte calotte) : le profil retenu fond trop au bord (S5 : −6,4 m d’eau par an contre −4,0).</div>
+</article>
+
+<article class="ref" id="louis1979" data-tags="boundary-layer stability surface-fluxes">
+    <div class="cite-key">[louis1979]</div>
+    <div class="authors">Louis, J.-F.</div>
+    <div class="title">A parametric model of vertical eddy fluxes in the atmosphere</div>
+    <div class="venue">Boundary-Layer Meteorology, 17:187–202 (1979)</div>
+    <div class="doi"><a href="https://doi.org/10.1007/BF00117978">10.1007/BF00117978</a></div>
+    <div class="used-in">Fonction de stabilité des flux de surface en air stable, F_h = 1/(1 + 3b Ri √(1 + d Ri)), b = d = 5 (éq. 15) : flux sensible du bilan d’énergie de la neige sèche des calottes (<code>physics/calottes.js</code>, colonne, K.LOUIS_B, K.LOUIS_D).</div>
+</article>
+
+<article class="ref" id="ball1960" data-tags="katabatic wind antarctica">
+    <div class="cite-key">[ball1960]</div>
+    <div class="authors">Ball, F. K.</div>
+    <div class="title">Winds on the ice slopes of Antarctica</div>
+    <div class="venue">Antarctic Meteorology, Proceedings of the Symposium held in Melbourne, February 1959, Pergamon Press, Oxford, 9–16 (1960)</div>
+    <div class="used-in">Vent de pente d’une couche d’inversion : équilibre de la flottabilité de la couche froide, de Coriolis et du frottement, g (Δθ/θ) h sin α = V √(C_D² V² + f² h²) : vent de surface au-dessus de la glace sèche, couplé à l’inversion du bilan d’énergie (<code>physics/calottes.js</code>, colonne, ball). Chapitre d’actes, sans DOI ; titre et pages relevés dans les références de Parish &amp; Bromwich.</div>
+</article>
+
+<article class="ref" id="parishBromwich1987" data-tags="katabatic wind antarctica">
+    <div class="cite-key">[parishBromwich1987]</div>
+    <div class="authors">Parish, T. R. &amp; Bromwich, D. H.</div>
+    <div class="title">The surface windfield over the Antarctic ice sheets</div>
+    <div class="venue">Nature, 328:51–54 (1987)</div>
+    <div class="doi"><a href="https://doi.org/10.1038/328051a0">10.1038/328051a0</a></div>
+    <div class="used-in">Champ du vent de surface de l’Antarctique par le modèle diagnostique de Ball 1960 ; inversion et couche catabatique de quelques centaines de mètres : forme du vent de pente et fourchette de la jauge GLACE.H_CATABATIQUE_M (<code>physics/calottes.js</code>, colonne).</div>
+</article>
+
+<article class="ref" id="parishBromwich2007" data-tags="katabatic wind antarctica circulation">
+    <div class="cite-key">[parishBromwich2007]</div>
+    <div class="authors">Parish, T. R. &amp; Bromwich, D. H.</div>
+    <div class="title">Reexamination of the near-surface airflow over the Antarctic continent and implications on atmospheric circulations at high southern latitudes</div>
+    <div class="venue">Monthly Weather Review, 135:1961–1973 (2007)</div>
+    <div class="doi"><a href="https://doi.org/10.1175/MWR3374.1">10.1175/MWR3374.1</a></div>
+    <div class="used-in">Écoulement de surface de l’Antarctique, cadre du vent de pente des calottes (<code>physics/calottes.js</code>, K.OMEGA_RAD_S et vent de Ball).</div>
+</article>
+
+<article class="ref" id="vialov1958" data-tags="ice-sheet profile glen-flow">
+    <div class="cite-key">[vialov1958]</div>
+    <div class="authors">Vialov (Vyalov), S. S.</div>
+    <div class="title">Regularities of glacial shields movement and the theory of plastic viscous flow</div>
+    <div class="venue">Physique du mouvement de la glace, Symposium de Chamonix (16–24 septembre 1958), Association internationale d’hydrologie scientifique, Gentbrugge, 266–275 (1958)</div>
+    <div class="used-in">Profil d’un dôme en loi de Glen n = 3 sur socle plat, H = H₀ (1 − (ρ/R)^(4/3))^(3/8) (forme de Paterson 1994, éq. 11.13) : pente de surface d’un point de calotte, nulle au sommet, qui porte le vent de pente (<code>physics/calottes.js</code>, pente, K.VIALOV_N). Actes sans DOI ; référence relevée au catalogue du Scott Polar Research Institute.</div>
+</article>
+
+<article class="ref" id="connolley1996" data-tags="antarctica inversion boundary-layer">
+    <div class="cite-key">[connolley1996]</div>
+    <div class="authors">Connolley, W. M.</div>
+    <div class="title">The Antarctic temperature inversion</div>
+    <div class="venue">International Journal of Climatology, 16:1333–1342 (1996)</div>
+    <div class="doi"><a href="https://doi.org/10.1002/(SICI)1097-0088(199612)16:12&lt;1333::AID-JOC96&gt;3.0.CO;2-6">10.1002/(SICI)1097-0088(199612)16:12&lt;1333::AID-JOC96&gt;3.0.CO;2-6</a></div>
+    <div class="used-in">Épaisseur et force de l’inversion de surface de l’Antarctique (radiosondages) : fourchette 100–500 m de la jauge GLACE.H_CATABATIQUE_M (<code>config/fine_tuning_bounds.js</code>).</div>
+</article>
+
+<article class="ref" id="aristidi2005" data-tags="antarctica wind dome-c aws">
+    <div class="cite-key">[aristidi2005]</div>
+    <div class="authors">Aristidi, E., Agabi, K., Azouit, M., Fossat, E., Vernin, J. et al.</div>
+    <div class="title">An analysis of temperatures and wind speeds above Dome C, Antarctica</div>
+    <div class="venue">Astronomy &amp; Astrophysics, 430:739–746 (2005)</div>
+    <div class="doi"><a href="https://doi.org/10.1051/0004-6361:20041876">10.1051/0004-6361:20041876</a></div>
+    <div class="used-in">Vent de surface de la station automatique de Dôme C, au sommet d’un dôme où la pente et le vent de Ball sont nuls : vent de fond 2,9 m/s des calottes du sud (<code>physics/calottes.js</code>, K.VENT_FOND_S_M_S). ❔ Valeur relevée dans une citation secondaire (arXiv:1812.00028), le texte de l’article n’a pas été relu.</div>
+</article>
+
+<article class="ref" id="kuipersMunneke2009" data-tags="greenland snow surface-energy-balance summit">
+    <div class="cite-key">[kuipersMunneke2009]</div>
+    <div class="authors">Kuipers Munneke, P., van den Broeke, M. R., Reijmer, C. H., Helsen, M. M., Boot, W., Schneebeli, M. &amp; Steffen, K.</div>
+    <div class="title">The role of radiation penetration in the energy budget of the snowpack at Summit, Greenland</div>
+    <div class="venue">The Cryosphere, 3:155–165 (2009)</div>
+    <div class="doi"><a href="https://doi.org/10.5194/tc-3-155-2009">10.5194/tc-3-155-2009</a></div>
+    <div class="used-in">Bilan d’énergie de la neige sèche à Summit : cadre du bilan de surface des calottes en moyenne annuelle, soleil absorbé, rayonnement du ciel, émission et flux sensible (<code>physics/calottes.js</code>, colonne).</div>
+</article>
+
+<article class="ref" id="miller2017" data-tags="greenland snow surface-energy-balance summit">
+    <div class="cite-key">[miller2017]</div>
+    <div class="authors">Miller, N. B., Shupe, M. D., Cox, C. J., Noone, D., Persson, P. O. G. &amp; Steffen, K.</div>
+    <div class="title">Surface energy budget responses to radiative forcing at Summit, Greenland</div>
+    <div class="venue">The Cryosphere, 11:497–516 (2017)</div>
+    <div class="doi"><a href="https://doi.org/10.5194/tc-11-497-2017">10.5194/tc-11-497-2017</a></div>
+    <div class="used-in">Bilan d’énergie de surface mesuré à Summit et sa réponse au forçage radiatif des nuages : cadre du bilan de la neige sèche des calottes (<code>physics/calottes.js</code>, colonne).</div>
+</article>
+
+<article class="ref" id="steffenBox2001" data-tags="greenland aws climatology wind">
+    <div class="cite-key">[steffenBox2001]</div>
+    <div class="authors">Steffen, K. &amp; Box, J. E.</div>
+    <div class="title">Surface climatology of the Greenland Ice Sheet: Greenland Climate Network 1995–1999</div>
+    <div class="venue">J. Geophys. Res. Atmos., 106(D24):33951–33964 (2001)</div>
+    <div class="doi"><a href="https://doi.org/10.1029/2001JD900161">10.1029/2001JD900161</a></div>
+    <div class="used-in">Stations GC-Net, dont Summit au sommet du Groenland (pente nulle, pas de vent de Ball) : fourchette de la jauge GLACE.VENT_FOND_N_M_S, vent de fond des calottes du nord (<code>physics/calottes.js</code>, colonne).</div>
+</article>
+
+<article class="ref" id="fortuinOerlemans1990" data-tags="antarctica surface-temperature stations">
+    <div class="cite-key">[fortuinOerlemans1990]</div>
+    <div class="authors">Fortuin, J. P. F. &amp; Oerlemans, J.</div>
+    <div class="title">Parameterization of the annual surface temperature and mass balance of Antarctica</div>
+    <div class="venue">Annals of Glaciology, 14:78–84 (1990)</div>
+    <div class="doi"><a href="https://doi.org/10.3189/S0260305500008302">10.3189/S0260305500008302</a></div>
+    <div class="used-in">Température de surface annuelle des stations du plateau antarctique (névé à 10 m ; Pôle Sud, Dôme C, Vostok) : contrôle 🎯 de la surface du bilan d’énergie de la neige au vent de pente (<code>doc/equation.html</code>, calottes).</div>
+</article>
+
+<article class="ref" id="fausto2009" data-tags="greenland surface-temperature lapse-rate">
+    <div class="cite-key">[fausto2009]</div>
+    <div class="authors">Fausto, R. S., Ahlstrøm, A. P., Van As, D., Bøggild, C. E. &amp; Johnsen, S. J.</div>
+    <div class="title">A new present-day temperature parameterization for Greenland</div>
+    <div class="venue">Journal of Glaciology, 55(189):95–105 (2009)</div>
+    <div class="doi"><a href="https://doi.org/10.3189/002214309788608985">10.3189/002214309788608985</a></div>
+    <div class="used-in">Régression de la température de surface du Groenland sur l’altitude, la latitude et la longitude (stations automatiques) : contrôle 🎯 de la pente de la surface des calottes — 6,99 K/km sur les seules stations de la glace, 6,8 ± 2,5 sur les transects (table 4), 6,31 avec les stations de terre (table 3).</div>
 </article>
 
 <article class="ref" id="terai2016" data-tags="clouds feedback satellite">

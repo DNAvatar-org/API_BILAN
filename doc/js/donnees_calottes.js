@@ -50,7 +50,7 @@
             legende: '<span class="ecart">ÉCART</span> déclaré : le Groenland, étroit en longitude, manque 24 à 36 % de son volume — un dôme '
                 + 'zonal ne voit pas sa forme. La surface de la glace sort d’un bilan d’énergie '
                 + 'de la neige par saison, sous l’air libre de la zone et le vent de pente (Ball 1960) : inversion d’hiver forte au plateau, '
-                + 'faible en été sur la neige qui fond (Groenland, été 1–3 K). Groenland : pente de surface 7,0 K/km (Fausto 2009 : 6,3) ; '
+                + 'faible en été sur la neige qui fond (Groenland, été 1–3 K). Groenland : pente de surface 7,0 K/km (Fausto 2009, stations de la glace : 7,0) ; '
                 + '<span class="ecart">ÉCART</span> de niveau −7 K, hérité de l’air polaire trop froid.'
         };
     });

@@ -45,31 +45,31 @@
 //           charge, celle qui compte quand une calotte fond ; sans N) ; socle porté par cellule, z = socle déchargé + H − (ρ_i/ρ_m) H −
 //           écart. Le socle resté bas sous une calotte qui fond l'expose à l'air plus chaud (Abe-Ouchi et al. 2013, Nature 500:190) ;
 //         · BILAN INTÉGRÉ sur toute la calotte, chaque cellule à SA latitude et SON altitude (Weertman 1976, Nature 261:17 ;
-//           Pollard 1978, Nature 272:233). TEMPÉRATURE d'un point : la boîte CALOTTE de sa bande (physics/saisons.js, mode
-//           saisonnier de North et al. 1981 ; l'air de la bande qui traverse la calotte et que son albédo refroidit) — sa moyenne
-//           annuelle (zone du bilan méridien, écart de la bande et écart de la calotte) plus T₂ (P₂(x) − ⟨P₂⟩_zone) pour la latitude du
-//           point, et son cycle annuel, forcé par les harmoniques de l'insolation À LA DATE de chaque sous-pas (obliquité et
-//           précession). L'AIR SUR LA GLACE va de la terre libre au bord à la boîte calotte vers l'intérieur : l'air entre par le
+//           Pollard 1978, Nature 272:233). AIR LIBRE d'un point (sommet de la couche limite) : au niveau de la mer, la température
+//           zonale du bilan méridien à sa latitude, T̄ + MERIDIEN.ecart(sin φ) (physics/meridien.js), décalée de l'écart des boîtes
+//           de sa bande à celles de l'état (physics/saisons.js, mode saisonnier de North et al. 1981 : boîte CALOTTE, l'air qui
+//           traverse la calotte et que son albédo refroidit ; boîte TERRE LIBRE), et son cycle annuel, celui de ces boîtes, forcé par
+//           les harmoniques de l'insolation À LA DATE de chaque sous-pas (obliquité et précession). L'AIR SUR LA GLACE va de la
+//           terre libre au bord à la boîte calotte vers l'intérieur : l'air entre par le
 //           bord avec la terre libre et prend la température de la glace en avançant ; un anneau du dôme lit la part φ de la boîte
 //           calotte, φ = sa distance moyenne au bord rapportée à celle du disque (R/3), plafonnée à 1 (❔ profil linéaire, saturé ;
 //           contrôle 📖 : bilan de masse du transect K, Groenland ouest, van de Wal et al. 2012, ESSD 4:31 — ligne d'équilibre
 //           1 553 m mesurée, le profil donne trop de fonte au bord). Les DEUX BOÎTES sont celles de la calotte calculée, pas de
 //           l'état : sa surface change le co-albédo de la bande, dont la moyenne répond par le modèle diffusif de North, et les parts
 //           des trois boîtes (SAISONS, pour) — une calotte qui grandit refroidit son air et efface la terre libre chaude qui la
-//           bordait. Un sol nu lit la terre libre. ALTITUDE : une seule lecture de la colonne — au-dessus de
-//           la couche limite, l'air libre suit la loi adiabatique du profil du modèle (radiative/calculations.js, loiAdiabatique :
-//           sèche puis humide, Pierrehumbert 2010 éq. 2.33). SOUS LA CALOTTE, il part du sommet de l'inversion au niveau de la mer et
-//           la surface est sous l'inversion, T_inv = 0,67 T_s + 88,9 K (Jouzel & Merlivat 1984, JGR 89:11749, mesurée sur la surface
-//           enneigée de la calotte antarctique ; sans inversion au-dessus de 269,4 K) : T_s(z) = min(T_inv(z), (T_inv(z) − 88,9)/0,67)
-//           en moyenne annuelle, soit un gradient de surface Γ/0,67 sous inversion. Relation de moyenne ANNUELLE, l'inversion est
-//           celle du sol qui ne reçoit pas le soleil : l'inversion propre à l'altitude (au-delà de celle du niveau de la mer, que
-//           porte déjà la boîte calotte) est répartie sur l'année au poids (S_max − S)/(S_max − S̄) de l'insolation du point, nulle au
-//           maximum d'insolation : en été la surface suit l'air libre, en hiver elle s'en découple (❔ 🔧 forme sans source, choisie
-//           en regardant la chaîne 🐾 et la fonte d'été des stations du Groenland ouest ; elle ne déplace pas la moyenne annuelle,
-//           celle de J&M, dont la seule température annuelle à 2 m des stations de van den Broeke et al. 2008 est un contrôle 🎯).
-//           Un SOL SANS GLACE (le sommet d'une calotte qui n'est pas née) est hors du domaine de
-//           cette mesure : l'inversion de J&M est celle d'une neige, très émissive, isolante et réfléchissante, qui ne reçoit
-//           presque rien du sol ni du soleil ; un sol nu conduit et stocke la chaleur et absorbe le soleil d'été. Sa surface suit
+//           bordait. Un sol nu lit la terre libre. ALTITUDE : une seule lecture de la colonne — l'air libre monte selon le profil de
+//           la zone du point (radiative/calculations.js : parcelle adiabatique sèche puis humide, Pierrehumbert 2010 éq. 2.33 ;
+//           hors des tropiques, gradient de Held 1982 à la stabilité de la zone barocline). SURFACE DE LA GLACE : racine du BILAN
+//           D'ÉNERGIE de la neige sèche sous cet air (colonne) — soleil absorbé, ciel de Brutsaert 1975 sous les nuages bas et
+//           moyens mesurés au-dessus de la glace (CALIPSO-GOCCP), émission de la neige, flux sensible de transfert neutre réduit
+//           en air stable par la fonction de Louis 1979 —, au vent du point : vent de pente de Ball 1960 (équilibre flottabilité de
+//           l'inversion / Coriolis / frottement d'une couche de profondeur h ; Parish & Bromwich 1987) sur la pente du profil de
+//           Vialov 1958, composé au vent de fond mesuré au sommet des dômes (Dôme C, Aristidi et al. 2005 ; Summit, jauge).
+//           L'inversion sort du bilan, sans régression posée. Par saison (bilanPoint), la surface suit cette racine au premier ordre
+//           et ne dépasse pas 0 °C : l'inversion d'hiver vient du bilan, celle d'été disparaît quand la neige fond.
+//           Contrôles 🎯 : surface annuelle des stations du plateau antarctique (Fortuin & Oerlemans 1990), inversions d'été et
+//           d'hiver du Groenland (Summit ; transect K, van den Broeke et al. 2008). Un SOL SANS GLACE (le sommet d'une calotte qui
+//           n'est pas née) n'a pas d'inversion de neige : il conduit et stocke la chaleur et absorbe le soleil d'été. Sa surface suit
 //           l'air libre, parti de la boîte terre libre au niveau de la mer (❔ pas d'inversion propre à l'altitude sur un sol nu).
 //           Le bord d'une calotte est la dernière cellule gagnée, la moins favorable, la plus mince et la plus proche de l'air de
 //           la terre libre : c'est là qu'elle fond, ce qui borne sa taille ;
@@ -86,7 +86,7 @@
 //           zonal (Siler, Roe & Armour 2018) ne donne qu'une moyenne de la latitude, sans rails des dépressions, sans contraste
 //           terre/mer ni relief : à 60° N, P − E ≈ 290 kg m⁻² an⁻¹ (330 sur la glace avec l'évaporation de la mer libre) contre
 //           650–690 mesurés sur la terre. La précipitation d'un point suit la vapeur
-//           saturante de sa surface (sur la glace, le sommet de son inversion : Jouzel & Merlivat 1984) rapportée à celle de la
+//           saturante de l'air libre au-dessus de lui (sur la glace, le sommet de la couche d'inversion) rapportée à celle de la
 //           surface que voit la mesure, la géographie de 0 Ma avec sa glace posée (le masque GPCP la compte comme terre) :
 //           P × e*(point)/⟨e*⟩_mesure (Huybrechts & Oerlemans 1990, Pollard & DeConto 2012) — une glace pareille à celle
 //           d'aujourd'hui reçoit la mesure ; plus haute ou plus froide, moins (intérieur sec, marges humides) ; les jours de gel
@@ -206,14 +206,14 @@
         LOUIS_B: 5,              // [-]
         LOUIS_D: 5,              // [-]
         NEWTON_MAX: 40,          // pas de Newton au plus du bilan de surface couplé au vent — numérique
-        // VENT DE SURFACE AU-DESSUS DE LA GLACE SÈCHE : vent de pente d'une couche d'inversion (Ball 1960, Austral. Met. Mag. 30:13 ;
+        // VENT DE SURFACE AU-DESSUS DE LA GLACE SÈCHE : vent de pente d'une couche d'inversion (Ball 1960, Antarctic Meteorology, Pergamon, 9–16 ;
         // Parish & Bromwich 1987, Nature 328:51 ; 2007, MWR 135:1961), équilibre flottabilité / Coriolis / frottement d'une couche
         // de profondeur h : g (Δθ/θ) h sin α = V √(C_D² V² + f² h²), Δθ = Ta − Ts l'inversion du bilan de surface (couplés : point
         // fixe), sin α = τ/(ρ_i g H) la pente du dôme plastique (Nye 1952) au point, C_D neutre à Z_VENT sur Z0_M, f = 2Ω sin φ.
         // ❔ Ω de la Terre actuelle (IERS : 7,2921e-5 rad/s) à toute époque.
         OMEGA_RAD_S: 7.2921e-5,  // [rad/s]
         // VENT DE FOND (synoptique) au-dessus de la glace, MESURÉ au SOMMET d'un dôme, là où la pente et donc le vent de Ball sont
-        // nuls : Dôme C 2,9 m/s (Aristidi et al. 2005, PASP 117:1085, moyenne annuelle de la station automatique) pour le sud ;
+        // nuls : Dôme C 2,9 m/s (Aristidi et al. 2005, A&A 430:739, moyenne de la station automatique) pour le sud ;
         // le nord : jauge GLACE.VENT_FOND_N_M_S (Summit, sommet du Groenland). Composé au vent de pente en quadrature (vent de
         // pente le long de la pente, vent de fond de direction quelconque : ❔ composantes indépendantes, ⟨U²⟩ = V² + U_f²).
         // ❔ la mesure d'aujourd'hui de chaque hémisphère pour toute calotte de cet hémisphère.
@@ -552,17 +552,21 @@
     }
 
     /**
-     * Colonne d'un point de latitude x = sin |φ| (signe h) de la bande : surface au niveau de la mer = température du point sur une
-     * boîte de la bande, SAISONS.temperaturePoint (moyenne annuelle + T₂ (P₂(x) − ⟨P₂⟩_zone), la même que celle de la glace
-     * saisonnière) — Tc0 sur la boîte calotte, Tl0 sur la boîte terre libre ; l'air libre monte selon la loi adiabatique du profil
-     * (table au pas PAS_COLONNE_M, prolongée à la demande), depuis la pression et l'humidité de surface du modèle (DATA).
-     *   · lire(z), SOUS LA CALOTTE : l'air libre part du sommet de l'inversion au niveau de la mer, T_inv(0) = max(Tc0, 0,67 Tc0 +
-     *     88,9) ; la surface est sous l'inversion de J&M → { Ts (moyenne annuelle), dI (inversion de J&M à l'altitude z moins celle du
-     *     niveau de la mer, ≥ 0), e (vapeur saturante au sommet de l'inversion, pour la neige), p } ;
-     *   · marge(z), le dernier anneau de la calotte : la même lecture partie de la terre libre, T_inv(0) = max(Tl0, 0,67 Tl0 + 88,9) ;
-     *   · libre(z), SOL SANS GLACE : la surface suit l'air libre parti de Tl0 → { Ts = T(z), dI = 0, e = p_sat(T(z)), p }.
-     *     J&M est mesurée sur la surface enneigée de la calotte antarctique (en-tête) : un sol nu est hors de son domaine.
-     * Réf : Jouzel & Merlivat 1984, JGR 89:11749 — doc/equation.html#eq-calottes-bilan-integre
+     * Colonne d'un point de latitude x = sin |φ| (signe h) de la bande. AIR LIBRE au niveau de la mer : sur la glace, la température
+     * zonale du bilan méridien à la latitude du point, Tzone0 = T̄ + MERIDIEN.ecart(h x), décalée de l'écart des boîtes de la bande
+     * à celles de l'état ; sur un sol nu, Tl0 = SAISONS.temperaturePoint de la boîte terre libre. L'air libre monte selon le profil
+     * de la zone (montee : parcelle adiabatique, gradient de Held 1982 hors des tropiques ; table au pas PAS_COLONNE_M, prolongée
+     * à la demande), depuis la pression et l'humidité de surface du modèle (DATA).
+     *   · lire(z, sa), SOUS LA CALOTTE (air de Tzone0) : la surface est la racine du BILAN D'ÉNERGIE de la neige sèche sous l'air
+     *     libre Ta(z), couplé au vent de pente de Ball 1960 sur la pente sa (surfaceVent) → { Ts, dI (inversion Ta − Ts au point
+     *     moins celle du niveau de la mer à la même pente), e (vapeur saturante de l'air libre, pour la neige), p, Ta, V (vent),
+     *     gA, gS (réponse de la racine à l'air et au soleil, pour les saisons de bilanPoint) } ;
+     *   · glace(z, phi, dC, dL, sa) : la même lecture à la part phi de l'air de la boîte calotte (décalée de dC) et 1 − phi de celui
+     *     de la terre libre (décalé de dL) — l'air qui entre par le bord ;
+     *   · libre(z) et nu(z, dL), SOL SANS GLACE : la surface suit l'air libre parti de Tl0 → { Ts = T(z), dI = 0, e = p_sat(T(z)), p } ;
+     *     un sol nu n'a pas l'inversion d'une neige (il conduit, stocke la chaleur et absorbe le soleil d'été).
+     * Réf : Louis 1979, BLM 17:187 ; Ball 1960 ; Parish & Bromwich 1987, Nature 328:51 ; Vialov 1958 ; Brutsaert 1975 —
+     * doc/equation.html#eq-calottes-bilan-integre
      */
     function colonne(bande, x, c) {
         const D = window.DATA, PHYS = window.PHYS, sb = c.saisons[bande.cle];
@@ -602,15 +606,14 @@
                 return { T: Th[i] + f * (Th[i + 1] - Th[i]), p: Ph[i] + f * (Ph[i + 1] - Ph[i]) };
             };
         };
-        // BILAN D'ÉNERGIE DE SURFACE d'une NEIGE SÈCHE en moyenne annuelle (Kuipers Munneke et al. 2009 ; Miller et al. 2013,
-        // Summit), sous l'air libre Ta (sommet de la couche limite) :
+        // BILAN D'ÉNERGIE DE SURFACE d'une NEIGE SÈCHE en moyenne annuelle (Kuipers Munneke et al. 2009, The Cryosphere 3:155 ;
+        // Miller et al. 2017, The Cryosphere 11:497 ; Summit), sous l'air libre Ta (sommet de la couche limite) :
         //   0 = ab_sec S̄ + ε_a σ Ta⁴ − σ Ts⁴ + ρ c_p C_n F_h(Ri) U (Ta − Ts),
         //   S̄ = insolation moyenne annuelle du point (orbite de référence × Soleil de l'époque), ab_sec = part absorbée au sol par la
         //   neige sèche (transfert solaire du modèle, physics/meridien.js) ; ε_a = ε_clair (1 − n) + n, ε_clair = 1,24 (HR e*(Ta)/Ta)^(1/7)
         //   (Brutsaert 1975), n = nuages bas et moyens MESURÉS AU-DESSUS DE LA GLACE (K.COUVERTURE_GLACE, CALIPSO-GOCCP), noirs à Ta ;
         //   C_n neutre (le même que la fonte), F_h de Louis 1979 en stable, Ri = g z_v (Ta − Ts)/(Ta U²) ; ❔ instable : neutre ;
         //   ❔ sublimation et flux du névé négligés en moyenne annuelle ; U = vent mesuré (van den Broeke et al. 2008).
-        // Il remplace la régression de Jouzel & Merlivat 1984 (plateau antarctique, hors domaine au Groenland).
         const absZ = c.absorbe[bande.zone], nG = K.COUVERTURE_GLACE[bande.h < 0 ? 'S' : 'N'], sig = window.CONST.STEFAN_BOLTZMANN;
         const latP = bande.h * Math.round(Math.asin(x) * 180 / Math.PI);
         // Insolation MOYENNE ANNUELLE du point (BES annuel : la saison ne vaut que −0,4 K au plateau, r38).
@@ -996,12 +999,12 @@
              *  sublimation 7 à 12 % de P mesurés : van Wessem et al. 2018, Box & Steffen 2001). */
             apport: precipitation,
             /** [Pa] Vapeur saturante moyenne de la SURFACE DE LA MESURE GPCP « terre » de la tranche de la cellule k : la géographie de
-             *  0 Ma (PALEOGEO, aire pour poids), sa glace posée (glace0_part, à l'altitude de sa surface glace0_surface_m, sous
-             *  l'inversion de J&M, à la part phi de l'air calotte du point — ❔ l'air de bord de la mesure est pris égal à celui du
+             *  0 Ma (PALEOGEO, aire pour poids), sa glace posée (glace0_part, à l'altitude de sa surface glace0_surface_m, à la
+             *  vapeur saturante de l'air libre au-dessus d'elle, à la part phi de l'air calotte du point — ❔ l'air de bord de la mesure est pris égal à celui du
              *  point) et sa terre émergée hors de cette glace (air libre au socle) — le masque GPCP compte la glace posée comme terre ;
              *  lue dans les colonnes de la cellule, boîtes de l'état décalées de dT : le climat se simplifie dans le rapport du point.
              *  Une tranche sans terre ni glace à 0 Ma : la mesure y est celle de la mer, au niveau de la mer.
-             *  Réf : Huybrechts & Oerlemans 1990, Clim. Dyn. 5:93 ; Pollard & DeConto 2012, GMD 5:1273 ; Jouzel & Merlivat 1984 */
+             *  Réf : Huybrechts & Oerlemans 1990, Clim. Dyn. 5:93 ; Pollard & DeConto 2012, GMD 5:1273 */
             eMesure: (bande, geo, k, phi, dT) => {
                 const cle = bande.cle + ':' + k;
                 if (!mesures.has(cle)) {
