@@ -2271,7 +2271,31 @@
     <div class="authors">Stubenrauch, C. J. et al.</div>
     <div class="title">Lessons learned from the updated GEWEX cloud assessment database</div>
     <div class="venue">Surv. Geophys., 45:1999–2048 (2024)</div>
-    <div class="used-in">Fractions mesurées en colonne : bas 0,41 ± 0,05, moyens 0,23 ± 0,03, hauts 0,29–0,37 (0,13 de cirrus τ &lt; 0,3, 0,09 opaques) ; total 0,66 ± 0,04. <code>API_BILAN/physics/physics.js</code> (F_BAS, F_HAUT, F_MOYEN).</div>
+    <div class="used-in">Fractions mesurées en colonne : bas 0,41 ± 0,05, moyens 0,23 ± 0,03, hauts 0,29–0,37 (0,13 de cirrus τ &lt; 0,3, 0,09 opaques) ; total 0,66 ± 0,04. Contrôle des moyennes globales ; les fractions du calcul viennent désormais de CALIPSO-GOCCP par zone [chepfer2010].</div>
+</article>
+<article class="ref" id="chepfer2010" data-tags="clouds fraction calipso lidar zones">
+    <div class="cite-key">[chepfer2010]</div>
+    <div class="authors">Chepfer, H., Bony, S., Winker, D., Cesana, G., Dufresne, J.-L., Minnis, P., Stubenrauch, C. J. &amp; Zeng, S.</div>
+    <div class="title">The GCM-Oriented CALIPSO Cloud Product (CALIPSO-GOCCP)</div>
+    <div class="venue">J. Geophys. Res., 115:D00H16 (2010)</div>
+    <div class="doi"><a href="https://doi.org/10.1029/2009JD012251">10.1029/2009JD012251</a></div>
+    <div class="used-in">Fractions de nuages bas / moyens / hauts vues d&rsquo;en haut par le lidar, moyennes annuelles 2010 par zone (0–30°, 30–60°, 60–90°), cartes v3.1.2 de <code>_donnees_brutes/calipso_goccp_2010</code> lues par <code>CO2/scripts/mesures/goccp_zonal.py</code> ; inversées en fractions réelles par le recouvrement du moteur (<code>API_BILAN/physics/meridien.js</code>, fractionsZones ; EARTH.NUAGES.GOCCP_2010).</div>
+</article>
+<article class="ref" id="guzman2017" data-tags="clouds lidar opacity calipso">
+    <div class="cite-key">[guzman2017]</div>
+    <div class="authors">Guzman, R., Chepfer, H., Noel, V., Vaillant de Guélis, T., Kay, J. E., Raberanto, P., Cesana, G., Vaughan, M. A. &amp; Winker, D. M.</div>
+    <div class="title">Direct atmosphere opacity observations from CALIPSO provide new constraints on cloud-radiation interactions</div>
+    <div class="venue">J. Geophys. Res. Atmos., 122:1066–1085 (2017)</div>
+    <div class="doi"><a href="https://doi.org/10.1002/2016JD025946">10.1002/2016JD025946</a></div>
+    <div class="used-in">Épaisseur optique à laquelle le faisceau lidar est éteint, τ ≈ 3–5 : seuil d&rsquo;opacité qui cache les nuages inférieurs dans l&rsquo;inversion des fractions GOCCP (jauge TAU_OPAQUE_LIDAR, <code>API_BILAN/config/fine_tuning_bounds.js</code>).</div>
+</article>
+<article class="ref" id="kessler1969" data-tags="clouds precipitation autoconversion">
+    <div class="cite-key">[kessler1969]</div>
+    <div class="authors">Kessler, E.</div>
+    <div class="title">On the Distribution and Continuity of Water Substance in Atmospheric Circulations</div>
+    <div class="venue">Meteorological Monographs, 10(32), Amer. Meteor. Soc. (1969)</div>
+    <div class="doi"><a href="https://doi.org/10.1007/978-1-935704-36-2_1">10.1007/978-1-935704-36-2_1</a></div>
+    <div class="used-in">Conversion à seuil de l&rsquo;eau nuageuse en pluie : au-dessus du seuil de coalescence, l&rsquo;eau en excès pleut et les gouttes restent au rayon du sommet (<code>API_BILAN/radiative/solaire.js</code>, nuages bas hors du présent, Hadéen).</div>
 </article>
 <article class="ref" id="hongLiu2015" data-tags="clouds ice cloudsat calipso optical-depth">
     <div class="cite-key">[hongLiu2015]</div>
@@ -2515,6 +2539,30 @@
     <div class="used-in">Troncature δ-M du calcul de référence (doublement-addition) qui contrôle le δ-Eddington des nuages, hors moteur.</div>
 </article>
 
+<article class="ref" id="walkerNi2011" data-tags="numerics fixed-point anderson">
+    <div class="cite-key">[walkerNi2011]</div>
+    <div class="authors">Walker, H. F. &amp; Ni, P.</div>
+    <div class="title">Anderson Acceleration for Fixed-Point Iterations</div>
+    <div class="venue">SIAM J. Numer. Anal., 49:1715–1735 (2011)</div>
+    <div class="doi"><a href="https://doi.org/10.1137/10078356X">10.1137/10078356X</a></div>
+    <div class="used-in">Mélange d&rsquo;Anderson d&rsquo;ordre 1 du point fixe de la stratosphère (<code>API_BILAN/convergence/calculations_flux.js</code>, transfertStratoStable).</div>
+</article>
+<article class="ref" id="dennisSchnabel1983" data-tags="numerics trust-region secant">
+    <div class="cite-key">[dennisSchnabel1983]</div>
+    <div class="authors">Dennis, J. E. &amp; Schnabel, R. B.</div>
+    <div class="title">Numerical Methods for Unconstrained Optimization and Nonlinear Equations</div>
+    <div class="venue">Prentice-Hall (1983) ; réédition SIAM, Classics in Applied Mathematics 16 (1996)</div>
+    <div class="doi"><a href="https://doi.org/10.1137/1.9781611971200">10.1137/1.9781611971200</a></div>
+    <div class="used-in">Région de confiance du pas de sécante (ch. 6) dans le point fixe de la stratosphère (<code>API_BILAN/convergence/calculations_flux.js</code>).</div>
+</article>
+<article class="ref" id="kelleyKeyes1998" data-tags="numerics pseudo-transient">
+    <div class="cite-key">[kelleyKeyes1998]</div>
+    <div class="authors">Kelley, C. T. &amp; Keyes, D. E.</div>
+    <div class="title">Convergence Analysis of Pseudo-Transient Continuation</div>
+    <div class="venue">SIAM J. Numer. Anal., 35:508–523 (1998)</div>
+    <div class="doi"><a href="https://doi.org/10.1137/S0036142996304796">10.1137/S0036142996304796</a></div>
+    <div class="used-in">Marche en pseudo-temps vers l&rsquo;état stationnaire des couches de stratosphère, pas de temps local par couche (<code>API_BILAN/radiative/calculations.js</code>, marcheStrates).</div>
+</article>
 <h2 id="sec-composition">13. Composition de l’atmosphère, nuages froids &amp; bilan méridien</h2>
 
 <article class="ref" id="trenberthCaron2001" data-tags="heat transport ocean atmosphere reanalysis erbe">
@@ -2553,6 +2601,22 @@
     <div class="used-in">Albédo de la glace bleue nue, 0,57 en ciel clair (0,65 sous nuage) : plateau de la glace tropicale d’une boule de neige (🪩🍰🟦), <code>physics/physics.js</code>, <code>albedo/calculations_albedo.js</code>.</div>
 </article>
 
+<article class="ref" id="held1982" data-tags="tropopause static-stability lapse-rate">
+    <div class="cite-key">[held1982]</div>
+    <div class="authors">Held, I. M.</div>
+    <div class="title">On the Height of the Tropopause and the Static Stability of the Troposphere</div>
+    <div class="venue">J. Atmos. Sci., 39:412–417 (1982)</div>
+    <div class="doi"><a href="https://doi.org/10.1175/1520-0469(1982)039%3C0412:OTHOTT%3E2.0.CO;2">10.1175/1520-0469(1982)039&lt;0412:OTHOTT&gt;2.0.CO;2</a></div>
+    <div class="used-in">Hauteur de la tropopause H_T = (T_s − T_strato + Δ)/Γ_d et gradient Γ = Γ_d − Δ/H_T de la zone barocline (§4), dans le profil des zones (<code>API_BILAN/radiative/calculations.js</code>, zoneHeld) et l&rsquo;air libre au-dessus des calottes (<code>physics/calottes.js</code>).</div>
+</article>
+<article class="ref" id="schneiderWalker2006" data-tags="baroclinic static-stability extratropics">
+    <div class="cite-key">[schneiderWalker2006]</div>
+    <div class="authors">Schneider, T. &amp; Walker, C. C.</div>
+    <div class="title">Self-Organization of Atmospheric Macroturbulence into Critical States of Weak Nonlinear Eddy–Eddy Interactions</div>
+    <div class="venue">J. Atmos. Sci., 63:1569–1586 (2006)</div>
+    <div class="doi"><a href="https://doi.org/10.1175/JAS3699.1">10.1175/JAS3699.1</a></div>
+    <div class="used-in">Stabilité globale Δ de la zone barocline (critère de criticité des tourbillons), étendue aux pôles : gradient polaire 850–400 hPa ≈ 5,9 K/km contre 5,6 (CIRA-86) (<code>API_BILAN/radiative/calculations.js</code>, stabiliteExtratropicale).</div>
+</article>
 <article class="ref" id="held2001" data-tags="hadley ocean atmosphere partition ekman">
     <div class="cite-key">[held2001]</div>
     <div class="authors">Held, I. M.</div>

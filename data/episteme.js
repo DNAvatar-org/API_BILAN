@@ -16,9 +16,9 @@
 //       Un 🎯 n'est un contrôle que si la mesure n'a fixé aucune entrée du calcul : celle qui a servi à ajuster un paramètre
 //       (D de North, η et λ du rebond) ou à choisir une forme (inversion hivernale des calottes), ou qui EST l'entrée
 //       (graine du clic frise), est 📖 pour cet usage ; la forme ainsi choisie est 🔧.
-// Version 1.18.0
-// - v1.18.0 (2026-11-29): liens recalés sur le code (audit du 2026-11-29, §3 et contre-vérification).
-// Date: 2026-11-29
+// Version 1.19.0
+// - v1.19.0 (2026-12-02): fractions de nuages par zone (GOCCP), gradient barocline, pluie de Kessler, numérique de la stratosphère.
+// Date: 2026-12-02
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
@@ -88,11 +88,13 @@
         { cible: 'eq:eq-surface-fusion', ref: 'katz2003', statut: '📡', usage: '📌', quoi: 'fraction fondue de la péridotite à 0 GPa (ajustement d\'expériences)' },
 
         // ── Nuages ──────────────────────────────────────────────────────────────────────────────────────────────
-        { cible: 'eq:eq-fractions-nuages-bas-hauts', ref: 'stubenrauch2024', statut: '📡', usage: '🎚️', quoi: 'fractions de nuages bas / hauts (CloudSat-CALIPSO, ISCCP)' },
-        { cible: 'eq:eq-fractions-nuages-bas-hauts', ref: 'stubenrauch2024', statut: '📡', usage: '📌', quoi: 'nuages moyens : fraction en colonne 0,23 (CAMcol, ISCCP-CVL), nuages masqués compris, au niveau σ = 560/1 013,25 (milieu de 440–680 hPa)' },
+        { cible: 'eq:eq-fractions-nuages-bas-hauts', ref: 'chepfer2010', statut: '📡', usage: '📌', quoi: 'fractions de nuages bas / moyens / hauts PAR ZONE vues d’en haut par le lidar CALIPSO-GOCCP (2010), inversées en fractions réelles par le recouvrement du moteur (meridien.js, fractionsZones)' },
+        { cible: 'eq:eq-fractions-nuages-bas-hauts', ref: 'guzman2017', statut: '📡', usage: '🎚️', quoi: 'seuil d’opacité du lidar τ ≈ 3–5, au-delà duquel les nuages inférieurs sont cachés (jauge TAU_OPAQUE_LIDAR)' },
+        { cible: 'eq:eq-fractions-nuages-bas-hauts', ref: 'stubenrauch2024', statut: '📡', usage: '🎯', quoi: 'fractions globales en colonne (bas 0,41, moyens 0,23, hauts 0,29–0,37) : contrôle des moyennes, plus une entrée' },
         { cible: 'eq:eq-fractions-nuages-bas-hauts', ref: null, statut: '⚠️', usage: '📌', quoi: 'nuages moyens aux épaisseurs optiques de la population des nuages bas (même parcelle) ; leur part liquide est celle de leur température (Hu et al. 2010), mais pas de microphysique propre à la phase mixte' },
         { cible: 'eq:eq-nombre-gouttes', ref: 'bennartz2007', statut: '📡', usage: '🎚️', quoi: 'gouttes sur océan 40–89 cm⁻³ (MODIS)' },
         { cible: 'eq:eq-nombre-gouttes', ref: 'gultepeIsaac2004', statut: '📡', usage: '📌', quoi: 'gouttes sur continent (mesures avion)' },
+        { cible: 'eq:eq-sommet-nuage-seuil-pluie', ref: 'kessler1969', statut: '⚛', usage: '📌', quoi: 'conversion à seuil : l’eau nuageuse au-delà du seuil de coalescence pleut, les gouttes restent au rayon du sommet (solaire.js, hors du présent)' },
         { cible: 'eq:eq-sommet-nuage-seuil-pluie', ref: 'rosenfeldGutman1994', statut: '📡', usage: '🎚️', quoi: 'seuil de pluie à r_eff 13–14 µm' },
         { cible: 'eq:eq-sommet-nuage-seuil-pluie', ref: 'freudRosenfeld2012', statut: '📡', usage: '🎚️', quoi: 'seuil de pluie à r_eff 13–14 µm' },
         { cible: 'eq:eq-sommet-nuage-seuil-pluie', ref: 'braga2021', statut: '📡', usage: '🎚️', quoi: 'seuil de pluie à r_eff 13–14 µm' },
@@ -407,7 +409,12 @@
         { cible: 'eq:eq-rayon-planete-fonction-temperature', ref: null, statut: '⚠️', usage: '📌', quoi: 'α_V 1–3·10⁻⁵ K⁻¹ et ΔV_f 0–7 % : fourchettes sans référence' },
         { cible: 'eq:eq-hydrostatique-adiabatique-seche', ref: null, statut: '⚛', usage: '📌', quoi: 'équilibre hydrostatique, adiabatique sèche' },
         { cible: 'eq:eq-hydrostatique-adiabatique-seche', ref: 'chase1998', statut: '📡', usage: '📌', quoi: 'c_p de chaque gaz (tables NIST-JANAF)' },
+        { cible: 'eq:eq-adiabatique-humide-non-diluee', ref: 'held1982', statut: '⚛', usage: '📌', quoi: 'zones extratropicales : H_T = (T_s − T_strato + Δ)/Γ_d, Γ = Γ_d − Δ/H_T (§4), la parcelle restant la borne chaude (calculations.js zoneHeld ; air libre des calottes)' },
+        { cible: 'eq:eq-adiabatique-humide-non-diluee', ref: 'schneiderWalker2006', statut: '⚛', usage: '📌', quoi: 'stabilité globale Δ de la zone barocline (criticité des tourbillons), étendue aux pôles (stabiliteExtratropicale)' },
         { cible: 'eq:eq-adiabatique-humide-non-diluee', ref: 'pierrehumbert2010', statut: '⚛', usage: '📌', quoi: 'adiabatique humide non diluée (éq. 2.33)' },
+        { cible: 'eq:eq-stratosphere-temperature-peau', ref: 'walkerNi2011', statut: '⚛', usage: '🔢', quoi: 'point fixe de la stratosphère : mélange d’Anderson d’ordre 1 (transfertStratoStable)' },
+        { cible: 'eq:eq-stratosphere-temperature-peau', ref: 'dennisSchnabel1983', statut: '⚛', usage: '🔢', quoi: 'région de confiance du pas de sécante (ch. 6)' },
+        { cible: 'eq:eq-stratosphere-temperature-peau', ref: 'kelleyKeyes1998', statut: '⚛', usage: '🔢', quoi: 'marche en pseudo-temps vers l’état stationnaire, pas local par couche (marcheStrates)' },
         { cible: 'eq:eq-stratosphere-temperature-peau', ref: 'manabeWetherald1967', statut: '⚛', usage: '📌', quoi: 'stratosphère en équilibre radiatif, couche par couche : Σ_λ ε_λ [F↑_λ + F↓_λ − 2πB_λ(T_k)] + Q_k = 0, ε_λ = 1 − t_λ (transmission diffuse de la couche, du même transfert spectral que la troposphère), Q_k sa part du chauffage solaire de l’ozone ; sans chauffage dynamique ; résolue à la tolérance par marche en temps implicite, point fixe entre transferts (equilibreStratosphere, marcheStrates, transfertStratoStable)' },
         { cible: 'eq:eq-stratosphere-temperature-peau', ref: null, statut: '⚠️', usage: '🔢', quoi: '8 couches (N_STRATES) : 7 en parts égales de ln p de la tropopause à la stratopause, la dernière prend tout ce qui est au-dessus (calculations.js:353-363) — choix numérique' },
         { cible: 'eq:eq-stratosphere-temperature-peau', ref: 'usStandardAtmosphere1976', statut: '📡', usage: '📌', quoi: 'stratopause à 1 hPa (P_STRATOPAUSE_PA = 100 Pa ; atmosphère standard US 1976 : 47–51 km)' },
