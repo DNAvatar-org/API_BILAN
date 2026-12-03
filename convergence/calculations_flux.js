@@ -1,7 +1,7 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
-// Version 1.18.0 — poserMagma : la courbe de l'océan de magma sous 🔥, pour les clics frise hors de 🔥.
+// Version 1.18.1 — capacités radiatives (diagnostic) calculées une fois à l'équilibre, plus à chaque évaluation.
 // - v1.17.0 (2026-12-03): crash-first (B3b) : un état final dont le point fixe méridien saute (« saut ») ou dont la racine est encadrée
 //   sur une discontinuité de Δ(T̄) (« bistable », les deux côtés nommés) n'est pas un équilibre ; résolution d'eau morte au gel retirée.
 // - v1.16.1 (2026-12-03): une évaluation = une résolution méridienne, sans option de cycles eau/albédo multiples (B3a).
@@ -571,7 +571,7 @@ function restaurerEtatEval() {
 
 /**
  * Une évaluation du solveur à T̄ = 🧮🌡️ : eau et albédo (bilan méridien parti de la graine du clic), transfert à stratosphère stable,
- * capacités, puis flux et Δ (🔺🧲) d'un même état méridien. Renvoie le résultat spectral, null si le calcul est interrompu.
+ * puis flux et Δ (🔺🧲) d'un même état méridien. Renvoie le résultat spectral, null si le calcul est interrompu.
  * Exposée (CONVERGE.evaluerBilan) pour les sondes : la même chaîne que la boucle de convergence.
  */
 async function evaluerBilan(callback) {
@@ -593,8 +593,6 @@ async function evaluerBilan(callback) {
     cycleEauStep(callback, DATA['🧮']['🧮🔄🪩']);
     await transfertStratoStable();
     await respirer(callback, DATA['🧮']['🧮⚧'], 'transfert');
-    window.RADIATIVE.calculateRadiativeCapacities();
-    await respirer(callback, DATA['🧮']['🧮⚧'], 'capacités');
     const spectral_result = window.RADIATIVE.getSpectralResultFromDATA();
     // Solaire absorbé à l'albédo du bilan méridien qu'a lu le dernier transfert (transfertStratoStable) : OLR et SW d'un même état
     // méridien, à la même stratosphère d'entrée — Δ est une fonction de T̄.
@@ -755,8 +753,6 @@ async function computeRadiativeTransfer(callback) {
             window._spectralMemoryWarned = true;
         }
     }
-    window.RADIATIVE.calculateRadiativeCapacities();
-    await respirer(callback, 'Init', 'capacités');
     // Équilibre radiatif (sommet de l'atmosphère) :
     // - flux_entrant = solaire absorbé + géothermique (ce que la planète reçoit).
     // - flux_sortant_effectif = intégrale du spectre d'émission réel au sommet = aire sous la courbe "réelle"
@@ -970,7 +966,6 @@ async function computeRadiativeTransfer(callback) {
             const actualBins = DATA['📊'].lambda_range.length;
             if (actualBins !== currentBins) {
                 await window.calculateFluxForT0();
-                window.RADIATIVE.calculateRadiativeCapacities();
                 await respirer(callback, DATA['🧮']['🧮⚧'], 'résolution');
                 const spectral_sync = window.RADIATIVE.getSpectralResultFromDATA();
                 DATA['🧲']['🧲🌈🔼'] = spectral_sync.total_flux;
@@ -985,7 +980,6 @@ async function computeRadiativeTransfer(callback) {
                 // Passe finale à résolution max pour courbe spectrale et EDS précis
                 DATA['🧮']['🔬🌈'] = maxBins;
                 await window.calculateFluxForT0();
-                window.RADIATIVE.calculateRadiativeCapacities();
                 await respirer(callback, DATA['🧮']['🧮⚧'], 'passe finale');
                 const spectral_final = window.RADIATIVE.getSpectralResultFromDATA();
                 DATA['🧲']['🧲🌈🔼'] = spectral_final.total_flux;
@@ -996,6 +990,9 @@ async function computeRadiativeTransfer(callback) {
                     if (DATA['📛']) window.H2O.calculateH2OGreenhouseForcing();
                 }
             }
+            // Capacités radiatives par gaz (🍰🫧❀🌈) : diagnostic lu par les bancs seuls, rien dans le bilan ne les lit ; une fois,
+            // à l'état convergé (dans la boucle, ≈ 1,5 s par évaluation : un quart d'un clic paléozoïque).
+            window.RADIATIVE.calculateRadiativeCapacities();
             // ── ATTRIBUTION EDS PAR RETRAIT ──────────────────────────────────────────────
             // Ici et nulle part ailleurs : l'époque est convergée, à sa température finale et à sa
             // résolution spectrale finale. Sept passes de plus, pas quarante.
