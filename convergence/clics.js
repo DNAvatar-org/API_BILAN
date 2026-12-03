@@ -9,8 +9,8 @@
 //
 //       Temps : DATA['📜']['⏳'] = Ma écoulés dans l'époque courante, somme des 🔺⏳ des clics joués. C'est la
 //       seule horloge : getEpochDateConfig en tire la date (▶ ∓ ⏳), l'interface en fait window.infoTimeMa.
-// Version 1.7.0 — chaque entrée de 🕰.order porte ce qui change en son clic (🔺⚖️🏭, 🔺⚖️🐄, 🔺🧫), cumulé dans 📜.
-// Date: [November 29, 2026]
+// Version 1.8.0 — un clic frise repart de DATA vierge (DONNEES_VIERGES), jauges et réglages de page gardés : rien du clic précédent.
+// Date: [December 03, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
 'use strict';
@@ -152,7 +152,23 @@ window.CLICS = (function () {
          *  intègre jusqu'à la date de l'époque, au lieu de prolonger l'histoire des clics précédents ; ni les calottes :
          *  celles de la config de l'époque, datées de ▶ ; ni le gradient méridien : T₂ à sa condition initiale). */
         frise: function (epochId) {
-            const H = window.DATA['📜'];
+            // L'état d'où part un clic frise ne dépend que de l'époque : chaque groupe de DATA est remis à son état VIERGE
+            // (window.DONNEES_VIERGES, data/initDATA.js — la même référence que CONVERGE.poserMagma), en place : les objets des
+            // groupes restent ceux que tiennent les pages. Seuls restent la page et ses réglages : les jauges (🎚️), les
+            // drapeaux de page (🔘), et la courbe magma de 🔥 (🌕🧲🌕〰️), fonction de ses seules entrées, signée par elles
+            // (INTERIEUR.courbeMagma) — un cache de calcul, pas un état de clic. Avant : la stratosphère, l'albédo, la
+            // glace saisonnière, les nuages, l'océan profond, le profil méridien du clic précédent servaient de graine
+            // (📱 frise après 📱 frise : 14,3335 au lieu de 14,3595 °C).
+            const D = window.DATA, V = window.DONNEES_VIERGES(), courbe = D['🌕']['🧲🌕〰️'];
+            for (const g of Object.keys(D)) {
+                if (g === '🎚️' || g === '🔘') continue;
+                if (!(g in V)) { delete D[g]; continue; }   // groupe posé par un calcul (📊…) : absent d'une page neuve
+                for (const k of Object.keys(D[g])) delete D[g][k];
+                Object.assign(D[g], V[g]);
+            }
+            for (const g of Object.keys(V)) if (!(g in D)) D[g] = V[g];
+            D['🌕']['🧲🌕〰️'] = courbe;
+            const H = D['📜'];
             poserEpoque(H, epochId);
             H['🔺🌡️💫'] = 0;
             H['🔺🍰⚽'] = 0;

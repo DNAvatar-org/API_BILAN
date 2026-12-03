@@ -171,6 +171,7 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
+// Version 1.30.0 — coût : mesure GPCP sans ses termes de poids nul, apport et mesure d'une cellule calculés une fois par appel.
 // Version 1.29.0 — air libre de la colonne d'un point = profil de sa zone (Held 1982, Δ de la zone barocline).
 // Version 1.28.0 — ligne d'échouage de Schoof sous le niveau marin eustatique (glace des continents en plus de celle de la config).
 // Date: [November 30, 2026]
@@ -763,32 +764,41 @@
      * Réf : Weertman 1976, Nature 261:17 ; Pollard 1978, Nature 272:233 — doc/equation.html#eq-calottes-bilan-integre
      */
     function bilanCalotte(a, bande, geo, c, e, o, dT) {
-        const g = geometrie(a, bande, geo);
-        const cols = c.colonnes(bande, geo), ab = c.absorbe[bande.zone];
-        // Boîtes de la bande sous CETTE calotte (sa surface : SAISONS, pour), écarts à celles de l'état, plus dT [K] : l'écart du climat
-        // de la date au climat du calcul (calculer : climat du clic interpolé entre son départ et son arrivée).
-        const bx = c.saisons[bande.cle].pour(a), dC = bx.calotte.T - c.saisons[bande.cle].calotte.T + dT, dL = bx.terre.T - c.saisons[bande.cle].terre.T + dT;
+        const P = c.partie(a, bande, geo, e, dT), g = P.g, ab = c.absorbe[bande.zone];
         let B = 0, acc = 0, fonte = 0, Ts = 0, z = 0, lat = 0, H = 0, poids = 0, pdd = 0, mN = 0, mG = 0, sS = 0, sA = 0;
-        const points = (a === 0 ? [geo.rang[0]] : g.couvertes).map((k) => {
-            const w = a === 0 ? 1 : g.f[k] * geo.aire[k];   // aire nulle : le sommet seul, à son point le plus haut
-            const zk = socleCouvert(geo, k, a === 0 ? 0 : g.f[k]) + (1 - isostasie()) * g.H[k] - e[k];
-            const glace = a > 0;
-            return { k: k, w: w, zk: zk, glace: glace, phi: g.phi[k], col: glace ? cols[k].glace(zk, g.phi[k], dC, dL, pente(g.rm[k], g.R)) : cols[k].nu(zk, dL) };
-        });
         // Neige du point : la précipitation mesurée de sa latitude à la vapeur saturante du point rapportée à celle de la surface
         // de la mesure (contexte.apportPoint) — glace sous son inversion, à la part phi de l'air calotte ; sol nu à son socle.
-        for (const q of points) {
-            const { k, w, zk, glace, phi, col } = q;
-            const ph = glace ? phi : 0;
-            const mp = bilanPoint(col.Ta, glace ? col : null, c.cycleGlace(bande, o, ph, a), c.insolation(o, bande.h * geo.lat[k]), ab, c.seb(bande.zone, col.p),
-                c.apportPoint(bande, geo, k, col.e, ph, dT));
+        const points = P.points.map((q) => ({ k: q.k, w: q.w, zk: q.zk, glace: q.glace, col: q.col, pente: q.pente, mp: null }));
+        for (let i = 0; i < points.length; i++) {
+            const q = points[i], { k, w, zk, glace, col } = q, ph = glace ? g.phi[k] : 0;
+            const mp = bilanPoint(col.Ta, glace ? col : null, c.cycleGlace(bande, o, ph, a), c.insolation(o, bande.h * geo.lat[k]), ab, P.points[i].seb, P.points[i].apport);
             B += w * mp.B; acc += w * mp.accumulation; fonte += w * mp.fonte; Ts += w * mp.Ts; q.mp = mp; z += w * zk; lat += w * geo.lat[k];
             H += w * g.H[k]; poids += w; pdd += w * mp.pdd; mN += w * mp.mNeige; mG += w * mp.mGlace; sS += w * mp.sS; sA += w * mp.sA;
         }
-        const marin = a === 0 ? 0 : perteMarine(g, geo, e, c.niveau);
+        const marin = P.marin;
         B -= marin * poids;
         return { B: B / poids, accumulation: acc / poids, fonte: fonte / poids, marin: marin, Ts: Ts / poids, z: z / poids, lat: lat / poids,
-            H: H / poids, marge: g.R / 1000, points: points.map((q) => ({ lat: geo.lat[q.k], w: q.w, z: q.zk, H: g.H[q.k], pente: q.glace ? pente(g.rm[q.k], g.R) : null, Ts: q.mp.Ts, TsSec: q.col.Ts, invJJA: q.mp.invJJA, invDJF: q.mp.invDJF, TsJJA: q.mp.TsJJA, fonte: q.mp.fonte, acc: q.mp.accumulation, Ta: q.col.Ta, V: q.col.V })), pdd: pdd / poids, ddf_neige: mN / pdd, ddf_glace: mG / pdd, albedo: sA / sS };
+            H: H / poids, marge: g.R / 1000, points: points.map((q) => ({ lat: geo.lat[q.k], w: q.w, z: q.zk, H: g.H[q.k], pente: q.pente, Ts: q.mp.Ts, TsSec: q.col.Ts, invJJA: q.mp.invJJA, invDJF: q.mp.invDJF, TsJJA: q.mp.TsJJA, fonte: q.mp.fonte, acc: q.mp.accumulation, Ta: q.col.Ta, V: q.col.V })), pdd: pdd / poids, ddf_neige: mN / pdd, ddf_glace: mG / pdd, albedo: sA / sS };
+    }
+
+    /** Ce que le bilan intégré de la calotte de fraction a (socle e, écart dT) ne lit pas de l'orbite : géométrie, points (colonne,
+     *  pente, bilan de fonte, apport de neige) et perte marine — calculés une fois par appel de calculer pour ces entrées
+     *  (contexte.partie), puis lus sous chaque orbite par bilanCalotte. */
+    function partie(a, bande, geo, c, e, dT) {
+        const g = c.geometrie(a, bande, geo);
+        const cols = c.colonnes(bande, geo);
+        // Boîtes de la bande sous CETTE calotte (sa surface : SAISONS, pour), écarts à celles de l'état, plus dT [K] : l'écart du climat
+        // de la date au climat du calcul (calculer : climat du clic interpolé entre son départ et son arrivée).
+        const bx = c.saisons[bande.cle].pour(a), dC = bx.calotte.T - c.saisons[bande.cle].calotte.T + dT, dL = bx.terre.T - c.saisons[bande.cle].terre.T + dT;
+        const points = (a === 0 ? [geo.rang[0]] : g.couvertes).map((k) => {
+            const w = a === 0 ? 1 : g.f[k] * geo.aire[k];   // aire nulle : le sommet seul, à son point le plus haut
+            const zk = socleCouvert(geo, k, a === 0 ? 0 : g.f[k]) + (1 - isostasie()) * g.H[k] - e[k];
+            const glace = a > 0, sa = glace ? pente(g.rm[k], g.R) : null;
+            const col = glace ? cols[k].glace(zk, g.phi[k], dC, dL, sa) : cols[k].nu(zk, dL);
+            return { k: k, w: w, zk: zk, glace: glace, col: col, pente: sa, seb: c.seb(bande.zone, col.p),
+                apport: c.apportPoint(bande, geo, k, col.e, glace ? g.phi[k] : 0, dT) };
+        });
+        return { g: g, points: points, marin: a === 0 ? 0 : perteMarine(g, geo, e, c.niveau) };
     }
 
     /** Cellules de la bande rangées par la ROBUSTESSE du bilan de leur SOL NU : ΔT*, le réchauffement que ce bilan supporte avant
@@ -969,6 +979,10 @@
         const cp = LOI.cpa(T0);
         const sol = S.soleil();
         const refs = new Map(), lignes = new Map(), dates = new Map(), cycles = new Map(), colonnes = new Map(), mesures = new Map();
+        const vapeursMesure = new Map(), apports = new Map();   // valeurs d'eMesure et de l'apport d'une cellule, par entrée exacte (cet appel seul)
+        const geometries = new WeakMap(), parties = new WeakMap();   // par rang (geo.rang) puis socle e : géométries et parties de bilan (cet appel seul)
+        /** Clé exacte d'une aire : 1/a sépare −0 de +0 (le rayon d'un dôme d'aire −0 est −0). */
+        const cleAire = (a) => a + '/' + 1 / a;
         const parNoeud = (cache, cle, P, l) => {
             if (!cache.has(cle)) cache.set(cle, S.sommesNoeuds(P, l, K.NOEUDS));
             return cache.get(cle);
@@ -1016,13 +1030,19 @@
                         nu.push([Z[i] > 0 ? A[i] * (1 - g[i]) : 0, Z[i]]);   // terre de la mesure : socle émergé hors de la glace
                     }
                     const w = glace.concat(nu).reduce((S, q) => S + q[0], 0);
-                    mesures.set(cle, w > 0 ? { glace: glace, nu: nu, w: w } : { glace: [], nu: [[1, 0]], w: 1 });
+                    // Un terme de poids nul ajoute 0 à la somme : il n'est pas lu (la colonne d'une glace absente à 0 Ma n'est pas montée).
+                    const pese = (q) => q[0] > 0;
+                    mesures.set(cle, w > 0 ? { glace: glace.filter(pese), nu: nu.filter(pese), w: w } : { glace: [], nu: [[1, 0]], w: 1 });
                 }
-                const m = mesures.get(cle), col = c.colonnes(bande, geo)[k];
-                let S = 0;
-                for (const [a, z] of m.glace) S += a * col.eGlace(z, phi, dT, dT);
-                for (const [a, z] of m.nu) S += a * col.nu(Math.max(0, z), dT).e;
-                return S / m.w;
+                const cleV = cle + ':' + phi + ':' + dT;
+                if (!vapeursMesure.has(cleV)) {
+                    const m = mesures.get(cle), col = c.colonnes(bande, geo)[k];
+                    let S = 0;
+                    for (const [a, z] of m.glace) S += a * col.eGlace(z, phi, dT, dT);
+                    for (const [a, z] of m.nu) S += a * col.nu(Math.max(0, z), dT).e;
+                    vapeursMesure.set(cleV, S / m.w);
+                }
+                return vapeursMesure.get(cleV);
             },
             /** [kg m⁻² an⁻¹] Eau qui tombe sur le point de vapeur saturante e [Pa] (sommet de l'inversion sur la glace, air de la
              *  surface sur un sol nu) de la cellule k : la précipitation mesurée de sa latitude sur la terre (apport) × e / eMesure,
@@ -1030,7 +1050,9 @@
              *  haute ou plus froide, moins ; un plateau sec, une plaine humide (Budd & Smith 1979, Huybrechts 2002). ❔ Seules
              *  l'altitude et l'inversion répartissent la précipitation d'une latitude, ni la distance à la mer ni l'ombre des reliefs. */
             apportPoint: (bande, geo, k, e, phi, dT) => {
-                const P = c.apport(bande, geo.x[k], 'terre', dT);
+                const cleP = bande.cle + ':' + k + ':' + dT;
+                if (!apports.has(cleP)) apports.set(cleP, c.apport(bande, geo.x[k], 'terre', dT));
+                const P = apports.get(cleP);
                 if (P === 0) return 0;   // pas de précipitation (eau au-delà de son point d'ébullition) : rien à répartir, sans lire de colonne
                 return P * e / c.eMesure(bande, geo, k, phi, dT);
             },
@@ -1039,6 +1061,22 @@
             seb: (zone, p) => sebZone[zone](p),
             /** Le même sous la couverture n [m²/m²] (mer d'une zone : absorbe.mer, physics/meridien.js). */
             bilanSous: bilanSous,
+            /** Géométrie de la calotte de fraction a sur le rang courant de la bande (geometrie), une fois par rang et par aire. */
+            geometrie: (a, bande, geo) => {
+                if (!geometries.has(geo.rang)) geometries.set(geo.rang, new Map());
+                const m = geometries.get(geo.rang), cle = cleAire(a);
+                if (!m.has(cle)) m.set(cle, geometrie(a, bande, geo));
+                return m.get(cle);
+            },
+            /** Partie du bilan intégré qui ne lit pas l'orbite (partie), une fois par rang, socle e, aire et écart dT. */
+            partie: (a, bande, geo, e, dT) => {
+                if (!parties.has(geo.rang)) parties.set(geo.rang, new WeakMap());
+                const parSocle = parties.get(geo.rang);
+                if (!parSocle.has(e)) parSocle.set(e, new Map());
+                const m = parSocle.get(e), cle = cleAire(a) + ':' + dT;
+                if (!m.has(cle)) m.set(cle, partie(a, bande, geo, c, e, dT));
+                return m.get(cle);
+            },
             /** Colonnes des cellules de la bande (geo : cellules de la date du calcul), une par cellule non vide. */
             colonnes: (bande, geo) => {
                 if (!colonnes.has(bande.cle)) {
@@ -1241,12 +1279,12 @@
                 return x;
             };
             const taux = (ak, gk, Bk) => Kq * Math.pow(gk.N, 0.2) * Bk;
-            let a = a0, g = geometrie(a, b, gb), L = charge(g, N);
+            let a = a0, g = c.geometrie(a, b, gb), L = charge(g, N);
             let d = L.map((v, i) => v + e[i]);                                   // [m] enfoncement moyen de chaque cellule, + vers le bas
             // Socle au bout de h années sous une charge qui passe linéairement de L (calotte courante) à celle de aN :
             // solution exacte de dd/dt = (L(t) − d)/τ_b, d(h) = L_N + (d − L) e^(−x) − (L_N − L)(1 − e^(−x))/x, x = h/τ_b.
             const socleApres = (aN, h) => {
-                const gN = geometrie(aN, b, gb), LN = charge(gN, N);
+                const gN = c.geometrie(aN, b, gb), LN = charge(gN, N);
                 const x = h / tauB, ex = Math.exp(-x), ph = x === 0 ? 1 : -Math.expm1(-x) / x;   // (1 − e^(−x))/x, limite 1 en 0
                 const dN = d.map((v, i) => LN[i] + (v - L[i]) * ex - (LN[i] - L[i]) * ph);
                 return { a: aN, g: gN, L: LN, d: dN, e: dN.map((v, i) => v - LN[i]) };
