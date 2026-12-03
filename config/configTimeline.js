@@ -169,7 +169,6 @@ const BASE_HOLOCENE_AN = -9700;   // [an calendaire]
 // Quaternaire (🦣) : de sa base (ICS 2023, ▶) à celle de l'Holocène ; ses chemins de clics (config/clics_cyan.js) finissent là.
 const BASE_QUATERNAIRE_AGE = 2.58e6;   // [an avant AN_PRESENT]
 // Masses de la racine de 🦣 (2,58 Ma) : PhanDA, comme la courbe cyan à cette date ; ses clics en partent.
-const QUATERNAIRE_CO2_KG = 2.1742e15;   // [kg] CO₂ ≈ 282 ppm d'air sec : CO2_50 de PhanDA (Judd et al. 2024), Gélasien / Plaisancien
 const QUATERNAIRE_CH4_KG = 1.9550e12;   // [kg] CH₄ ≈ 0,695 ppm : préindustriel moderne de Beerling et al. 2011 (encadré « CH₄ DES ÉPOQUES »)
 // N₂O (🍰🧪🍳, rapport MOLAIRE d'air sec) : seule la troposphère de 1860 et de 2000 est lue dans une source — RTMIP (Collins et al.
 // 2006, J. Geophys. Res. 111:D14317, table 1). Règle des époques sans N₂O mesuré : celui de 1860 (❔ ; 🚂 est 1750, ~5 ppb plus bas,
@@ -991,7 +990,7 @@ const timeline = [
         '🍎': 9.81,
         '⚾': window.OBLIQUITE_ACTUELLE_DEG, // ❔ obliquité de l'époque, hors de la solution La2004 : celle d'aujourd'hui, faute de reconstruction
         '🗻': { '🍰🗻🌊': 0.78, '🍰🗻🏔': 0.06, '🍰🗻🌍': 0.16, '🍰🗻🧊': CALOTTES_SANS },
-        '⚖️🏭': 2.1879e+16, // CO₂ = 3 261 ppm d'air sec : PhanDA CO2_50 du Trémadocien (477–487 Ma, Judd et al. 2024), l'étage le plus proche — PhanDA ne remonte pas au Cambrien (règle « tenue à la plus proche hors du domaine », encadré CO₂ DES ÉPOQUES) ; 5–95 % : 2 286–4 665 ppm. Avant : 1 713 ppm, ajusté au banc sans source.
+        '⚖️🏭': window.CLICS_CYAN_RACINES['🪼'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ = 3 261 ppm de PhanDA (pCO₂ écrite à 1 atm) : PhanDA CO2_50 du Trémadocien (477–487 Ma, Judd et al. 2024), l'étage le plus proche — PhanDA ne remonte pas au Cambrien (règle « tenue à la plus proche hors du domaine », encadré CO₂ DES ÉPOQUES) ; 5–95 % : 2 286–4 665 ppm. Avant : 1 713 ppm, ajusté au banc sans source.
         '⚖️🐄': 1.7042e+12, // CH₄ ≈ 0,697 ppm d'air sec, celui de 🚂 (Law Dome 1750) : règle des époques sans CH₄ mesuré ni simulé (encadré « CH₄ DES ÉPOQUES »)
         '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.3e21,
@@ -1031,7 +1030,7 @@ const timeline = [
         '🍎': 9.81,
         '⚾': window.OBLIQUITE_ACTUELLE_DEG, // ❔ obliquité de l'époque, hors de la solution La2004 : celle d'aujourd'hui, faute de reconstruction
         '🗻': { '🍰🗻🌊': 0.75, '🍰🗻🏔': 0.07, '🍰🗻🌍': 0.18, '🍰🗻🧊': CALOTTES_SANS },
-        '⚖️🏭': 1.1351e+16, // CO₂ ≈ 1 451 ppm d'air sec : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Pragian/Lochkovian et Pridoli (comme la courbe cyan)
+        '⚖️🏭': window.CLICS_CYAN_RACINES['🍄'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 1 451 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Pragian/Lochkovian et Pridoli (comme la courbe cyan)
         '⚖️🐄': 1.0307e+13, // CH₄ ≈ 3,614 ppm d'air sec : Éocène 4 × CO₂ de Beerling et al. 2011, l'expérience la plus proche (encadré « CH₄ DES ÉPOQUES »)
         '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.3e21,
@@ -1064,7 +1063,7 @@ const timeline = [
         '🍎': 9.81,
         '⚾': window.OBLIQUITE_ACTUELLE_DEG, // ❔ obliquité de l'époque, hors de la solution La2004 : celle d'aujourd'hui, faute de reconstruction
         '🗻': { '🍰🗻🌊': 0.72, '🍰🗻🏔': 0.08, '🍰🗻🌍': 0.20, '🍰🗻🧊': CALOTTES_SANS },
-        '⚖️🏭': 6.0746e+15, // CO₂ ≈ 757 ppm d'air sec : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Induen et Changhsingien (comme la courbe cyan)
+        '⚖️🏭': window.CLICS_CYAN_RACINES['💀'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 757 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Induen et Changhsingien (comme la courbe cyan)
         '⚖️🐄': 8.8613e+12, // CH₄ ≈ 3,03 ppm d'air sec : Éocène de Beerling et al. 2011, interpolé en ln CO₂ (encadré « CH₄ DES ÉPOQUES »)
         '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.35e21,
@@ -1107,7 +1106,7 @@ const timeline = [
             '🍰🗻🌍': 0.20,
             '🍰🗻🧊': CALOTTES_SANS
         },
-        '⚖️🏭': 5.9883e+15, // CO₂ ≈ 746 ppm d'air sec : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Induen et Changhsingien (comme la courbe cyan)
+        '⚖️🏭': window.CLICS_CYAN_RACINES['🦕'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 746 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Induen et Changhsingien (comme la courbe cyan)
         '⚖️🐄': 8.7992e+12, // CH₄ ≈ 3,01 ppm d'air sec : Éocène de Beerling et al. 2011, interpolé en ln CO₂ (encadré « CH₄ DES ÉPOQUES »)
         '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.33e21,
@@ -1151,7 +1150,7 @@ const timeline = [
             '🍰🗻🌍': 0.20,
             '🍰🗻🧊': CALOTTES_SANS
         },
-        '⚖️🏭': 6.7699e+15, // CO₂ ≈ 877 ppm d'air sec : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Sélandien/Danien et Maastrichtien (comme la courbe cyan)
+        '⚖️🏭': window.CLICS_CYAN_RACINES['🦤'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 877 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Sélandien/Danien et Maastrichtien (comme la courbe cyan)
         '⚖️🐄': 9.1435e+12, // CH₄ ≈ 3,25 ppm d'air sec : Éocène de Beerling et al. 2011, interpolé en ln CO₂ (encadré « CH₄ DES ÉPOQUES »)
         '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.4e21,
@@ -1188,7 +1187,7 @@ const timeline = [
             '🍰🗻🌍': 0.20,
             '🍰🗻🧊': CALOTTES_SANS
         },
-        '⚖️🏭': 9.5868e+15, // CO₂ ≈ 1 241 ppm d'air sec : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages PETM et Thanétien (comme la courbe cyan)
+        '⚖️🏭': window.CLICS_CYAN_RACINES['🐊'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 1 241 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages PETM et Thanétien (comme la courbe cyan)
         // CH₄ : Beerling et al. 2011 (PNAS 108:9770, tableau 1), modèle du système Terre de l'Éocène précoce (55 Ma) avec ses zones
         //   humides et sa chimie : 3 614 ppb à 4 × CO₂ (1 120 ppm), l'expérience la plus proche du CO₂ de l'époque (1 241 ppm), 💻.
         '⚖️🐄': 1.0176e+13, // CH₄ ≈ 3,614 ppm d'air sec (encadré « CH₄ DES ÉPOQUES »)
@@ -1260,7 +1259,7 @@ const timeline = [
         '📐': 6371,
         '🍎': 9.81,
         '🗻': { '🍰🗻🌊': 0.69, '🍰🗻🏔': 0.16, '🍰🗻🌍': 0.15, '🍰🗻🧊': CALOTTES_OLIGOCENE },
-        '⚖️🏭': 5.6531e+15, // CO₂ ≈ 732 ppm d'air sec : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Rupélien et Priabonien (comme la courbe cyan)
+        '⚖️🏭': window.CLICS_CYAN_RACINES['🏔'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 732 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Rupélien et Priabonien (comme la courbe cyan)
         '⚖️🐄': 8.3859e+12, // CH₄ ≈ 2,98 ppm d'air sec : Éocène de Beerling et al. 2011, interpolé en ln CO₂ (encadré « CH₄ DES ÉPOQUES »)
         '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.4e21,
@@ -1297,7 +1296,7 @@ const timeline = [
         '🗻': { '🍰🗻🌊': 0.70, '🍰🗻🏔': 0.11, '🍰🗻🌍': 0.19, '🍰🗻🧊': CALOTTES_ACTUELLES }, // ⚠️ état actuel posé : pas de reconstruction d'aire à 2,58 Ma trouvée (Antarctique depuis 34 Ma, Groenland depuis ≥ 2,7 Ma)
         //'🗻': { '🍰🗻🌊': 0.66, '🍰🗻🏔': 0.19, '🍰🗻🌍': 0.15 },
         // Racine (2,58 Ma, avant la première carotte) : le CO₂ de PhanDA, comme la courbe cyan à cette date.
-        '⚖️🏭': QUATERNAIRE_CO2_KG,   // CO₂ ≈ 282 ppm (QUATERNAIRE_CO2_KG)
+        '⚖️🏭': window.CLICS_CYAN_RACINES['🦣'],   // CO₂ de PhanDA (Judd et al. 2024), Gélasien / Plaisancien, en pression partielle (encadré « CO₂ DES ÉPOQUES »)
         '⚖️🐄': QUATERNAIRE_CH4_KG,   // CH₄ ≈ 0,695 ppm (QUATERNAIRE_CH4_KG)
         '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.4e21,
@@ -1621,6 +1620,15 @@ window.epochIndex = function () {
 //   étages qui encadrent la date ; les fourchettes co2 du banc sont les colonnes CO2_05 et CO2_95 interpolées de même. Les bornes
 //   d'étage de PhanDA ne sont pas celles de l'ICS (Pridoli 419,0–422,73 Ma) : « l'étage à ▶ » n'était pas défini à une borne.
 //   hysteresis 2 garde son CO₂ (config frontière). Plus jeune que 805,7 ka, les carottes (🛖, clics de 🦣) ; 🚂 et 📱, les mesures.
+//   UNITÉ : CO2_50 de PhanDA est une PRESSION PARTIELLE écrite « ppmv » à 1 atm — avant 458 Ma, COPSE (Bergman et al. 2004 : « normalized
+//   a the same as pCO2 (in PAL) », le réservoir de CO₂ rapporté au présent) et le phytane (Witkowski et al. 2018 : pCO₂ = [CO₂(aq)]/K₀,
+//   K₀ en M/atm, résultats en µatm) ; bore et alcénones de même par la loi de Henry ; stomates : densité « proxy for CO₂ partial
+//   pressure » (McElwain 2004). Les paléosols (Breecker et al. 2010 : S(z) en ppmV) donnent une fraction ; ils ne pèsent qu'après
+//   ~420 Ma, où la pression des époques est à ±4,4 % de 📱. Loi (CO2/scripts/histoire/clics_cyan.py, seule conversion) : la masse
+//   de CO₂ de la racine et de chaque clic PhanDA est celle qui donne p_CO₂ = x_PhanDA × P_1atm à la pression de l'air sec de
+//   l'époque, P_1atm étant celle de l'air sec de 📱 (le « 1 atm » des proxys dans le moteur) ; point fixe en m_CO₂ (contractant,
+//   rapport < 0,01). Racines : window.CLICS_CYAN_RACINES (config/clics_cyan.js). Le CH₄ (Beerling et al. 2011, simulation) et les
+//   carottes (fraction molaire des bulles) restent en fraction d'air sec.
 //
 // ─── CH₄ DES ÉPOQUES ──────────────────────────────────────────────────────────────────────
 //   Règle : la mesure à la date quand elle existe (carottes : 🛖 et les clics de 🦣 ; Law Dome : 🚂 ; NOAA : 📱). Sinon, la
