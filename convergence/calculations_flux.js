@@ -1386,7 +1386,7 @@ async function poserMagma(callback) {
         const aire = 4 * Math.PI * Math.pow(DATA['📜']['📐'] * 1000, 2);
         const ech = await window.INTERIEUR.echantillonnerMagma(N['🌡️🌕'], async function (T_K) {
             const net = await olrNetA(T_K);
-            await respirer(callback, 'Init', 'magma de ' + E0['📅']);
+            await respirer(callback, 'Init', 'intérieur');
             return net;
         });
         courbe = { ech: ech, aire: aire, signature: signature };
