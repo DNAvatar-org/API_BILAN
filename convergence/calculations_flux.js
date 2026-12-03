@@ -1,7 +1,9 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
-// Version 1.16.1
+// Version 1.17.0
+// - v1.17.0 (2026-12-03): crash-first (B3b) : un état final dont le point fixe méridien saute (« saut ») ou dont la racine est encadrée
+//   sur une discontinuité de Δ(T̄) (« bistable », les deux côtés nommés) n'est pas un équilibre ; résolution d'eau morte au gel retirée.
 // - v1.16.1 (2026-12-03): une évaluation = une résolution méridienne, sans option de cycles eau/albédo multiples (B3a).
 // - v1.16.0 (2026-12-02): parts EDS de l'O₃ (🛡) et du N₂O (🍳) par retrait.
 // - v1.15.0 (2026-12-01): stratosphère au point fixe entre transferts, à la tolérance (pas amorti + Anderson), à l'Init comme à chaque
@@ -639,6 +641,22 @@ function diagnosticSansEquilibre() {
 }
 
 /**
+ * Message du crash d'un état final sur une discontinuité de Δ(T̄) (B3b) : la racine est encadrée à la précision du clic (racineEncadree)
+ * mais |Δ| > tolérance des deux côtés — Δ change de signe sans zéro. Les deux côtés sont nommés : T̄, Δ, T₂ et arrêt méridien de chacun.
+ * Statut 🧮🛑 : 'bistable' quand les deux côtés sont des états méridiens résolus (deux branches, le bord de glace saute d'une bande à
+ * l'autre, North 1975) ; 'saut' quand le côté B est un point fixe méridien sans solution (|G − T₂| > MERIDIEN.TOLERANCE_K).
+ */
+function diagnosticBistable(T, d) {
+    const DATA = window.DATA, K = window.CONST.KELVIN_TO_CELSIUS, md = window._hystDiag.meridien, Tr = window._convergenceOscTrace, pK = precisionRacineK();
+    const j = Tr.t.findIndex((tC, i) => Math.abs(T - (tC + K)) <= pK && d * Tr.d[i] < 0 && (T - (tC + K)) * d < 0);
+    DATA['🧮']['🧮🛑'] = Tr.a[j] === 'saut' && Tr.s[j] > window.MERIDIEN.TOLERANCE_K ? 'saut' : 'bistable';
+    return diagnosticSansEquilibre() + ' — côté A (état final) : T̄ = ' + (T - K).toFixed(4) + ' °C, Δ = ' + d.toFixed(4) + ' W/m², T₂ = '
+        + DATA['🧮']['🌡️🎱'].toFixed(3) + ' K, méridien ' + md.arret + ' ' + md.saut.toFixed(4) + ' K ; côté B : T̄ = ' + Tr.t[j].toFixed(4)
+        + ' °C, Δ = ' + Tr.d[j].toFixed(4) + ' W/m², T₂ = ' + Tr.x[j].toFixed(3) + ' K, méridien ' + Tr.a[j] + ' ' + Tr.s[j].toFixed(4) + ' K'
+        + ' ; saut de Δ ' + (d - Tr.d[j]).toFixed(4) + ' W/m² sur ' + (T - K - Tr.t[j]).toFixed(4) + ' K (précision ' + pK + ' K)';
+}
+
+/**
  * Convergence radiative depuis l'état préparé par initForConfig (🧮🔄🌊 = 0, previous = []).
  * Contrôle 🎯 (pas une source du calcul) : Sherwood et al. 2020, Rev. Geophys. 58:e2019RG000678 ; Loeb et al. 2021, Geophys. Res. Lett. 48:e2021GL093047 — doc/equation.html#eq-equilibre-sommet-atmosphere
  * @param {function(string, object)} callback - reçoit 'convergenceStep', 'cycleCalcul' et 'respiration' (respirer)
@@ -657,7 +675,7 @@ async function computeRadiativeTransfer(callback) {
     await respirer(callback, 'Init', 'départ');   // le compteur s'affiche avant le premier transfert (tables spectrales à froid : ~10 s)
     dernierPointRecherche = null;
     window.MERIDIEN.figerGraine();   // chaque bilan méridien du clic part de l'état porté (physics/meridien.js)
-    window._convergenceOscTrace = { t: [], d: [] };
+    window._convergenceOscTrace = { t: [], d: [], a: [], s: [], x: [] };
     const maxWaterPass = 5;
     DATA['🧮']['🧮🔄🪩'] = 0;
     // Intérieur amené à la date courante (bilan d'énergie, geology/interieur.js). Fondu : la surface EST le
@@ -924,7 +942,7 @@ async function computeRadiativeTransfer(callback) {
         if (equilibre && window.CALOTTES.corriger()) {
             innerConverged = false;
             DATA['🧮']['🧮🛑'] = null;
-            window._convergenceOscTrace = { t: [], d: [] };   // les calottes corrigées font une autre fonction Δ(T̄) : la trace d'avant n'encadre rien
+            window._convergenceOscTrace = { t: [], d: [], a: [], s: [], x: [] };   // les calottes corrigées font une autre fonction Δ(T̄) : la trace d'avant n'encadre rien
             DATA['🧮']['🧮⚧'] = 'Search';
             DATA['🧮']['🧮☯'] = 0;
             delete DATA['🧮']['🧮🌡️🔽'];
@@ -935,8 +953,12 @@ async function computeRadiativeTransfer(callback) {
             DATA['🧮']['🧮🔄☀️']++;
             continue;
         }
-        // Arrêt à l'équilibre.
+        // Arrêt à l'équilibre. Crash-first (B3b) : un état dont le point fixe méridien saute (|G(T₂) − T₂| au-delà de sa tolérance
+        // MERIDIEN.TOLERANCE_K : glace, gradient et calottes incohérents ; un « saut » plus petit est un état résolu à cette précision) ou dont la racine n'est qu'encadrée sur un saut de Δ(T̄) (|Δ| > tolérance) n'est pas un équilibre : il n'engage
+        // ni date, ni calottes, ni océan profond.
         if (equilibre) {
+            if (window._hystDiag.meridien.arret === 'saut' && window._hystDiag.meridien.saut > window.MERIDIEN.TOLERANCE_K) { DATA['🧮']['🧮🛑'] = 'saut'; throw new Error(diagnosticSansEquilibre()); }
+            if (Math.abs(DATA['🧲']['🔺🧲']) > DATA['🧮']['🧲🔬']) throw new Error(diagnosticBistable(T_evalue, DATA['🧲']['🔺🧲']));
             innerConverged = true;
             DATA['🧮']['🧮🛑'] = 'converged';
             // Calottes (physics/calottes.js) : le pas qui vient d'être évalué — T, Δ, albédo et 🧮🍰🗻🧊 à la même température —
@@ -1162,10 +1184,7 @@ async function computeRadiativeTransfer(callback) {
                 DATA['🧮']['🧮🛑'] = 'max_water';
                 throw new Error(diagnosticSansEquilibre());
             }
-            await window.CONVERGE.cycleDeLeau();
-            await respirer(callback, DATA['🧮']['🧮⚧'], 'eau');
-            callback('convergenceRefresh', null);
-            if (window.ABORT_COMPUTE) { DATA['🧮']['🧮🛑'] = 'abort'; return null; }
+            // L'évaluation suivante (evaluerBilan, même T̄) repart de l'état d'entrée du clic : une résolution d'eau ici serait effacée.
             DATA['🧮']['🧮🔄🌊']++;
             // Ne pas réinitialiser 🧮🔄🪩 : garder l'index monotone pour affichage
             // Pas de push CycleEau ici : CycleEauCrossing suffit (évite doublon "cycle 2" et T incohérente)
@@ -1189,7 +1208,10 @@ async function computeRadiativeTransfer(callback) {
             const T = window._convergenceOscTrace;
             T.t.push(T_evalue - CONST.KELVIN_TO_CELSIUS);
             T.d.push(DATA['🧲']['🔺🧲']);
-            if (T.t.length > 8) { T.t.shift(); T.d.shift(); }
+            T.a.push(window._hystDiag.meridien.arret);   // arrêt méridien de l'état, |G − T₂| et T₂ (diagnostic B3b)
+            T.s.push(window._hystDiag.meridien.saut);
+            T.x.push(DATA['🧮']['🌡️🎱']);
+            if (T.t.length > 8) { T.t.shift(); T.d.shift(); T.a.shift(); T.s.shift(); T.x.shift(); }
         })();
         // Oscillation (|Δ| ≤ tol est déjà sorti plus haut, même Δ : ici Δ est hors tolérance).
         //   · Dicho : le crochet encadre un changement de signe de Δ et se divise par deux à chaque pas ; Δ y change de signe par
