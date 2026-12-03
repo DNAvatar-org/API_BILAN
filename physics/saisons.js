@@ -559,7 +559,7 @@
              * gelée), encadrement (pas doublés dans ce sens ; G(0) ≥ 0 borne la descente) et dichotomie. Puis g est la plus petite racine
              * de r(g) = g'(g) − g, celle qu'atteint une mer partie sans glace : balayage de [0, 1] jusqu'au premier changement de signe,
              * puis dichotomie. (Une relaxation sur g oscille : une mer gelée a l'impédance d'une terre, une mer libre celle de sa couche
-             * de mélange.) Renvoie l'état à cette racine, avec son g.
+             * de mélange.) Renvoie l'état à cette racine, avec son g et ses parts [[1, état]] ; sur un saut de g' à travers g (pas de racine), le mélange des deux états qui l'encadrent, [[λ, gauche], [1 − λ, droite]].
              */
             const resoudreGlace = (G, quoi) => {
                 let n_eval = 0;
@@ -601,8 +601,21 @@
                     }
                     while (hi - lo > K.GLACE_TOL) { const m = (lo + hi) / 2; if (etat(m, s0.h).gN - m > 0) lo = m; else hi = m; }
                     g = (lo + hi) / 2;
+                    // g' SAUTE à travers g en g* (encadrement [lo, hi] sous GLACE_TOL, g'(lo) > g* > g'(hi)) : une latitude de mer dont
+                    // l'été touche le point de gel (son eau y reste au gel, le cycle de la dalle est plat contre T_f) passe d'un coup
+                    // de « gelée toute l'année » à « libre une part de l'été ». Pas de racine : l'état cohérent est un MÉLANGE de la
+                    // latitude, une part λ dans l'état de gauche (lo), 1 − λ dans celui de droite (hi), λ tel que la part gelée moyenne
+                    // soit g* (bord de glace continu dans la cellule, comme le bord de glace continu en latitude de Wagner & Eisenman 2015, J. Climate 28:3998–4014 ; ⚠️ référence vérifiée, texte non relu). λ varie
+                    // continûment avec le climat, l'état de la latitude aussi.
+                    const eLo = etat(lo, s0.h), eHi = etat(hi, s0.h);
+                    if (eLo.gN - eHi.gN > K.GLACE_TOL) {
+                        const lam = (g - eHi.gN) / (eLo.gN - eHi.gN);
+                        // Épaisseur de la latitude sur sa glace présente : volume de glace des deux états, λ g_G h_G + (1 − λ) g_D h_D, sur g*.
+                        return { g: g, h: (lam * eLo.gN * eLo.h + (1 - lam) * eHi.gN * eHi.h) / g, parts: [[lam, eLo], [1 - lam, eHi]] };
+                    }
                 }
-                return Object.assign(etat(g, s0.h), { g: g });
+                const e = etat(g, s0.h);
+                return Object.assign(e, { g: g, parts: [[1, Object.assign({}, e)]] });
             };
             /** Glace de la latitude i, la mer de la bande répondant m1.mer et m2.mer : { g, h, cyc, a (arc) }. */
             const glacePoint = (i, m1, m2) => resoudreGlace((g, h) => {
@@ -674,9 +687,19 @@
             // (EARTH.glaceSaisonniere), aux nœuds de chaque point (Tglace).
             const nN = window.CALOTTES.K.NOEUDS;
             const mer = Object.assign({ T: Tmer, G1: m1.mer, G2: m2.mer,
+                // Une latitude en mélange (resoudreGlace : parts λ_j de ses deux états) : arc, degrés-jours de gel et surface de sa dalle
+                // moyennés sur ses parts.
                 arcs: pts.map((p, i) => {
-                    const q = glaces[i], cG = cycle(mul(reponsePoint(i, 1, 1, q.h, m1.mer), Fb.F1), mul(reponsePoint(i, 2, 1, q.h, m2.mer), Fb.F2));
-                    return Object.assign(arcPoint(p, TmerP[i], q.cyc, Tf), { poids: wM[i], h: q.h, Tglace: temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN)) });
+                    const q = glaces[i], A = Object.assign({ x: p.x, lat: p.lat, T: new Float64Array(nN), f: new Float64Array(nN), t: 0, fdd: 0 },
+                        { poids: wM[i], h: q.h, Tglace: new Float64Array(nN) });
+                    for (const [lam, e] of q.parts) {
+                        const a = arcPoint(p, TmerP[i], e.cyc, Tf);
+                        const cG = cycle(mul(reponsePoint(i, 1, 1, e.h, m1.mer), Fb.F1), mul(reponsePoint(i, 2, 1, e.h, m2.mer), Fb.F2));
+                        const Tg = temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN));
+                        for (let k = 0; k < nN; k++) { A.T[k] += lam * a.T[k]; A.f[k] += lam * a.f[k]; A.Tglace[k] += lam * Tg[k]; }
+                        A.t += lam * a.t; A.fdd += lam * a.fdd;
+                    }
+                    return A;
                 }) }, st.cyc);
             // Boîtes calotte et terre libre de la bande pour une calotte de part pC (le reste de l'état gardé : glace de mer, co-albédos
             // d'un m² de chaque surface, transport océanique) : la surface de la calotte change le co-albédo de la bande, dont la moyenne

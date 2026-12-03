@@ -404,13 +404,15 @@ function calculateAlbedo() {
     poserAlbedosMateriaux();
     const M = DATA['🪩🍰'];
 
-    // Colonne nuageuse du profil (vapeur, nuages bas et hauts) : une fois par calcul — bilan méridien et albédo planétaire.
-    const colonne = window.RADIATIVE.colonneNuageuse();
-
     // Surfaces géologiques de la date (bassin 🍰🗻🌊 = 1 − terre émergée de la carte) et humidité relative 🍰🌧💧 (☁️, Sundqvist) :
-    // ce que lisent les surfaces sans glace (surfacesSansGlace), avant le bilan méridien qui les lit aussi.
+    // ce que lisent les surfaces sans glace (surfacesSansGlace), la colonne nuageuse (populations de mer et de terre) et le bilan
+    // méridien.
     ALBEDO.calculateGeologySurfaces();
     ALBEDO.calculateCloudFormationIndex();
+
+    // Colonne nuageuse du profil (vapeur, nuages bas et hauts) : une fois par calcul — bilan méridien et albédo planétaire ; aux
+    // surfaces de la date posées ci-dessus.
+    const colonne = window.RADIATIVE.colonneNuageuse();
 
     // 🔒 BILAN MÉRIDIEN (physics/meridien.js, North et al. 1981) : T₂ (DATA['🧮']['🌡️🎱']) et, à ce T₂, la glace saisonnière des bandes
     // (DATA['🪩']['🍰📅🧊'] et ['🍰☀️🧊'], EARTH.glaceSaisonniere) et les calottes du pas (DATA['🗻']['🧮🍰🗻🧊'] et ['🧮🔺📏🗻🧊']) :

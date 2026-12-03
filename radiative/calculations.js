@@ -1167,7 +1167,7 @@ async function calculateFluxForT0(retrait, sonde) {
 
     {
         const maxAllowedBins = window.CONFIG_COMPUTE.maxSpectralBinsConvergence;
-        // 🔬🌈 : posé par le solveur (getBinsFromDelta, calculations_flux.js) avant chaque appel.
+        // 🔬🌈 : posé par le solveur (maxSpectralBinsConvergence, calculations_flux.js evaluerBilan) avant chaque appel.
         let expected_points = Math.max(2, Math.min(DATA['🧮']['🔬🌈'], 10000));
         const nMinHITRAN = window.CONFIG_COMPUTE.spectralBinsMinFromHITRAN;   // 0 = pas de plancher
         if (nMinHITRAN > 0) expected_points = Math.max(expected_points, Math.min(nMinHITRAN, 10000));
