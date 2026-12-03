@@ -1,7 +1,8 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
-// Version 1.16.0
+// Version 1.16.1
+// - v1.16.1 (2026-12-03): une évaluation = une résolution méridienne, sans option de cycles eau/albédo multiples (B3a).
 // - v1.16.0 (2026-12-02): parts EDS de l'O₃ (🛡) et du N₂O (🍳) par retrait.
 // - v1.15.0 (2026-12-01): stratosphère au point fixe entre transferts, à la tolérance (pas amorti + Anderson), à l'Init comme à chaque
 //   évaluation ; sans point fixe : crash.
@@ -580,25 +581,14 @@ async function evaluerBilan(callback) {
     DATA['🧮']['🔬🌈'] = CONFIG_COMPUTE.maxSpectralBinsConvergence;
     // Mettre à jour hauteur atmosphère (📏🫧🧿, 📏🫧🛩) depuis T courante : même grille verticale à 15,8°C en cold/warm start
     window.ATM.updateAtmosphereHeightFromCurrentT();
-    // Météo : 2 ou N cycles eau/albédo par pas radiatif ; un snapshot CycleEau par cycle pour affichage
-    const maxWaterAlbedo = CONFIG_COMPUTE.maxWaterAlbedoCyclesPerStep;
-    if (maxWaterAlbedo <= 1) {
-        window.H2O.calculateH2OParameters();
-        window.ALBEDO.calculateAlbedo();
-        await respirer(callback, DATA['🧮']['🧮⚧'], 'albédo');
-        if (CONFIG_COMPUTE.logEdsDiagnostic) logDiag('logEdsDiagnostic', '[cycle] radiatif @' + (DATA['🧮']['🧮🌡️'] - CONST.KELVIN_TO_CELSIUS).toFixed(1) + '°C CO₂=' + DATA['⚖️']['⚖️🏭'].toExponential(2) + 'kg');
-        cycleEauStep(callback, DATA['🧮']['🧮🔄🪩']);
-    } else {
-        const baseAlbedoIter = DATA['🧮']['🧮🔄🪩'] * maxWaterAlbedo;
-        for (let w = 0; w < maxWaterAlbedo; w++) {
-            const res = await window.CONVERGE.cycleDeLeau();
-            await respirer(callback, DATA['🧮']['🧮⚧'], 'eau');
-            if (CONFIG_COMPUTE.logEdsDiagnostic) logDiag('logEdsDiagnostic', '[cycle] radiatif w=' + w + ' @' + (DATA['🧮']['🧮🌡️'] - CONST.KELVIN_TO_CELSIUS).toFixed(1) + '°C CO₂=' + DATA['⚖️']['⚖️🏭'].toExponential(2) + 'kg');
-            cycleEauStep(callback, baseAlbedoIter + w);
-            if (!res.changed) break;
-            if (window.ABORT_COMPUTE) { DATA['🧮']['🧮🛑'] = 'abort'; return null; }
-        }
-    }
+    // Eau puis albédo, une fois : calculateAlbedo est la SEULE résolution méridienne de l'évaluation (MERIDIEN.resoudre) ; le solaire
+    // absorbé, l'OLR (écarts de zone, MERIDIEN.ecarts) et les calottes du pas lisent tous cet état (B3a). Plusieurs cycles eau/albédo
+    // par évaluation en faisaient autant de résolutions, d'entrées différentes : Δ(T̄) dépendait du nombre de cycles.
+    window.H2O.calculateH2OParameters();
+    window.ALBEDO.calculateAlbedo();
+    await respirer(callback, DATA['🧮']['🧮⚧'], 'albédo');
+    if (CONFIG_COMPUTE.logEdsDiagnostic) logDiag('logEdsDiagnostic', '[cycle] radiatif @' + (DATA['🧮']['🧮🌡️'] - CONST.KELVIN_TO_CELSIUS).toFixed(1) + '°C CO₂=' + DATA['⚖️']['⚖️🏭'].toExponential(2) + 'kg');
+    cycleEauStep(callback, DATA['🧮']['🧮🔄🪩']);
     await transfertStratoStable();
     await respirer(callback, DATA['🧮']['🧮⚧'], 'transfert');
     window.RADIATIVE.calculateRadiativeCapacities();
