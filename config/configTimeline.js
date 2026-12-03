@@ -1936,7 +1936,9 @@ window.CONFIG_COMPUTE.CARBON_SINKS = {
 // par couche : elle recompte 50 fois une bande saturée et une seule fois une fenêtre transparente, et
 // donnait les nuages à 3 % de l'EDS quand le retrait en mesure 37 %. Voir doc/DIAGNOSTIC_ATTRIBUTION_EDS.md.
 window.CONFIG_COMPUTE.edsAttributionByRemoval = true;
-window.CONFIG_COMPUTE.maxSpectralBinsConvergence = 2000;            // [OBS/CALIB]
+window.CONFIG_COMPUTE.maxSpectralBinsConvergence = 2000;            // [OBS/CALIB] passe finale (affichage, Δ final)
+window.CONFIG_COMPUTE.spectralBinsSearch = 500;                     // [OBS/CALIB] Init et phase Search du solveur (en essai)
+window.CONFIG_COMPUTE.spectralBinsDicho = 1000;                     // [OBS/CALIB] phase Dicho du solveur (en essai)
 window.CONFIG_COMPUTE.initSpectralBinsConvergence = 200;            // [OBS/CALIB] N initial (anim : 200 → … → max ; passe finale à max après convergence)
 // spectralMaxMB : si défini, pas de passe finale à maxBins si grille dépasserait ce seuil (évite Brave code 5). Ex. 25.
 window.CONFIG_COMPUTE.spectralMaxMB = Infinity;                     // [OBS/CALIB] Infinity = pas de plafond ; 25 = skip passe finale si > 25 MB

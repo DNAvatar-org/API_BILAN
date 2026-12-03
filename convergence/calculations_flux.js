@@ -1,7 +1,7 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
-// Version 1.18.1 — capacités radiatives (diagnostic) calculées une fois à l'équilibre, plus à chaque évaluation.
+// Version 1.19.0 — bins par phase (en essai) : 500 Init/Search, 1000 Dicho, 2000 passe finale.
 // - v1.17.0 (2026-12-03): crash-first (B3b) : un état final dont le point fixe méridien saute (« saut ») ou dont la racine est encadrée
 //   sur une discontinuité de Δ(T̄) (« bistable », les deux côtés nommés) n'est pas un équilibre ; résolution d'eau morte au gel retirée.
 // - v1.16.1 (2026-12-03): une évaluation = une résolution méridienne, sans option de cycles eau/albédo multiples (B3a).
@@ -70,10 +70,6 @@ var CONVERGE = window.CONVERGE = {};
 // FONCTIONS DE CALCUL DE FLUX RADIATIF
 // ============================================================================
 
-/** bins = 1980000/(19*|delta|+800), minoré 100, plafonné maxSpectralBinsConvergence. */
-function getBinsFromDelta(delta) {
-    return Math.min(Math.max(100, Math.floor(1980000 / (19 * Math.abs(delta) + 800))), window.CONFIG_COMPUTE.maxSpectralBinsConvergence);
-}
 
 // 🔒 VARIABLES GLOBALES : window.enabledStates (créé par getEnabledStates()) remplace isH2O_eds, isCO2_eds, etc.
 // Ces variables sont mises à jour UNIQUEMENT au clic sur les boutons (dans organigramme.js)
@@ -314,7 +310,7 @@ function initForConfig() {
     DATA['🧮']['🧮⚧'] = 'Init';
     ALBEDO.calculateAlbedo();
     // Premier run : pas de delta → 1e9 donne bins=100 ; run suivant : delta du run précédent
-    DATA['🧮']['🔬🌈'] = getBinsFromDelta(DATA['🧲']['🔺🧲']);
+    DATA['🧮']['🔬🌈'] = window.CONFIG_COMPUTE.spectralBinsSearch;
     COMPUTE._lastCycleRef = { albedo: DATA['🪩']['🍰🪩📿'], vapor: DATA['💧']['🍰🫧💧'] };
     return true;
 }
@@ -579,8 +575,10 @@ async function evaluerBilan(callback) {
     const CONST = window.CONST;
     const CONFIG_COMPUTE = window.CONFIG_COMPUTE;
     restaurerEtatEval();   // l'état d'entrée du clic (figerEtatEval) : Δ ne dépend que de T̄
-    // Résolution spectrale fixe : tirée du Δ de l'évaluation précédente, elle déplaçait l'OLR de ±1 W/m² (±0,5 K sur 📱) selon le chemin.
-    DATA['🧮']['🔬🌈'] = CONFIG_COMPUTE.maxSpectralBinsConvergence;
+    // Résolution spectrale fixe PAR PHASE (en essai) : Search grossière, Dicho plus fine, passe finale à maxSpectralBinsConvergence.
+    // Tirée du Δ de l'évaluation précédente, elle déplaçait l'OLR de ±1 W/m² (±0,5 K sur 📱) selon le chemin : ici elle ne dépend que
+    // de la phase, Δ(T̄) reste une fonction de T̄ dans chaque phase.
+    DATA['🧮']['🔬🌈'] = DATA['🧮']['🧮⚧'] === 'Dicho' ? CONFIG_COMPUTE.spectralBinsDicho : CONFIG_COMPUTE.spectralBinsSearch;
     // Mettre à jour hauteur atmosphère (📏🫧🧿, 📏🫧🛩) depuis T courante : même grille verticale à 15,8°C en cold/warm start
     window.ATM.updateAtmosphereHeightFromCurrentT();
     // Eau puis albédo, une fois : calculateAlbedo est la SEULE résolution méridienne de l'évaluation (MERIDIEN.resoudre) ; le solaire
