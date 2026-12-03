@@ -53,8 +53,8 @@
         // FROID 60 (2026-11-18, après C39–C45) : chemin 1750 → 2025 à FROID 61 : 14,01 / 14,88 / 15,46 °C, forme juste (+1,45 K),
         // hauteur +0,55 K ; −0,47 K par point de FROID (balayage 61 → 50 : −5,2 K ; plus bas = plus de nuages bas = plus froid).
         // ⚠️ les commentaires ci-dessus datent d'une autre physique : leur sens n'est plus celui-ci.
-        // FROID 10 / CHAUD 55 / SUBTIL 70 : bary mesuré avec les fractions de nuages par zone CALIPSO-GOCCP (📱 14,40 °C).
-        baryByGroup: { FROID: 10, CHAUD: 55, SUBTIL: 70 },
+        // FROID 10 / CHAUD 45 / SUBTIL 70 : bary mesuré après la répartition Lacis & Hansen 1974 éq. 14 de l'ozone (📱 14,36 °C).
+        baryByGroup: { FROID: 10, CHAUD: 45, SUBTIL: 70 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page

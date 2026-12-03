@@ -971,9 +971,8 @@ function equilibreStratosphere(resultBuf, tStrates, i_trop, earth_flux, lambda_r
     const nL = lambda_range.length, K = N_STRATES;
     const Qtot = DATA['☀️']['🧲☀️🎱'] * DATA['🫧']['🍰☀️🫧🛩'];   // posée par calculateAlbedo, avant chaque transfert
     if (!(Qtot >= 0)) throw new Error('[equilibreStratosphere] chauffage solaire de l\'ozone non posé : ' + Qtot);
-    // Chauffage de chaque couche : la part du solaire de l'ozone qu'elle absorbe, a_oz(M·u) de Lacis & Hansen 1974 entre la colonne
-    // au-dessus de son bas et celle au-dessus de son haut ; M = 2 (angle solaire moyen de 60°, ❔ déclaré). Rapporté à
-    // l'absorption de TOUTE la colonne (troposphère comprise) : la part de l'ozone troposphérique chauffe la troposphère.
+    // Chauffage de chaque couche : la part du solaire de l'ozone qu'elle absorbe (Lacis & Hansen 1974 éq. 14, plus bas). R̄(μ₀) est
+    // l'albédo au sommet du mélange de la zone (SOLAIRE.albedoMu), pas l'albédo vu sous l'ozone de l'éq. 15 (❔ déclaré, hérité de absOzone).
     const u = new Float64Array(K);
     let uTropo = 0;
     const cmSTP = 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS);   // [molécules/m²] par cm STP
@@ -985,9 +984,22 @@ function equilibreStratosphere(resultBuf, tStrates, i_trop, earth_flux, lambda_r
     }
     const dessus = new Float64Array(K + 1);                        // colonne au-dessus du haut de la couche k
     for (let k = K - 1; k >= 0; k--) dessus[k] = dessus[k + 1] + u[k];
-    const aOz = window.SOLAIRE.aOz, M = 2, aTot = aOz(M * (dessus[0] + uTropo));
+    // Lacis & Hansen 1974 éq. 14 couche par couche, sur les μ₀ de Gauss (SOLAIRE.albedo) : faisceau direct a_oz(x_{l+1}) − a_oz(x_l),
+    // x = u M(μ₀) (11, 12), puis le réfléchi R̄(μ₀)[a_oz(x*_l) − a_oz(x*_{l+1})], x*_l = u_t M + M̄(u_t − u_l) (13) : la lumière
+    // renvoyée par le dessous retraverse l'ozone par le BAS. Rapporté à l'absorption de toute la colonne par la même loi (la part
+    // de l'ozone troposphérique chauffe la troposphère).
+    const aOz = window.SOLAIRE.aOz, Mb = window.SOLAIRE.M_DIFFUS_OZONE, uT = dessus[0] + uTropo, MU = DATA['🫧']['📐☀️🫧🛩'];
+    const eq14 = (haut, bas) => {   // haut, bas : colonne d'ozone au-dessus du haut et du bas de la couche
+        let s = 0;
+        for (const o of MU) {
+            const xs = (v) => uT * o.M + Mb * (uT - v);
+            s += o.P * (aOz(o.M * bas) - aOz(o.M * haut)) + o.PR * (aOz(xs(haut)) - aOz(xs(bas)));
+        }
+        return s;
+    };
+    const aTot = eq14(0, uT);
     const Q = new Float64Array(K);
-    for (let k = 0; k < K; k++) Q[k] = aTot > 0 ? Qtot * (aOz(M * dessus[k]) - aOz(M * dessus[k + 1])) / aTot : 0;
+    for (let k = 0; k < K; k++) Q[k] = aTot > 0 ? Qtot * eq14(dessus[k + 1], dessus[k]) / aTot : 0;
     const Ftrop = new Float64Array(nL), poids = new Float64Array(nL);
     let Fhaut = 0;
     for (let j = 0; j < nL; j++) {

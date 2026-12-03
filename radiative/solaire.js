@@ -619,6 +619,9 @@
         const s = facteurRayleigh();
         const u = window.DATA['🫧']['🛡'];
         let A = 0, Aclair = 0, Abas = 0, Ahaut = 0, S = 0, Sclair = 0, ozone = 0;
+        // Par angle de Gauss : M(μ₀) (12), poids 2μ₀w et poids × R̄(μ₀) du mélange — de quoi répartir absOzone couche par couche
+        // selon Lacis & Hansen 1974 éq. 14 (equilibreStratosphere).
+        const ozoneMu = [];
         for (let q = 0; q < GL_X.length; q++) {
             const r = albedoMu(GL_X[q], Rg, colonne, s, u);
             const poids = GL_W[q] * 2 * GL_X[q];
@@ -629,13 +632,15 @@
             S += poids * r.S;
             Sclair += poids * r.Sclair;
             ozone += poids * r.ozone;
+            ozoneMu.push({ M: 35 / Math.sqrt(1224 * GL_X[q] * GL_X[q] + 1), P: poids, PR: poids * r.A });
         }
         // S : part du flux solaire au sommet absorbée par le SOL ; l'atmosphère absorbe 1 − A − S, dont absOzone par l'ozone.
-        return { A: A, Aclair: Aclair, Abas: Abas, Ahaut: Ahaut, S: S, Sclair: Sclair, absOzone: ozone, couverture: 1 - (1 - colonne.fBas) * (1 - colonne.fMoyen) * (1 - colonne.fHaut), ozone: u, rayleigh: s };
+        return { A: A, Aclair: Aclair, Abas: Abas, Ahaut: Ahaut, S: S, Sclair: Sclair, absOzone: ozone, ozoneMu: ozoneMu, couverture: 1 - (1 - colonne.fBas) * (1 - colonne.fMoyen) * (1 - colonne.fHaut), ozone: u, rayleigh: s };
     }
 
     window.SOLAIRE = {
         aOz: aOz,              // absorption de l'ozone (Lacis & Hansen 1974) : chauffage des couches de stratosphère (calculations.js)
+        M_DIFFUS_OZONE: LH.M_DIFFUS_OZONE,   // M̄ = 1,9 (13) : remontée diffuse vers l'ozone (equilibreStratosphere, éq. 14)
         albedo: albedo,
         albedoMu: albedoMu,
         facteurRayleigh: facteurRayleigh,

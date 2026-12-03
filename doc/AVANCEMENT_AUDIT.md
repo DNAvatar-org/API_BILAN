@@ -75,3 +75,6 @@ et −3 % de Soleil (−51,9 °C) ; littérature −6 à −9 % (Voigt & Marotzk
 | TTL62 | TTL tropicale à équilibre radiatif propre + remontée uniforme (r62) | AFGL tropical imposé : LZRH 125 ±10 hPa, T(100/70/50) ±2 K ; puis point froid et vapeur d entrée | ❌ 0b : 50 hPa −4 à −5 K, 100 hPa trop chaud ; w(p) et ozone SW 30–50 hPa à mettre en fiche (r63) |
 | OZ63 | chauffage SW ozone par couche (r63 piste O) | ±15 % contre FR99 LBL même cas | ⚠️ non concluant (cas FR99 non reproduit) ; défaut d implémentation prouvé : faisceau réfléchi réparti selon la forme descendante (éq. 14 LH74) |
 | W63 | TTL + w(p) mesuré (r63 piste W) | AFGL tropical ±2 K, point froid, vapeur d entrée | ❌ 50 hPa −7 K (chauffage radiatif net −0,25 K/j), point froid ✅ 191,5 K, vapeur d entrée 0,6–0,9 ppmv (humidité MW) |
+| OZ64 | répartition ozone LH74 éq. 14 (r64 piste E) | moteur = calcul indépendant ±1 %, 📱, bary, reprises | ✅ intégré (bary 10/45/70, 📱 14,36 °C) |
+| LW64 | LW total sur AFGL tropical contre Mlawer 1997 LBLRTM (r64 piste L) | ±15 % ou ±0,05 K/j 100–10 hPa | ❌ le moteur refroidit trop peu de 0,4 à 1,1 K/j de 70 à 10 hPa ; cause non identifiée (O₃ LW ?) |
+| H64 | vapeur de la TTL par air détraîné saturé (r64 piste H) | entrée 3,75 ±0,7, piège actif, HU 200 hPa, 441 Ma | ❌ tautologique ou plantage ; HU haute troposphère trop sèche (MW) |
