@@ -41,6 +41,7 @@
 //       transfert solaire d'une zone interpolé (cubique) entre six albédos de surface ; boîtes du cycle saisonnier forcées par les
 //       co-albédos de l'itération précédente (à la première : calottes de départ, en neige sèche, sans glace saisonnière, forêt du
 //       calcul précédent).
+// Version 1.20.0 — encadrement vérifié à l'état courant (un bord relevé avant que les calottes relaxent est oublié).
 // Version 1.19.1 — colonne d'ozone lue dans DATA['🫧']['🛡'] ; profil par hémisphère, x ∈ [−1, 1].
 // - (2026-12-01): parts opaques au lidar (fractionsZones) intégrées sur les lois continues des moyens et des hauts, non sur leurs nœuds.
 // Date: [November 30, 2026]
@@ -617,8 +618,10 @@
      * sur T₂, |G(x) − x| / (1 − max(ĝ, 0)), ĝ < 1, passe sous TOLERANCE_K : une pente négative ne réduit pas l'erreur — estimée sur
      * une sécante lointaine, ou à la première itération entre deux applications différentes (colonnes de départ en neige sèche),
      * elle ferait passer |G(x) − x| = 0,15 K pour 0,0008 K à ĝ = −179. Quand l'encadrement de la racine fait moins de
-     * TOLERANCE_K sans convergence, G saute : pas de point fixe ; le côté du saut de plus petit |G − x| est réévalué une fois et
-     * l'arrêt est signalé (arret = 'saut', saut = |G − x|), sinon 'convergé'. Le T₂ posé est celui où la glace, les
+     * TOLERANCE_K sans convergence, l'encadrement est VÉRIFIÉ à l'état courant (G lit aussi la glace, les colonnes et les calottes
+     * de l'itéré précédent : un bord relevé plus tôt peut être périmé) : le côté de plus petit |G − x| puis le bord opposé sont
+     * réévalués ; si le bord opposé a changé de signe, il est oublié et le point fixe reprend ; sinon G saute : pas de point fixe,
+     * le côté est réévalué une dernière fois et l'arrêt est signalé (arret = 'saut', saut = |G − x|), sinon 'convergé'. Le T₂ posé est celui où la glace, les
      * co-albédos et les calottes ont été évalués (un seul état). Sans convergence en ITERATIONS_MAX : crash.
      * Renvoie { coAlbedo, Rg, A, RgSoleil, poids, calottes, absorbe, saisons, colonnes, iterations, pente, dr, arret, saut } — dr : écart maximal
      * du reste du profil entre les deux dernières itérations (l'arrêt par encadrement ne le teste pas) ; A : albédo planétaire au
@@ -704,7 +707,7 @@
             }
             return { Rg: RgZ, colonnes: col, cellule: cellule, merLibre: merLibre };
         };
-        let coCellule, calottes, saisons, colonnes, k = 0, d, dAvant = NaN, xAvant = NaN, g, pas = 1, xPos = NaN, xNeg = NaN, dPos = NaN, dNeg = NaN, resteNouveau, dr, arret = null;
+        let coCellule, calottes, saisons, colonnes, k = 0, sAutre = 0, d, dAvant = NaN, xAvant = NaN, g, pas = 1, xPos = NaN, xNeg = NaN, dPos = NaN, dNeg = NaN, resteNouveau, dr, arret = null;
         DATA['🗻']['🧮🍰🗻🧊'] = DATA['🗻']['🍰🗻🧊'];              // le pas part des calottes portées (remplacé à la 1ʳᵉ itération)
         // Le pas part sans glace saisonnière : elle n'a pas de mémoire d'un calcul à l'autre (remplacée à la 1ʳᵉ itération).
         for (const cle of ['🍰📅🧊', '🍰☀️🧊', '🍰☀️🪩🧊']) {
@@ -758,7 +761,7 @@
             // Encadrement (itérations ≥ 1, mêmes colonnes de départ) : le dernier T₂ où G − x > 0 et le dernier où G − x < 0, et leurs
             // |G − x|.
             if (k > 0) { if (d > 0) { xPos = x; dPos = d; } else { xNeg = x; dNeg = -d; } }
-            const encadre = Math.abs(xPos - xNeg);                 // NaN tant qu'un seul signe est vu
+            let encadre = Math.abs(xPos - xNeg);                   // NaN tant qu'un seul signe est vu
             dr = 0;
             for (let i = 0; i < GRILLE.n; i++) dr = Math.max(dr, Math.abs(resteNouveau[i] - DATA['🧮']['🌡️🎱〰️'][i]));
             // Arrêt : T₂ convergé et reste stable. Encadrement sous la tolérance sans convergence : G SAUTE (une glace change de
@@ -767,10 +770,23 @@
             const converge = (d === 0 || (g < 1 && Math.abs(d) / (1 - Math.max(g, 0)) < TOLERANCE_K)) && dr < TOLERANCE_K;
             DATA['🧮']['🌡️🎱〰️'] = resteNouveau;
             if (converge) { arret = 'convergé'; break; }
-            if (arret === 'côté') { arret = 'saut'; break; }
-            if (encadre < TOLERANCE_K) { arret = 'côté'; DATA['🧮']['🌡️🎱'] = dPos < dNeg ? xPos : xNeg; k++; continue; }
+            if (arret === 'saut') break;
+            // Encadrement VÉRIFIÉ à l'état courant : G ne dépend pas que de T₂ — la glace, les colonnes et les calottes de l'itéré
+            // précédent y entrent, et un bord de l'encadrement relevé plusieurs itérations plus tôt peut être PÉRIMÉ (l'état a relaxé
+            // depuis : la racine de l'état courant est hors de l'encadrement). Le bord opposé au côté réévalué l'est donc aussi ;
+            // s'il change de signe, l'encadrement était périmé : il est oublié (le point fixe repart du côté, sécante comprise) ;
+            // sinon G saute bien entre deux T₂ à moins de TOLERANCE_K, à l'état courant : le côté de plus petit |G − x| est
+            // réévalué une dernière fois, arrêt « saut ».
+            if (arret === 'côté') { arret = 'autre'; sAutre = d > 0 ? -1 : 1; DATA['🧮']['🌡️🎱'] = d > 0 ? xNeg : xPos; k++; continue; }
+            if (arret === 'autre') {
+                if ((d > 0 ? 1 : -1) === sAutre) { arret = 'saut'; DATA['🧮']['🌡️🎱'] = dPos < dNeg ? xPos : xNeg; k++; continue; }
+                arret = null;
+                if (d > 0) { xNeg = NaN; dNeg = NaN; } else { xPos = NaN; dPos = NaN; }
+                encadre = NaN;
+            }
+            if (encadre < TOLERANCE_K && arret === null) { arret = 'côté'; DATA['🧮']['🌡️🎱'] = dPos < dNeg ? xPos : xNeg; k++; continue; }
             k++;
-            if (k === ITERATIONS_MAX) {
+            if (k >= ITERATIONS_MAX) {   // ≥ : les réévaluations (côté, autre, saut) avancent k par « continue », sans passer ici
                 throw new Error('[MERIDIEN] ' + DATA['📅']['📅'] + ' : point fixe glace ↔ gradient non convergé en ' + ITERATIONS_MAX
                     + ' itérations à T̄ = ' + DATA['🧮']['🧮🌡️'].toFixed(3) + ' K — T₂ = ' + x.toFixed(4) + ' K, G(T₂) − T₂ = ' + d.toExponential(3)
                     + ' K, pente estimée ĝ = ' + g.toFixed(3) + ', erreur estimée ' + (Math.abs(d) / (1 - Math.max(g, 0))).toExponential(3)

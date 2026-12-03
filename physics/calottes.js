@@ -171,6 +171,7 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
+// Version 1.31.0 — air de la glace hors du point fixe à dT (l'écart de boîte de a_in faisait une marche de S_mid).
 // Version 1.30.0 — coût : mesure GPCP sans ses termes de poids nul, apport et mesure d'une cellule calculés une fois par appel.
 // Version 1.29.0 — air libre de la colonne d'un point = profil de sa zone (Held 1982, Δ de la zone barocline).
 // Version 1.28.0 — ligne d'échouage de Schoof sous le niveau marin eustatique (glace des continents en plus de celle de la config).
@@ -554,8 +555,8 @@
 
     /**
      * Colonne d'un point de latitude x = sin |φ| (signe h) de la bande. AIR LIBRE au niveau de la mer : sur la glace, la température
-     * zonale du bilan méridien à la latitude du point, Tzone0 = T̄ + MERIDIEN.ecart(h x), décalée de l'écart des boîtes de la bande
-     * à celles de l'état ; sur un sol nu, Tl0 = SAISONS.temperaturePoint de la boîte terre libre. L'air libre monte selon le profil
+     * zonale du bilan méridien à la latitude du point, Tzone0 = T̄ + MERIDIEN.ecart(h x), décalée du seul écart du climat de la
+     * date à celui du calcul (partie) ; sur un sol nu, Tl0 = SAISONS.temperaturePoint de la boîte terre libre. L'air libre monte selon le profil
      * de la zone (montee : parcelle adiabatique, gradient de Held 1982 hors des tropiques ; table au pas PAS_COLONNE_M, prolongée
      * à la demande), depuis la pression et l'humidité de surface du modèle (DATA).
      *   · lire(z, sa), SOUS LA CALOTTE (air de Tzone0) : la surface est la racine du BILAN D'ÉNERGIE de la neige sèche sous l'air
@@ -731,8 +732,8 @@
         const calotteA = parDegre(sous, Tzone0), libreA = parDegre(libreDe, Tl0);
         return {
             x: x, lire: lire, libre: libre,
-            /** Sous la calotte, à la part phi de l'air de la boîte calotte (le reste : l'air de la terre libre qui entre par le bord),
-             *  boîtes calotte et terre libre décalées de dC et dL de celles de l'état (SAISONS : boîtes pour la calotte du calcul). */
+            /** Sous la calotte, à la part phi de l'air de la calotte (le reste : l'air de la terre libre qui entre par le bord),
+             *  décalés de dC et dL (partie : dC l'écart du climat de la date, dL celui de la boîte terre libre). */
             glace: (z, phi, dC, dL, sa) => {
                 const u = calotteA(z, dC, sa), v = calotteA(z, dL, sa), m = (p, q) => phi * p + (1 - phi) * q;
                 return { Ts: m(u.Ts, v.Ts), dI: m(u.dI, v.dI), e: m(u.e, v.e), p: m(u.p, v.p), Ta: m(u.Ta, v.Ta), V: m(u.V, v.V), gA: m(u.gA, v.gA), gS: m(u.gS, v.gS) };
@@ -787,9 +788,13 @@
     function partie(a, bande, geo, c, e, dT) {
         const g = c.geometrie(a, bande, geo);
         const cols = c.colonnes(bande, geo);
-        // Boîtes de la bande sous CETTE calotte (sa surface : SAISONS, pour), écarts à celles de l'état, plus dT [K] : l'écart du climat
-        // de la date au climat du calcul (calculer : climat du clic interpolé entre son départ et son arrivée).
-        const bx = c.saisons[bande.cle].pour(a), dC = bx.calotte.T - c.saisons[bande.cle].calotte.T + dT, dL = bx.terre.T - c.saisons[bande.cle].terre.T + dT;
+        // Air de la calotte : le profil zonal du calcul (colonne, Tzone0), décalé de dT [K] seul — l'écart du climat de la date au
+        // climat du calcul (calculer : climat du clic interpolé entre son départ et son arrivée) ; comme la mesure de la vapeur
+        // (eMesure). Un écart de la boîte calotte de CETTE calotte à celle de l'état n'y entre pas : la colonne de la glace part du
+        // profil zonal, pas de la boîte, et au point fixe (a = calotte de l'état) cet écart est nul — l'ajouter hors du point fixe
+        // donnait à la calotte d'aire a un air qu'elle n'a jamais à l'aire a (bilan B(a; a_état) ≠ B(a; a)). Terre libre (marge,
+        // sol nu) : sa boîte sous CETTE calotte (SAISONS, pour), écart à celle de l'état, plus dT — sa colonne part de sa boîte.
+        const dC = dT, dL = c.saisons[bande.cle].pour(a).terre.T - c.saisons[bande.cle].terre.T + dT;
         const points = (a === 0 ? [geo.rang[0]] : g.couvertes).map((k) => {
             const w = a === 0 ? 1 : g.f[k] * geo.aire[k];   // aire nulle : le sommet seul, à son point le plus haut
             const zk = socleCouvert(geo, k, a === 0 ? 0 : g.f[k]) + (1 - isostasie()) * g.H[k] - e[k];

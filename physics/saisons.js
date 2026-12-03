@@ -69,6 +69,7 @@
 //       pondérée par sa part de l'année g, au cycle de la fin du clic ; ⚠️ chaque latitude de mer échange avec la mer moyenne de sa
 //       bande, pas avec ses voisines ; ⚠️ mesures posées faute d'équation : couche de mélange, vitesse de l'air et part de la
 //       colonne d'air qu'elle advecte, effusivité du sol. Calendrier de Kepler et insolation d'une orbite : ceux de physics/orbite.js.
+// Version 2.17.0 — glace de mer en mélange λ ; moyenne de bande = profil méridien résolu (extrapolation Rb retirée).
 // Version 2.16.0 — terre de chaque latitude forcée par l'insolation de sa latitude.
 // Date: [November 30, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -431,21 +432,6 @@
      * latitudes), h_glace [m] épaisseur de Stefan moyenne de sa glace.
      * Réf : North, Cahalan & Coakley 1981, Rev. Geophys. Space Phys. 19:91 ; McKinnon, Stine & Huybers 2013, J. Climate 26:7852 ; Carslaw & Jaeger 1959, Conduction of Heat in Solids (Oxford University Press) — doc/equation.html#eq-cycle-saisonnier-calcule ; Stefan 1891, Ann. Phys. Chem. 42:269 — doc/equation.html#eq-mer-gelee
      */
-    /** [K par W/m²] Réponse moyenne d'une bande (x ∈ [x0, x1] d'un hémisphère) à un forçage uniforme sur elle seule, dans le modèle
-     *  diffusif de North (1981, éq. 7 : B T − D ∇·((1 − x²)∇T) = F) résolu en polynômes de Legendre : Σ_l (2l+1)/2 I_l² / ((x1 − x0)
-     *  (B + l(l+1) D)), I_l = ∫ P_l dx sur la bande ; l = 0 : la moyenne du globe. 40 modes (au-delà, < 10⁻⁴ de la somme). */
-    function reponseBande(b) {
-        const NCC = window.MERIDIEN.NORTH1981, L = 40;
-        const P = (x) => { const v = [1, x]; for (let l = 1; l < L + 1; l++) v.push(((2 * l + 1) * x * v[l] - l * v[l - 1]) / (l + 1)); return v; };
-        const p0 = P(b.x0), p1 = P(b.x1), dx = b.x1 - b.x0;
-        let s = dx * dx / 2 / dx / NCC.B;
-        for (let l = 1; l <= L; l++) {
-            const I = (p1[l + 1] - p1[l - 1] - p0[l + 1] + p0[l - 1]) / (2 * l + 1);
-            s += (2 * l + 1) / 2 * I * I / dx / (NCC.B + l * (l + 1) * window.MERIDIEN.diffusiviteT());
-        }
-        return s;
-    }
-
     function cycles(coA) {
         const D = window.DATA, NCC = window.MERIDIEN.NORTH1981, dT = window.MERIDIEN.ecartsBandes();
         const Dt = window.MERIDIEN.diffusiviteT();   // [W m⁻² K⁻¹] la diffusivité du profil, sur T (une seule loi de transport)
@@ -702,15 +688,16 @@
                     return A;
                 }) }, st.cyc);
             // Boîtes calotte et terre libre de la bande pour une calotte de part pC (le reste de l'état gardé : glace de mer, co-albédos
-            // d'un m² de chaque surface, transport océanique) : la surface de la calotte change le co-albédo de la bande, dont la moyenne
-            // répond par le modèle diffusif de North (reponseBande), et les parts des trois boîtes, donc leurs écarts et leurs cycles.
-            const E = P[b.cle].emerge, Rb = reponseBande(b), cache = new Map();
+            // d'un m² de chaque surface, transport océanique, température moyenne de la bande) : la surface de la calotte change les
+            // parts des trois boîtes, donc leurs écarts et leurs cycles. La moyenne de la bande est celle du profil méridien de
+            // l'itéré (T₂ et reste) : la réponse de la bande à sa calotte est celle du profil que résout MERIDIEN.resoudre, relue à
+            // chaque itération — le bilan d'une calotte d'aire a est celui du climat de l'aire a, B(a; a), au point fixe a = a_in.
+            const E = P[b.cle].emerge, cache = new Map();
             const pour = (pC) => {
                 const cle = pC.toFixed(6);
                 if (!cache.has(cle)) {
                     const q = { C: pC, L: Math.max(0, E - pC), M: 1 - Math.max(E, pC) }, qA = q.L + q.M;
                     const aBq = q.C * aC + q.L * aT + q.M * aM;
-                    const Tb = Tbande + Rb * (aBq - aB[b.cle]) * sol * Fb.S0;
                     const kq = q.C === 0 ? 0 : 2 * K.VENT_M_S * Cair / (Math.PI * Math.sqrt(q.C * window.CALOTTES.aireBande(b) / (window.CALOTTES.nDomes(P[b.cle], q.C) * Math.PI)));
                     const kpq = q.C === 0 || qA === 0 ? 0 : kq * q.C / qA;
                     const Qq = b.zone === 'pol' && q.M > 0 ? window.MERIDIEN.versLePole(b) / (1 - b.x0) : 0;
@@ -724,8 +711,8 @@
                         return systeme(ZT, impedanceMer(n, g, h), { C: [aC * sol, 0], L: [aT * sol, 0], M: [aM * sol, 0] }, q, kq, nu, rq);
                     };
                     const n1 = modeq(1), n2 = modeq(2);
-                    cache.set(cle, { calotte: { T: Tb + tC, G1: n1.calotte, G2: n2.calotte },
-                        terre: { T: qA === 0 ? Tb : Tb + tA + q.M / qA * uq, G1: n1.terre, G2: n2.terre } });
+                    cache.set(cle, { calotte: { G1: n1.calotte, G2: n2.calotte },
+                        terre: { T: qA === 0 ? Tbande : Tbande + tA + q.M / qA * uq, G1: n1.terre, G2: n2.terre } });
                 }
                 return cache.get(cle);
             };
