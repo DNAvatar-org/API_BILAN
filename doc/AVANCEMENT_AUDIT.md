@@ -78,3 +78,4 @@ et −3 % de Soleil (−51,9 °C) ; littérature −6 à −9 % (Voigt & Marotzk
 | OZ64 | répartition ozone LH74 éq. 14 (r64 piste E) | moteur = calcul indépendant ±1 %, 📱, bary, reprises | ✅ intégré (bary 10/45/70, 📱 14,36 °C) |
 | LW64 | LW total sur AFGL tropical contre Mlawer 1997 LBLRTM (r64 piste L) | ±15 % ou ±0,05 K/j 100–10 hPa | ❌ le moteur refroidit trop peu de 0,4 à 1,1 K/j de 70 à 10 hPa ; cause non identifiée (O₃ LW ?) |
 | H64 | vapeur de la TTL par air détraîné saturé (r64 piste H) | entrée 3,75 ±0,7, piège actif, HU 200 hPa, 441 Ma | ❌ tautologique ou plantage ; HU haute troposphère trop sèche (MW) |
+| TX65 | haute troposphère extratropicale (r65) | profils mid/pol 850–200 hPa ±3 K contre CIRA zonal, tropopause de zone | ❌ coupure à T_strato globale (300–200 hPa) + couche limite sans inversion (850–500) ; couplé, plafond chaud creuse l OLR clair |
