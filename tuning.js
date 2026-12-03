@@ -3,7 +3,7 @@
 //       incertain. Applique les jauges (DATA['🎚️'].baryByGroup : FROID, CHAUD, SUBTIL) aux paramètres CLOUD_SW et H2O de DATA['🎚️'].
 //       Aucune dépendance DOM — utilisable API seule.
 //       ⚠️ Groupe SOLVER retiré : calibration statique via window.TUNING.SOLVER (source unique lue par calculations_flux.js).
-// Version 1.4.1
+// Version 1.4.2 — une jauge qui change remet la courbe magma de 🔥 (DATA['🌕']['🧲🌕〰️']) à recalculer.
 // - v1.4.1 (2026-10-30): commentaires : jauges FROID / CHAUD / SUBTIL.
 // - v1.4.0 (2026-10-13): TUNING.sensJauge / sensCible — 🔺 monter la jauge réchauffe, 🔻 refroidit, ↕️ ambigu (lu sur effect + min/max).
 // Date: [October 30, 2026]
@@ -49,8 +49,11 @@
      * puis tout DATA['🎚️'] est réinterpolé.
      */
     function applyTuningPayload(payload) {
+        const avant = JSON.stringify(window.DATA['🎚️']);
         Object.assign(window.DATA['🎚️'].baryByGroup, payload.baryByGroup);
         fillDataTuningFromBary();
+        // Une entrée de la courbe magma de 🔥 a changé : recalcul explicite au prochain clic frise qui la lit (api.run).
+        if (JSON.stringify(window.DATA['🎚️']) !== avant) window.DATA['🌕']['🧲🌕〰️'] = null;
     }
 
     // ── SENS D'UNE JAUGE : que fait la température quand la jauge MONTE ? ─────────────────────────────────────────────

@@ -24,7 +24,7 @@
 //       qu'après le climat, que l'intérieur précède ; au clic où le magma se fige, celle d'avant est celle du magma,
 //       plus chaude que l'intérieur. Solidus/liquidus à 0 GPa.
 //       Âges : années avant window.AN_PRESENT (config/configTimeline.js, la seule origine) ; année julienne et R : CONST.
-// Version 1.3.0
+// Version 1.4.0 — phase magma d'un clic frise hors de 🔥 : la courbe de 🔥 (🧲🌕〰️), posée une fois, signée par ses entrées.
 // - v1.3.0 (2026-11-06): chaleur latente de fusion comptée seulement tant que l'intérieur est fondu (plus dans le manteau solide).
 // - v1.2.1 (2026-10-29): T_S0 = T̄ de la Terre actuelle, lue aussi par le partage du CO₂ (T_ref de Van 't Hoff).
 // Date: [November 6, 2026]
@@ -141,6 +141,11 @@
      * Réf : Katz, Spiegelman & Langmuir 2003, Geochem. Geophys. Geosyst. 4:1073 ; Abe 1997, Phys. Earth Planet. Inter. 100:27 ; Lebrun et al. 2013, J. Geophys. Res. Planets 118:1155 — doc/equation.html#eq-ocean-magma-rayonnement-vide
      */
     async function refroidirMagma(T, tAgo, dureeMaxAn, aireM2, olrNet) {
+        return integrerMagma(await echantillonnerMagma(T, olrNet), T, tAgo, dureeMaxAn, aireM2);
+    }
+
+    /** Les N+1 échantillons { T, ln(OLR − solaire absorbé) } de refroidirMagma, de T à T_RHEO, par olrNet (le transfert radiatif). */
+    async function echantillonnerMagma(T, olrNet) {
         const N = 8, ech = [];
         for (let i = 0; i <= N; i++) {
             const Ti = T + (K.T_RHEO - T) * i / N;
@@ -148,6 +153,11 @@
             if (!(net > 0)) throw new Error('[INTERIEUR] OLR − solaire absorbé = ' + net + ' W/m² à ' + Ti.toFixed(0) + ' K : un océan de magma qui ne perd pas d\'énergie');
             ech.push({ T: Ti, ln: Math.log(net) });
         }
+        return ech;
+    }
+
+    /** Intégration de refroidirMagma sur des échantillons donnés (echantillonnerMagma, de T à T_RHEO). */
+    function integrerMagma(ech, T, tAgo, dureeMaxAn, aireM2) {
         const netA = (Tx) => {
             for (let i = 1; i < ech.length; i++) {
                 if (Tx >= ech[i].T) {
@@ -232,11 +242,19 @@
         const tAgo = ageCourant();
         const E0 = epoqueInitiale(), t0 = E0['▶'];
         if (tAgo > t0) { N['🌡️🌕'] = 0; N['📅🌕'] = tAgo; N['📅🧊🌕'] = 0; publier(); return; }
-        if (!(N['🌡️🌕'] > 0) || N['📅🌕'] < tAgo) { N['🌡️🌕'] = E0['🌡️🌕']; N['📅🌕'] = t0; N['📅🧊🌕'] = 0; }
+        const repart = repartDeLaConditionInitiale(tAgo);
+        if (repart) { N['🌡️🌕'] = E0['🌡️🌕']; N['📅🌕'] = t0; N['📅🧊🌕'] = 0; }
         let dureeAn = N['📅🌕'] - tAgo;
         if (dureeAn > 0 && estFondu()) {
-            const aire = 4 * Math.PI * Math.pow(DATA['📜']['📐'] * 1000, 2);
-            const r = await refroidirMagma(N['🌡️🌕'], N['📅🌕'], dureeAn, aire, olrNet);
+            // Reparti de la condition initiale hors de son époque (clic frise) : l'océan de magma a refroidi sous l'atmosphère de
+            // 🔥, pas sous celle de l'époque cliquée — sa courbe posée une fois (CONVERGE.poserMagma), signée par ses entrées.
+            let r;
+            if (repart && DATA['📅'] !== E0) {
+                const C = courbeMagma();
+                r = integrerMagma(C.ech, N['🌡️🌕'], N['📅🌕'], dureeAn, C.aire);
+            } else {
+                r = await refroidirMagma(N['🌡️🌕'], N['📅🌕'], dureeAn, 4 * Math.PI * Math.pow(DATA['📜']['📐'] * 1000, 2), olrNet);
+            }
             N['🌡️🌕'] = r.T;
             N['📅🌕'] -= r.dureeAn;
             dureeAn -= r.dureeAn;
@@ -255,5 +273,33 @@
         publier();
     }
 
-    window.INTERIEUR = { CONST: K, rayonKm, puissanceRadiogenique, puissanceConvective, capacite, integrerSolide, refroidirMagma, avancer, publier, estFondu, ageDe, ageCourant };
+    /** avancer repartira de la condition initiale : pas d'état (clic frise, ⚫) ou état plus jeune que la date courante. */
+    function repartDeLaConditionInitiale(tAgo) {
+        const N = window.DATA['🌕'];
+        return !(N['🌡️🌕'] > 0) || N['📅🌕'] < tAgo;
+    }
+
+    /**
+     * Les entrées de la courbe 🧲🌕〰️ (CONVERGE.poserMagma) : la config de l'époque initiale (composition, eau, albédo, rayon),
+     * les jauges (DATA['🎚️']) et les réglages du calcul (CONFIG_COMPUTE). Une courbe dont la signature diffère est périmée.
+     */
+    function signatureMagma() {
+        return JSON.stringify([epoqueInitiale(), window.DATA['🎚️'], window.CONFIG_COMPUTE]);
+    }
+
+    /** La courbe posée, à jour de ses entrées ; périmée ou absente : crash (jamais servie). */
+    function courbeMagma() {
+        const C = window.DATA['🌕']['🧲🌕〰️'];
+        if (C === null) throw new Error("[INTERIEUR] 🧲🌕〰️ n'est pas posée (CONVERGE.poserMagma, appelé par api.run avant un clic frise hors de 🔥)");
+        if (C.signature !== signatureMagma()) throw new Error('[INTERIEUR] 🧲🌕〰️ périmée : ses entrées (config de ' + epoqueInitiale()['📅'] + ', jauges, CONFIG_COMPUTE) ont changé depuis sa pose — recalcul explicite : DATA[\'🌕\'][\'🧲🌕〰️\'] = null (TUNING.applyTuningPayload le fait)');
+        return C;
+    }
+
+    /** api.run, avant de préparer un clic : la courbe est à poser (absente, et ce calcul en repartira hors de l'époque initiale). */
+    function courbeMagmaAPoser() {
+        const E0 = epoqueInitiale(), tAgo = ageCourant();
+        return window.DATA['📅'] !== E0 && tAgo < E0['▶'] && repartDeLaConditionInitiale(tAgo) && window.DATA['🌕']['🧲🌕〰️'] === null;
+    }
+
+    window.INTERIEUR = { CONST: K, rayonKm, puissanceRadiogenique, puissanceConvective, capacite, integrerSolide, refroidirMagma, echantillonnerMagma, integrerMagma, avancer, publier, estFondu, ageDe, ageCourant, epoqueInitiale, signatureMagma, courbeMagma, courbeMagmaAPoser };
 })();

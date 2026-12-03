@@ -104,26 +104,73 @@
     // ============================================================================
     // Création DATA depuis KEYS (dico.js) + clone DEFAULT.TUNING dans DATA['🎚️'].
     // ============================================================================
-    var KEYS = window.KEYS;
-    var DATA = {};
-    var categoryKey, category, keysArray, fullKey;
-    for (categoryKey in KEYS) {
-        category = KEYS[categoryKey];
-        DATA[categoryKey] = {};
-        keysArray = Array.isArray(category) ? category : Object.values(category);
-        for (fullKey of keysArray) {
-            if (fullKey.startsWith('🔘')) {
-                DATA[categoryKey][fullKey] = false;
-            } else if (fullKey.includes('⚧')) {
-                DATA[categoryKey][fullKey] = '';
-            } else if (fullKey.includes('☯')) {
-                DATA[categoryKey][fullKey] = 0;
-            } else {
-                DATA[categoryKey][fullKey] = 0.0;
+    // Les groupes de DATA à leur état VIERGE (KEYS + jauges par défaut) : DATA au chargement, et l'état d'où la courbe magma
+    // de 🔥 est calculée (CONVERGE.poserMagma), pour qu'elle ne dépende d'aucun clic précédent.
+    function donneesVierges() {
+        var KEYS = window.KEYS;
+        var DATA = {};
+        var categoryKey, category, keysArray, fullKey;
+        for (categoryKey in KEYS) {
+            category = KEYS[categoryKey];
+            DATA[categoryKey] = {};
+            keysArray = Array.isArray(category) ? category : Object.values(category);
+            for (fullKey of keysArray) {
+                if (fullKey.startsWith('🔘')) {
+                    DATA[categoryKey][fullKey] = false;
+                } else if (fullKey.includes('⚧')) {
+                    DATA[categoryKey][fullKey] = '';
+                } else if (fullKey.includes('☯')) {
+                    DATA[categoryKey][fullKey] = 0;
+                } else {
+                    DATA[categoryKey][fullKey] = 0.0;
+                }
             }
         }
-    }
 
+
+        // Calottes : posées par CLICS.frise depuis la config de l'époque (physics/calottes.js). null d'ici là : un calcul lancé
+        // sans clic frise crashe à la lecture au lieu de partir d'un état inventé.
+        DATA['🗻']['🍰🗻🧊'] = null;
+        DATA['🗻']['🧮🍰🗻🧊'] = null;   // posé par MERIDIEN.resoudre à chaque itération
+        DATA['🗻']['🔺📏🗻🧊'] = null;   // socle des calottes, posé avec elles (CALOTTES.depuisConfig)
+        DATA['🗻']['🧮🔺📏🗻🧊'] = null;   // posé par MERIDIEN.resoudre à chaque itération
+        DATA['🗻']['📿🗻🧊'] = null;       // sommets des calottes, posés avec elles (CALOTTES.depuisConfig)
+        DATA['🗻']['🧮📿🗻🧊'] = null;     // posé par MERIDIEN.resoudre à chaque itération
+        DATA['🗻']['⚖️🗻🧊'] = null;       // masse des calottes portées, posée avec elles
+        DATA['🗻']['🧮⚖️🗻🧊'] = null;     // masse des calottes du pas
+        DATA['🗻']['🧮🪩🗻🧊'] = null;     // albédo annuel des calottes du pas, par bande (physics/meridien.js)
+        DATA['🗻']['🍰🗻🌳'] = null;       // forêt des bandes, posée à chaque itération du bilan méridien (ALBEDO.poserForet)
+        DATA['🧮']['🌡️🎱'] = null;         // T₂ du profil méridien, posé au clic frise (physics/meridien.js)
+        DATA['🧮']['🌡️🎱〰️'] = null;      // reste du profil méridien hors P₂ [K] aux 120 cellules de MERIDIEN.GRILLE (x = sin φ de −1 à 1), posé au clic frise
+        DATA['🧮']['🌊〰️'] = null;         // transport océanique vers le nord aux 121 bords de MERIDIEN.GRILLE [W/m² par unité de x], posé par le profil
+        DATA['🧮']['🌡️🌊'] = null;         // T de l'océan profond, posée à la fin du premier calcul (clic frise)
+        DATA['🌕']['🧲🌕〰️'] = null;      // courbe magma de 🔥, posée par CONVERGE.poserMagma (api.run) au premier clic frise qui en a besoin
+        DATA['📜']['🔘🔬'] = null;         // précision demandée sur T (K), posée par api.prepare (config.precisionK)
+        DATA['📜']['🧫'] = null;           // biosphère marine du clic, posée à chaque calcul (getEpochDateConfig, convergence/compute.js)
+        // Glace saisonnière des bandes ({ N_pol, S_pol, N_mid, S_mid, N_trop, S_trop } × { terre, mer }) et sa part d’énergie réfléchie,
+        // posées par EARTH.glaceSaisonniere à chaque itération du bilan méridien ; son albédo effectif, posé par calculateAlbedo (null
+        // sans glace saisonnière).
+        DATA['🪩']['🍰📅🧊'] = null;
+        DATA['🪩']['🍰☀️🧊'] = null;
+        DATA['🪩']['🍰☀️🪩🧊'] = null;
+        DATA['🪩']['🍰☀️🧊〰️'] = null;    // les mêmes, latitude par latitude (SAISONS.points de chaque bande), au m² de terre et de mer
+        DATA['🪩']['🍰☀️🪩🧊〰️'] = null;
+        DATA['🪩']['🍰📅🧊〰️'] = null;     // part de l'année sous la glace × concentration, de la mer de chaque latitude   // part de l'énergie solaire réfléchie par la glace saisonnière, par bande (EARTH.glaceSaisonniere)
+        DATA['🪩']['🧮🪩🍰🧊'] = null;
+
+        // DATA['🎚️'] = deep clone de DEFAULT.TUNING (source live de la physique).
+        // Copie indépendante : modifier DATA['🎚️'] n'affecte pas DEFAULT (qui reste la graine).
+        DATA['🎚️'] = JSON.parse(JSON.stringify(window.DEFAULT.TUNING));
+
+        // Réservoir océan (cycle CO2) : non présent dans KEYS, on l'initialise ici.
+        DATA['🌊'] = { '⚖️🌊🏭': 0 };
+
+        // Flags runtime (anim plot) : hors dico KEYS — 🔘🎞 = false au boot (crash-first : objet toujours présent).
+        DATA['🔘'] = { '🔘🎞': false, '🔘🔬': 0 };   // 🔘🔬 : précision demandée par la page [K] (CO2 ui/precision.js), 0 = la plus fine
+        return DATA;
+    }
+    window.DONNEES_VIERGES = donneesVierges;
+    var DATA = donneesVierges();
     // DATA['📅'] = l'ÉPOQUE courante, TIMELINE[DATA['📜']['👉']] : un accesseur, ni copie ni groupe de clés ; non énumérable,
     // JSON.stringify(DATA) ne l'emporte pas. Personne ne l'écrit (l'époque se pose par 📜👉, CLICS) : toute écriture crashe, que
     // l'écrivain soit en mode strict ou non.
@@ -138,45 +185,6 @@
             throw new Error("[DATA] DATA['📅'] est l'époque TIMELINE[📜👉] (accesseur) : on ne l'écrit pas, on pose 📜👉");
         }
     });
-
-    // Calottes : posées par CLICS.frise depuis la config de l'époque (physics/calottes.js). null d'ici là : un calcul lancé
-    // sans clic frise crashe à la lecture au lieu de partir d'un état inventé.
-    DATA['🗻']['🍰🗻🧊'] = null;
-    DATA['🗻']['🧮🍰🗻🧊'] = null;   // posé par MERIDIEN.resoudre à chaque itération
-    DATA['🗻']['🔺📏🗻🧊'] = null;   // socle des calottes, posé avec elles (CALOTTES.depuisConfig)
-    DATA['🗻']['🧮🔺📏🗻🧊'] = null;   // posé par MERIDIEN.resoudre à chaque itération
-    DATA['🗻']['📿🗻🧊'] = null;       // sommets des calottes, posés avec elles (CALOTTES.depuisConfig)
-    DATA['🗻']['🧮📿🗻🧊'] = null;     // posé par MERIDIEN.resoudre à chaque itération
-    DATA['🗻']['⚖️🗻🧊'] = null;       // masse des calottes portées, posée avec elles
-    DATA['🗻']['🧮⚖️🗻🧊'] = null;     // masse des calottes du pas
-    DATA['🗻']['🧮🪩🗻🧊'] = null;     // albédo annuel des calottes du pas, par bande (physics/meridien.js)
-    DATA['🗻']['🍰🗻🌳'] = null;       // forêt des bandes, posée à chaque itération du bilan méridien (ALBEDO.poserForet)
-    DATA['🧮']['🌡️🎱'] = null;         // T₂ du profil méridien, posé au clic frise (physics/meridien.js)
-    DATA['🧮']['🌡️🎱〰️'] = null;      // reste du profil méridien hors P₂ [K] aux 120 cellules de MERIDIEN.GRILLE (x = sin φ de −1 à 1), posé au clic frise
-    DATA['🧮']['🌊〰️'] = null;         // transport océanique vers le nord aux 121 bords de MERIDIEN.GRILLE [W/m² par unité de x], posé par le profil
-    DATA['🧮']['🌡️🌊'] = null;         // T de l'océan profond, posée à la fin du premier calcul (clic frise)
-    DATA['📜']['🔘🔬'] = null;         // précision demandée sur T (K), posée par api.prepare (config.precisionK)
-    DATA['📜']['🧫'] = null;           // biosphère marine du clic, posée à chaque calcul (getEpochDateConfig, convergence/compute.js)
-    // Glace saisonnière des bandes ({ N_pol, S_pol, N_mid, S_mid, N_trop, S_trop } × { terre, mer }) et sa part d’énergie réfléchie,
-    // posées par EARTH.glaceSaisonniere à chaque itération du bilan méridien ; son albédo effectif, posé par calculateAlbedo (null
-    // sans glace saisonnière).
-    DATA['🪩']['🍰📅🧊'] = null;
-    DATA['🪩']['🍰☀️🧊'] = null;
-    DATA['🪩']['🍰☀️🪩🧊'] = null;
-    DATA['🪩']['🍰☀️🧊〰️'] = null;    // les mêmes, latitude par latitude (SAISONS.points de chaque bande), au m² de terre et de mer
-    DATA['🪩']['🍰☀️🪩🧊〰️'] = null;
-    DATA['🪩']['🍰📅🧊〰️'] = null;     // part de l'année sous la glace × concentration, de la mer de chaque latitude   // part de l'énergie solaire réfléchie par la glace saisonnière, par bande (EARTH.glaceSaisonniere)
-    DATA['🪩']['🧮🪩🍰🧊'] = null;
-
-    // DATA['🎚️'] = deep clone de DEFAULT.TUNING (source live de la physique).
-    // Copie indépendante : modifier DATA['🎚️'] n'affecte pas DEFAULT (qui reste la graine).
-    DATA['🎚️'] = JSON.parse(JSON.stringify(window.DEFAULT.TUNING));
-
-    // Réservoir océan (cycle CO2) : non présent dans KEYS, on l'initialise ici.
-    DATA['🌊'] = { '⚖️🌊🏭': 0 };
-
-    // Flags runtime (anim plot) : hors dico KEYS — 🔘🎞 = false au boot (crash-first : objet toujours présent).
-    DATA['🔘'] = { '🔘🎞': false, '🔘🔬': 0 };   // 🔘🔬 : précision demandée par la page [K] (CO2 ui/precision.js), 0 = la plus fine
 
     window.DATA = DATA;
 

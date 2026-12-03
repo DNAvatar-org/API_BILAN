@@ -31,7 +31,7 @@ const KEYS = {
     // Soleil
     '☀️': ['🧲☀️', '🧲☀️🎱', '🔋☀️'],
     // Noyau
-    '🌕': ['🧲🌕', '🔋🌕', '🌡️🌕', '📅🌕', '📅🧊🌕'],
+    '🌕': ['🧲🌕', '🔋🌕', '🌡️🌕', '📅🌕', '📅🧊🌕', '🧲🌕〰️'],
     // EDS breakdown (🧲📛, 🍰📛❀, 🧲📛❀) ; 🔺📛❀ = diagnostic ΔF (convention affichage, pas calcul T)
     // 🔺📛🏭, 🔺📛🐄 et 🔺📿📛 retirées le 2026-09-23 : jamais écrites ni lues (page 🔎 Paramètres).
     '📛': ['🧲📛', '🧲📛🏭', '🧲📛💧', '🧲📛🐄', '🧲📛⛅', '🍰📛🏭', '🍰📛💧', '🍰📛🐄', '🍰📛⛅', '🧲📛🍳', '🧲📛🛡', '🍰📛🍳', '🍰📛🛡', '🔺📛💧'],
@@ -168,6 +168,7 @@ const DESC = {
         '🌡️🌕': 'Température potentielle de l\'intérieur (état porté d\'un clic à l\'autre)',
         '📅🌕': 'Date de cet état (années avant 2025)',
         '📅🧊🌕': 'Date de solidification de l\'océan de magma (années avant 2025 ; 0 = pas encore)',
+        '🧲🌕〰️': 'Courbe OLR − solaire absorbé de l\'océan de magma sous l\'atmosphère de 🔥 (9 points ln W/m², aire m², signature des entrées) : la phase magma d\'un clic frise hors de 🔥',
     },
     '📛': {
         '🧲📛': 'EDS (effet de serre) W/m² = 🧲🌑🔼 − 🧲🌈🔼. OLR = 🧲🌈🔼 = flux IR sortant au sommet ; EDS = flux « bloqué » par l’atmosphère. EDS insuffisant ⟺ OLR trop élevé (même T surface).',
@@ -264,7 +265,8 @@ const FORM = {
         '🔋🌕': 'Q(🌡️🌕) = Q₀ (ΔT/ΔT₀)^(1+β) (η(T₀)/η(T))^β, convection sous couche limite (W) — geology/interieur.js',
         '🌡️🌕': 'C(T) dT/dt = H(t) − Q(T) : radiogénique U, Th, K moins la perte en surface (K)',
         '📅🌕': 'Âge de l\'état 🌡️🌕 (années avant 2025)',
-        '📅🧊🌕': 'Âge où 🌡️🌕 franchit la transition rhéologique T_sol + 0,4 (T_liq − T_sol) (années avant 2025)'
+        '📅🧊🌕': 'Âge où 🌡️🌕 franchit la transition rhéologique T_sol + 0,4 (T_liq − T_sol) (années avant 2025)',
+        '🧲🌕〰️': 'echantillonnerMagma(🌡️🌕 de 🔥 → T_rhéo) par olrNetA sous l\'état d\'un clic frise 🔥 (CONVERGE.poserMagma)'
     },
     '🫧': {
         '🎈': 'P = ((⚖️🫧 + m_vapeur) × 🍎) / (4π×(📐×1000)²) / CONV.STANDARD_ATMOSPHERE_PA, avec m_vapeur = ⚖️🫧×🍰🫧💧/(1-🍰🫧💧) - Pression atmosphérique (air sec + vapeur)',

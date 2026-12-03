@@ -1,6 +1,6 @@
 // File: API_BILAN/api.js - Point d'entrée API calcul bilan radiatif
 // Desc: API pure calcul (config + callback), utilisée par les bancs (epoch_bench, headless). Aucun DOM.
-// Version 1.4.0
+// Version 1.5.0 — run pose la courbe magma de 🔥 avant un clic frise qui en a besoin.
 // - v1.4.0: config.precisionK (K), précision demandée sur T — obligatoire ; 0 = la plus fine que l'époque permet.
 // - v1.3.0: événement 'respiration' (compteur de cycles, la page reprend la main entre deux étapes lourdes).
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -29,6 +29,15 @@ function BilanRadiatifAPI(callback) {
     window.__BILAN_RADIATIF_API_SINGLETON__ = this;
 }
 
+/** L'époque du calcul (📜👉, 📜🗿) et ses jauges (config.tuning) : ce qu'api.run lit avant de préparer. Idempotent. */
+function poserEpoqueEtReglage(config) {
+    const DATA = window.DATA;
+    const EP = window.TIMELINE.find(function (item) { return item['📅'] === config.epochId; });
+    DATA['📜']['👉'] = window.TIMELINE.indexOf(EP);   // l'époque courante : DATA['📅'] (accesseur)
+    DATA['📜']['🗿'] = EP['📅'];                      // son nom, pour l'interface
+    if (config.tuning) window.TUNING.applyTuningPayload(config.tuning);
+}
+
 /**
  * Prépare un calcul SANS converger : époque, mode, réglage, masses, T initiale, remises à zéro du solveur,
  * initForConfig (date, Soleil, intérieur, composition, eau, albédo). C'est l'état « d'où l'on part ».
@@ -40,13 +49,10 @@ function BilanRadiatifAPI(callback) {
  */
 BilanRadiatifAPI.prototype.prepare = function (config) {
     const DATA = window.DATA;
-    const EP = window.TIMELINE.find(function (item) { return item['📅'] === config.epochId; });
-    DATA['📜']['👉'] = window.TIMELINE.indexOf(EP);   // l'époque courante : DATA['📅'] (accesseur)
-    DATA['📜']['🗿'] = EP['📅'];                      // son nom, pour l'interface
+    poserEpoqueEtReglage(config);
     window.SYNC_STATE.animEnabled = config.animEnabled;
     if (!(config.precisionK >= 0)) throw new Error('[API_BILAN] precisionK obligatoire, en K (≥ 0) : ' + config.precisionK);
     DATA['📜']['🔘🔬'] = config.precisionK;
-    if (config.tuning) window.TUNING.applyTuningPayload(config.tuning);
     window.COMPUTE.getMasses();
     DATA['🧮']['previous'] = [];
     DATA['🧮']['🧮🔄🌊'] = 0;
@@ -67,6 +73,9 @@ BilanRadiatifAPI.prototype.run = async function (config) {
     if (debug) console.groupCollapsed('[API_BILAN] run', config.epochId, 'anim=', config.animEnabled);
     window.SYNC_STATE.calculationInProgress = true;
     let result = null;
+    // Clic frise hors de 🔥 : sa phase magma suit la courbe de 🔥, posée une fois avant de préparer (calculations_flux.js poserMagma).
+    poserEpoqueEtReglage(config);
+    if (window.INTERIEUR.courbeMagmaAPoser()) await window.CONVERGE.poserMagma(this.callback);
     if (this.prepare(config)) {   // false = interrompu
         result = await window.CONVERGE.computeRadiativeTransfer(this.callback);
     }
