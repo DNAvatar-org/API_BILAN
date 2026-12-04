@@ -139,8 +139,9 @@
     // DESCENDANTS au sol, défini pour tout Rg, 1 compris (neige propre).
     const O2 = { PART_SPECTRE: 0.0633, K: 0.000145, P_REF_PA: 30000, M: 0.8 };   // [-], [(cm-atm)^(−1/2)], [Pa], [-]
     // Ozone : colonne actuelle et dépendance à l'O₂. ⚠️ MESURE + LOI DÉCLARÉE : colonne moyenne actuelle ~300 DU
-    // (0,30 cm STP) ; modèles photochimiques 1D, 124 DU à 1 % du niveau actuel d'O₂ (Segura et al. 2003) — loi de
-    // puissance par ces deux points, exposant ln(300/124)/ln(100) = 0,19 ; l'exposant est une jauge (SUBTIL, 0,07–0,23 : SOCOL-AERv2 à WACCM6). Elle ne suit aucun modèle publié mais reste dans
+    // (0,30 cm STP) ; loi de puissance (pO₂/PAL)^k, k une jauge (SUBTIL, 0,07–0,23). Exposants des modèles entre 1 et
+    // 0,1 PAL, l'O₂ du Paléozoïque (Ji et al. 2023, table 1) : 1D 0,080, Segura et al. 2003 0,068, ROCKE-3D 0,082, WACCM6 0,218 ;
+    // 0,19 n'est que la corde de Segura de 1 à 0,01 PAL (311 → 124 DU), hors de ce domaine. Elle ne suit aucun modèle publié mais reste dans
     // leur enveloppe (Ji et al. 2023, R. Soc. Open Sci. 10:230056, table 1 : colonne rapportée à celle de 1 PAL, à 0,1 PAL
     // 1D 0,83–0,86, Segura 266/311 ; 3D WACCM6 169/279 = 0,61, Cooke et al. 2022 ; loi 0,65) ; à 1 % : 1D 0,40–0,48,
     // 3D 0,24, loi 0,41 — incertitude d'un facteur 2 aux faibles O₂.

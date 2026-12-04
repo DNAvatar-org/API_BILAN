@@ -51,7 +51,7 @@ window.TUNING_BIBLIO = {
         },
         O3_O2_EXPONENT: {
             value: 0.19,
-            source: "Colonne d'ozone proportionnelle a (pO2/PAL)^k. Exposant equivalent a 0,5 PAL : SOCOL-AERv2 (Jozefiak et al. 2023) 0,07 ; WACCM6 (Cooke et al. 2022, R. Soc. Open Sci. 9:211165) 0,23 ; Segura et al. 2003 Astrobiology 3:689 (1D) 0,19.",
+            source: "Colonne d'ozone proportionnelle a (pO2/PAL)^k. Exposants de 1 a 0,1 PAL (Ji et al. 2023, R. Soc. Open Sci. 10:230056, table 1) : 1D 0,080 ; Segura et al. 2003 Astrobiology 3:689 : 0,068 ; ROCKE-3D 0,082 ; WACCM6 (Cooke et al. 2022, R. Soc. Open Sci. 9:211165) 0,218 ; SOCOL-AERv2 (Jozefiak et al. 2023) ~0,07.",
             effect_on_warming_when_increased: "epoch_dependent"
         }
         // SULFATE_BOOST_SCALE (500, « proxy sulfate interne ») et SULFATE_BOOST_MAX (0.35, « borne

@@ -556,7 +556,7 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     F_ADIABATIQUE_CONTINENT: 0.3,   // [-]
     // ─── Pluie : les gouttes coalescent et précipitent dès que leur rayon effectif atteint ~13–14 µm (seuil MESURÉ
     //     d'initiation de la pluie chaude : Rosenfeld & Gutman 1994, Atmos. Res. 34:259 ; Freud & Rosenfeld 2012,
-    //     GRL 39:L12803 ; Braga et al. 2021, ACP 21:14079). Avec Martin et al., l'eau liquide qu'un nuage peut garder
+    //     JGR 117:D02207 ; Braga et al. 2021, ACP 21:14079). Avec Martin et al., l'eau liquide qu'un nuage peut garder
     //     est donc LWC_pluie = (4π/3) ρ_w k N r_pluie³ ; au-delà elle tombe. Plus de gouttes → nuage plus chargé
     //     avant de pleuvoir. Le seuil est une JAUGE mesurée : DATA['🎚️'].CLOUD_SW.R_EFF_PLUIE (13 µm Braga et al. 2021,
     //     14 µm Rosenfeld & Gutman 1994 / Freud & Rosenfeld 2012).

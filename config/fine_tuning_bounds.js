@@ -88,7 +88,7 @@ window.FINE_TUNING_BOUNDS = {
             default: 13.5e-6,
             unit: 'm',
             note: 'rayon effectif d\'initiation de la pluie chaude (sommet des nuages bas)',
-            source: 'Braga et al. 2021 ACP 21:14079 (13 µm) ; Rosenfeld & Gutman 1994 Atmos. Res. 34:259 ; Freud & Rosenfeld 2012 GRL 39:L12803 (14 µm).',
+            source: 'Braga et al. 2021 ACP 21:14079 (13 µm) ; Rosenfeld & Gutman 1994 Atmos. Res. 34:259 ; Freud & Rosenfeld 2012 JGR 117:D02207 (14 µm).',
             effect: 'negative',
             biblio_ref: 'R_EFF_PLUIE'
         },
@@ -215,17 +215,17 @@ window.FINE_TUNING_BOUNDS = {
             group: 'OZONE',
             key: 'O3_O2_EXPONENT',
             baryGroup: 'SUBTIL',
-            // Exposant k de la colonne d'ozone (pO₂/PAL)^k (radiative/solaire.js, colonneOzone). Les modèles 3D publiés ne
-            // s'accordent pas entre 0,4 et 1 PAL (l'O₂ du Paléozoïque) ; exposant équivalent à 0,5 PAL lu sur leurs tables :
-            // SOCOL-AERv2 (Józefiak et al. 2023 : 304/319 à 10 % d'O₂) → 0,07 ; WACCM6 (Cooke et al. 2022, R. Soc. Open Sci.
-            // 9:211165 : 238/279 à 0,5 PAL) → 0,23. Segura et al. 2003 (1D, 1 % → 100 % PAL) : 0,19, dans la plage.
+            // Exposant k de la colonne d'ozone (pO₂/PAL)^k (radiative/solaire.js, colonneOzone). Exposants entre 1 et 0,1 PAL,
+            // l'O₂ du Paléozoïque, d'après Ji et al. 2023 (R. Soc. Open Sci. 10:230056, table 1) : 1D 0,080, Segura et al. 2003
+            // 0,068, ROCKE-3D 0,082, WACCM6 (Cooke et al. 2022, R. Soc. Open Sci. 9:211165) 0,218 ; SOCOL-AERv2 (Józefiak et al.
+            // 2023) ≈ 0,07. Trois familles à 0,07–0,08 contre WACCM6 seul à 0,22 : désaccord des modèles, aucune mesure du passé.
             // Sans effet sur 📱 (pO₂ = PAL) ; plus grand = moins d'ozone sous 1 PAL (plus froid), plus au-dessus (plus chaud).
             min: 0.07,
             max: 0.23,
             default: 0.15,
             unit: 'exposant',
             note: 'exposant k de la colonne d\'ozone ∝ (pO₂/PAL)^k — désaccord des modèles 3D publiés',
-            source: 'Józefiak et al. 2023 (SOCOL-AERv2) : 0,07 ; Cooke et al. 2022 R. Soc. Open Sci. 9:211165 (WACCM6) : 0,23 ; Segura et al. 2003 Astrobiology 3:689 : 0,19.',
+            source: 'Ji et al. 2023 R. Soc. Open Sci. 10:230056 table 1, exposants de 1 à 0,1 PAL : 1D 0,080 ; Segura et al. 2003 Astrobiology 3:689 : 0,068 ; ROCKE-3D 0,082 ; Cooke et al. 2022 R. Soc. Open Sci. 9:211165 (WACCM6) : 0,218 ; Józefiak et al. 2023 (SOCOL-AERv2) : ≈ 0,07.',
             effect: 'epoch-dependent',
             biblio_ref: 'O3_O2_EXPONENT'
         }
