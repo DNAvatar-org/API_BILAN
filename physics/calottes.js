@@ -237,7 +237,7 @@
         MEMOIRE_ANS: 1e5,        // [an] fin d'un clic intégrée en Heun ; avant, Euler implicite en pas doublés (coût borné)
         QUART_PRECESSION_ANS: 5750,   // [an] quart de la période climatique de la précession, ~23 ka (Berger 1978)
         // Ligne d'échouage (Schoof 2007) : n de Glen, ⚠️ A et C de l'expérience idéalisée MISMIP3d (Pattyn et al. 2013, J. Glaciol.
-        // 59:410 : A = 10⁻²⁵ Pa⁻³ s⁻¹, glace vers −15 °C ; C = 10⁷ Pa m^(−1/3) s^(1/3), frottement de Weertman d'exposant m = 1/3).
+        // 59:410 : A = 10⁻²⁵ Pa⁻³ s⁻¹, glace vers −21,6 °C par l'Arrhenius de Cuffey & Paterson 2010 p. 75 ; C = 10⁷ Pa m^(−1/3) s^(1/3), frottement de Weertman d'exposant m = 1/3).
         GLEN_N: 3,               // [-] Glen 1955 (Cuffey & Paterson 2010, § 3.3)
         GLEN_A: 1e-25,           // [Pa⁻³ s⁻¹]
         SCHOOF_C: 1e7,           // [Pa m^(−1/3) s^(1/3)]
