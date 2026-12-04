@@ -707,100 +707,120 @@
             }
             return { Rg: RgZ, colonnes: col, cellule: cellule, merLibre: merLibre };
         };
-        let coCellule, calottes, saisons, colonnes, k = 0, sAutre = 0, d, dAvant = NaN, xAvant = NaN, g, pas = 1, xPos = NaN, xNeg = NaN, dPos = NaN, dNeg = NaN, resteNouveau, dr, arret = null;
-        DATA['🗻']['🧮🍰🗻🧊'] = DATA['🗻']['🍰🗻🧊'];              // le pas part des calottes portées (remplacé à la 1ʳᵉ itération)
-        // Le pas part sans glace saisonnière : elle n'a pas de mémoire d'un calcul à l'autre (remplacée à la 1ʳᵉ itération).
-        for (const cle of ['🍰📅🧊', '🍰☀️🧊', '🍰☀️🪩🧊']) {
-            DATA['🪩'][cle] = {};
-            for (const b of window.CALOTTES.BANDES) DATA['🪩'][cle][b.cle] = { terre: 0, mer: 0 };
+        let coCellule, calottes, saisons, colonnes, k, sAutre, d, dAvant, xAvant, g, pas, xPos, xNeg, dPos, dNeg, resteNouveau, dr, arret;
+        // Un point fixe glace ↔ gradient depuis l'état de DATA (T₂, reste, transport), sous les calottes que rend CALOTTES.calculer.
+        const pointFixe = () => {
+            k = 0; sAutre = 0; dAvant = NaN; xAvant = NaN; pas = 1; xPos = NaN; xNeg = NaN; dPos = NaN; dNeg = NaN; arret = null;
+            DATA['🗻']['🧮🍰🗻🧊'] = DATA['🗻']['🍰🗻🧊'];              // le pas part des calottes portées (remplacé à la 1ʳᵉ itération)
+            // Le pas part sans glace saisonnière : elle n'a pas de mémoire d'un calcul à l'autre (remplacée à la 1ʳᵉ itération).
+            for (const cle of ['🍰📅🧊', '🍰☀️🧊', '🍰☀️🪩🧊']) {
+                DATA['🪩'][cle] = {};
+                for (const b of window.CALOTTES.BANDES) DATA['🪩'][cle][b.cle] = { terre: 0, mer: 0 };
+            }
+            for (const cle of ['🍰☀️🧊〰️', '🍰☀️🪩🧊〰️', '🍰📅🧊〰️']) {
+                DATA['🪩'][cle] = {};
+                for (const b of window.CALOTTES.BANDES) DATA['🪩'][cle][b.cle] = cle === '🍰📅🧊〰️' ? window.SAISONS.points(b).map(() => 0)
+                    : { terre: window.SAISONS.points(b).map(() => 0), mer: window.SAISONS.points(b).map(() => 0) };
+            }
+            for (;;) {
+                const x = DATA['🧮']['🌡️🎱'];                          // T₂ de l'itération (variable de travail du point fixe)
+                // Première itération : colonnes des calottes de départ, en neige sèche, sans glace saisonnière ; ensuite, celles de
+                // l'itération précédente.
+                if (k === 0) {
+                    const neigeSeche = {};
+                    for (const b of window.CALOTTES.BANDES) neigeSeche[b.cle] = M['🪩🍰❄️'];
+                    colonnes = surfaces(surfacesBandes(), neigeSeche).colonnes;
+                }
+                // Les trois boîtes de chaque bande (calotte, terre libre, mer libre : moyenne annuelle et réponse au forçage solaire) à ce
+                // T₂ ; leur glace saisonnière, latitude par latitude (EARTH.glaceSaisonniere) ; puis les calottes continentales : un point
+                // de calotte a la température de point (SAISONS.temperaturePoint) de la boîte calotte de sa bande, sa marge et un sol nu
+                // celle de la terre libre, cycle à la date de chaque sous-pas
+                // (physics/calottes.js). Tous lisent T₂ = x dans DATA.
+                saisons = window.SAISONS.cycles(colonnes);
+                window.EARTH.glaceSaisonniere(saisons, absorbe);
+                calottes = window.CALOTTES.calculer(saisons, absorbe);
+                const aPas = {}, soclePas = {}, sommetPas = {}, albPas = {};
+                for (const b of window.CALOTTES.BANDES) {
+                    aPas[b.cle] = calottes[b.cle].a; soclePas[b.cle] = calottes[b.cle].socle; sommetPas[b.cle] = calottes[b.cle].sommet;
+                    albPas[b.cle] = calottes[b.cle].albedo;
+                }
+                DATA['🗻']['🧮🍰🗻🧊'] = aPas;
+                DATA['🗻']['🧮🔺📏🗻🧊'] = soclePas;
+                DATA['🗻']['🧮📿🗻🧊'] = sommetPas;
+                DATA['🗻']['🧮⚖️🗻🧊'] = calottes.masse;
+                DATA['🗻']['🧮🪩🗻🧊'] = albPas;
+                const sf = surfaces(surfacesBandes(), albPas);
+                colonnes = sf.colonnes;
+                for (const z of ZONES) {
+                    Rg[z.cle] = sf.Rg[z.cle];
+                    coAlbedo[z.cle] = 1 - tab[z.cle].A(Rg[z.cle]);
+                }
+                // Profil humide aux co-albédos de cette itération : G(x) = sa projection sur P₂, son reste remplace celui de l'itération.
+                coCellule = sf.cellule;
+                const prof = profilHumide(coCellule, sf.merLibre, echelle), G = projectionP2(prof);
+                resteNouveau = Array.from(prof, (v, i) => v - G * P2(GRILLE.x[i]));
+                d = G - x;                                              // [K] G(x) − x
+                g = 1 + (d - dAvant) / (x - xAvant);                    // pente de G, sécante des deux derniers points (NaN à la première)
+                // Encadrement (itérations ≥ 1, mêmes colonnes de départ) : le dernier T₂ où G − x > 0 et le dernier où G − x < 0, et leurs
+                // |G − x|.
+                if (k > 0) { if (d > 0) { xPos = x; dPos = d; } else { xNeg = x; dNeg = -d; } }
+                let encadre = Math.abs(xPos - xNeg);                   // NaN tant qu'un seul signe est vu
+                dr = 0;
+                for (let i = 0; i < GRILLE.n; i++) dr = Math.max(dr, Math.abs(resteNouveau[i] - DATA['🧮']['🌡️🎱〰️'][i]));
+                // Arrêt : T₂ convergé et reste stable. Encadrement sous la tolérance sans convergence : G SAUTE (une glace change de
+                // branche), il n'y a pas de point fixe ; l'état gardé est celui du côté du saut le plus près d'être cohérent (|G − x|
+                // le plus petit), réévalué une fois, et l'arrêt est SIGNALÉ « saut » (diag.arret, diag.saut = |G − x|) — pas « convergé ».
+                const converge = (d === 0 || (g < 1 && Math.abs(d) / (1 - Math.max(g, 0)) < TOLERANCE_K)) && dr < TOLERANCE_K;
+                DATA['🧮']['🌡️🎱〰️'] = resteNouveau;
+                if (converge) { arret = 'convergé'; break; }
+                if (arret === 'saut') break;
+                // Encadrement VÉRIFIÉ à l'état courant : G ne dépend pas que de T₂ — la glace, les colonnes et les calottes de l'itéré
+                // précédent y entrent, et un bord de l'encadrement relevé plusieurs itérations plus tôt peut être PÉRIMÉ (l'état a relaxé
+                // depuis : la racine de l'état courant est hors de l'encadrement). Le bord opposé au côté réévalué l'est donc aussi ;
+                // s'il change de signe, l'encadrement était périmé : il est oublié (le point fixe repart du côté, sécante comprise) ;
+                // sinon G saute bien entre deux T₂ à moins de TOLERANCE_K, à l'état courant : le côté de plus petit |G − x| est
+                // réévalué une dernière fois, arrêt « saut ».
+                if (arret === 'côté') { arret = 'autre'; sAutre = d > 0 ? -1 : 1; DATA['🧮']['🌡️🎱'] = d > 0 ? xNeg : xPos; k++; continue; }
+                if (arret === 'autre') {
+                    if ((d > 0 ? 1 : -1) === sAutre) { arret = 'saut'; DATA['🧮']['🌡️🎱'] = dPos < dNeg ? xPos : xNeg; k++; continue; }
+                    arret = null;
+                    if (d > 0) { xNeg = NaN; dNeg = NaN; } else { xPos = NaN; dPos = NaN; }
+                    encadre = NaN;
+                }
+                if (encadre < TOLERANCE_K && arret === null) { arret = 'côté'; DATA['🧮']['🌡️🎱'] = dPos < dNeg ? xPos : xNeg; k++; continue; }
+                k++;
+                if (k >= ITERATIONS_MAX) {   // ≥ : les réévaluations (côté, autre, saut) avancent k par « continue », sans passer ici
+                    throw new Error('[MERIDIEN] ' + DATA['📅']['📅'] + ' : point fixe glace ↔ gradient non convergé en ' + ITERATIONS_MAX
+                        + ' itérations à T̄ = ' + DATA['🧮']['🧮🌡️'].toFixed(3) + ' K — T₂ = ' + x.toFixed(4) + ' K, G(T₂) − T₂ = ' + d.toExponential(3)
+                        + ' K, pente estimée ĝ = ' + g.toFixed(3) + ', erreur estimée ' + (Math.abs(d) / (1 - Math.max(g, 0))).toExponential(3)
+                        + ' K (tolérance ' + TOLERANCE_K + ' K ; ĝ ≥ 1 : pas de point fixe stable près de T₂)');
+                }
+                dAvant = d; xAvant = x;
+                // Racine encadrée : dichotomie (elle converge même quand G saute d'une itération à l'autre — une calotte qui change de
+                // branche ; la sécante y tourne en rond). Sinon : pente négative, pas de Wegstein ; pente ≥ 1, x ← G(x) se traîne loin d'un
+                // point fixe instable (G − x garde son signe), le pas double dans le sens de la dérive jusqu'à encadrer la racine ; sinon
+                // x ← G(x).
+                pas = g >= 1 ? 2 * pas : 1;
+                DATA['🧮']['🌡️🎱'] = encadre >= 0 ? (xPos + xNeg) / 2 : (g < 0 ? x + d / (1 - g) : x + pas * d);
+            }
+        };
+        pointFixe();
+        // Calottes d'un clic (physics/calottes.js, Heun) : chaque recherche de T₂ voit une calotte FIGÉE (G est une fonction de T₂
+        // à l'état d'entrée ; intégrée à chaque itéré, elle sautait d'une branche à l'autre entre deux T₂ à moins de TOLERANCE_K).
+        // Quand une intégration est demandée (prédicteur, correcteur), la calotte est intégrée sur le clic aux boîtes de l'état
+        // résolu, le point fixe refait sous elle depuis cet état, et ainsi de suite jusqu'à ce que T₂ bouge de moins de
+        // TOLERANCE_K : point fixe calotte ↔ T₂ par blocs (Gauss-Seidel), la calotte reste alors figée. Sans point fixe en
+        // ITERATIONS_MAX intégrations (pli du couplage calotte ↔ gradient) : crash.
+        for (let m = 0, T2p = DATA['🧮']['🌡️🎱']; window.CALOTTES.avancer(saisons, absorbe); m++) {
+            pointFixe();
+            const dT2 = DATA['🧮']['🌡️🎱'] - T2p;
+            T2p = DATA['🧮']['🌡️🎱'];
+            if (Math.abs(dT2) < TOLERANCE_K) window.CALOTTES.figer();
+            else if (m + 1 >= ITERATIONS_MAX) {
+                throw new Error('[MERIDIEN] ' + DATA['📅']['📅'] + ' : calotte ↔ T₂ sans point fixe en ' + ITERATIONS_MAX + ' intégrations à T̄ = '
+                    + DATA['🧮']['🧮🌡️'].toFixed(3) + ' K — dernier écart de T₂ ' + dT2.toExponential(3) + ' K (tolérance ' + TOLERANCE_K + ' K)');
+            }
         }
-        for (const cle of ['🍰☀️🧊〰️', '🍰☀️🪩🧊〰️', '🍰📅🧊〰️']) {
-            DATA['🪩'][cle] = {};
-            for (const b of window.CALOTTES.BANDES) DATA['🪩'][cle][b.cle] = cle === '🍰📅🧊〰️' ? window.SAISONS.points(b).map(() => 0)
-                : { terre: window.SAISONS.points(b).map(() => 0), mer: window.SAISONS.points(b).map(() => 0) };
-        }
-        for (;;) {
-            const x = DATA['🧮']['🌡️🎱'];                          // T₂ de l'itération (variable de travail du point fixe)
-            // Première itération : colonnes des calottes de départ, en neige sèche, sans glace saisonnière ; ensuite, celles de
-            // l'itération précédente.
-            if (k === 0) {
-                const neigeSeche = {};
-                for (const b of window.CALOTTES.BANDES) neigeSeche[b.cle] = M['🪩🍰❄️'];
-                colonnes = surfaces(surfacesBandes(), neigeSeche).colonnes;
-            }
-            // Les trois boîtes de chaque bande (calotte, terre libre, mer libre : moyenne annuelle et réponse au forçage solaire) à ce
-            // T₂ ; leur glace saisonnière, latitude par latitude (EARTH.glaceSaisonniere) ; puis les calottes continentales : un point
-            // de calotte a la température de point (SAISONS.temperaturePoint) de la boîte calotte de sa bande, sa marge et un sol nu
-            // celle de la terre libre, cycle à la date de chaque sous-pas
-            // (physics/calottes.js). Tous lisent T₂ = x dans DATA.
-            saisons = window.SAISONS.cycles(colonnes);
-            window.EARTH.glaceSaisonniere(saisons, absorbe);
-            calottes = window.CALOTTES.calculer(saisons, absorbe);
-            const aPas = {}, soclePas = {}, sommetPas = {}, albPas = {};
-            for (const b of window.CALOTTES.BANDES) {
-                aPas[b.cle] = calottes[b.cle].a; soclePas[b.cle] = calottes[b.cle].socle; sommetPas[b.cle] = calottes[b.cle].sommet;
-                albPas[b.cle] = calottes[b.cle].albedo;
-            }
-            DATA['🗻']['🧮🍰🗻🧊'] = aPas;
-            DATA['🗻']['🧮🔺📏🗻🧊'] = soclePas;
-            DATA['🗻']['🧮📿🗻🧊'] = sommetPas;
-            DATA['🗻']['🧮⚖️🗻🧊'] = calottes.masse;
-            DATA['🗻']['🧮🪩🗻🧊'] = albPas;
-            const sf = surfaces(surfacesBandes(), albPas);
-            colonnes = sf.colonnes;
-            for (const z of ZONES) {
-                Rg[z.cle] = sf.Rg[z.cle];
-                coAlbedo[z.cle] = 1 - tab[z.cle].A(Rg[z.cle]);
-            }
-            // Profil humide aux co-albédos de cette itération : G(x) = sa projection sur P₂, son reste remplace celui de l'itération.
-            coCellule = sf.cellule;
-            const prof = profilHumide(coCellule, sf.merLibre, echelle), G = projectionP2(prof);
-            resteNouveau = Array.from(prof, (v, i) => v - G * P2(GRILLE.x[i]));
-            d = G - x;                                              // [K] G(x) − x
-            g = 1 + (d - dAvant) / (x - xAvant);                    // pente de G, sécante des deux derniers points (NaN à la première)
-            // Encadrement (itérations ≥ 1, mêmes colonnes de départ) : le dernier T₂ où G − x > 0 et le dernier où G − x < 0, et leurs
-            // |G − x|.
-            if (k > 0) { if (d > 0) { xPos = x; dPos = d; } else { xNeg = x; dNeg = -d; } }
-            let encadre = Math.abs(xPos - xNeg);                   // NaN tant qu'un seul signe est vu
-            dr = 0;
-            for (let i = 0; i < GRILLE.n; i++) dr = Math.max(dr, Math.abs(resteNouveau[i] - DATA['🧮']['🌡️🎱〰️'][i]));
-            // Arrêt : T₂ convergé et reste stable. Encadrement sous la tolérance sans convergence : G SAUTE (une glace change de
-            // branche), il n'y a pas de point fixe ; l'état gardé est celui du côté du saut le plus près d'être cohérent (|G − x|
-            // le plus petit), réévalué une fois, et l'arrêt est SIGNALÉ « saut » (diag.arret, diag.saut = |G − x|) — pas « convergé ».
-            const converge = (d === 0 || (g < 1 && Math.abs(d) / (1 - Math.max(g, 0)) < TOLERANCE_K)) && dr < TOLERANCE_K;
-            DATA['🧮']['🌡️🎱〰️'] = resteNouveau;
-            if (converge) { arret = 'convergé'; break; }
-            if (arret === 'saut') break;
-            // Encadrement VÉRIFIÉ à l'état courant : G ne dépend pas que de T₂ — la glace, les colonnes et les calottes de l'itéré
-            // précédent y entrent, et un bord de l'encadrement relevé plusieurs itérations plus tôt peut être PÉRIMÉ (l'état a relaxé
-            // depuis : la racine de l'état courant est hors de l'encadrement). Le bord opposé au côté réévalué l'est donc aussi ;
-            // s'il change de signe, l'encadrement était périmé : il est oublié (le point fixe repart du côté, sécante comprise) ;
-            // sinon G saute bien entre deux T₂ à moins de TOLERANCE_K, à l'état courant : le côté de plus petit |G − x| est
-            // réévalué une dernière fois, arrêt « saut ».
-            if (arret === 'côté') { arret = 'autre'; sAutre = d > 0 ? -1 : 1; DATA['🧮']['🌡️🎱'] = d > 0 ? xNeg : xPos; k++; continue; }
-            if (arret === 'autre') {
-                if ((d > 0 ? 1 : -1) === sAutre) { arret = 'saut'; DATA['🧮']['🌡️🎱'] = dPos < dNeg ? xPos : xNeg; k++; continue; }
-                arret = null;
-                if (d > 0) { xNeg = NaN; dNeg = NaN; } else { xPos = NaN; dPos = NaN; }
-                encadre = NaN;
-            }
-            if (encadre < TOLERANCE_K && arret === null) { arret = 'côté'; DATA['🧮']['🌡️🎱'] = dPos < dNeg ? xPos : xNeg; k++; continue; }
-            k++;
-            if (k >= ITERATIONS_MAX) {   // ≥ : les réévaluations (côté, autre, saut) avancent k par « continue », sans passer ici
-                throw new Error('[MERIDIEN] ' + DATA['📅']['📅'] + ' : point fixe glace ↔ gradient non convergé en ' + ITERATIONS_MAX
-                    + ' itérations à T̄ = ' + DATA['🧮']['🧮🌡️'].toFixed(3) + ' K — T₂ = ' + x.toFixed(4) + ' K, G(T₂) − T₂ = ' + d.toExponential(3)
-                    + ' K, pente estimée ĝ = ' + g.toFixed(3) + ', erreur estimée ' + (Math.abs(d) / (1 - Math.max(g, 0))).toExponential(3)
-                    + ' K (tolérance ' + TOLERANCE_K + ' K ; ĝ ≥ 1 : pas de point fixe stable près de T₂)');
-            }
-            dAvant = d; xAvant = x;
-            // Racine encadrée : dichotomie (elle converge même quand G saute d'une itération à l'autre — une calotte qui change de
-            // branche ; la sécante y tourne en rond). Sinon : pente négative, pas de Wegstein ; pente ≥ 1, x ← G(x) se traîne loin d'un
-            // point fixe instable (G − x garde son signe), le pas double dans le sens de la dérive jusqu'à encadrer la racine ; sinon
-            // x ← G(x).
-            pas = g >= 1 ? 2 * pas : 1;
-            DATA['🧮']['🌡️🎱'] = encadre >= 0 ? (xPos + xNeg) / 2 : (g < 0 ? x + d / (1 - g) : x + pas * d);
-        }
-        window.CALOTTES.finResolution(calottes);   // prédicteur-correcteur d'un clic : calotte figée au premier état résolu
         // Albédo planétaire au sommet (avant voile) : la lumière réfléchie par chaque zone, pondérée par l'insolation qu'elle reçoit,
         // A = Σ_z w_z (1 − a_z) ; et l'albédo de surface vu par le Soleil, Σ_z w_z Rg_z.
         // A = Σ_i w_i (1 − a_i) sur les cellules (w_i = I_i Δx_i / Σ I Δx), le même co-albédo que celui du profil.

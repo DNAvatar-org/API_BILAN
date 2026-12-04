@@ -1192,29 +1192,50 @@
     // Le climat que voit une calotte pendant un clic va de celui de son départ à celui de son arrivée, et l'arrivée dépend de la
     // calotte : près d'un seuil glaciaire, ce couplage implicite n'a pas de solution unique (à T̄ fixé, la calotte de 30–60° N
     // d'un clic de 14 ka sortait à 0,19 ou à 0,44 de sa bande, un dôme naissait ou non pour 0,01 K de T₂), et le bilan du solveur
-    // n'était plus une fonction de T. Le calcul d'un clic intègre donc la calotte deux fois, chaque fois FIGÉE pendant la recherche
-    // de T : prédicteur, au climat du départ (le premier état résolu du calcul, à la température de départ) → T* ; correcteur,
-    // au climat interpolé du départ jusqu'à T* (le premier état résolu à T*) → T. Schéma de Heun : second ordre, une seule
-    // solution, la calotte n'y dépend plus de l'itéré du solveur. Hors d'un calcul (sondes, affichage), la calotte est calculée
-    // à chaque appel.
+    // n'était plus une fonction de T. Le calcul d'un clic intègre donc la calotte deux fois, chaque fois FIGÉE ensuite pendant la
+    // recherche de T : prédicteur, au climat du départ (le premier état résolu du calcul, à la température de départ) → T* ;
+    // correcteur, au climat interpolé du départ jusqu'à T* (le premier état résolu à T*) → T. Schéma de Heun : second ordre, une
+    // seule solution, la calotte n'y dépend plus de l'itéré du solveur. Dans le premier état résolu, la calotte et T₂ sont mis
+    // d'accord par blocs (MERIDIEN.resoudre) : chaque recherche de T₂ voit une calotte figée — la PORTÉE au premier bloc du
+    // prédicteur, celle du prédicteur au premier bloc du correcteur —, puis la calotte est intégrée une fois aux boîtes de l'état
+    // résolu, jusqu'à ce que T₂ ne bouge plus de la tolérance. Hors d'un calcul (sondes, affichage), la calotte est intégrée à
+    // chaque itéré.
     // Réf : Süli & Mayers 2003, An Introduction to Numerical Analysis (Cambridge University Press), §12.5 (méthode de Heun)
     let fige = null, aFiger = false, passe = 0;
-    /** Début du calcul d'un clic : la calotte du premier état résolu (MERIDIEN.resoudre, finResolution) sera figée — le prédicteur. */
+    /** Début du calcul d'un clic : la calotte sera intégrée au premier état résolu (premier bloc sous la calotte portée), puis
+     *  figée — le prédicteur. */
     function predire() { passe = 1; fige = null; aFiger = true; }
-    /** Prédicteur convergé : la calotte est recalculée au premier état résolu suivant, puis figée — le correcteur. Renvoie false
-     *  s'il n'y a plus rien à corriger (correcteur déjà fait, ou hors d'un calcul). */
-    function corriger() { if (passe !== 1) return false; passe = 2; fige = null; aFiger = true; return true; }
-    /** Fin du point fixe méridien : la calotte qu'il vient de résoudre est figée si un gel est demandé. */
-    function finResolution(res) { if (aFiger) { fige = res; aFiger = false; } }
+    /** Prédicteur convergé : la calotte sera intégrée au premier état résolu suivant (premier bloc sous la calotte du prédicteur),
+     *  puis figée — le correcteur. Renvoie false s'il n'y a plus rien à corriger (correcteur déjà fait, ou hors d'un
+     *  calcul). */
+    function corriger() { if (passe !== 1) return false; passe = 2; aFiger = true; return true; }
+    /** Fin d'une recherche de T₂ (MERIDIEN.resoudre) : si une intégration est demandée, la calotte est intégrée sur le clic aux
+     *  boîtes de cet état résolu (saisons, absorbe) et la remplace ; renvoie true (la recherche est à refaire sous elle), sinon
+     *  false. */
+    function avancer(saisons, absorbe) {
+        if (!aFiger) return false;
+        fige = integrer(saisons, absorbe, true);
+        return true;
+    }
+    /** La calotte intégrée est cohérente avec l'état résolu sous elle : elle reste figée. */
+    function figer() { aFiger = false; }
     /** Fin du calcul : calotte libre. */
     function liberer() { passe = 0; fige = null; aFiger = false; }
 
+    /** Calottes vues par le point fixe méridien : la calotte figée ; une intégration demandée et aucune calotte figée (premier
+     *  bloc du prédicteur) : la calotte PORTÉE, sans intégration (son aire, son socle et son sommet ; albédo et bilan aux boîtes
+     *  de l'itéré) ; hors d'un calcul : intégrée sur le clic. */
     function calculer(saisons, absorbe) {
         if (fige !== null) return fige;
+        return integrer(saisons, absorbe, !aFiger);
+    }
+
+    function integrer(saisons, absorbe, integre) {
         const D = window.DATA, CONST = window.CONST, depart = D['🗻']['🍰🗻🧊'], socle = D['🗻']['🔺📏🗻🧊'], portes = D['🗻']['📿🗻🧊'];
         const ageFin = window.INTERIEUR.ageCourant(), dureeAns = D['🗻']['📅🗻🧊'] - ageFin;   // [an] âge courant, temps écoulé
         const climatDepart = D['🗻']['🌡️🗻🧊'];   // { T [K], dT { bande } [K] } du départ du clic (engager) ; null au clic frise, où la durée est nulle
         const ecartsArrivee = window.MERIDIEN.ecartsBandes();
+        const duree = integre ? dureeAns : 0;   // [an] temps intégré : nul pour la calotte portée
         if (!(dureeAns >= 0)) throw new Error('[CALOTTES] durée ' + dureeAns + ' an : l\'état des calottes est daté APRÈS la date courante (clic frise oublié ?)');
         const geo = geographie();
         if (!window.H2O.mondeOcean()) return sansCalotte(geo, dureeAns);
@@ -1256,9 +1277,9 @@
             // T₂ du calcul qui l'a daté) et celui de son arrivée (ce calcul) — un clic qui va d'un extremum de la courbe à l'autre ne tient
             // pas toute sa durée au climat de son arrivée. Écart de la boîte de la bande : ΔT̄ − ΔdT_b de la bande (❔ uniforme dans la
             // bande ; le cycle et l'insolation sont ceux de l'orbite de la date). Durée nulle (clic frise) : le climat du calcul.
-            const ecart = dureeAns === 0 ? () => 0
-                : (t) => (1 - t / dureeAns) * (climatDepart.T - D['🧮']['🧮🌡️'] - climatDepart.dT[b.cle] + ecartsArrivee[b.cle]);
-            const ancien = Math.max(0, dureeAns - K.MEMOIRE_ANS);
+            const ecart = duree === 0 ? () => 0
+                : (t) => (1 - t / duree) * (climatDepart.T - D['🧮']['🧮🌡️'] - climatDepart.dT[b.cle] + ecartsArrivee[b.cle]);
+            const ancien = Math.max(0, duree - K.MEMOIRE_ANS);
             let tau;
             if (a0 > 0) {
                 const mb0 = bilanCalotte(a0, b, gb, c, zero, oDepart, ecart(0));
@@ -1322,9 +1343,9 @@
             }
             // Fin du clic : Heun en q, calotte et socle, l'orbite à la date de départ puis d'arrivée de chaque sous-pas, jusqu'au bout
             // (le forçage change d'un sous-pas à l'autre : rien ne se prolonge au rythme d'un seul).
-            while (t < dureeAns) {
+            while (t < duree) {
                 const mb = bilanCalotte(a, b, gb, c, e, orbite(t), ecart(t));
-                const h = Math.min(pasPropre(mb), dureeAns - t), q0 = Math.pow(g.V, eq), r1 = taux(a, g, mb.B), o = orbite(t + h);
+                const h = Math.min(pasPropre(mb), duree - t), q0 = Math.pow(g.V, eq), r1 = taux(a, g, mb.B), o = orbite(t + h);
                 const p = socleApres(versA(q0 + h * r1), h);
                 prendre(socleApres(versA(q0 + h * (r1 + taux(p.a, p.g, bilanCalotte(p.a, b, gb, c, p.e, o, ecart(t + h)).B)) / 2), h));
                 t += h; n++;
@@ -1386,5 +1407,5 @@
 
     window.CALOTTES = { K: K, BANDES: BANDES, precipitation: precipitation, aireBande: aireBande, parts: parts, geographie: geographie, geometrie: geometrie, normale: normale, fonteJour: fonteJour, bilanPoint: bilanPoint,
         colonne: colonne, contexte: contexte, bilanCalotte: bilanCalotte, calculer: calculer, depuisConfig: depuisConfig,
-        engager: engager, predire: predire, corriger: corriger, finResolution: finResolution, liberer: liberer, socleEquilibre: socleEquilibre, rangBilan: rangBilan, nDomes: nDomes, robustesse: robustesse, sommets: sommets, dome: dome, equilibre: equilibre };
+        engager: engager, predire: predire, corriger: corriger, avancer: avancer, figer: figer, liberer: liberer, socleEquilibre: socleEquilibre, rangBilan: rangBilan, nDomes: nDomes, robustesse: robustesse, sommets: sommets, dome: dome, equilibre: equilibre };
 })();
