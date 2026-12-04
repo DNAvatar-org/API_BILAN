@@ -6,7 +6,7 @@
 //       CO₂ et de CH₄ mesurées entre son départ et son arrivée (le premier part de la racine de l'époque) ; CLICS.jouer les cumule,
 //       getMasses les ajoute à la racine. CO₂ : carottes antarctiques (Bereiter et al. 2015, ± 1 ka) jusqu'à 805,7 ka, PhanDA
 //       (Judd et al. 2024, CO2_50 en ln entre étages) au-delà ; CH₄ : carottes (Loulergue et al. 2008) sur 🦣, règle de Beerling et
-//       al. 2011 de 🍄 à 🏔 (encadré « CH₄ DES ÉPOQUES »), inchangé ailleurs. ⚠️ Des MESURES imposées : le moteur n'a pas de cycle
+//       al. 2011 de 🍄 à 🏔, la fraction de 🚂 sur 🪼 (encadré « CH₄ DES ÉPOQUES »), inchangé ailleurs. ⚠️ Des MESURES imposées : le moteur n'a pas de cycle
 //       long du carbone (dégazage, altération) — à ce CO₂ mesuré, quelle température.
 //       CO₂ de PhanDA : une PRESSION PARTIELLE (pCO₂ des proxys, µatm écrits « ppm » à 1 atm), tenue à p_CO₂ = x × P_1atm (P_1atm :
 //       l'air sec de 📱) à la pression de l'époque ; window.CLICS_CYAN_RACINES : le CO₂ des racines, de même.
@@ -14,14 +14,14 @@
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
 window.CLICS_CYAN = {
-    '🪼': [   // racine : CO₂ 3800,9 ppm (règle à ▶ : 3261,5), CH₄ 696 ppb ; 7 clics
-        { '🕰': '💫', '🔺⏳': 13.55, '🔺⚖️🏭': 0.0000e+00, '🔺⚖️🐄': 0.0000e+00 },   // → 525,250 Ma : CO₂ 3261,5 ppm (PhanDA), CH₄ 696 ppb ; p_CO₂ 317,45 Pa, 3800,9 ppm d'air sec à 83520 Pa
-        { '🕰': '💫', '🔺⏳': 43.285, '🔺⚖️🏭': 0.0000e+00, '🔺⚖️🐄': 0.0000e+00 },   // → 481,965 Ma : CO₂ 3261,5 ppm (PhanDA), CH₄ 696 ppb ; p_CO₂ 317,45 Pa, 3800,9 ppm d'air sec à 83520 Pa
-        { '🕰': '💫', '🔺⏳': 41.135, '🔺⚖️🏭': -2.0717e+16, '🔺⚖️🐄': 0.0000e+00, '🔺⚖️🫁': 2.8294e+17 },   // → 440,830 Ma : CO₂ 620,4 ppm (PhanDA), CH₄ 659 ppb ; p_CO₂ 60,39 Pa, 681,9 ppm d'air sec à 88563 Pa, O₂ 9 → 14 % (oxygénation ordovicienne, encadré O₂ de 🪼 dans configTimeline.js)
-        { '🕰': '💫', '🔺⏳': 5.07, '🔺⚖️🏭': 8.6383e+13, '🔺⚖️🐄': 0.0000e+00 },   // → 435,760 Ma : CO₂ 631,5 ppm (PhanDA), CH₄ 659 ppb ; p_CO₂ 61,47 Pa, 694,0 ppm d'air sec à 88565 Pa
-        { '🕰': '💫', '🔺⏳': 3.985, '🔺⚖️🏭': -9.8176e+14, '🔺⚖️🐄': 0.0000e+00 },   // → 431,775 Ma : CO₂ 505,5 ppm (PhanDA), CH₄ 660 ppb ; p_CO₂ 49,20 Pa, 555,7 ppm d'air sec à 88546 Pa
-        { '🕰': '💫', '🔺⏳': 7.905, '🔺⚖️🏭': 5.7557e+15, '🔺⚖️🐄': 0.0000e+00 },   // → 423,870 Ma : CO₂ 1244,5 ppm (PhanDA), CH₄ 659 ppb ; p_CO₂ 121,13 Pa, 1366,3 ppm d'air sec à 88657 Pa
-        { '🕰': '💫', '🔺⏳': 4.67, '🔺⚖️🏭': 1.6044e+15, '🔺⚖️🐄': 0.0000e+00 }    // → 419,200 Ma : CO₂ 1450,6 ppm (PhanDA), CH₄ 659 ppb ; p_CO₂ 141,20 Pa, 1592,1 ppm d'air sec à 88687 Pa
+    '🪼': [   // racine : CO₂ 3908,5 ppm (règle à ▶ : 3261,5), CH₄ 697 ppb ; 7 clics
+        { '🕰': '💫', '🔺⏳': 13.55, '🔺⚖️🏭': 0.0000e+00, '🔺⚖️🐄': 0.0000e+00 },   // → 525,250 Ma : CO₂ 3261,5 ppm (PhanDA), CH₄ 697 ppb ; p_CO₂ 317,45 Pa, 3908,5 ppm d'air sec à 81222 Pa
+        { '🕰': '💫', '🔺⏳': 43.285, '🔺⚖️🏭': 0.0000e+00, '🔺⚖️🐄': 0.0000e+00 },   // → 481,965 Ma : CO₂ 3261,5 ppm (PhanDA), CH₄ 697 ppb ; p_CO₂ 317,45 Pa, 3908,5 ppm d'air sec à 81222 Pa
+        { '🕰': '💫', '🔺⏳': 41.135, '🔺⚖️🏭': -2.0793e+16, '🔺⚖️🐄': 1.2158e+11, '🔺⚖️🫁': 3.6310e+17 },   // → 440,830 Ma : CO₂ 620,4 ppm (PhanDA), CH₄ 697 ppb ; p_CO₂ 60,39 Pa, 687,8 ppm d'air sec à 87806 Pa, O₂ 6,70 → 13,34 % (Mills et al. 2023, fig. 6, à 481,965 et 440,83 Ma ; encadré O₂ de 🪼 dans configTimeline.js)
+        { '🕰': '💫', '🔺⏳': 5.07, '🔺⚖️🏭': 8.6375e+13, '🔺⚖️🐄': 1.8983e+07 },   // → 435,760 Ma : CO₂ 631,5 ppm (PhanDA), CH₄ 697 ppb ; p_CO₂ 61,47 Pa, 700,0 ppm d'air sec à 87807 Pa
+        { '🕰': '💫', '🔺⏳': 3.985, '🔺⚖️🏭': -9.8266e+14, '🔺⚖️🐄': -2.4963e+08 },   // → 431,775 Ma : CO₂ 505,5 ppm (PhanDA), CH₄ 697 ppb ; p_CO₂ 49,20 Pa, 560,4 ppm d'air sec à 87788 Pa
+        { '🕰': '💫', '🔺⏳': 7.905, '🔺⚖️🏭': 5.7609e+15, '🔺⚖️🐄': 1.4635e+09 },   // → 423,870 Ma : CO₂ 1244,5 ppm (PhanDA), CH₄ 697 ppb ; p_CO₂ 121,13 Pa, 1378,1 ppm d'air sec à 87899 Pa
+        { '🕰': '💫', '🔺⏳': 4.67, '🔺⚖️🏭': 1.6059e+15, '🔺⚖️🐄': 4.0792e+08 }    // → 419,200 Ma : CO₂ 1450,6 ppm (PhanDA), CH₄ 697 ppb ; p_CO₂ 141,20 Pa, 1605,8 ppm d'air sec à 87930 Pa
     ],
     '🍄': [   // racine : CO₂ 1428,2 ppm (règle à ▶ : 1450,6), CH₄ 3614 ppb ; 10 clics
         { '🕰': '💫', '🔺⏳': 29.4, '🔺⚖️🏭': -5.7161e+15, '🔺⚖️🐄': -1.9549e+12 },   // → 389,800 Ma : CO₂ 708,4 ppm (PhanDA), CH₄ 2931 ppb ; p_CO₂ 68,95 Pa, 698,2 ppm d'air sec à 98752 Pa
@@ -147,7 +147,7 @@ window.CLICS_CYAN = {
 
 // CO₂ [kg] des racines des époques à CO₂ PhanDA (configTimeline.js) — P_1atm = 97334.8 Pa (air sec de 📱).
 window.CLICS_CYAN_RACINES = {
-    '🪼': 2.5552e+16,   // p_CO₂ 317,454 Pa = 3261,5 ppm de PhanDA × P_1atm ; air sec 83520 Pa → 3800,9 ppm d'air sec
+    '🪼': 2.5633e+16,   // p_CO₂ 317,454 Pa = 3261,5 ppm de PhanDA × P_1atm ; air sec 81222 Pa → 3908,5 ppm d'air sec
     '🍄': 1.1176e+16,   // p_CO₂ 141,198 Pa = 1450,6 ppm de PhanDA × P_1atm ; air sec 98862 Pa → 1428,2 ppm d'air sec
     '🦕': 5.7341e+15,   // p_CO₂ 72,619 Pa = 746,1 ppm de PhanDA × P_1atm ; air sec 101643 Pa → 714,5 ppm d'air sec
     '🦤': 6.7644e+15,   // p_CO₂ 85,321 Pa = 876,6 ppm de PhanDA × P_1atm ; air sec 97410 Pa → 875,9 ppm d'air sec
@@ -155,4 +155,9 @@ window.CLICS_CYAN_RACINES = {
     '🏔': 5.6499e+15,   // p_CO₂ 71,258 Pa = 732,1 ppm de PhanDA × P_1atm ; air sec 97389 Pa → 731,7 ppm d'air sec
     '🦣': 2.1741e+15,   // p_CO₂ 27,414 Pa = 281,7 ppm de PhanDA × P_1atm ; air sec 97322 Pa → 281,7 ppm d'air sec
     '💀': 5.8172e+15,   // p_CO₂ 73,671 Pa = 756,9 ppm de PhanDA × P_1atm ; air sec 101637 Pa → 724,8 ppm d'air sec
+};
+
+// CH₄ [kg] des racines tenues à la fraction de CH₄ de 🚂 (configTimeline.js, encadré « CH₄ DES ÉPOQUES »).
+window.CLICS_CYAN_RACINES_CH4 = {
+    '🪼': 1.6660e+12,   // CH₄ 697,0 ppb d'air sec, celui de 🚂, à 81222 Pa
 };

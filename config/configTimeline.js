@@ -991,19 +991,35 @@ const timeline = [
         '⚾': window.OBLIQUITE_ACTUELLE_DEG, // ❔ obliquité de l'époque, hors de la solution La2004 : celle d'aujourd'hui, faute de reconstruction
         '🗻': { '🍰🗻🌊': 0.78, '🍰🗻🏔': 0.06, '🍰🗻🌍': 0.16, '🍰🗻🧊': CALOTTES_SANS },
         '⚖️🏭': window.CLICS_CYAN_RACINES['🪼'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ = 3 261 ppm de PhanDA (pCO₂ écrite à 1 atm) : PhanDA CO2_50 du Trémadocien (477–487 Ma, Judd et al. 2024), l'étage le plus proche — PhanDA ne remonte pas au Cambrien (règle « tenue à la plus proche hors du domaine », encadré CO₂ DES ÉPOQUES) ; 5–95 % : 2 286–4 665 ppm. Avant : 1 713 ppm, ajusté au banc sans source.
-        '⚖️🐄': 1.7042e+12, // CH₄ ≈ 0,697 ppm d'air sec, celui de 🚂 (Law Dome 1750) : règle des époques sans CH₄ mesuré ni simulé (encadré « CH₄ DES ÉPOQUES »)
+        '⚖️🐄': window.CLICS_CYAN_RACINES_CH4['🪼'], // CH₄ = 0,697 ppm d'air sec, la fraction de 🚂 (Law Dome 1750), tenue à la pression de la racine et à chaque clic (config/clics_cyan.js) : règle des époques sans CH₄ mesuré ni simulé (encadré « CH₄ DES ÉPOQUES »)
         '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.3e21,
-        // O₂ DE 🪼 (fraction molaire de l'air sec ; N₂ tenu à 1 PAL, la pression suit la masse) :
-        //   ~482 Ma : GEOCARBSULFOR ~3 % (2–11 % Cambrien–Ordovicien moyen, Krause et al. 2018, Nat. Commun. 9:4081) ; COPSE 0,2–0,25 PAL
-        //     ≈ 5–6 % (Lenton et al. 2016, PNAS 113:9704 ; COPSE reloaded, Lenton et al. 2018) ; 5–10 % au Cambrien (Mills et al. 2023,
-        //     Annu. Rev. Earth Planet. Sci. 51:253) ; fractionnement photosynthétique 10–13 % (Edwards et al. 2017, Nat. Geosci. 10:925) ;
-        //     au-dessus : halite 16,5 ± 2,2 % (Brand et al. 2021, Earth-Sci. Rev. 216:103560), GEOCARBSULF ~18 % (Berner 2009, AJS 309:603).
-        //     Médiane ≈ 9,75 % → 9 % gardé (fourchette des estimations compatibles avec les proxys redox : 2–13 %).
-        //   ~441 Ma : le clic de 440,83 Ma porte l'oxygénation ordovicienne (🔺⚖️🫁, config/clics_cyan.js) : 14 %, médiane de GEOCARBSULFOR
-        //     ~12 %, COPSE reloaded ~13 %, Lenton 2016 0,6 PAL = 14 % (valeur posée à 445 Ma), Edwards 2017 ~14 % (creux hirnantien après
-        //     ~24 % au Katien), halite 16,5 %, GEOCARBSULF ~21 %, GEOCARB d'Edwards ~25 % ; fourchette 10–24 %.
-        '⚖️🫁': 4.3900e+17, // O₂ = 9 % de l'air à ▶ (encadré ci-dessus) ; 14 % à partir du clic de 440,83 Ma
+        // O₂ DE 🪼 (fraction molaire de l'air sec N₂ + O₂ + CO₂ + CH₄, sans argon ; N₂ tenu à 1 PAL, la pression suit la masse).
+        //   RÈGLE : à chaque date, une MESURE datée à ±2 Ma (échantillon publié, méthode et incertitude lues) si elle existe, sinon
+        //   la courbe de synthèse publiée la plus récente qui intègre modèles ET proxys, lue à la date, avec son enveloppe.
+        //   La racine est lue à 481,965 Ma, la date du CO₂ de la racine (Trémadocien de PhanDA, encadré « CO₂ DES ÉPOQUES ») ;
+        //   le clic de 440,83 Ma (Rhuddanien–Aéronien de PhanDA) porte la valeur à sa date (🔺⚖️🫁, config/clics_cyan.js).
+        //   MESURE : la seule mesure de l'air ancien est la halite (bulles des inclusions fluides ; Brand et al. 2021, Earth-Sci.
+        //   Rev. 216:103560, tableau 1 : Ara 542 Ma 18,8 ± 1,5 % (mesure directe) / 19,8 ± 1,3 % (rétro-calcul) ; Majiagou 465 Ma
+        //   15,4 / 15,8 % ; Red Head Rapids 445 Ma 15,7 / 16,6 % ; Mallowa 442 Ma 12,9 ± 0,4 % (2 analyses) / 14,3 ± 1,7 %).
+        //   Aucune n'est datée à ±2 Ma de 481,965 Ma. Mallowa est datée par palynologie « Ordovicien supérieur – Silurien basal »
+        //   (Foster & Williams 1991, Aust. J. Earth Sci. 38:223 ; Cathro et al. 1992, Sedimentology 39:983), environ 458–440 Ma :
+        //   442 Ma est une date nominale, sans incertitude publiée, pas une date à ±2 Ma. Et la synthèse écarte la méthode : Mills
+        //   et al. 2023 (fig. 3a, halite en orange = « ne fera pas partie de l'estimation combinée ») relèvent des échantillons
+        //   de même âge aux incertitudes disjointes et 3 % d'O₂ tirés de halite archéenne, contre ≤ 10⁻⁶ PAL imposé par le MIF-S :
+        //   la conservation du signal ou le rétro-calcul est en défaut. → la règle tombe sur la synthèse aux deux dates.
+        //   SYNTHÈSE : Mills, Krause, Jarvis & Cramer 2023, Annu. Rev. Earth Planet. Sci. 51:253 (libre accès), fig. 6 : ligne
+        //   centrale = médiane de 5 000 tirages Monte Carlo de GEOCARBSULFOR mis à jour (δ¹³C de Cramer & Jarvis 2020, fig. 5c) ;
+        //   enveloppe = minimum et maximum lissés des méthodes de la fig. 3 qui respectent les contraintes de long terme.
+        //   Valeurs lues dans le jeu de données de la figure (github.com/bjwmills/AREPS_2023_O2_estimate, pas de 1 Ma, interpolé
+        //   linéairement à la date ; la lecture au pixel de la fig. 6 à 300 dpi le reproduit à −0,01 ± 0,34 point de 530 à 432 Ma) :
+        //     481,965 Ma : 6,70 % (enveloppe 3,1–19,0 %) ; 440,83 Ma : 13,34 % (enveloppe 8,3–25,3 %) ; [▶ 538,8 Ma : 5,45 %].
+        //   Le « % atm » de Mills compte l'argon (≈ 0,93 %), absent du moteur : la fraction est posée telle quelle sur l'air sec
+        //   du moteur ; garder le rapport O₂/N₂ la monterait de 0,07 point (racine) et 0,14 point (440,83 Ma).
+        //   DÉSACCORD NOMMÉ : la halite (16–19 % au Cambrien–Ordovicien) est 6–13 points au-dessus du bilan de masse
+        //   isotopique ; à 442 Ma elle rejoint la synthèse (12,9 % en mesure directe, 14,3 % rétro-calculé, contre 13,34 %). La courbe de Mills varie vite autour de
+        //   481,965 Ma (5,6–7,4 % à ±1 Ma ; 6,17 % en moyenne sur le Trémadocien 477,08–486,85 Ma).
+        '⚖️🫁': 3.1945e+17, // O₂ = 6,70 % de l'air sec à la racine (encadré ci-dessus) ; 13,34 % à partir du clic de 440,83 Ma
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
         //   époque n'existe (voir l'encadré « MASSES DE SULFATE » en tête de fichier).
         '⚖️✈': 4.0e8,
@@ -1641,8 +1657,8 @@ window.epochIndex = function () {
 //   change de géographie : ce n'est pas un effet du CO₂, il ne sert pas. hysteresis 2 suit la règle de 🏔 (une config frontière ne
 //   change que son CO₂). Le modèle de boîte de Bartdorff et al. 2008 (Global Biogeochem. Cycles 22:GB1008) monte jusqu'à ~10 ppm
 //   dans les marécages à charbon du Carbonifère — 📖, sa série par date n'est pas dans le dépôt. Le Précambrien (🔥 🦠 🪸, air
-//   sans oxygène), 🪼 (avant les plantes terrestres : 0,697 ppm de 1750 ⚠️) et les configs frontières 1a, ⛄, 1b, 1c gardent
-//   leur CH₄ ⚠️.
+//   sans oxygène) et les configs frontières 1a, ⛄, 1b, 1c gardent leur CH₄ ⚠️. 🪼 (avant les plantes terrestres) porte la
+//   FRACTION de 🚂, 0,697 ppm d'air sec ⚠️, tenue à la pression de la racine et à chaque clic (config/clics_cyan.js).
 //   Fourchettes ch4 du banc de 🍄 à 🏔 : aucune mesure du CH₄ — la règle ci-dessus aux CO₂ 5 % et 95 % de PhanDA, 📖 : elles ne
 //   contrôlent pas la config, qui en sort. 🚂 : fourchettes à ▶ = 1750 (Law Dome, MacFarling Meure et al. 2006).
 //
