@@ -6,7 +6,10 @@
 //           variables dont dépend le bilan d'un point. La marge d'une calotte avance d'abord là où le bilan du SOL NU (air libre, au
 //           socle de la table, le plateau continental au niveau de la mer, sous l'orbite de la fin du clic) est le plus robuste :
 //           les cellules sont rangées par ΔT*, le réchauffement que ce bilan supporte avant de s'annuler — l'ordre dans lequel un
-//           refroidissement uniforme les englacerait, froides (haute latitude, socle haut) et enneigées d'abord. La calotte de
+//           refroidissement uniforme les englacerait, froides (haute latitude, socle haut) et enneigées d'abord ; les cellules dont le
+//           socle est sous la mer viennent APRÈS la terre émergée, la moins profonde d'abord : sans sol nu où la neige tienne, elles ne
+//           s'englacent que par l'avancée de la ligne d'échouage depuis la calotte des terres (Weertman 1974 ; Schoof 2007 ; Bentley
+//           et al. 2014, avancée du DMG antarctique sur le plateau). La calotte de
 //           fraction a couvre, depuis son SOMMET et dans cet ordre, les cellules que son DÔME ATTEINT — un dôme de rayon R ne
 //           couvre que des terres à moins de R de son sommet : la tranche d'une cellule est à la distance max(0, |φ − φ_sommet| −
 //           2,5°) du sommet, et la cellule n'est gagnée que si le dôme qui la couvre a ce rayon (sinon la plus proche ; ❔ la portée est
@@ -171,6 +174,7 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
+// Version 1.32.0 — cellules sous la mer rangées après la terre émergée (une cuvette marine au cœur du dôme effondrait l'Antarctique).
 // Version 1.31.0 — air de la glace hors du point fixe à dT (l'écart de boîte de a_in faisait une marche de S_mid).
 // Version 1.30.0 — coût : mesure GPCP sans ses termes de poids nul, apport et mesure d'une cellule calculés une fois par appel.
 // Version 1.29.0 — air libre de la colonne d'un point = profil de sa zone (Held 1982, Δ de la zone barocline).
@@ -817,7 +821,13 @@
     /** Cellules de la bande rangées par la ROBUSTESSE du bilan de leur SOL NU : ΔT*, le réchauffement que ce bilan supporte avant
      *  de s'annuler (colonne libre au socle de la table, le plateau au niveau de la mer, sous l'orbite o ; B₀(T_s + ΔT) décroît
      *  avec ΔT : bissection sur ±PLAGE_RANG_K). C'est l'ordre dans lequel un refroidissement uniforme englacerait les cellules —
-     *  froides et enneigées d'abord ; hors de la plage, la plus froide d'abord. */
+     *  froides et enneigées d'abord ; hors de la plage, la plus froide d'abord. Ce rang ne vaut que pour la TERRE ÉMERGÉE : une
+     *  cellule dont le socle est sous la mer n'a pas de sol nu où la neige tienne (sommets : la neige ne s'accumule pas sur la mer) ;
+     *  elle ne porte de glace que posée par l'avancée de la ligne d'échouage depuis la calotte des terres (Weertman 1974, J. Glaciol.
+     *  13:3 ; Schoof 2007, JGR 112:F03S28 : le flux à la ligne d'échouage croît avec la profondeur d'eau, la ligne avance d'abord sur
+     *  le socle le moins profond ; reconstructions du DMG antarctique, Bentley et al. 2014, QSR 100:1 : avancée sur le plateau depuis
+     *  la calotte posée). Les cellules sous la mer viennent donc APRÈS la terre émergée, la moins profonde d'abord — l'ordre de
+     *  rangSocle. */
     function robustesse(bande, geo, c, o) {
         const cols = c.colonnes(bande, geo), cyc = c.cycle(bande, o, 'terre'), ab = c.absorbe[bande.zone];
         const dT = new Float64Array(geo.N), Ts = new Float64Array(geo.N);
@@ -833,7 +843,7 @@
             }
             dT[k] = lo; Ts[k] = col.Ts;
         }
-        return geo.cellules.slice().sort((p, q) => (dT[q] - dT[p]) || (Ts[p] - Ts[q]));
+        return geo.cellules.slice().sort((p, q) => (emergee(q) - emergee(p)) || (emergee(p) ? (dT[q] - dT[p]) || (Ts[p] - Ts[q]) : geo.socle[q] - geo.socle[p]));
     }
 
     /** Anneaux d'un dôme né sur la cellule s : la marge gagne les cellules dans l'ordre de robustesse r, mais seulement celles
