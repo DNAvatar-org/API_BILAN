@@ -132,3 +132,70 @@ et −3 % de Soleil (−51,9 °C) ; littérature −6 à −9 % (Voigt & Marotzk
 | R111 | déclenchement de la fonte de banquise | LW↓ d'été trop faible de 15–30 W/m² parce que Brutsaert est nourri par T850 ; σ de juin 2× Seguinot ; chaleur latente à T850 tue la fonte ; mémoire de l'état mouillé aide à 80–84° N seulement ; aucune combinaison sans coefficient ne passe | ❌ rien d'intégré → r112 : air de la couche de surface (similitude de Monin–Obukhov) entre l'air libre et la banquise, une loi partagée avec les calottes |
 | R112 | air de la couche de surface (Monin–Obukhov, SHEBA) | prolongée jusqu'à 850 hPa, la similitude sort de son domaine (h/L 176–520) : surface trop couplée, banquise trop chaude, fonte 2–3 m ; la hauteur de couche limite décide de tout et n'a pas de fiche ; calottes justes au Groenland sous l'air du sommet d'inversion mesuré | ❌ rien d'intégré → r113 : hauteur de la couche limite stable par une loi publiée (Zilitinkevich) |
 | R113 | hauteur de couche limite stable (Zilitinkevich 2007) | h turbulent 14–57 m, juste en ordre de grandeur pour la couche turbulente mais l'inversion réelle est une couche élevée rayonnante et advective de quelques centaines de mètres, absente du moteur ; banquise et calottes échouent | ❌ rien d'intégré ; boucle r105–r113 revenue au même maillon amont : colonne polaire et énergie reçue par la calotte (r96, r99, r108), sans loi publiée fermée trouvée ; M4 injoignable depuis r109 : aucune chaîne mesurable |
+
+## Rapport du validateur — chaîne 🦠 → 2025, HEAD b2faece (r129)
+
+```
+VALIDATION orange / cyan — _sondes/r129_courbe_CH.js — 136 points, σ_moteur 0.5 K, σ_CO₂ par étage PhanDA (ECS 3.6 K)
+
+1. Variations
+   χ²_ν brut 2.25 ; décalage global δ = 0.12 °C ; χ²_ν après δ 2.26 ; dans ± 1σ : 49 % (attendu ≈ 68 %)
+   N = 136, autocorrélation ρ₁ = 0.26, N effectif ≈ 79 ; séquences R = 63 pour 66.9 attendues (z = -0.7)
+   critère : χ²_ν après δ ≤ 1,5 et z des séquences > −2 → ÉCHOUE
+
+2. Segments  (N, χ²_ν brut, δ, χ²_ν après δ, dans ±1σ)
+   Hadéen           1         —        —         —  
+   Précambrien     18      1.71     3.02      1.48  72 %
+   Phanérozoïque   39      3.42    -5.98      1.71  23 %
+   Quaternaire     75      1.88     0.42      1.81  53 %
+   instrumental     3      0.19    -0.31      0.01  100 %
+
+3. Événements
+   ⬜ non joué — Makganyene (boule de neige datée) : 0/0 points gelés
+   ✅ Sturtien (boule de neige datée) : 3/4 points gelés
+   ✅ Marinoen (boule de neige datée) : 3/4 points gelés
+   ✅ aucune boule de neige hors des glaciations datées : 0 point(s)
+
+4. Hors fourchette : 70 / 136
+          652 Ma hysteresis 1b  T   27.01  cyan 11.05 / 13.82 / 17.07  +4.02 σ
+       423.87 Ma 🪼             T    8.45  cyan 28.66 / 34.05 / 37.61  -3.75 σ
+       435.76 Ma 🪼             T    4.96  cyan 18.6 / 24.36 / 29.02  -3.24 σ
+        0.923 Ma 🦣             T   12.51  cyan 5.9 / 7.61 / 9.11  +3.07 σ
+       91.645 Ma 🦕             T   20.62  cyan 30.68 / 35.56 / 41.14  -3 σ
+        0.123 Ma 🦣             T   13.11  cyan 15.19 / 15.99 / 16.81  -3 σ
+       0.0595 Ma 🦣             T   11.39  cyan 7.42 / 8.45 / 9.34  +2.82 σ
+        55.85 Ma 🐊             T   21.07  cyan 29.06 / 33.59 / 37.82  -2.72 σ
+      431.775 Ma 🪼             T    4.06  cyan 14.32 / 19.9 / 24.34  -2.7 σ
+        0.802 Ma 🦣             T   11.14  cyan 5.1 / 6.79 / 8.33  +2.66 σ
+           56 Ma 🐊             T   20.95  cyan 28.41 / 32.91 / 37.04  -2.63 σ
+        1.262 Ma 🦣             T   12.47  cyan 5.83 / 7.72 / 9.5  +2.56 σ
+      311.085 Ma 🍄             T    6.03  cyan 13.61 / 18.09 / 21.84  -2.47 σ
+       250.89 Ma 🦕             T   16.04  cyan 23.71 / 28.5 / 31.83  -2.4 σ
+      481.965 Ma 🪼             T   14.98  cyan 25.02 / 32.1 / 35.95  -2.38 σ
+          375 Ma 🍄             T   16.18  cyan 23.07 / 27.91 / 31.29  -2.36 σ
+       440.83 Ma 🪼             T    5.60  cyan 13.8 / 19.48 / 23.41  -2.33 σ
+        639.1 Ma hysteresis 1b  T   12.18  cyan -56.18 / -35.65 / -15.04  +2.32 σ
+        0.365 Ma 🦣             T   10.97  cyan 6.4 / 7.83 / 9.1  +2.28 σ
+         0.46 Ma 🦣             T   11.03  cyan 6.04 / 7.57 / 9.02  +2.23 σ
+        1.379 Ma 🦣             T   12.73  cyan 7.93 / 9.54 / 10.89  +2.19 σ
+        1.049 Ma 🦣             T   12.60  cyan 6.43 / 8.65 / 10.39  +2.16 σ
+        419.2 Ma 🍄             T   16.92  cyan 26.1 / 32.04 / 36.06  -2.14 σ
+        0.022 Ma 🦣             T   10.04  cyan 6.62 / 7.72 / 8.66  +2.14 σ
+         1.01 Ma 🦣             T   12.54  cyan 7.89 / 9.68 / 10.92  +2.11 σ
+        0.904 Ma 🦣             T   12.52  cyan 8.15 / 9.68 / 10.91  +2.11 σ
+       0.0039 Ma 🛖             T   12.59  cyan 13.57 / 14.08 / 14.55  -2.1 σ
+      256.895 Ma 🍄             T   12.17  cyan 17.72 / 22.19 / 25.12  -2.09 σ
+        1.298 Ma 🦣             T   12.46  cyan 7.9 / 9.55 / 10.88  +2.03 σ
+        0.969 Ma 🦣             T   12.79  cyan 7.96 / 9.55 / 11.07  +2 σ
+        1.132 Ma 🦣             T   12.52  cyan 6 / 7.92 / 10.17  +1.99 σ
+        62.62 Ma 🦤             T   20.10  cyan 24.28 / 28.85 / 31.98  -1.85 σ
+        117.3 Ma 🦕             T   20.63  cyan 25.84 / 32 / 36.21  -1.83 σ
+        389.8 Ma 🍄             T   13.34  cyan 17.85 / 22.49 / 26.17  -1.82 σ
+        41.96 Ma 🐊             T   19.64  cyan 23.23 / 27.51 / 31.07  -1.82 σ
+         34.4 Ma hysteresis 2   T   17.69  cyan 21.16 / 25.36 / 28.11  -1.81 σ
+        1.775 Ma 🦣             T   13.38  cyan 14.62 / 15.95 / 17.31  -1.78 σ
+        0.148 Ma 🦣             T   10.26  cyan 6.78 / 8.18 / 9.26  +1.72 σ
+       0.0078 Ma 🛖             T   12.59  cyan 13.32 / 13.96 / 14.58  -1.69 σ
+        1.535 Ma 🦣             T   12.84  cyan 9 / 10.41 / 11.75  +1.68 σ
+   … 30 autres
+```
