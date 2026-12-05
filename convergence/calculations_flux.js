@@ -393,7 +393,10 @@ async function transfertStratoStable() {
         const r = DATA['🫧']['🌡️🫧🛩'].map((t, i) => t - x[i]);
         const e = Math.max(...r.map(Math.abs));
         if (e < STRATO_EVAL_TOL_K) { DATA['🫧']['🌡️🫧🛩'] = x; return; }   // le profil que ce transfert a lu : OLR et profil d'un même état
-        const j = X.findIndex((y, n) => n < X.length - 1 && Math.max(...y.map((t, i) => Math.abs(t - x[i]))) < STRATO_EVAL_TOL_K);
+        // REVISITE : un profil déjà lu (hors le précédent) à STRATO_EVAL_TOL_K près, ET un écart qui n'a pas décru depuis (e ≥ E[n]).
+        // Sans la 2ᵉ condition, de petits pas après un dépassement (ω réduit, pas ω|r| < tolérance) reviennent près d'un profil
+        // récent pendant que l'écart DÉCROÎT : ce n'est pas un cycle, c'est la convergence, et la bissection l'arrêtait à ~0,05/ω K.
+        const j = X.findIndex((y, n) => n < X.length - 1 && e >= E[n] && Math.max(...y.map((t, i) => Math.abs(t - x[i]))) < STRATO_EVAL_TOL_K);
         X.push(x); R.push(r); E.push(e);
         let p = -1;   // paire (p, p + 1) du cycle X[j … fin] où r change de sens, de plus petite somme des écarts
         if (j >= 0) for (let i = j; i < X.length - 1; i++) if (dot(R[i], R[i + 1]) < 0 && (p < 0 || E[i] + E[i + 1] < E[p] + E[p + 1])) p = i;
@@ -407,6 +410,9 @@ async function transfertStratoStable() {
             const best = a.e <= b.e ? a : b;
             await transfert(best.x);
             DATA['🫧']['🌡️🫧🛩'] = best.x;
+            // Diagnostic du clic (window._hystDiag.strato, remis à [] au début de computeRadiativeTransfer) : chaque arrêt au bord du
+            // saut, avec l'écart GARDÉ — le profil n'est pas un point fixe à la tolérance, il doit se voir.
+            window._hystDiag.strato.push({ T: DATA['🧮']['🧮🌡️'] - window.CONST.KELVIN_TO_CELSIUS, ecart: best.e, transferts: X.length });
             return;
         }
         // Le pas a DÉPASSÉ l'équilibre (r change de sens : r·r_préc < 0) sans réduire l'écart : pas deux fois plus court, sans
@@ -709,6 +715,7 @@ async function computeRadiativeTransfer(callback) {
     await respirer(callback, 'Init', 'départ');   // le compteur s'affiche avant le premier transfert (tables spectrales à froid : ~10 s)
     dernierPointRecherche = null;
     window.MERIDIEN.figerGraine();   // chaque bilan méridien du clic part de l'état porté (physics/meridien.js)
+    window._hystDiag.strato = [];   // arrêts de la stratosphère au bord d'un saut pendant ce clic (transfertStratoStable)
     window._convergenceOscTrace = { t: [], d: [], a: [], s: [], x: [] };
     const maxWaterPass = 5;
     DATA['🧮']['🧮🔄🪩'] = 0;
