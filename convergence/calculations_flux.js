@@ -367,13 +367,48 @@ async function transfertStratoStable() {
     // |r|∞ croît sans changer de sens (relaxation vers un équilibre éloigné), regagne ×1,5 (jusqu'au pas entier) quand il décroît. Même suite depuis le même état d'entrée (figerEtatEval) : aucune mémoire des évaluations précédentes.
     // L'albédo et l'état méridien restent ceux de l'évaluation (calculateAlbedo avant la boucle) : chaque transfert est une fonction
     // du seul profil de la stratosphère, sans quoi le bord de glace (saut méridien) rendait au même profil des équilibres à ±1 K.
+    // CYCLE : G n'est pas continue — la tropopause est une maille (la 1ʳᵉ couche que la troposphère atteint) ; quand elle en change,
+    // r = G(x) − x saute (🔥 → 🦠 à T̄ = 80,8 °C : r de la couche 0 passe de +0,045 à −0,200 K quand elle passe 167,817 → 167,824 K,
+    // toutes les couches sautent ensemble). Le point fixe est alors au bord du saut, que ni le pas simple ni Anderson n'atteignent :
+    // l'itération revient sur un profil déjà visité (à STRATO_EVAL_TOL_K près ; l'application est déterministe) — cycle EXACT de
+    // période 3 (écarts 0,0682 → 0,2401 → 0,0958 → 0,0682…, tolérance 0,05 K). Le cycle détecté, le point fixe est cherché par
+    // BISSECTION sur le segment entre deux profils consécutifs du cycle dont r change de sens (r·r < 0 : le point fixe, ou le saut,
+    // est entre eux) ; le sens au milieu est celui de r projeté sur r à une extrémité. Arrêt dès un écart sous STRATO_EVAL_TOL_K ;
+    // sinon, quand le segment est plus court que STRATO_EVAL_TOL_K (le profil est fixé à la tolérance, il n'y a de point fixe que
+    // dans le saut), le profil gardé est l'extrémité de plus petit écart — comme l'arrêt « cycle » du point fixe calotte ↔ T₂
+    // (physics/meridien.js) — et le transfert est refait à ce profil. 🦠 : cycle vu au 8ᵉ transfert, un milieu (écart 0,212 K), profil
+    // gardé à 0,051 K (≈ 0,01 W/m² d'OLR), 10 transferts au lieu de l'erreur à 40 ; 📱 et le chemin 🪼 n'ont aucun cycle (inchangés).
     let ecart = Infinity, omega = 1, xA = null, rA = null;
+    const X = [], R = [], E = [];   // profils lus, leurs écarts r et |r|∞, dans l'ordre des transferts
+    const transfert = async (x) => {
+        DATA['🫧']['🌡️🫧🛩'] = x.slice();
+        await window.calculateFluxForT0();
+        const r = DATA['🫧']['🌡️🫧🛩'].map((t, i) => t - x[i]);
+        return { r: r, e: Math.max(...r.map(Math.abs)) };
+    };
+    const dot = (u, v) => u.reduce((s, t, i) => s + t * v[i], 0);
     for (let k = 0; k < STRATO_EVAL_MAX; k++) {
         const x = DATA['🫧']['🌡️🫧🛩'].slice();
         await window.calculateFluxForT0();
         const r = DATA['🫧']['🌡️🫧🛩'].map((t, i) => t - x[i]);
         const e = Math.max(...r.map(Math.abs));
         if (e < STRATO_EVAL_TOL_K) { DATA['🫧']['🌡️🫧🛩'] = x; return; }   // le profil que ce transfert a lu : OLR et profil d'un même état
+        const j = X.findIndex((y, n) => n < X.length - 1 && Math.max(...y.map((t, i) => Math.abs(t - x[i]))) < STRATO_EVAL_TOL_K);
+        X.push(x); R.push(r); E.push(e);
+        let p = -1;   // paire (p, p + 1) du cycle X[j … fin] où r change de sens, de plus petite somme des écarts
+        if (j >= 0) for (let i = j; i < X.length - 1; i++) if (dot(R[i], R[i + 1]) < 0 && (p < 0 || E[i] + E[i + 1] < E[p] + E[p + 1])) p = i;
+        if (p >= 0) {
+            let a = { x: X[p], r: R[p], e: E[p] }, b = { x: X[p + 1], r: R[p + 1], e: E[p + 1] };
+            while (Math.max(...a.x.map((t, i) => Math.abs(t - b.x[i]))) >= STRATO_EVAL_TOL_K) {
+                const xm = a.x.map((t, i) => (t + b.x[i]) / 2), m = await transfert(xm);
+                if (m.e < STRATO_EVAL_TOL_K) { DATA['🫧']['🌡️🫧🛩'] = xm; return; }
+                if (dot(m.r, a.r) > 0) a = { x: xm, r: m.r, e: m.e }; else b = { x: xm, r: m.r, e: m.e };
+            }
+            const best = a.e <= b.e ? a : b;
+            await transfert(best.x);
+            DATA['🫧']['🌡️🫧🛩'] = best.x;
+            return;
+        }
         // Le pas a DÉPASSÉ l'équilibre (r change de sens : r·r_préc < 0) sans réduire l'écart : pas deux fois plus court, sans
         // l'histoire d'Anderson. Un écart qui croît SANS changer de sens n'est pas un dépassement : le profil relaxe vers un
         // équilibre éloigné (réponse de G > 1 : une stratosphère plus chaude abaisse la tropopause, s'épaissit et se réchauffe
