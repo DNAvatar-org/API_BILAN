@@ -1,7 +1,8 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
-// Version 1.20.0 — 2 000 bins dans toutes les phases du solveur : l'essai 500/1000 décalait l'OLR (r75 : 🍄 3 sur une fausse branche froide).
+// Version 1.20.1 — intérieur fondu : l'Init ferme son flux sur l'OLR de l'opérateur des évaluations (evaluerBilan) ; stratosphère :
+//   un pas d'Anderson à contre-sens du résidu est remplacé par le pas simple.
 // - v1.17.0 (2026-12-03): crash-first (B3b) : un état final dont le point fixe méridien saute (« saut ») ou dont la racine est encadrée
 //   sur une discontinuité de Δ(T̄) (« bistable », les deux côtés nommés) n'est pas un équilibre ; résolution d'eau morte au gel retirée.
 // - v1.16.1 (2026-12-03): une évaluation = une résolution méridienne, sans option de cycles eau/albédo multiples (B3a).
@@ -394,8 +395,13 @@ async function transfertStratoStable() {
                 // deux points plus le pas simple. Quand r ne change presque pas d'un point à l'autre (tropopause qui traverse des
                 // dizaines de mailles, 🔥 à ~1660 K : pente −0,04), la sécante annonçait un équilibre 1000 K plus bas, sous 0 K.
                 const pasA = Math.max(...sA.map((t, i) => Math.abs(t - x[i]))), rayon = Math.max(...dx.map(Math.abs)) + omega * e;
-                const f = Math.min(1, rayon / pasA);
-                suivant = sA.map((t, i) => x[i] + f * (t - x[i]));
+                const f = Math.min(1, rayon / pasA), sT = sA.map((t, i) => x[i] + f * (t - x[i]));
+                // Le pas accéléré garde le SENS de la relaxation (projection positive sur r) : quand r ne change presque pas d'un point
+                // à l'autre, la sécante peut renvoyer le profil À CONTRE-SENS de r (🔥 à 897,6 K, r ≈ −17 K sur toutes les couches,
+                // pas d'Anderson de +63 K) et le pas simple suivant le ramène : cycle de période 3 sans fin (écart 16,4–19,0 K, ω
+                // jamais réduit, r ne changeant pas de sens). Sauvegarde du pas d'Anderson par le pas simple (Peng et al. 2018,
+                // ACM Trans. Graph. 37(4):42 : le pas accéléré n'est pris que s'il ne dégrade pas le critère du pas simple).
+                if (sT.reduce((a, t, i) => a + (t - x[i]) * r[i], 0) > 0) suivant = sT;
             }
         }
         xA = x; rA = r;
@@ -730,6 +736,16 @@ async function computeRadiativeTransfer(callback) {
     await respirer(callback, 'Init', 'stratosphère');
     window.ALBEDO.calculateAlbedo();
     await respirer(callback, 'Init', 'albédo');
+    // Intérieur fondu : son flux est fermé sur l'OLR de l'Init (ci-dessous), et la première évaluation doit le redonner (☯ = 0 :
+    // Δ ≤ tolérance ou crash). L'OLR du dernier transfert de transfertStratoStable est celui de l'état méridien du PREMIER
+    // calculateAlbedo ; le second (lu par chaque évaluation, figerEtatEval) en change la graine T₂, les fractions de nuages par zone
+    // et la stabilité Δ des zones de Held : à ~400 000 W/m² (atmosphère de vapeur, 🔥), 0,5 % d'OLR = 2 000 W/m² > tolérance.
+    // L'Init lit donc l'OLR de l'opérateur des évaluations (evaluerBilan), parti de l'état que celles-ci figent, puis le rend.
+    if (window.INTERIEUR.estFondu()) {
+        figerEtatEval();
+        await evaluerBilan(callback);
+        restaurerEtatEval();
+    }
     const flux_solaire_absorbe_init = DATA['☀️']['🧲☀️🎱'] * (1 - DATA['🪩']['🍰🪩📿']);
     const spectral_result_init = window.RADIATIVE.getSpectralResultFromDATA();
     // Intérieur fondu : ce qu'il perd est ce qui part vers l'espace moins ce que le Soleil apporte (surface = magma).
