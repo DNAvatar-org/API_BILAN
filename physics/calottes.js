@@ -573,7 +573,14 @@
     function colonne(bande, x, c) {
         const D = window.DATA, PHYS = window.PHYS, sb = c.saisons[bande.cle];
         const Tl0 = window.SAISONS.temperaturePoint(sb.terre.T, bande, x, sb.pente.terre);
-        const p0 = D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA, HR = D['🎚️'].H2O.H2O_SURFACE_RH_01;
+        const HR = D['🎚️'].H2O.H2O_SURFACE_RH_01;
+        // AIR DE SURFACE DU POINT (loi de Dalton) : les non condensables gardent la pression partielle de l'air de surface du
+        // modèle, p_a = p_s (1 − x_v) (x_v : RADIATIVE.fractionVapeurSurface, la même vapeur que le transfert) ; la vapeur du
+        // point est celle de son humidité, e = HR p_sat,liq(T₀) ; sa pression de surface est p_a + e. La vapeur ne peut donc
+        // jamais dépasser la pression qui la porte (x₀ = e/(p_a + e) < 1) : dans une atmosphère de vapeur (océan chaud, la
+        // pression de saturation de dizaines de bars), la pression de surface du point est faite de cette vapeur, comme celle du
+        // monde (H2O : 🎈 = air sec + vapeur). Réf : Pierrehumbert 2010, Principles of Planetary Climate, § 2.6–2.7.
+        const pA = D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA * (1 - window.RADIATIVE.fractionVapeurSurface(c.LOI));
         // L'AIR LIBRE est celui du profil de la ZONE de la bande (radiative/calculations.js, temperatureEnvironnement, Te.zones),
         // parti de la surface du point : tropiques = la parcelle ; latitudes moyennes et pôles = le gradient de Held 1982 à la
         // stabilité globale Δ de la zone barocline (Schneider & Walker 2006 ; RADIATIVE.stabiliteExtratropicale, la MÊME Δ que
@@ -583,7 +590,8 @@
         const Tstrato = D['🫧']['🌡️🫧🛩'][0], held = bande.zone !== 'trop';
         /** Montée de l'air libre depuis T0 au niveau de la mer : (z) → { T, p } interpolés dans la table. */
         const montee = (T0) => {
-            const T = [T0], P = [p0], Pc = [HR * PHYS.pSatLiquide(T0)], Th = [T0], Ph = [p0];
+            const e0 = HR * PHYS.pSatLiquide(T0), p0 = pA + e0;
+            const T = [T0], P = [p0], Pc = [e0], Th = [T0], Ph = [p0];
             const etendre = (n1) => {
                 while (T.length < n1) {
                     const n = T.length - 1, e = c.LOI.ascension(T[n], P[n], Pc[n] / P[n], K.PAS_COLONNE_M);
@@ -698,7 +706,7 @@
         /** Glace sous l'air libre parti de Ta0 au niveau de la mer : (z, sa) → surface du bilan au vent de pente du point (pente sa).
          *  dI : inversion Ta − Ts du point moins celle du niveau de la mer à la même pente. */
         const sous = (Ta0) => {
-            const air = montee(Ta0), niveau = new Map(), air0 = airBilan(Ta0, p0);   // surface au niveau de la mer, par pente (ne dépend pas de z)
+            const air = montee(Ta0), niveau = new Map(), air0 = airBilan(Ta0, air(0).p);   // surface au niveau de la mer, par pente (ne dépend pas de z)
             let zM = NaN, sM = NaN, rM = null;   // dernier point lu : la glace lit deux fois la même colonne quand ⌊dC⌋ et ⌊dL⌋ se touchent
             return (z, sa) => {
                 if (z === zM && sa === sM) return rM;

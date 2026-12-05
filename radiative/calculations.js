@@ -562,13 +562,20 @@ const fLiquide = (Tc) => {
     return 1 / (1 + Math.exp(-p));
 };
 
+/** [-] Fraction MOLAIRE de vapeur de l'air de surface du modèle, depuis sa fraction massique 🍰🫧💧 et les non condensables de la
+ *  loi (LOI.nA, LOI.wA) : la seule conversion (profil du transfert, colonne d'un point de calotte). */
+function fractionVapeurSurface(LOI) {
+    const w_c = window.DATA['💧']['🍰🫧💧'];
+    return (w_c / LOI.M_c) / (w_c / LOI.M_c + LOI.nA * (1 - w_c) / LOI.wA);
+}
+
 function profilAtmosphere(z_range) {
     const DATA = window.DATA;
     const CONST = window.CONST;
     const PHYS = window.PHYS;
     const LOI = loiAdiabatique();
     const w_c = DATA['💧']['🍰🫧💧'];
-    const nA = LOI.nA, wA = LOI.wA;
+    const nA = LOI.nA;
     const T_s = DATA['🧮']['🧮🌡️'];
     const P_s = DATA['🫧']['🎈'] * CONV.STANDARD_ATMOSPHERE_PA;
     if (!(P_s > 0)) {   // sans atmosphère (⚫) : le vide, rien n'absorbe
@@ -587,7 +594,7 @@ function profilAtmosphere(z_range) {
     const TS = DATA['🫧']['🌡️🫧🛩'];                          // [K] × N_STRATES : équilibre radiatif (equilibreStratosphere)
     const T_strato = Math.min(TS[0], T_s);                       // la tropopause : là où la parcelle atteint la 1ʳᵉ couche
     // Surface : pression partielle de vapeur depuis la fraction massique 🍰🫧💧 (humidité de surface du modèle).
-    const x_c0 = (w_c / M_c) / (w_c / M_c + nA * (1 - w_c) / wA);
+    const x_c0 = fractionVapeurSurface(LOI);
     let T = T_s, p_c = x_c0 * P_s, p_a = P_s - p_c;
     // T : la PARCELLE (saturation, condensat et sommet des nuages bas) ; Te : l'ENVIRONNEMENT de la colonne (couches du transfert,
     // hydrostatique, vapeur, tropopause, enclumes) — temperatureEnvironnement, la moyenne des zones.
@@ -914,6 +921,7 @@ window.RADIATIVE = {
     stabiliteExtratropicale: stabiliteExtratropicale,     // Δ [K] de la zone barocline (Held 1982), lue aussi par la colonne des calottes
     temperatureEnvironnement: temperatureEnvironnement,   // diagnostic : profil de chaque zone, tropopause par zone (Te.zones)
     loiAdiabatique: loiAdiabatique,      // loi du gradient vertical (profil, temperatureAtZ, vapeur, colonne d'une calotte)
+    fractionVapeurSurface: fractionVapeurSurface,   // [-] fraction molaire de vapeur de l'air de surface (profil, colonne d'une calotte)
     gradientSurface: gradientSurface,    // [K/m] gradient de la parcelle de surface de la colonne moyenne
     colonneNuageuse: colonneNuageuse,    // τ_SW du nuage pour l'albédo (calculations_albedo), même condensat que l'IR
     fLiquide: fLiquide,                  // part liquide du condensat (Hu et al. 2010), lue aussi par doc/js/donnees_nuages.js

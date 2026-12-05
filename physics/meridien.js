@@ -624,7 +624,8 @@
      * réévalués ; si le bord opposé a changé de signe, il est oublié et le point fixe reprend ; sinon G saute : pas de point fixe,
      * le côté est réévalué une dernière fois et l'arrêt est signalé (arret = 'saut', saut = |G − x|), sinon 'convergé'. Le T₂ posé est celui où la glace, les
      * co-albédos et les calottes ont été évalués (un seul état). Sans convergence en ITERATIONS_MAX : crash.
-     * Renvoie { coAlbedo, Rg, A, RgSoleil, poids, calottes, absorbe, saisons, colonnes, iterations, pente, dr, arret, saut } — dr : écart maximal
+     * Renvoie { coAlbedo, Rg, A, RgSoleil, poids, calottes, absorbe, saisons, colonnes, iterations, pente, dr, arret, saut, cycleCalotte,
+     * sautCalotte } — cycleCalotte : période du cycle calotte ↔ T₂ (0 : point fixe), sautCalotte : son |ΔT₂| gardé ; dr : écart maximal
      * du reste du profil entre les deux dernières itérations (l'arrêt par encadrement ne le teste pas) ; A : albédo planétaire au
      * sommet avant voile, Σ_z w_z (1 − a_z), w_z part de l'insolation du globe reçue par la zone (poidsInsolation) : l'albédo que lit
      * le solveur (calculateAlbedo) ; RgSoleil = Σ_z w_z Rg_z —, et T2, dT en lecture de DATA.
@@ -815,13 +816,31 @@
         // à l'état d'entrée ; intégrée à chaque itéré, elle sautait d'une branche à l'autre entre deux T₂ à moins de TOLERANCE_K).
         // Quand une intégration est demandée (prédicteur, correcteur), la calotte est intégrée sur le clic aux boîtes de l'état
         // résolu, le point fixe refait sous elle depuis cet état, et ainsi de suite jusqu'à ce que T₂ bouge de moins de
-        // TOLERANCE_K : point fixe calotte ↔ T₂ par blocs (Gauss-Seidel), la calotte reste alors figée. Sans point fixe en
-        // ITERATIONS_MAX intégrations (pli du couplage calotte ↔ gradient) : crash.
-        for (let m = 0, T2p = DATA['🧮']['🌡️🎱']; window.CALOTTES.avancer(saisons, absorbe); m++) {
+        // TOLERANCE_K : point fixe calotte ↔ T₂ par blocs (Gauss-Seidel), la calotte reste alors figée.
+        // CYCLE : l'application calotte → T₂ n'est pas continue (la calotte intégrée sur un long clic s'arrête au bord d'une cellule
+        // de son dôme ou la franchit selon le creux du bilan à ce bord, CALOTTES.equilibreDe) ; elle peut alors n'avoir AUCUN point fixe
+        // et l'itération revient sur un T₂ déjà résolu, à TOLERANCE_K près (la précision du point fixe glace ↔ gradient : l'état
+        // est le même à cette précision ; l'application est déterministe, il est revisité au bruit d'arrondi près) — cycle de période p (🦕 203,55 → 179,45 Ma, calotte S_pol 0,031 → 0,071 → 0,086 → 0,031, p = 3). La calotte gardée est alors celle
+        // du pas du cycle le plus près d'être cohérent, le plus petit |ΔT₂| entre l'état où elle a été intégrée et l'état résolu sous
+        // elle — le critère d'arrêt ci-dessus pris au mieux sur le cycle, comme l'arrêt « saut » du point fixe glace ↔ gradient ;
+        // l'itération refait le cycle jusqu'à ce pas et l'y fige ; l'arrêt est signalé (diag.cycleCalotte = p, diag.sautCalotte =
+        // ce |ΔT₂|). Sans convergence ni cycle en ITERATIONS_MAX intégrations : crash.
+        const T2s = [DATA['🧮']['🌡️🎱']];   // T₂ résolu sous chaque calotte du bloc : T2s[0] sous la calotte de départ, T2s[i] sous la i-ième intégrée
+        let cible = -1, cycleCalotte = 0, sautCalotte = 0;
+        for (let m = 0; window.CALOTTES.avancer(saisons, absorbe); m++) {
             pointFixe();
-            const dT2 = DATA['🧮']['🌡️🎱'] - T2p;
-            T2p = DATA['🧮']['🌡️🎱'];
-            if (Math.abs(dT2) < TOLERANCE_K) window.CALOTTES.figer();
+            const n = T2s.length, dT2 = DATA['🧮']['🌡️🎱'] - T2s[n - 1];
+            T2s.push(DATA['🧮']['🌡️🎱']);
+            const j = T2s.findIndex((t) => Math.abs(t - T2s[n]) < TOLERANCE_K);
+            if (cible < 0 && Math.abs(dT2) >= TOLERANCE_K && j < n - 1) {
+                // Cycle T2s[j] … T2s[n − 1] (T2s[n] ≈ T2s[j]) : pas i → i + 1 de plus petit |ΔT₂|, gardé à l'état i + 1, atteint dans
+                // (i + 1 − j) mod p intégrations.
+                let i0 = j;
+                for (let i = j + 1; i < n; i++) if (Math.abs(T2s[i + 1] - T2s[i]) < Math.abs(T2s[i0 + 1] - T2s[i0])) i0 = i;
+                cycleCalotte = n - j; sautCalotte = Math.abs(T2s[i0 + 1] - T2s[i0]);
+                cible = n + (i0 + 1 - j) % cycleCalotte;
+            }
+            if (Math.abs(dT2) < TOLERANCE_K || n === cible) window.CALOTTES.figer();
             else if (m + 1 >= ITERATIONS_MAX) {
                 throw new Error('[MERIDIEN] ' + DATA['📅']['📅'] + ' : calotte ↔ T₂ sans point fixe en ' + ITERATIONS_MAX + ' intégrations à T̄ = '
                     + DATA['🧮']['🧮🌡️'].toFixed(3) + ' K — dernier écart de T₂ ' + dT2.toExponential(3) + ' K (tolérance ' + TOLERANCE_K + ' K)');
@@ -836,7 +855,7 @@
         A /= sI;
         for (const z of ZONES) RgSoleil += w[z.cle] * Rg[z.cle];
         const diag = { coAlbedo: coAlbedo, coCellule: coCellule, Rg: Rg, A: A, RgSoleil: RgSoleil, poids: w, calottes: calottes, absorbe: absorbe, saisons: saisons,
-            colonnes: colonnes, iterations: k + 1, pente: g, dr: dr, arret: arret, saut: Math.abs(d) };
+            colonnes: colonnes, iterations: k + 1, pente: g, dr: dr, arret: arret, saut: Math.abs(d), cycleCalotte: cycleCalotte, sautCalotte: sautCalotte };
         // T₂ et écarts de zone : lus dans DATA (accesseurs non énumérables, pas des copies).
         Object.defineProperty(diag, 'T2', { get: function () { return DATA['🧮']['🌡️🎱']; } });
         Object.defineProperty(diag, 'dT', { get: function () { return ecarts(); } });
