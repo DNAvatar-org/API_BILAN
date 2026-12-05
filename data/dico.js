@@ -3,8 +3,8 @@
 //       quelles clés dedans (KEYS, lu par initDATA.js pour construire DATA), ce que chacune veut dire (DESC)
 //       et par quelle formule elle est obtenue (FORM). Que des définitions : je documente le calcul, donc je
 //       pars avec lui — au même titre que la bibliographie. Le lexique HTML vit dans CO2/static/compute/dico_render.js.
-// Version 2.11.0 — 📜🔺⚖️🐄 et 📜🔺🧫 (écarts portés par les clics) ; 🔁⚖️ et 🔁📝 retirés.
-// Date: [November 29, 2026]
+// Version 2.11.1 — ☁️ et _contribution_nuages retirés (code mort) ; 🍰🪩⛅ décrit tel qu'il est calculé.
+// Date: [December 5, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -23,7 +23,7 @@ const KEYS = {
     // Cycle de l'eau
     '💧': ['🍰💧🧊', '🍰💧🌊', '🍰🧪🌧', '🍰🫧💧', '🍰🌧💧'],
     // Albédo
-    '🪩': ['🍰🪩📿', '🍰🪩🎾', '🍰🪩🏜️', '🍰🪩🌳', '🍰🪩🌊', '🍰🪩🧊', '🍰🪩⛅', '🍰🪩🌍', '🍰⚽', '🍰🪩⚽', '🍰🪩💧', '🪩🍰⛅', '☁️', '🪩👁', '🍰📅🧊', '🍰☀️🧊', '🍰☀️🪩🧊', '🍰☀️🧊〰️', '🍰☀️🪩🧊〰️', '🍰📅🧊〰️', '🧮🪩🍰🧊'],
+    '🪩': ['🍰🪩📿', '🍰🪩🎾', '🍰🪩🏜️', '🍰🪩🌳', '🍰🪩🌊', '🍰🪩🧊', '🍰🪩⛅', '🍰🪩🌍', '🍰⚽', '🍰🪩⚽', '🍰🪩💧', '🪩🍰⛅', '🪩👁', '🍰📅🧊', '🍰☀️🧊', '🍰☀️🪩🧊', '🍰☀️🧊〰️', '🍰☀️🪩🧊〰️', '🍰📅🧊〰️', '🧮🪩🍰🧊'],
     // Flux (W/m²) ; ΔF = convention affichage (climate.js), pas calcul T
     '🧲': ['🧲☀️🔽', '🧲🌕🔽', '🧲🌊🔽', '🧲🌑🔼', '🧲🌈🔼', '🧲🪩🔼', '🔺🧲'],
     // Convergence
@@ -84,7 +84,7 @@ const DESC = {
         '🍰🪩🌳': 'Forêt',
         '🍰🪩🌊': 'Océan',
         '🍰🪩🧊': 'Glace : calottes du pas + glace saisonnière pondérée par l’énergie solaire qu’elle reçoit',
-        '🍰🪩⛅': 'Nuages : fraction GÉOMÉTRIQUE du ciel couvert (mesurée, King et al. 2013)',
+        '🍰🪩⛅': 'Nuages : fraction du ciel couvert vue d’en haut, toutes couches (fractions CALIPSO-GOCCP par zone, recouvrement aléatoire), moyenne d’aire',
         '🍰🪩🌍': 'Continents',
         '🍰⚽': 'Voile SW : fraction d’obstruction (0–1) du flux absorbé en surface après albédo (EPOCH+📜+CONFIG)',
         '🍰🪩⚽': 'Transmission du faisceau SW après A_geo seul = 1 − 🍰⚽ (le voile est déjà fusionné dans 🍰🪩📿)',
@@ -136,7 +136,6 @@ const DESC = {
         '🍰🧪🌧': 'Fraction MOLAIRE de vapeur à saturation (mol/mol) = 🎈🌧/🎈',
         '🍰🫧💧': 'Fraction MASSIQUE de vapeur, à la SURFACE (kg/kg) — ⚠️ pas une moyenne de colonne',
         '🍰🌧💧': 'Humidité relative de surface (sans dimension) = 🍰🫧💧 / q_sat',
-        '☁️': 'Index de formation nuageuse [0,1]',
         '🪩👁': 'Nuages VUS D\'EN HAUT (simulateur ISCCP) : par niveau de sommet L / M / H et classe de τ, quantité et τ moyen radiatif de la colonne — à comparer à ISCCP-H (data/isccp_h_2010.js)',
     },
     '🧲': {
@@ -281,7 +280,7 @@ const FORM = {
         '🍰🫧❀🌈': 'Capacité radiative IR de ❀ - ∀ ❀ ∈ {🏭, 🐄, 💧}',
         '🍰🫧📿🌈': 'Σ(🍰🫧❀🌈) - ∀ ❀ ∈ {🏭, 🐄, 💧} (pour normalisation)',
         '🍰🫧✈': '⚖️✈ / ⚖️🫧 (fraction massique de sulfate, hors normalisation air sec)',
-        // '🍰💭' RETIRÉE le 2026-09-23 : la couverture nuageuse ne dépend pas des CCN (Sundqvist 1989),
+        // '🍰💭' RETIRÉE le 2026-09-23 : la couverture nuageuse ne dépend pas des CCN,
         // et sa formule faisait intervenir O₂ et CH₄, qui n'interviennent pas dans l'activation de Köhler.
     },
     '💧': {
@@ -290,7 +289,6 @@ const FORM = {
         '🍰🧪🌧': '🎈🌧 / 🎈 — fraction MOLAIRE (mol/mol)<br>🎈🌧 = P_tr × exp(L_v/R_v × (1/T_tr - 1/🧮🌡️)) [Clausius-Clapeyron]<br>P_tr = CONST.P_TRIPLE_WATER = 611.657 Pa, T_tr = CONST.T_TRIPLE_WATER = 273.16 K (point triple, IAPWS),<br>L_v = 2.5e6 J/kg (chaleur latente vaporisation H2O), R_v = 461.5 J/(kg·K) = R/M_H2O, 🧮🌡️ = température actuelle',
         '🍰🫧💧': 'min(HR × 🍰🧪🌧 × (CONST.M_H2O / 🧪), ⚖️💧 / ⚖️🫧) - Fraction massique de vapeur',
         '🍰🌧💧': 'clamp(🍰🫧💧 / ((CONST.M_H2O / 🧪) × 🍰🧪🌧), 0, 1) [Clausius-Clapeyron] - Humidité relative globale (q / q_sat en fraction massique)',
-        '☁️': '1 - (1 - min(🍰🌧💧, 1))^0.6 — Sundqvist (1989) : couverture nuageuse à partir de la SEULE humidité relative [sans dimension, 0-1]',
         '🪩👁': 'NUAGES_ISCCP.vusDenHaut(RADIATIVE.colonneNuageuse()) en fin de calcul : sous-colonnes en recouvrement aléatoire, sommet = couche la plus haute, τ de colonne = Σ τ présents, τ radiatif = R⁻¹(⟨R(τ)⟩), R deux-flux de solaire.js',
     },
     '🪩': {
@@ -301,7 +299,7 @@ const FORM = {
         '🍰🪩🏜️': 'Σ_bandes f_b (1 − 🍰🪩🎾) × désert de la terre libre de la bande (ALBEDO.terresLibres : min(terres − forêt, aride × terres) de la bande, moins les calottes que le sol de la bande ne porte pas) × (1 − part de l’énergie solaire de la bande sous la neige) ; aride = part aride des terres (ALBEDO.surfacesSansGlace) = base_aridité + 0,6 × variabilité, base_aridité = max(0, 1 − min(1, P_ann/1000)) × max(0, 1 − min(1, 🍰🌧💧/0,6)), variabilité = max(0,5, min(1, (🧮🌡️_C − 5)/10)) × max(0,5, 1 − 0,6 × 🍰🌧💧) — ⚠️ la part aride du globe dans chaque bande ; calculée à toute époque, partage refait à chaque itération du bilan méridien (au plus ce que laisse la forêt de la bande)',
         '🍰🪩🌍': 'Σ_bandes f_b (1 − 🍰🪩🎾) × (terres − forêt − désert de la bande) (ALBEDO.terresLibres), terres de la bande = terre émergée et part à sec du bassin (la part du bassin à sec faute d’eau est une terre) ; les calottes posées sur la terre émergée et la part à sec de celles du plateau y sont prises d’abord, puis sur le désert, puis sur la forêt de la bande ; × (1 − part de l’énergie solaire de la bande sous la neige). Lave, océan, forêt, terres, désert, glace saisonnière et calottes somment à 1 par construction, chacune ≥ 0 (erreur sinon) — steppes, prairies, toundras, montagnes (albédo ~0,18)',
         '🍰🪩🧊': 'Calottes du pas Σ_z f_z c_z × (1 − 🍰🪩🎾) (nulles hors d’un monde à océan : CALOTTES.sansCalotte) + glace saisonnière : océan libre × ⟨e_b,mer⟩ + terres libres × ⟨e_b,terre⟩, moyennes des bandes pondérées par leur mer et leur terre libres (e = 🪩.🍰☀️🧊, MERIDIEN.moyenneBandes) ; sa lumière réfléchie, la même moyenne de r = 🪩.🍰☀️🪩🧊 — la glace du bilan méridien à son état convergé, calculateAlbedo',
-        '🍰🪩⛅': 'f = 0,72 × 🍰🪩🌊 + 0,55 × (1 − 🍰🪩🌊) — MODIS : 0,72 sur océan, 0,55 sur continent (King et al. 2013) ; 0 sans vapeur',
+        '🍰🪩⛅': 'Σ_z f_z [1 − (1 − f_bas)(1 − f_moyen)(1 − f_haut)]_z — fractions de chaque zone (MERIDIEN.colonnesZones : CALIPSO-GOCCP inversé, RADIATIVE.colonneNuageuse), recouvrement aléatoire des couches (SOLAIRE.albedo → couverture), f_z part d’aire de la zone (calculateAlbedo)',
         '🪩🍰⛅': 'Albédo au sommet du ciel de nuages bas (SOLAIRE.albedo → Abas) : chaque couche en δ-Eddington selon μ₀ (Joseph et al. 1976), diffus = moyenne du direct sur l’hémisphère, moyenne sur la sphère ; τ, ω, g des gouttes et cristaux de Chou & Suarez 1999 (liquide : r_eff de Martin et al. 1994, N = CDNC × rapport CCN)',
         '🍰⚽': 'syncStratosphericVeil01 : clamp(0, 📜[🔺🍰⚽], 0.95) — obstruction',
         '🍰🪩⚽': '1 − 🍰⚽ (transmission SW après voile, écrit dans DATA[🪩] avec 🍰⚽)',
@@ -312,8 +310,7 @@ const FORM = {
         '🍰📅🧊': 'Bande b, moyenne de ses N_X = 10 latitudes (SAISONS.points, uniformes en sin φ ; sur les terres, pondérée par leur part de terre) de la part gelée de l’arc de chaque point (SAISONS.arc : T aux 24 nœuds de l’année = SAISONS.temperaturePoint — boîte + T₂ (P₂(x) − ⟨P₂⟩_zone) — au cycle annuel ET semi-annuel de sa boîte, la terre de sa latitude sur les terres (SAISONS.cycles, terre.latitudes), linéaire entre deux nœuds), sous 273,15 K pour les terres (CONST.T0_WATER) ; mer : moyenne des latitudes de c × part gelée de l’arc sous 271,15 K au cycle de la boîte de mer libre (la seule glace de mer), c = concentration de la banquise (EARTH.concentrationBanquise : NSIDC aire/étendue de l’hémisphère, 1 à une latitude gelée toute l’année) — EARTH.glaceSaisonniere, à chaque itération du bilan méridien (zéro au départ de son point fixe)',
         '🍰☀️🪩🧊': 'Σ_points λ Σ_nœuds S f α / Σ_points λ Σ_nœuds S (λ part de terre de la latitude sur les terres, concentration de la banquise EARTH.concentrationBanquise au numérateur sur la mer ; points : N_X latitudes de la bande, SAISONS.points ; nœuds de l’année des calottes ; S insolation du nœud à la latitude du point, à la date ; f part gelée du nœud, SAISONS.arc) ; α = f_F 🪩🍰🌳❄️ + (1 − f_F) [α_sec (1 − P) + (p 🪩🍰🧊 + (1 − p − w) α_sous) P], f_F = forêt de la latitude du point sur les terres (ALBEDO.poserForet), 0 sur la mer, α_sec = ALBEDO.albedoGlaceSeche, P = Φ((T − T*_sec)/σ) probabilité qu’une neige sèche atteigne la fusion sous son albédo (CALOTTES.fonteJour : σ de Seguinot & Rogozhina 2014, T*_sec du bilan d’énergie d’une neige sèche, CALOTTES.contexte) ; T : air du nœud — sur les terres, l’air de la terre de sa latitude au point, sans palier ; sur la mer, la surface de la dalle de glace seule, au plus 0 °C (Maykut & Untersteiner 1971), p = min(1, neige / fonte possible) (précipitation mesurée GPCP de la latitude sur la terre ou la mer, à l’échelle de la vapeur de l’époque, CALOTTES contexte.apport, les jours de gel), w = max(0, 1 − p − ρ_i h / m_G) sur la mer (m_G fonte possible d’une glace nue, h épaisseur de Stefan du point : SAISONS.epaisseurStefan ; w = 0 sur les terres), α_sous = 🪩🍰🏊 sur la mer, 🪩🍰🌍 sur les terres ; hors d’un monde à océan P = 0 — EARTH.glaceSaisonniere',
         '🍰☀️🧊': 'Σ_points λ Σ_nœuds S f (1 − w P) / Σ_points λ Σ_nœuds S (λ part de terre de la latitude sur les terres ; sur la mer 1, et la concentration de la banquise EARTH.concentrationBanquise au numérateur) : S insolation de chaque nœud de l’année (les 24 des calottes) à la latitude du point, à la date (SAISONS.noeuds : orbite de 1950 + écart de la date ; hors La2004, orbite circulaire de l’époque) × Soleil de l’époque ; f part gelée du nœud (SAISONS.arc) ; sur la mer, w part de la saison de fonte où la glace a fondu sa masse de Stefan (mer libre), P probabilité de fonte du nœud (formule de 🍰☀️🪩🧊) — EARTH.glaceSaisonniere',
-        '🧮🪩🍰🧊': '[océan libre × ⟨r_b,mer⟩ + terres libres × ⟨r_b,terre⟩] / [océan libre × ⟨e_b,mer⟩ + terres libres × ⟨e_b,terre⟩], r = 🪩.🍰☀️🪩🧊, e = 🪩.🍰☀️🧊, ⟨⟩ moyennes des bandes pondérées par leur mer et leur terre libres (MERIDIEN.moyenneBandes) ; null sans glace saisonnière — calculateAlbedo',
-        '_contribution_nuages': 'contribution_nuages = albedo × (1 - 🍰🪩⛅) + α_nuageux × 🍰🪩⛅ ; α_nuageux = 🪩🍰⛅ + (1−🪩🍰⛅)²·albedo/(1 − 🪩🍰⛅·albedo) (🪩🍰⛅ calculée, DATA)'
+        '🧮🪩🍰🧊': '[océan libre × ⟨r_b,mer⟩ + terres libres × ⟨r_b,terre⟩] / [océan libre × ⟨e_b,mer⟩ + terres libres × ⟨e_b,terre⟩], r = 🪩.🍰☀️🪩🧊, e = 🪩.🍰☀️🧊, ⟨⟩ moyennes des bandes pondérées par leur mer et leur terre libres (MERIDIEN.moyenneBandes) ; null sans glace saisonnière — calculateAlbedo'
     },
     '🗻': {
         '🍰🗻🌊': '1 − Σ_z f_z (E_z,N + E_z,S)/2, E = part émergée de la bande, somme de ses cellules de socle > 0 (PALEOGEO à la date, CALOTTES.parts) ; avant 540 Ma : EPOCH.🗻.🍰🗻🌊 (❔ la mer posée par l’époque) — calculateGeologySurfaces (crash si les parts de l’époque ne font pas 1, ou si la terre émergée du globe dépasse 1)',

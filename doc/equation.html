@@ -1499,11 +1499,11 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p class="code">physics/climate.js ; calculations_h2o.js → calculateH2OGreenhouseForcing</p>
     </div>
     <div class="eq N" id="eq-capacites-radiatives-indice">
-        <div class="titre"><span class="cl N">N</span> Capacités radiatives 🌈 et indice ☁️</div>
-        <div class="f" data-tex="\langle 1 - e^{-\tau_X}\rangle_{\text{IR}},\qquad \text{☁️} = 1-(1-RH)^{0{,}6}"></div>
+        <div class="titre"><span class="cl N">N</span> Capacités radiatives 🌈</div>
+        <div class="f" data-tex="\langle 1 - e^{-\tau_X}\rangle_{\text{IR}}"></div>
         <p>Diagnostics affichés. Les capacités 🌈 sont calculées sur l'ancien profil isotherme exponentiel, pas sur le profil
-            du transfert : à refaire sur le profil ou à retirer. L'indice de Sundqvist ne pilote plus la couverture.</p>
-        <p class="code">calculations.js → calculateRadiativeCapacities ; calculations_albedo.js → calculateCloudFormationIndex</p>
+            du transfert : à refaire sur le profil ou à retirer.</p>
+        <p class="code">calculations.js → calculateRadiativeCapacities</p>
     </div>
 </div>
 

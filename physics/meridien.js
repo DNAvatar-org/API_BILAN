@@ -41,10 +41,11 @@
 //       transfert solaire d'une zone interpolé (cubique) entre six albédos de surface ; boîtes du cycle saisonnier forcées par les
 //       co-albédos de l'itération précédente (à la première : calottes de départ, en neige sèche, sans glace saisonnière, forêt du
 //       calcul précédent).
+// Version 1.20.1 — F_POLAIRE_MER = couverture TOTALE de la mer polaire (bas complétés sous les moyens et les hauts).
 // Version 1.20.0 — encadrement vérifié à l'état courant (un bord relevé avant que les calottes relaxent est oublié).
 // Version 1.19.1 — colonne d'ozone lue dans DATA['🫧']['🛡'] ; profil par hémisphère, x ∈ [−1, 1].
 // - (2026-12-01): parts opaques au lidar (fractionsZones) intégrées sur les lois continues des moyens et des hauts, non sur leurs nœuds.
-// Date: [November 30, 2026]
+// Date: [December 5, 2026]
 // - (2026-12-01): fractions de nuages par zone inversées de CALIPSO-GOCCP 2010 (fractionsZones), lues par toutes les voies solaires et la fonte.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -646,10 +647,15 @@
         const absorbe = {};
         for (const z of ZONES) absorbe[z.cle] = { couverture: 1 - (1 - cz[z.cle].fBas) * (1 - cz[z.cle].fMoyen),
             sec: tab[z.cle].S(M['🪩🍰❄️']), neige: tab[z.cle].S(M['🪩🍰🧊']), glace: tab[z.cle].S(M['🪩🍰🏊']) };
-        // Banquise des pôles (|φ| > 60°) : sous la couverture bas + moyens MESURÉE sur la mer polaire en saison de fonte
-        // (EARTH.NUAGES.F_POLAIRE_MER), nuages moyens et hauts de la zone polaire et nuages bas complétés, mêmes populations ;
-        // ailleurs, la colonne de la zone.
-        const nPol = window.EARTH.NUAGES.F_POLAIRE_MER, cPol = Object.assign({}, cz.pol, { fBas: 1 - (1 - nPol) / (1 - cz.pol.fMoyen) });
+        // Banquise des pôles (|φ| > 60°) : sous la couverture TOTALE MESURÉE sur la mer polaire en saison de fonte
+        // (EARTH.NUAGES.F_POLAIRE_MER, occurrence radar + lidar, tous niveaux) : nuages moyens et hauts de la zone polaire, nuages
+        // bas complétés pour que 1 − (1 − f_bas)(1 − f_moyen)(1 − f_haut) = F_POLAIRE_MER (recouvrement aléatoire, celui de
+        // SOLAIRE.albedo), mêmes populations ; le rayonnement descendant (couverture) lit la même couverture totale. Ailleurs, la
+        // colonne de la zone.
+        const nPol = window.EARTH.NUAGES.F_POLAIRE_MER, fBasPol = 1 - (1 - nPol) / ((1 - cz.pol.fMoyen) * (1 - cz.pol.fHaut));
+        if (fBasPol < 0) throw new Error('[MERIDIEN] ' + DATA['📅']['📅'] + ' : moyens ' + cz.pol.fMoyen + ' et hauts ' + cz.pol.fHaut
+            + ' de la zone polaire couvrent déjà plus que F_POLAIRE_MER = ' + nPol + ' : nuages bas de la mer polaire négatifs');
+        const cPol = Object.assign({}, cz.pol, { fBas: fBasPol });
         const tabPol = tableColonne({ trop: cPol, mid: cPol, pol: cPol }, Q, window.SOLAIRE.facteurRayleigh(), window.DATA['🫧']['🛡']).pol;
         absorbe.mer = { pol: { couverture: nPol, sec: tabPol.S(M['🪩🍰❄️']), neige: tabPol.S(M['🪩🍰🧊']), glace: tabPol.S(M['🪩🍰🏊']) } };
         for (const z of ['mid', 'trop']) absorbe.mer[z] = absorbe[z];

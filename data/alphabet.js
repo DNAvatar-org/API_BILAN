@@ -3,13 +3,14 @@
 //       grandeur, et comment il se dit en clair. Rien que des définitions — aucun DOM, aucune image, aucun
 //       chemin de fichier. C'est ce qui me rend chargeable par n'importe quel hôte de l'API, y compris un
 //       banc sans interface. Le rendu (lexique HTML, pictos PNG, logos) vit dans CO2/static/compute/alphabet_render.js.
-// Version 2.8.0
+// Version 2.8.1
+// - v2.8.1 (2026-12-05): CLOUD_FORMATION retiré (indice ☁️ de Sundqvist, code mort) ; ☁️ = logo des nuages bas.
 // - v2.8.0 (2026-12-02): N2O 🍳 et O3 🛡 (couche d'ozone) dans CHARS : boutons de l'organigramme et parts EDS 📛.
 // - v2.7.0 (2026-11-28): 〰️, profil (reste du profil méridien hors P₂, 🧮 🌡️🎱〰️).
 // - v2.6.4 (2026-11-04): ⛽ 🛢 🪾 : facteurs de la tranche précédente ; × (facteur).
 // - v2.6.3 (2026-11-03): ⌊, plancher (🧲🔬⌊).
 // - v2.6.2 (2026-10-31): 🧫, biosphère marine (part de la boucle CLAW moderne).
-// Date: [December 2, 2026]
+// Date: [December 5, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -66,7 +67,6 @@ const CHARS = {
     FOREST: '🌳',   // Forêt : arbre (utilisé dans albedo breakdown)
     ICE: '🧊',      // Glace : glaçon (utilisé dans albedo breakdown)
     CLOUD: '⛅',     // Nuages : nuage avec soleil (utilisé dans albedo breakdown)
-    CLOUD_FORMATION: '☁️', // Potentiel de condensation nuageuse
     COMPUTE: '🧮',  // Compute : sablier (pour les valeurs de convergence)
     GREENHOUSE_FORCING_ALT: '🌴',  // Greenhouse forcing alternatif : palmier
     CARDINAL: '📿', // Cardinal : 🎓
@@ -228,7 +228,7 @@ const CHARS_DESC = {
     '🌕': 'Géothermie',
     '📛': 'EDS (effet de serre)',
     '🌑': 'Flux sortant (σT⁴)',
-    '☁️': 'Index formation nuageuse [0,1]',
+    '☁️': 'Nuages bas (logo des jauges et des fractions de nuages bas)',
     '👁': 'Vu d\'en haut (satellite passif, simulateur ISCCP)',
     // Événements
     '⚗': 'Affiche les concentrations (action d\'interface — ce n\'est PAS une unité)',

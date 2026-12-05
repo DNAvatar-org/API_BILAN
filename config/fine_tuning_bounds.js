@@ -47,10 +47,9 @@ window.FINE_TUNING_BOUNDS = {
     },
     targets: [
         // CLOUD_FRACTION_BASE [0,17 ; 0,23], CLOUD_FRACTION_INDEX_GAIN [0,08 ; 0,14], OPTICAL_EFF_BASE [1,00 ; 1,20]
-        // RETIRÉS (v1.5.0) : trois plages posées à la main (« calibration interne », « ajustement interne »,
-        // « centrage moderne ») pour une « fraction optique » qui mélangeait couverture et réflectance. La couverture est
-        // MESURÉE (King et al. 2013, EARTH.NUAGES.F_OCEAN / F_CONTINENT), la réflectance CALCULÉE (deux-flux sur le
-        // condensat du profil). Ce qui reste inconnu, et mesuré dans une fourchette : le nombre de gouttes.
+        // RETIRÉS (v1.5.0) : trois plages posées à la main pour une « fraction optique » qui mélangeait couverture et réflectance.
+        // La couverture est MESURÉE (fractions par zone CALIPSO-GOCCP et Stubenrauch 2024, EARTH.NUAGES), la réflectance CALCULÉE
+        // (deux-flux sur le condensat du profil). Ce qui reste inconnu, et mesuré dans une fourchette : le nombre de gouttes.
         {
             group: 'CLOUD_SW',
             key: 'CDNC_OCEAN_CM3',

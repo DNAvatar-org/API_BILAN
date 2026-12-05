@@ -31,7 +31,7 @@
 // - Cycle 1 : même calculs anim/sans anim (T_epoch + composition + H2O + albedo), une seule séquence, ref supprimée
 // - Suppression computeRadiativeTransferLegacy (chemin mort) ; sans args → rejet, utiliser simulateRadiativeTransfer
 // - updateConvergenceBounds(dT_opt) : bornes Init ; dT_opt = pas Search déjà calculé/cappé (1er pas après Init)
-// - Premier cycle : phase Search + skip précip pour aligner ☁️/🍰🪩⛅ avec 1re itération radiatif
+// - Premier cycle : phase Search + skip précip pour aligner 🍰🪩⛅ avec 1re itération radiatif
 // - Init: next_T_C pour affichage => next_T°C ; franchissement T_input vs T_output (0°C ou T_boil) en sortie → redoWaterCycle
 // - Dicho/bounds update après recalc flux (avant snapshot) pour affichage [🔽,🔼] et next_T°C corrects quand ☯=-1
 // - Même bloc Dicho/bounds dans crossing ; yinYang = DATA['🧮']['🧮☯'] (source unique, pas Math.sign intermédiaire)
@@ -478,7 +478,7 @@ async function cycleDeLeau() {
     if (window.ABORT_COMPUTE) return { changed: false };
     ALBEDO.calculateAlbedo();
     if (window.ABORT_COMPUTE) return { changed: false };
-    ALBEDO.calculateCloudFormationIndex();
+    ALBEDO.calculerHumiditeRelative();
 
     const { T_low_K, T_high_K } = PHYS.getWaterCycleTempBoundsFromPressure(DATA['🫧']['🎈']);
     if (DATA['🧮']['🧮🌡️'] < T_low_K || DATA['🧮']['🧮🌡️'] > T_high_K) {

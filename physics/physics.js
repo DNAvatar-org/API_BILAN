@@ -622,13 +622,14 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     //     Si une époque froide (≤ −5 K) ou chaude (≥ +5 K) est fausse, la cause est peut-être ici.
     K_MER: 0.0025 / 0.71,      // [1/K par m²/m² d'océan libre]
     DT_DOMAINE_K_MER: 3,       // [K] domaine mesuré de la pente (Klein et al. 2017 §5.2.4) ; au-delà, saturée (choix déclaré)
-    // ─── Couverture bas + moyens sur la MER POLAIRE (|φ| > 60°) en saison de fonte, MESURÉE : la seule que voit la banquise qui
+    // ─── Couverture TOTALE (tous niveaux) sur la MER POLAIRE (|φ| > 60°) en saison de fonte, MESURÉE : la seule que voit la banquise qui
     //     fond (EARTH.glaceSaisonniere, rayonnement descendant et soleil au sol ; physics/meridien.js absorbe.mer). Arctique,
     //     SHEBA mai–août 1998 : occurrence radar + lidar 0,88–0,93 (Intrieri et al. 2002a, JGR 107(C10), doi:10.1029/2000JC000423, fig. 5), fraction
     //     verticale ≈ 0,88 (Intrieri et al. 2002b, JGR 107:8039, fig. 3) ; climatologies de surface et ISCCP-D ≈ 0,80 (même
     //     fig. 5, sous-détectées sur la glace selon les auteurs). Antarctique : > 0,80 sur les mers d'Amundsen et Bellingshausen,
     //     nuages bas plus fréquents l'été (Adhikari et al. 2012, JGR 117:2011JD016719, CALIPSO + CloudSat, résumé). Milieu de 0,80–0,90.
-    //     ⚠️ Une seule année à SHEBA ; nuages noirs (ε = 1) ; la vapeur reste celle de la colonne globale.
+    //     ⚠️ Une seule année à SHEBA ; nuages noirs (ε = 1), hauts compris pour le rayonnement descendant sur la banquise (ailleurs,
+    //     bas + moyens seuls) ; la vapeur reste celle de la colonne globale.
     F_POLAIRE_MER: 0.85,       // [m²/m²]
     SIGMA_MOYEN: 560 / 1013.25 // [-] p/p_s du niveau des nuages moyens (milieu de 440–680 hPa)
     // Contrôles (pas des entrées) : MODIS 0,67 (King et al. 2013) ; effets nuages CERES −47 (SW) / +26–28 (LW) W/m².
@@ -691,10 +692,6 @@ var STATE = window.STATE = {};
 
 // ========== PHYS (fonctions de physique exposées) ==========
 var PHYS = window.PHYS = {};
-
-// NOTE : C_MAX_CLOUD et ETA_CLOUD ne sont PAS des constantes universelles
-// Elles dépendent de la pression atmosphérique, composition, gravité, température
-// Elles sont calculées dynamiquement dans calculateCloudFormationIndex() ou calculateAlbedo()
 
 // ✅ SCIENTIFIQUEMENT CERTAIN :
 // - La loi de Planck B(λ,T) = (2hc²/λ⁵) / (exp(hc/λkT) - 1) est une loi fondamentale de la physique

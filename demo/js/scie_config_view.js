@@ -59,7 +59,7 @@ function calculateAlbedoFormula(albedo, albedoReflectorCoeff) {
     formulasHtml += `🍰🪩🌳 = min(0.5, 🍰🪩🌊 × (1 - T_surface_C / 30)) si T < 30°C et 🍰🪩🌊 > 0.1<br>`;
     formulasHtml += `🍰🪩🧊 = min(0.9, 🍰💧🧊 × 0.9) (fraction eau en glace → couverture surface)<br>`;
     formulasHtml += `🍰🪩🏜️ = 1.0 - (🍰🪩🎾 + 🍰🪩🌊 + 🍰🪩🌳 + 🍰🪩🧊) (surface restante)<br>`;
-    formulasHtml += `🍰🪩⛅ = Si moderne : 0.20 + 0.10 × ☁️ (plage 0.20-0.30). Si Hadéen/Archéen : C_max × ☁️<br>`;
+    formulasHtml += `🍰🪩⛅ = Σ_z f_z [1 − (1 − f_bas)(1 − f_moyen)(1 − f_haut)]_z (fractions CALIPSO-GOCCP par zone, recouvrement aléatoire)<br>`;
     
     formulasHtml += `<br><strong>Cycle du Carbone (Loi de Henry) :</strong><br>`;
     formulasHtml += `⚖️🏭 = Masse_CO₂_Total / (1 + 50 × exp(2400 × (1/T_surface - 1/T_initiale)) × (1 - 🍰🪩🧊))<br>`;

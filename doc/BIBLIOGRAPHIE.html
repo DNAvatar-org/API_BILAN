@@ -356,15 +356,6 @@
     <div class="used-in">À eau nuageuse égale, plus de gouttes donnent des gouttes plus petites : r_eff ∝ N^(−1/3) dans le profil nuageux (<code>radiative/calculations.js</code>), avec le nombre de gouttes de l'époque de <code>rapportCCN</code> (<code>albedo/calculations_albedo.js</code>).</div>
 </article>
 
-<article class="ref" id="sundqvist1989" data-tags="cloud fraction parameterization">
-    <div class="cite-key">[sundqvist1989]</div>
-    <div class="authors">Sundqvist, H., Berge, E. &amp; Kristjánsson, J. E.</div>
-    <div class="title">Condensation and cloud parameterization studies with a mesoscale numerical weather prediction model</div>
-    <div class="venue">Monthly Weather Review, 117(8):1641–1657 (1989)</div>
-    <div class="doi"><a href="https://doi.org/10.1175/1520-0493(1989)117%3C1641:CACPSW%3E2.0.CO;2">10.1175/1520-0493(1989)117&lt;1641:CACPSW&gt;2.0.CO;2</a></div>
-    <div class="used-in">Indice ☁️ = 1 − (1 − min(🍰🌧💧, 1))^0,6, tiré de l'humidité relative seule (<code>albedo/calculations_albedo.js</code>) : diagnostic affiché, il ne pilote pas la couverture nuageuse.</div>
-</article>
-
 <article class="ref" id="ackermanMarley2001" data-tags="cloud condensation sedimentation eddysed">
     <div class="cite-key">[ackermanMarley2001]</div>
     <div class="authors">Ackerman, A. S. &amp; Marley, M. S.</div>
@@ -2012,15 +2003,6 @@
     <div class="used-in"><code>radiative/calculations.js</code> (profilAtmosphere) ; <code>physics/physics.js</code> (EARTH.CONTINUUM_H2O). Ch. 5 (glace et albédo, snowball) : cité « Pierrehumbert 2011 » dans <code>configTimeline.js</code> (⛄).</div>
 </article>
 
-<article class="ref" id="roberts1976" data-tags="water-vapor continuum window">
-    <div class="cite-key">[roberts1976]</div>
-    <div class="authors">Roberts, R. E., Selby, J. E. A. &amp; Biberman, L. M.</div>
-    <div class="title">Infrared continuum absorption by atmospheric water vapor in the 8–12 µm window</div>
-    <div class="venue">Applied Optics, 15(9):2085–2090 (1976)</div>
-    <div class="doi"><a href="https://doi.org/10.1364/AO.15.002085">10.1364/AO.15.002085</a></div>
-    <div class="used-in">Continuum H₂O self + foreign C_s = a + b·exp(−βν), T₀ = 1800 K, γ_f = 0,002 — <code>physics/physics.js</code>, <code>radiative/calculations.js</code>, worker.</div>
-</article>
-
 <article class="ref" id="stolper1981" data-tags="melt density peridotite crossover">
     <div class="cite-key">[stolper1981]</div>
     <div class="authors">Stolper, E., Walker, D., Hager, B. H. &amp; Hays, J. F.</div>
@@ -2402,15 +2384,6 @@
     <div class="venue">Royal Society Open Science, 9(1):211165 (2022)</div>
     <div class="doi"><a href="https://doi.org/10.1098/rsos.211165">10.1098/rsos.211165</a></div>
     <div class="used-in">Colonne d’ozone à 1 % d’O₂ : 66 DU en 3D (WACCM6), contre les 124 DU posés de <a href="#segura2003">[segura2003]</a> — facteur 2 d’incertitude aux faibles O₂ (<code>radiative/solaire.js</code>).</div>
-</article>
-
-<article class="ref" id="vanDerEnt2017" data-tags="water-vapor residence-time">
-    <div class="cite-key">[vanDerEnt2017]</div>
-    <div class="authors">van der Ent, R. J. &amp; Tuinenburg, O. A.</div>
-    <div class="title">The residence time of water in the atmosphere revisited</div>
-    <div class="venue">Hydrology and Earth System Sciences, 21(2):779–790 (2017)</div>
-    <div class="doi"><a href="https://doi.org/10.5194/hess-21-779-2017">10.5194/hess-21-779-2017</a></div>
-    <div class="used-in">Temps de résidence de la vapeur dans l’atmosphère, 8–10 jours : P = W/τ (<code>albedo/calculations_albedo.js</code>, carte « Précipitations »).</div>
 </article>
 
 <article class="ref" id="alms1975" data-tags="rayleigh depolarization laboratory">
@@ -2969,13 +2942,6 @@
     <div class="title">An investigation of the astronomical theory of the ice ages using a simple climate-ice sheet model</div>
     <div class="venue">Nature, 272:233–235 (1978)</div>
     <div class="used-in">Calotte nord-américaine le long d'un méridien, bilan de masse fonction de la latitude et de l'altitude, forcée par l'insolation. <code>physics/calottes.js</code>. DOI non vérifié : omis.</div>
-</article>
-<article class="ref" id="jouzelMerlivat1984" data-tags="ice-sheet accumulation inversion">
-    <div class="cite-key">[jouzelMerlivat1984]</div>
-    <div class="authors">Jouzel, J. &amp; Merlivat, L.</div>
-    <div class="title">Deuterium and oxygen 18 in precipitation: modeling of the isotopic effects during snow formation</div>
-    <div class="venue">J. Geophys. Res., 89(D7):11749–11757 (1984)</div>
-    <div class="used-in">Température de formation de la neige au sommet de l’inversion, T_inv = 0,67 T_s + 88,9 K : régression du plateau antarctique, hors de son domaine sur le Groenland et sur les terres où naissent les calottes. Le moteur n’en tire rien : la surface des calottes et leur inversion sortent du bilan d’énergie de la neige au vent de pente (<code>doc/equation.html</code>, calottes).</div>
 </article>
 <article class="ref" id="siler2018" data-tags="hydrologic-cycle energy-balance moisture-transport">
     <div class="cite-key">[siler2018]</div>

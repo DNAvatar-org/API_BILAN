@@ -1,13 +1,14 @@
 // File: API_BILAN/albedo/calculations_albedo.js - Calculs albedo et couverture nuageuse
 // Desc: En français, dans l'architecture, je suis le module de calculs d'albedo
-// Version 1.18.1
+// Version 1.18.2
+// - v1.18.2 (2026-12-05): indice ☁️ et calculateCloudCoverage retirés (code mort) ; calculerHumiditeRelative.
 // - v1.18.1 (2026-11-18): excesSulfateIndustriel, lu par rapportCCN et par l'effet direct des aérosols (C44).
 // - v1.18.0 (2026-11-17): rapportCCN — fond naturel réparti, excès industriel en panache (C39).
 // - v1.17.1 (2026-10-31): poserForet crashe sans poids de terre ; albédo d'une terre libre d'aire nulle défini ; 🧫 du clic
 //   (📜🧫).
 // - v1.17.0 (2026-10-30): la terre libre de chaque bande a sa forêt (terresLibres par bande) ; forêt sous la neige des terres la même
 //   à toutes les latitudes (foretSousNeige) ; la forêt des bandes part de celle du calcul précédent.
-// Date: [October 31, 2026]
+// Date: [December 5, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause. 
 // See https://commonsclause.com/ for full terms.
@@ -35,7 +36,8 @@
 // 🍰🪩🧊 = calottes du pas + glace saisonnière pondérée par l'énergie : océan × ⟨e_b,mer⟩ + terres libres × ⟨e_b,terre⟩, moyennes des
 //   bandes pondérées par leur mer et leur terre libres (e = part de l'énergie solaire sous le gel, 🪩.🍰☀️🧊) — la glace des bandes du
 //   bilan méridien à son état convergé ; sa lumière réfléchie : même moyenne de r = 🪩.🍰☀️🪩🧊 (EARTH.glaceSaisonniere)
-// 🍰🪩⛅ = cloud_coverage = C_max × ☁️ où C_max ≈ 0.7 et ☁️ = CloudFormationIndex
+// 🍰🪩⛅ = couverture vue d'en haut : Σ_z f_z [1 − (1 − f_bas)(1 − f_moyen)(1 − f_haut)]_z, fractions de chaque zone (MERIDIEN.colonnesZones,
+//   CALIPSO-GOCCP inversé), recouvrement aléatoire (SOLAIRE.albedo), moyenne d'aire
 // 🍰⚽ ∈ [0,0.95] : obstruction voile SW sur le faisceau déjà modulé par A_geo (EPOCH+📜+CONFIG)
 // 🍰🪩⚽ = 1 − 🍰⚽ : transmission de ce faisceau ; 🍰🪩📿 (DATA) = 1 − (1−A_geo)(1−🍰⚽) = albédo planétaire effectif
 
@@ -95,24 +97,13 @@ function calculateGeologySurfaces() {
 }
 
 // ============================================================================
-// FONCTION : CALCULER L'INDEX DE FORMATION NUAGEUSE (☁️)
+// FONCTION : HUMIDITÉ RELATIVE DE SURFACE (🍰🌧💧)
 // ============================================================================
-// ☁️ = CloudFormationIndex ∈ [0, 1] : potentiel de condensation (ni masse ni surface)
-//
-// FORMULE RÉELLE (implémentée) — Schéma Sundqvist 1989 :
-// ☁️ = 1 - Math.pow(1 - min(🍰🌧💧, 1), 0.6)     où 🍰🌧💧 = humidité relative (q/q_sat).
-// Sundqvist (1989) : la couverture nuageuse ne dépend que de l'humidité relative.
-// À HR=98.9% : ☁️ ≈ 0.93. ☁️ n'utilise PAS 🍰🫧💧🌈 (cap. rad. IR, calculée ailleurs).
-// v-2026-09-23 : le facteur 🍰💭 (« efficacité CCN ») a été retiré — voir le bloc de suppression
-// dans calculateCloudFormationIndex().
-//
-// Note : L'ancienne formule (🍰🫧💧/H2O_VAPOR_REF × f(T) × ...) n'est plus utilisée.
-
-function calculateCloudFormationIndex() {
+// Lue par l'aridité des terres (ALBEDO.surfacesSansGlace). Les CCN n'agissent pas sur la couverture : ils passent par le nombre de
+// gouttes (McCoy et al. 2018, rapportCCN) puis par τ (Twomey). ⚠️ Sel de mer, organiques, poussière et suie ne sont pas suivis.
+function calculerHumiditeRelative() {
     const DATA = window.DATA;
     const CONST = window.CONST;
-    const EPOCH = DATA['📅'];
-    const CONFIG_COMPUTE = window.CONFIG_COMPUTE;
 
     // 🔒 CALCUL DE 🍰🌧💧 (Humidité relative moyenne globale)
     // FORMULE : 🍰🌧💧 = clamp(🍰🫧💧 / ((CONST.M_H2O / 🧪) × 🍰🧪🌧), 0, 1)
@@ -125,36 +116,6 @@ function calculateCloudFormationIndex() {
     //   🍰🌧💧 = q / q_sat = humidité relative (RH)
     const q_sat = (CONST.M_H2O / DATA['🫧']['🧪']) * DATA['💧']['🍰🧪🌧'];  // Fraction massique saturante
     DATA['💧']['🍰🌧💧'] = q_sat > 0 ? Math.max(0, Math.min(1, DATA['💧']['🍰🫧💧'] / q_sat)) : 0;
-    
-    // ── 🍰💭 SUPPRIMÉE le 2026-09-23 ────────────────────────────────────────────────────
-    // Elle valait :
-    //   🍰💭 = clamp(0,4 + 0,5×(⚖️🫁/réf + ⚖️🐄/réf) + 0,1×(⚖️✈/réf), 0,3, 1,0)
-    // et multipliait la fraction nuageuse de Sundqvist. Trois raisons de la retirer, pas une :
-    //
-    // 1. ELLE N'A PAS DE PHYSIQUE. La fraction nuageuse n'est pas fonction des noyaux de
-    //    condensation : elle est fixée par la dynamique et l'humidité. Sundqvist (1989, Mon. Wea.
-    //    Rev. 117:1641) la paramétrise à partir de la SEULE humidité relative. Les CCN agissent
-    //    sur le NOMBRE de gouttelettes — donc sur l'albédo nuageux (Twomey 1977/1991, déjà codé
-    //    plus bas) et sur leur taille — pas sur la couverture.
-    // 2. NI L'O₂ NI LE CH₄ NE SONT DES CCN. La chimie de l'activation est la théorie de Köhler
-    //    (1936), modernisée en κ-Köhler (Petters & Kreidenweis 2007, ACP 7:1961) : terme de Kelvin
-    //    (courbure) + terme de Raoult (soluté), avec κ mesuré par espèce — sulfate d'ammonium 0,61,
-    //    sel de mer 1,1, organiques 0,1–0,2, suie ≈ 0. L'O₂ et le CH₄ n'y figurent pas. Il n'y avait
-    //    donc rien à dériver : cette formule n'était l'approximation de rien.
-    // 3. ELLE ÉTAIT MORTE. Sa valeur brute allait de 1,15 à 6058 selon l'époque : le clamp la
-    //    figeait à 1,000 sur 18 époques sur 19 (doc/AUDIT_CONSTANTES_SANS_SOURCE.md). Elle
-    //    multipliait Sundqvist par la constante 1.
-    //
-    // Ce que devient l'apport des CCN : il passe entièrement par la loi de puissance mesurée
-    // sulfate → gouttelettes (McCoy et al. 2018) puis par Twomey, plus bas dans ce fichier.
-    // ⚠️ Les autres espèces de CCN réelles — sel de mer, organiques, poussière, suie — ne sont pas
-    // suivies par le modèle. McCoy 2018 publie leurs exposants ; il manque leurs masses.
-    //
-    // 🔒 FORMULE SUNDQVIST (1989) : ☁️ = 1 − (1 − min(🍰🌧💧, 1))^0.6, humidité relative seule.
-    // Réf : aucune source mesurée (voir validation 2026-11-06) — doc/equation.html#eq-capacites-radiatives-indice
-    DATA['🪩']['☁️'] = Math.max(0, Math.min(1, 1 - Math.pow(1 - Math.min(DATA['💧']['🍰🌧💧'], 1), 0.6)));
-    
-    return DATA['🪩']['☁️'];
 }
 
 // ============================================================================
@@ -348,7 +309,7 @@ function nombreGouttesCm3() {
  *     ou sans air — le bassin est à sec ; sec = part du bassin restée à sec (0 sans bassin) ;
  *   · ocean = rempli (1 − lave) ; terres = (1 − rempli)(1 − lave) : lave + océan + terres = 1 (la part à sec du bassin est une terre) ;
  *   · aride = part des terres que l'aridité fait désert (précipitations P_ann et humidité relative 🍰🌧💧, posée par
- *     calculateCloudFormationIndex) ; la forêt, le désert (au plus ce que laisse la forêt) et le sol sont partagés par terresLibres,
+ *     calculerHumiditeRelative) ; la forêt, le désert (au plus ce que laisse la forêt) et le sol sont partagés par terresLibres,
  *     sur la forêt des bandes de l'itération du bilan méridien.
  */
 function surfacesSansGlace() {
@@ -404,11 +365,11 @@ function calculateAlbedo() {
     poserAlbedosMateriaux();
     const M = DATA['🪩🍰'];
 
-    // Surfaces géologiques de la date (bassin 🍰🗻🌊 = 1 − terre émergée de la carte) et humidité relative 🍰🌧💧 (☁️, Sundqvist) :
+    // Surfaces géologiques de la date (bassin 🍰🗻🌊 = 1 − terre émergée de la carte) et humidité relative 🍰🌧💧 :
     // ce que lisent les surfaces sans glace (surfacesSansGlace), la colonne nuageuse (populations de mer et de terre) et le bilan
     // méridien.
     ALBEDO.calculateGeologySurfaces();
-    ALBEDO.calculateCloudFormationIndex();
+    ALBEDO.calculerHumiditeRelative();
 
     // Colonne nuageuse du profil (vapeur, nuages bas et hauts) : une fois par calcul — bilan méridien et albédo planétaire ; aux
     // surfaces de la date posées ci-dessus.
@@ -568,16 +529,9 @@ function calculateAlbedo() {
     // mélange des surfaces ci-dessus — la glace comptait deux fois (la seconde sans pondération par l'ensoleillement).
     // Nulle en snowball (surface déjà toute en glace), elle amplifiait la bascule aux états intermédiaires : sur 🦣,
     // rétroaction glace–albédo ~1,9 W/m²/K entre 16 et 8 °C, et plus aucun équilibre tempéré.
-    // ── NUAGES (2026-10-13) : fraction MESURÉE, réflectance CALCULÉE (nuage adiabatique limité par la pluie) ─────────
-    // Remplace : 🍰🪩⛅ = (CLOUD_FRACTION_BASE + CLOUD_FRACTION_INDEX_GAIN·☁️) × OPTICAL_EFF_BASE × Twomey × pression ×
-    // oxydation × température, plafonnée à 0,75, avec une réflectance FIXE r_c = 0,42 — une « fraction optique » réglée.
-    //   · f = fraction GÉOMÉTRIQUE du ciel couvert, MESURÉE (King et al. 2013, MODIS) : 0,72 sur océan, 0,55 sur
-    //     continent, pondérée par l'océan libre. La dynamique 3D qui la fixe (subsidence, inversions, convection)
-    //     n'a pas d'équation fermée en 1D ; deux essais physiques ont échoué (RADIATIVE.profilAtmosphere, en-tête nuage).
-    //   · R = réflectance du nuage, deux-flux conservatif (Lacis & Hansen 1974) : R = √3(1−g)τ / (2 + √3(1−g)τ),
-    //     τ = τ_SW du nuage adiabatique de la parcelle, de sa base jusqu'au rayon de pluie (RADIATIVE.colonneNuageuse) —
-    //     MÊME eau, MÊMES rayons que l'opacité IR. Twomey et Albrecht sont dans τ (N des CCN) ; plus aucun facteur
-    //     pression / oxydation / température. ☁️ (Sundqvist) ne pilote plus la couverture.
+    // ── NUAGES : fractions MESURÉES par zone (CALIPSO-GOCCP, MERIDIEN.colonnesZones ; physics.js EARTH.NUAGES), réflectance
+    //     CALCULÉE : τ du nuage adiabatique de la parcelle (RADIATIVE.colonneNuageuse), même eau et mêmes rayons que l'opacité IR ;
+    //     Twomey et Albrecht sont dans τ (N des CCN).
     // Colonne : vapeur, nuages bas (population de la base au rayon de pluie) et hauts (enclumes), fractions mesurées
     // (physics.js EARTH.NUAGES), puis transfert SOLAIRE (radiative/solaire.js : Lacis & Hansen pour Rayleigh, ozone et nuages,
     // Chou & Suarez 1999 pour la vapeur) et surface.
@@ -680,39 +634,6 @@ function calculateAlbedo() {
     return A_eff;
 }
 
-function calculateCloudCoverage() {
-    const DATA = window.DATA;
-    const CONST = window.CONST;
-    
-    // 🔒 REFONTE : calculateCloudCoverage() est maintenant DEPRECATED
-    // Utiliser calculateCloudFormationIndex() + 🍰🪩⛅ = C_max × ☁️ à la place
-    // Cette fonction est conservée pour compatibilité. Calculs en K (DATA officiel).
-    const T_K = DATA['🧮']['🧮🌡️'];
-    const T_COLD_K = 253.15;   // -20°C
-    const T_0_K = CONST.T0_WATER;     // 0°C
-    const T_REF_MAX_K = 303.15;  // 30°C
-
-    if (T_K < T_COLD_K) {
-        const cloud_at_cold = 0.05;
-        const decay_rate = 0.1;
-        const cloud_fraction = cloud_at_cold * Math.exp(decay_rate * (T_K - T_COLD_K));
-        return Math.min(1, Math.max(0, cloud_fraction));
-    }
-    if (T_K < T_0_K) {
-        const cloud_at_0 = 0.2;
-        const cloud_at_cold = 0.05;
-        const cloud_fraction = cloud_at_cold + (cloud_at_0 - cloud_at_cold) * ((T_K - T_COLD_K) / 20);
-        return Math.min(1, cloud_fraction);
-    }
-    const cloud_fraction_min = 0.2;
-    const cloud_fraction_max_physical = 0.75;
-    const cloud_fraction_max_limited = 0.6;
-    const physical_fraction = (T_K >= T_REF_MAX_K)
-        ? cloud_fraction_max_physical
-        : cloud_fraction_min + (cloud_fraction_max_physical - cloud_fraction_min) * (T_K / T_REF_MAX_K);
-    return Math.min(1, Math.min(cloud_fraction_max_limited, physical_fraction));
-}
-
 function calculateSolarFluxAbsorbed() {
     const DATA = window.DATA;
     // 🔒 calculateAlbedo() renvoie 🍰🪩📿 = albédo effectif (A_geo + voile 🍰⚽) ; pas de second facteur 🍰🪩⚽
@@ -739,8 +660,7 @@ ALBEDO.excesSulfateIndustriel = excesSulfateIndustriel;
 ALBEDO.fractionMaritime = fractionMaritime;
 ALBEDO.nombreGouttesActuelCm3 = nombreGouttesActuelCm3;
 ALBEDO.nombreGouttesCm3 = nombreGouttesCm3;
-ALBEDO.calculateCloudCoverage = calculateCloudCoverage; // DEPRECATED: utiliser calculateCloudFormationIndex() + 🍰🪩⛅
-ALBEDO.calculateCloudFormationIndex = calculateCloudFormationIndex;
+ALBEDO.calculerHumiditeRelative = calculerHumiditeRelative;
 ALBEDO.calculateSolarFluxAbsorbed = calculateSolarFluxAbsorbed;
 ALBEDO.calculateGeologySurfaces = calculateGeologySurfaces;
 // Expositions : tout passe par window.ALBEDO (doublons window.foo retirés).

@@ -246,7 +246,7 @@ function tablesContinuum(lambda_range) {
  * définition). Sections efficaces à la (T, P) de la couche (tablesSigma) ; pour H₂O, CO₂ et CH₄, l'auto-élargissement donne la
  * pression effective P·(1 + x·(R_self − 1)), x fraction molaire du gaz. CONFIG_COMPUTE.pressureBroadening = false : tables de 1 atm
  * à toutes les couches.
- * Réf : Kochanov et al. 2016, J. Quant. Spectrosc. Radiat. Transfer 177:15 — doc/equation.html#eq-elargissement-par-pression ; Roberts, Selby & Biberman 1976, Appl. Opt. 15:2085 — doc/equation.html#eq-continuum-vapeur-eau
+ * Réf : Kochanov et al. 2016, J. Quant. Spectrosc. Radiat. Transfer 177:15 — doc/equation.html#eq-elargissement-par-pression ; MT_CKD 4.3 (Mlawer et al. 2012) — doc/equation.html#eq-continuum-vapeur-eau
  */
 function coucheWorker(T, P, n_air, n_CO2, n_H2O, n_CH4, n_O3, n_N2O, x_v, dz, tauNuage) {
     const M = window.MTCKD_H2O;

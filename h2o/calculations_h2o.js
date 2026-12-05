@@ -159,9 +159,7 @@ function calculateCloudAlbedoContribution() {
     return true;
 }
 
-// 🔒 SUPPRIMÉ : estimateCloudCoverage() - Les nuages ne sont pas un stock d'eau
-// Les nuages sont maintenant calculés via calculateCloudFormationIndex() dans calculations_albedo.js
-// qui calcule ☁️ (CloudFormationIndex) puis 🍰🪩⛅ (couverture nuageuse pour albedo)
+// Les nuages ne sont pas un stock d'eau : leur couverture 🍰🪩⛅ est posée par calculateAlbedo (calculations_albedo.js).
 
 //Calcule la répartition eau vapeur / liquide / glace selon les conditions physiques. Régimes : tout vapeur (pas de liquide possible),
 // monde à océan (mondeOcean : glace et liquide posés par calculateAlbedo), corps noir / sans atmosphère (ici).
