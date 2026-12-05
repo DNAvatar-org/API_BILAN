@@ -132,6 +132,66 @@ function calculateMaxH2OVaporFraction() {
     return true;
 }
 
+/**
+ * Monde à océan : vapeur de surface ET pression de surface 🎈, ensemble, par la loi de Dalton (Pierrehumbert 2010, § 2.6–2.7) :
+ *   p_s = a + e, e = HR · p_sat(T) (pression partielle de vapeur), a = pression partielle de l'air sec ;
+ *   colonne : p_s = g (m_sec + m_vap) / A = p₀ / (1 − w), p₀ = g m_sec / A (poids de l'air sec seul),
+ *   w = m_vap / (m_sec + m_vap) = ε e / (ε e + a), ε = M_H₂O / M_sec (colonne bien mêlée : masse de chaque gaz ∝ x_i M_i).
+ * D'où a (a + e) = p₀ (a + ε e) : a² + (e − p₀) a − ε p₀ e = 0, racine positive. e ne dépend que de T : la loi se ferme sans
+ * itération. Vapeur bornée par l'eau de la planète (w ≤ ⚖️💧 / (⚖️💧 + ⚖️🫧)). 🎈 = p₀ / (1 − w) (ATM.calculatePressureAtm) = a + e ;
+ * la fraction molaire que le transfert en tire (w 🧪 / M_H₂O, 🧪 moyenne harmonique de l'air humide) vaut e / p_s.
+ * Avant : la vapeur était calculée contre l'air sec seul (🎈 = p₀ ; à 586 K, 0,87 atm sous 75 atm de vapeur) et 🎈 n'était pas
+ * recalculé après elle.
+ * Réf : Pierrehumbert 2010, Principles of Planetary Climate (Cambridge University Press), § 2.6–2.7 ; Wagner & Pruß 2002,
+ * J. Phys. Chem. Ref. Data 31:387 (p_sat) — doc/equation.html#eq-vapeur-surface
+ */
+function poserVapeurEtPression() {
+    const DATA = window.DATA;
+    if (DATA['⚖️']['⚖️🫧'] === 0) {   // régime sans atmosphère (⚫) : ni vapeur ni pression (calculateWaterPartition, même test)
+        DATA['💧']['🍰🫧💧'] = 0;
+        window.ATM.calculatePressureAtm();
+        DATA['💧']['🍰🧪🌧'] = 0;
+        return;
+    }
+    const s = surfaceDalton(DATA['🧮']['🧮🌡️']);
+    DATA['💧']['🍰🫧💧'] = s.w;
+    window.ATM.calculatePressureAtm();                                                                  // 🎈 = p₀ / (1 − w) = s.ps
+    DATA['💧']['🍰🧪🌧'] = Math.min(s.psat / (DATA['🫧']['🎈'] * CONV.STANDARD_ATMOSPHERE_PA), 1.0);   // fraction molaire à saturation
+}
+
+/** La loi de poserVapeurEtPression à la température T [K], sans rien écrire : w (fraction massique de vapeur), ps = p₀ / (1 − w) et
+ *  psat [Pa]. Monde avec air (⚖️🫧 > 0), T < T_c. */
+function surfaceDalton(T) {
+    const DATA = window.DATA;
+    const m = DATA['⚖️'];
+    const p0 = m['⚖️🫧'] * DATA['📅']['🍎'] / (4 * Math.PI * Math.pow(DATA['📜']['📐'] * 1000, 2));   // [Pa] air sec seul
+    const psat = window.PHYS.pSatEau(T);                                                              // [Pa] IAPWS
+    const e = DATA['🎚️'].H2O.H2O_SURFACE_RH_01 * psat;                                               // [Pa]
+    const eps = window.CONST.M_H2O / dryMolarMass();
+    const b = e - p0;
+    const a = (Math.sqrt(b * b + 4 * eps * p0 * e) - b) / 2;                                          // [Pa] air sec
+    const w = Math.min(eps * e / (eps * e + a), m['⚖️💧'] / (m['⚖️💧'] + m['⚖️🫧']));
+    return { w: w, ps: p0 / (1 - w), psat: psat };
+}
+
+/**
+ * [K] Ébullition de l'océan sous sa propre atmosphère : p_sat(T_b) = p_s(T_b), p_s de la loi de Dalton (surfaceDalton : la vapeur
+ * HR · p_sat compte dans la pression qui la retient). Sans eau limitante, p_sat − p_s = (1 − HR) p_sat − a croît avec T : une racine,
+ * par dichotomie sur [T_triple, T_c[ (60 bissections : 4e-16 K) ; pas de racine avant le point critique → T_c, comme
+ * getBoilingPointKFromPressure au-delà de P_c. Ne dépend que des masses : le seuil d'ébullition du solveur (passage de l'ébullition,
+ * computeRadiativeTransfer) ne bouge plus avec la pression du pas (🎈 suit T par la vapeur). Sans air (⚫) : la pression 🎈.
+ */
+function temperatureEbullition() {
+    const DATA = window.DATA;
+    if (DATA['⚖️']['⚖️🫧'] === 0) return getBoilingPointKFromPressure(DATA['🫧']['🎈']);   // régime sans atmosphère (⚫)
+    let lo = window.CONST.T_TRIPLE_WATER, hi = window.PHYS.EAU.T_C;
+    for (let k = 0; k < 60; k++) {
+        const mid = 0.5 * (lo + hi), s = surfaceDalton(mid);
+        if (s.psat < s.ps) lo = mid; else hi = mid;
+    }
+    return 0.5 * (lo + hi);
+}
+
 // Calcule 🔺📛💧 = ΔF H₂O (W/m²), effet changement q_ref→q. Pas part EDS (🧲📛💧).
 function calculateH2OGreenhouseForcing() {
     const DATA = window.DATA;
@@ -238,37 +298,12 @@ function calculateH2OParametersWithIteration() {
         return H2O.calculateH2OParameters();
     }
     
-    // 🔒 ÉTAPE 1 : Préparer les calculs de base
+    // 🔒 ÉTAPE 1 : vapeur de surface et pression 🎈 ensemble (loi de Dalton, poserVapeurEtPression)
     COMPUTE.getMasses();
-    ATM.calculatePressureAtm();
-    
-    // 🔒 ÉTAPE 2 : Calculer 🍰🧪🌧 (saturation via T et P)
-    const P_sat = calculateSaturatedVaporPressure();
-    const P_total = DATA['🫧']['🎈'] * CONV.STANDARD_ATMOSPHERE_PA;
-    const max_vapor_fraction = P_total > 0 ? Math.min(P_sat / P_total, 1.0) : 0;
-    DATA['💧']['🍰🧪🌧'] = max_vapor_fraction;
-    
-    // 🔒 ÉTAPE 3 : Calculer vapeur potentielle = min(disponible, saturation massique)
-    const M_dry = dryMolarMass();
-    const mass_ratio = CONST.M_H2O / M_dry;
-    const max_vapor_mass_fraction = max_vapor_fraction * mass_ratio;
-    const available_water_fraction = DATA['⚖️']['⚖️🫧'] > 0 ? DATA['⚖️']['⚖️💧'] / DATA['⚖️']['⚖️🫧'] : 0;
-    const vapor_raw = Math.min(max_vapor_mass_fraction, available_water_fraction);
-    // [EQ] Plafond de vapeur = rapport colonne/saturation × saturation EXACTE.
-    // `max_vapor_mass_fraction` deux lignes plus haut EST q_sat(T) : P_sat(T)/P × M_H2O/M_air, avec
-    // P_sat de calculateSaturatedVaporPressure() — Clausius-Clapeyron intégrée, sans linéarisation.
-    // Avant le 2026-09-22 cette ligne recalculait la MÊME chose en linéarisé autour de 288 K
-    // (0,0065 × exp[0,065 × (T−288)]), c'est-à-dire l'équation déguisée en deux constantes sans
-    // source. Voir le bloc « PLAFOND DE VAPEUR » de physics.js.
-    const c_c_max = DATA['🎚️'].H2O.H2O_SURFACE_RH_01 * max_vapor_mass_fraction;
-    // [EQ] Fermeture numérique : vapeur potentielle = min(cap_obs_dynamique, contrainte thermodynamique, eau disponible).
-    // Facteur « Iris » (vapeur / (1 + 0,02·(T − 288)/10), « calib 2025 ») RETIRÉ le 2026-10-13 : un réglage qui ôtait 9 %
-    // de vapeur à 35 °C et coupait la rétroaction de la vapeur (l'iris de Lindzen porte sur les nuages, pas sur l'humidité).
-    const vapor_potentielle = Math.min(c_c_max, vapor_raw);
-    
-    // 🔒 INITIALISATION : Commencer avec la vapeur potentielle
-    DATA['💧']['🍰🫧💧'] = vapor_potentielle;
-    let previous_vapor = vapor_potentielle;
+    poserVapeurEtPression();   // sans air (⚫) : aucune vapeur, ni pression (calculateWaterPartition, régime sans atmosphère)
+    const max_vapor_fraction = DATA['💧']['🍰🧪🌧'];
+    const mass_ratio = CONST.M_H2O / dryMolarMass();
+    let previous_vapor = DATA['💧']['🍰🫧💧'];
     
     for (let iter = 0; iter < MAX_ITERATIONS; iter++) {
         // 🔒 ÉTAPE 1 : Calculer 🍰🌧💧 (RH) depuis la vapeur actuelle
@@ -300,13 +335,8 @@ function calculateH2OParametersWithIteration() {
     calculateH2OGreenhouseForcing();
     calculateCloudAlbedoContribution();
 
-    // Limite dynamique réaliste observée Clausius-Clapeyron (AIRS/ERA5) sur la vapeur finale Init.
-    // [EQ] Même remplacement : rapport × saturation exacte, au lieu d'une exponentielle linéarisée
-    // autour de 288 K dont le taux (0,013 K⁻¹) ne venait de nulle part et n'était pas Clausius-Clapeyron.
-    const q_sat_init = DATA['💧']['🍰🧪🌧'] * (CONST.M_H2O / DATA['🫧']['🧪']);
-    const realistic_vapor_max = DATA['🎚️'].H2O.H2O_SURFACE_RH_01 * q_sat_init;   // même référence que la vapeur hors Init
-    DATA['💧']['🍰🫧💧'] = Math.min(realistic_vapor_max, DATA['💧']['🍰🫧💧']);
-    
+    // Plus de plafond final : la vapeur HR · p_sat EST la loi de poserVapeurEtPression (un second plafond HR · x_sat · M_H₂O / 🧪,
+    // pris contre un 🎈 d'air sec, la recoupait et laissait 🎈 périmé).
     return true;
 }
 
@@ -357,36 +387,8 @@ H2O.calculateH2OParameters = function () {
 
     // 🔒 Recalculer 🍰🫧💧 depuis T et P (vapeur potentielle) avant calculateWaterPartition
     // Sinon en anim, quand T change (dichotomie), on garde une 🍰🫧💧 obsolète → somme≠1, 🧪 faux
-    const CONST = window.CONST;
-    const P_sat = calculateSaturatedVaporPressure();
-    const P_total = P * CONV.STANDARD_ATMOSPHERE_PA;
-    const max_vapor_fraction = P_total > 0 ? Math.min(P_sat / P_total, 1.0) : 0;
-    DATA['💧']['🍰🧪🌧'] = max_vapor_fraction;
-    // 🔒 M_dry depuis masses (air sec) : évite dépendance circulaire avec 🍰🫧💧 (M_air = f(🍰🫧💧) → 🍰🫧💧 = f(M_air))
-    const M_dry = dryMolarMass();
-    const mass_ratio = CONST.M_H2O / M_dry;
-    const max_vapor_mass_fraction = max_vapor_fraction * mass_ratio;
-    const available_water_fraction = DATA['⚖️']['⚖️🫧'] > 0 ? DATA['⚖️']['⚖️💧'] / DATA['⚖️']['⚖️🫧'] : 0;
-    const vapor_raw = Math.min(max_vapor_mass_fraction, available_water_fraction);
-    // [EQ] Plafond de vapeur = rapport colonne/saturation × saturation EXACTE.
-    // `max_vapor_mass_fraction` deux lignes plus haut EST q_sat(T) : P_sat(T)/P × M_H2O/M_air, avec
-    // P_sat de calculateSaturatedVaporPressure() — Clausius-Clapeyron intégrée, sans linéarisation.
-    // Avant le 2026-09-22 cette ligne recalculait la MÊME chose en linéarisé autour de 288 K
-    // (0,0065 × exp[0,065 × (T−288)]), c'est-à-dire l'équation déguisée en deux constantes sans
-    // source. Voir le bloc « PLAFOND DE VAPEUR » de physics.js.
-    const c_c_max = DATA['🎚️'].H2O.H2O_SURFACE_RH_01 * max_vapor_mass_fraction;
-    // [EQ] Fermeture numérique : vapeur effective = min(cap_obs_dynamique, contrainte thermodynamique, eau disponible).
-    // Facteur « Iris » retiré le 2026-10-13 (voir calculateH2OParametersWithIteration).
-    const vapor_result = Math.min(c_c_max, vapor_raw);
-    // Log cap vapeur (bruyant) : ne log que si logEdsDiagnostic est activé.
-    if (vapor_raw > c_c_max && window.CONFIG_COMPUTE.logEdsDiagnostic) {
-        const T_C = T - CONST.KELVIN_TO_CELSIUS;
-        const mCap = 'H2O cap @' + T_C.toFixed(1) + '°C';
-        const line = '[cycle] ' + mCap;
-        console.log(line);
-        window.debugMirrorConfigLogToFile('logEdsDiagnostic', line);
-    }
-    DATA['💧']['🍰🫧💧'] = vapor_result;
+    // Vapeur HR · p_sat(T) et pression 🎈 ensemble (loi de Dalton) : poserVapeurEtPression. Facteur « Iris » retiré le 2026-10-13.
+    poserVapeurEtPression();
 
     calculateWaterPartition();
     ATM.calculateMolarMassAir();
@@ -403,3 +405,4 @@ H2O.partagerEau = partagerEau;
 H2O.mondeOcean = mondeOcean;
 H2O.masseGlaceMer = masseGlaceMer;
 H2O.getBoilingPointKFromPressure = getBoilingPointKFromPressure;
+H2O.temperatureEbullition = temperatureEbullition;

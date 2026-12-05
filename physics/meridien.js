@@ -186,9 +186,11 @@
     // sortie se fait au mauvais seuil, c'est l'un des premiers endroits où chercher.
     const DEG_O = Math.PI / 180, X_O_BAS = Math.sin(10 * DEG_O), X_O_HAUT = 1;
     /** [W/m², par unité de x] Table de Trenberth & Caron 2001 en x = sin |φ| : F / (2π R²), linéaire en x entre ses latitudes, 0 à
-     *  l'équateur et au pôle — sert seulement à mesurer D_o* aujourd'hui. */
+     *  l'équateur et au pôle — sert seulement à mesurer D_o* aujourd'hui : R est le rayon de la Terre d'AUJOURD'HUI (📐 de 📱),
+     *  celui sur lequel la table est mesurée, et non le rayon courant (📜📐 de l'époque du premier appel : D_o* et C, calculés
+     *  une fois, en dépendaient — 5 096,8 km pour une page partie de ⚫). */
     function tableTC(x) {
-        const L = window.TRENBERTH_CARON_OHT.lignes, R = window.DATA['📜']['📐'] * 1000;
+        const L = window.TRENBERTH_CARON_OHT.lignes, R = window.TIMELINE.find((e) => e['📅'] === '📱')['📐'] * 1000;
         const xs = [0].concat(L.map((l) => Math.sin(l[0] * DEG_O)), [1]), F = [0].concat(L.map((l) => l[1]), [0]);
         let i = 0;
         while (xs[i + 1] < x) i++;

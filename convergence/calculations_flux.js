@@ -1101,7 +1101,7 @@ async function computeRadiativeTransfer(callback) {
         } else {
             throw new Error('[computeRadiativeTransfer] phase inattendue avant le pas : ' + DATA['🧮']['🧮⚧']);
         }
-        const T_boil = window.H2O.getBoilingPointKFromPressure(DATA['🫧']['🎈']);
+        const T_boil = window.H2O.temperatureEbullition();   // océan sous sa propre atmosphère (loi de Dalton) : seuil fixe dans le clic
         const crosses = (DATA['🧮']['🧮🌡️⏮'] < CONST.T0_WATER && T_next_K >= CONST.T0_WATER) || (DATA['🧮']['🧮🌡️⏮'] >= CONST.T0_WATER && T_next_K < CONST.T0_WATER)
             || (DATA['🧮']['🧮🌡️⏮'] < T_boil && T_next_K >= T_boil) || (DATA['🧮']['🧮🌡️⏮'] >= T_boil && T_next_K < T_boil);
         if (crosses) {
