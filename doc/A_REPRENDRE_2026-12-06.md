@@ -33,3 +33,16 @@ Tierney contre Annan, PhanDA contre Scotese et Valdes). Chaque ligne est à reju
 
 Données déjà téléchargées pour ces lots : `_donnees_brutes/oisst_v2_ltm/` (SST et glace de mer 1991–2020) et
 `_donnees_brutes/paleodem_2018/` (109 cartes).
+
+## 3. Validations directes à ajouter (idée de l'utilisateur, 2026-12-06)
+
+Le moteur calcule un PROFIL vertical et un bilan radiatif : on peut le juger sur ce qu'un satellite mesure directement, sans
+la définition ambiguë de la « température moyenne à 2 m ».
+
+- **Troposphère, MSU/AMSU (UAH, RSS, NOAA STAR ; 1979 →)** : appliquer au profil du moteur les fonctions de poids publiées
+  des canaux TLT / TMT / TLS, et comparer la température de brillance ET sa pente. Réserve : UAH et RSS ont divergé (dérive
+  d'orbite) — leur écart est le σ.
+- **Rayonnement sortant, CERES EBAF (2000 →)** : OLR et SW réfléchi absolus (étalonnage ±1–2 W/m²), donc la température
+  d'émission T_e = (OLR/σ)^¼ ≈ 255 K, mesurée sans définition à choisir.
+- **Peau de surface, AIRS/MODIS (2002 →)** : niveau absolu de la peau, ciel clair ; à comparer à la peau du moteur, pas à
+  l'air à 2 m.
