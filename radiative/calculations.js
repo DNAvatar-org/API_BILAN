@@ -1,6 +1,7 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
-// Version 1.26.1
+// Version 1.26.2
+// - v1.26.2 (2026-12-06): vapeur sous la base : le pas raccourci au niveau de condensation compté sous le nuage (continue en T̄).
 // - v1.26.1 (2026-12-02): colonne d'ozone lue dans DATA['🫧']['🛡'] (référence unique).
 // - v1.26.0 (2026-12-02): attribution EDS par retrait : O₃ (🛡) et N₂O (🍳) retirés à leur tour (deux passes spectrales de plus).
 // - v1.25.0 (2026-12-01): pôles : stabilité globale de la zone barocline (Schneider & Walker 2006) au lieu de la parcelle seule.
@@ -841,6 +842,12 @@ function profilAtmosphere(z_range) {
                 continue;
             }
             let pas = dz;                                   // longueur réellement intégrée (raccourcie au niveau de condensation)
+            // Sous la base : la tranche intégrée est sous le nuage si la parcelle n'y était pas EN DÉBUT de pas. Le pas où elle condense
+            // est raccourci au niveau de condensation (pas = hi) : cette tranche-là est encore de l'air clair sous la base. Comptée au
+            // nuage (dansNuage posé dans le pas), elle sortait de wSousBase, et la vapeur sous la base suivait en dents de scie la place
+            // de la base dans son pas de 100 m : 0,978 → 1,135 g/cm² (+16 %) quand la base franchit un nœud, ΔA +3,7e-4, saut de Δ de
+            // 0,13 W/m² sur 0,0002 K de T̄ (clic 🚂 → 📱 de la chaîne 🦣, « bistable »).
+            const sousBase = !dansNuage;
             if (p_c < PHYS.pSatEau(T) || T >= PHYS.EAU.T_C) {   // non saturé (ou supercritique) : adiabatique sèche
                 const gammaSec = LOI.gammaSec(T, p_c * M_c / (rho * CONST.R_GAS * T));
                 const T0 = T, x0 = p_c / p;
@@ -891,7 +898,7 @@ function profilAtmosphere(z_range) {
             if (iMoyen < 0 && (p_a + p_c) / P_s <= N.SIGMA_MOYEN) { iMoyen = i - 1; wSousMoyen = wTotal; tMoyen = Te; }
             const dw = wEff(vapeurMoyenne(), pas);
             wTotal += dw;
-            if (!dansNuage) wSousBase += dw;
+            if (sousBase) wSousBase += dw;
             if (dansNuage && z > zBase) for (const c of nuagesBas) if (!c.sommet) nuage(c, pas, i - 1);
         }
         if (strato && iTrop === z_range.length) {
