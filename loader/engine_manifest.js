@@ -39,6 +39,7 @@ window.ENGINE_SCRIPTS = [
     'data/hitran_lines_CH4.js',
     'data/hitran_lines_O3.js',
     'data/hitran_lines_N2O.js',
+    'data/k_melange.js',        // k-distribution du mélange CH₄ + H₂O + N₂O de la bande 1150–1450 cm⁻¹ (raies HITRAN locales, r135)
     'data/hitran_tips.js',      // fonctions de partition TIPS 2021, lues par hitran.js
     'data/cia_CO2_CO2.js',
     'data/mtckd_h2o.js',        // continuum de la vapeur d'eau MT_CKD 4.3 (AER)

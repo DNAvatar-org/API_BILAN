@@ -1,11 +1,9 @@
 // File: API_BILAN/workers/spectral_slice_worker.js - Tranche spectrale pour parallélisation (découpage bande λ)
 // Desc: Tranche (lambda_range, layers) → transfert radiatif → Float32Array transféré au main (Transferable, zero-copy).
-// Version 0.17.0
+// Version 0.18.0
+// - v0.18.0 (2026-12-06): bande 1150–1450 cm⁻¹ : κ du mélange CH₄ + H₂O + N₂O par couche (km_C, km_H, km_N, calculations.js kappaMelange).
 // - v0.17.0 (2026-12-01): une tranche à cheval sur deux couches de stratosphère compte dans chacune pour sa part (L.strates, L.parts).
 // - v0.16.0 (2026-11-16): CO₂ et CH₄ lus à la pression de leur auto-élargissement (iPCO2, iPCH4), comme H₂O.
-// - v0.15.0 (2026-11-06): transmission de chaque couche de stratosphère par λ (leur équilibre radiatif) ; O₃ et N₂O (raies HITRAN).
-// - v0.14.0 (2026-10-30): σ à la (T, P) de la couche : tables σ[iT·nP + iP], ln σ linéaire en ln P (au lieu de σ·√(P/P₀)).
-// - v0.13.2 (2026-10-24): commentaire des nuages — schéma de profilAtmosphere (Ackerman & Marley est rejeté).
 // Copyright 2025 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // Date: [November 16, 2026]
@@ -58,6 +56,9 @@ function spectralSliceWorkerMain() {
         var sigma_O3 = p.sigma_O3;   // O₃ : toute la colonne, forme AFGL (troposphère comprise)
         var sigma_N2O = p.sigma_N2O;
         var cont_self = p.cont_self, cont_foreign = p.cont_foreign;   // MT_CKD [iT][λ] (calculations.js, tablesContinuum)
+        // κ [m⁻¹] du mélange CH₄ + H₂O + N₂O par couche, aux points j ∈ [mel0, mel0 + nK) de la tranche (calculations.js, kappaMelange) ;
+        // σ de ces trois gaz y vaut 0 (tablesSigma).
+        var mel0 = p.mel0, km_C = p.km_C, km_H = p.km_H, km_N = p.km_N, nK = km_C[0].length;
         var cia_CO2 = p.cia_CO2;               // k(λ, T) [cm⁵/molécule²], HITRAN CIA CO₂–CO₂ (tables par T, comme σ)
         var earth_flux = p.earth_flux;
         var layers = p.layers;
@@ -103,7 +104,8 @@ function spectralSliceWorkerMain() {
             var cS0 = cont_self[a], cS1 = cont_self[a + 1], cF0 = cont_foreign[a], cF1 = cont_foreign[a + 1];
             var cs = L.contSelf, cf = L.contForeign;
             var is_trop = (i < i_trop);
-            var tau_cloud_layer = L.tauNuage;   // nuages de la couche (profilAtmosphere : condensat adiabatique, Martin et al. 1994)
+            var tau_cloud_layer = L.tauNuage;
+            var kmC = km_C[i], kmH = km_H[i], kmN = km_N[i];   // nuages de la couche (profilAtmosphere : condensat adiabatique, Martin et al. 1994)
 
             for (var j = 0; j < nL; j++) {
                 var lambda = lambda_range[j];
@@ -117,6 +119,8 @@ function spectralSliceWorkerMain() {
                 var kappa_O3 = n_O3 > 0 ? (L.lnTO3 ? enTP(sO00[j], sO10[j], sO01[j], sO11[j], u, v)
                     : enPression(sO00[j] + w * (sO10[j] - sO00[j]), sO01[j] + w * (sO11[j] - sO01[j]), v)) * n_O3 : 0;
                 var kappa_N2O = n_N2O > 0 ? enTP(sN00[j], sN10[j], sN01[j], sN11[j], u, v) * n_N2O : 0;
+                var m = j - mel0;
+                if (m >= 0 && m < nK) { kappa_CH4 += kmC[m]; kappa_H2O += kmH[m]; kappa_N2O += kmN[m]; }   // point du mélange
                 var kappa = kappa_CO2 + kappa_CIA + kappa_H2O + kappa_CH4 + kappa_cont + kappa_O3 + kappa_N2O;
                 var tau = Math.min(Math.max(D * (kappa * delta_z_real + tau_cloud_layer), TAU_EFF_MIN), TAU_EFF_MAX);
                 var transmission = Math.exp(-tau);

@@ -89,6 +89,10 @@
       "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_N2O.js"
     },
     {
+      "src": "data/k_melange.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/k_melange.js"
+    },
+    {
       "src": "data/hitran_tips.js",
       "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_tips.js"
     },

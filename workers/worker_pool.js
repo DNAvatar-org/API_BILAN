@@ -131,8 +131,14 @@
                     }
                 };
 
+                // Points du mélange (bande 1150–1450 cm⁻¹, contigus à partir de melJ0) que couvre la tranche : [k0, k1) ; mel0 = leur 1er j local.
+                var nMel = params.km_C[0].length;
+                var k0 = Math.min(Math.max(jStart - params.melJ0, 0), nMel), k1 = Math.min(Math.max(jEnd - params.melJ0, 0), nMel);
+                var rangs = function (r) { return r.slice(k0, k1); };
                 worker.postMessage({
                     type: 'slice_transfer',
+                    mel0: params.melJ0 + k0 - jStart,
+                    km_C: params.km_C.map(rangs), km_H: params.km_H.map(rangs), km_N: params.km_N.map(rangs),
                     id: k,
                     jStart: jStart,
                     jEnd: jEnd,

@@ -115,7 +115,7 @@ const _tablesSigma = {};
 /** Tables σ [m²/molécule] : t[gaz][iT·nP + iP][j] à T_GRILLE_SIGMA[iT], P_GRILLE_SIGMA[iP], lambda_range[j].
  *  Au-dessus de sa table TIPS (O₃ 1000 K, CH₄ 2500 K), une molécule a σ = 0 : elle s'y dissocie (O₃ dès quelques centaines de
  *  kelvins, CH₄ par pyrolyse), sa fonction de partition n'y est d'ailleurs pas publiée. */
-function tablesSigma(lambda_range) {
+function tablesSigma(lambda_range, melange) {
     const cle = lambda_range.length + ':' + lambda_range[0] + ':' + lambda_range[lambda_range.length - 1];
     if (cle in _tablesSigma) return _tablesSigma[cle];
     const P_Pa = P_GRILLE_SIGMA.map((p) => p * CONV.STANDARD_ATMOSPHERE_PA);
@@ -123,13 +123,74 @@ function tablesSigma(lambda_range) {
     for (const gaz of ['CO2', 'H2O', 'CH4', 'O3', 'N2O']) {
         for (const T of T_GRILLE_SIGMA) {
             const parPoint = T <= window.HITRAN.tMaxTips(gaz)
-                ? lambda_range.map((l) => window.HITRAN.crossSectionsInAir(gaz, l, T, P_Pa))   // [j][iP]
+                // Point du mélange (bande 1150–1450 cm⁻¹, kappaMelange) : CH₄, H₂O et N₂O y absorbent par la k-distribution du mélange,
+                // pas par σ au point (σ = 0 ici) ; CO₂ et O₃ (faibles dans la bande) : σ au centre de l'intervalle, comme ailleurs.
+                ? lambda_range.map((l, j) => melange[j] !== null && GAZ_MELANGE.includes(gaz) ? P_Pa.map(() => 0)
+                    : window.HITRAN.crossSectionsInAir(gaz, l, T, P_Pa))   // [j][iP]
                 : lambda_range.map(() => P_Pa.map(() => 0));
             for (let iP = 0; iP < t.nP; iP++) t[gaz].push(parPoint.map((s) => s[iP]));
         }
     }
     _tablesSigma[cle] = t;
     return t;
+}
+
+// k-DISTRIBUTION DU MÉLANGE CH₄ + H₂O + N₂O de la bande 1150–1450 cm⁻¹ (data/k_melange.js). À ~9 cm⁻¹ par point, la grille en λ
+// échantillonne des raies larges de 0,002–0,1 cm⁻¹ : le forçage du CH₄ y est faux de ×1,8 (r132 GA). Recouvrement au hasard entre gaz
+// (Lacis & Oinas 1991) : −7 % sur le CH₄ (r134, raies du CH₄ dans les creux de H₂O). Ici, comme RRTM (Mlawer et al. 1997, J. Geophys.
+// Res. 102:16663, § 2) : la k-distribution du MÉLANGE, triée à chaque (T, P) de la table et à chaque composition (η = part du CH₄ dans
+// CH₄ + H₂O, ζ = part du N₂O, parts d'absorption moyenne a_g = n_g⟨σ_g⟩) ; couche : κ = A·k(η, ζ, g) à ses quatre nœuds (T, P),
+// interpolé en (η, ζ) puis ln κ bilinéaire en (1/T, ln P). Hors moteur (r135, profil de 📱, raie par raie à 0,005 cm⁻¹) : forçages
+// CH₄ 368 → 700, 700 → 1 800, N₂O 275 → 200 à +0,6 / +1,7 / +0,4 %, découpage (10 cm⁻¹, 12 rangs, 11 η, 9 ζ) pris sur la convergence.
+const GAZ_MELANGE = ['CH4', 'H2O', 'N2O'];
+let _kMelange = null;
+/** k du mélange décodé une fois : Float32Array, indice (((nœud·nI + i)·nV + z·nE + e)·nG + g), nœud = iT·nP + iP. */
+function kMelange() {
+    if (_kMelange) return _kMelange;
+    const K = window.K_MELANGE;
+    if (K.T.join() !== T_GRILLE_SIGMA.join() || K.nP !== P_GRILLE_SIGMA.length) throw new Error('[k_melange] table engendrée sur une autre grille (T, P) que T_GRILLE_SIGMA × P_GRILLE_SIGMA');
+    const b = atob(K.lnk.b64), u8 = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
+    const q = new Int16Array(u8.buffer), k = new Float32Array(q.length);
+    for (let i = 0; i < q.length; i++) k[i] = q[i] === -32768 ? 0 : Math.exp(K.lnk.lmin + (q[i] + 32767) * K.lnk.pas);
+    _kMelange = { K: K, k: k, nI: Math.round((K.nu1 - K.nu0) / K.dI), nE: K.ETA.length, nZ: K.ZETA.length, nG: K.F.length - 1 };
+    return _kMelange;
+}
+/** κ [m⁻¹] du mélange, par couche et par point du mélange (melange[j0 + m] = { i, g }), réparti entre CH₄, H₂O et N₂O au prorata de
+ *  leurs parts d'absorption moyenne (attribution EDS). Pression des nœuds : celle de la vapeur (auto-élargissement), qui domine le
+ *  mélange là où sa pression effective s'écarte de P ; ailleurs elle vaut P. */
+function kappaMelange(couches, melange, j0, nMel) {
+    const M = kMelange(), K = M.K, k = M.k, nP = P_GRILLE_SIGMA.length, nI = M.nI, nE = M.nE, nZ = M.nZ, nG = M.nG, nV = nE * nZ;
+    const out = { C: [], H: [], N: [] };
+    for (const c of couches) {
+        const u = c.uT, v = c.wPH2O, n00 = c.iT * nP + c.iPH2O;
+        const nodes = [n00, n00 + nP, n00 + 1, n00 + nP + 1], w = [(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v];
+        const kap = new Float64Array(nI * nG).fill(1), part = [];   // κ[i·nG + g] = Π_nœuds κ_nœud^w ; part[i] = parts a_g de la couche
+        for (let i = 0; i < nI; i++) {
+            const ab = [1, 1, 1];
+            for (let q = 0; q < 4; q++) {
+                const N = nodes[q], aC = c.n_CH4 * K.moy.CH4[N * nI + i], aH = c.n_H2O * K.moy.H2O[N * nI + i], aN = c.n_N2O * K.moy.N2O[N * nI + i], A = aC + aH + aN;
+                ab[0] *= Math.pow(aC, w[q]); ab[1] *= Math.pow(aH, w[q]); ab[2] *= Math.pow(aN, w[q]);
+                // Sans CH₄ ni H₂O la ligne ζ = 1 ne dépend pas de η ; sans absorbant (A = 0), κ = A·k = 0.
+                const ex = aC + aH > 0 ? aC / (aC + aH) : 0, zy = A > 0 ? aN / A : 0;
+                let e = 0; while (e < nE - 2 && K.ETA[e + 1] < ex) e++;
+                let z = 0; while (z < nZ - 2 && K.ZETA[z + 1] < zy) z++;
+                const fx = (ex - K.ETA[e]) / (K.ETA[e + 1] - K.ETA[e]), fy = (zy - K.ZETA[z]) / (K.ZETA[z + 1] - K.ZETA[z]);
+                const b00 = ((N * nI + i) * nV + z * nE + e) * nG, b10 = b00 + nG, b01 = b00 + nE * nG, b11 = b01 + nG;
+                const c00 = (1 - fx) * (1 - fy), c10 = fx * (1 - fy), c01 = (1 - fx) * fy, c11 = fx * fy;
+                for (let g = 0; g < nG; g++) kap[i * nG + g] *= Math.pow(A * (c00 * k[b00 + g] + c10 * k[b10 + g] + c01 * k[b01 + g] + c11 * k[b11 + g]), w[q]);
+            }
+            const S = ab[0] + ab[1] + ab[2];
+            part.push(S > 0 ? [ab[0] / S, ab[1] / S, ab[2] / S] : [0, 0, 0]);
+        }
+        const rC = new Float64Array(nMel), rH = new Float64Array(nMel), rN = new Float64Array(nMel);
+        for (let m = 0; m < nMel; m++) {
+            const p = melange[j0 + m], x = kap[p.i * nG + p.g], f = part[p.i];
+            rC[m] = x * f[0]; rH[m] = x * f[1]; rN[m] = x * f[2];
+        }
+        out.C.push(rC); out.H.push(rH); out.N.push(rN);
+    }
+    return out;
 }
 
 /** Encadrement de P [atm] dans la grille, en ln P : { iP, wP } avec ln σ = (1−wP)·ln σ[iP] + wP·ln σ[iP+1]. Sous la grille, la
@@ -1173,6 +1234,8 @@ async function calculateFluxForT0(retrait, sonde) {
     // Credence ~70%. Plage lit. bins λ : 100–1000+ (LBL 200–500 typique). 150 = bas de plage ; augmenter si EDS insuffisant.
     const lambda_span = lambda_max - lambda_min;
 
+    let base_delta;   // [m] pas de la grille en λ de base, normalisation des poids (lambda_weights)
+    const melange = [];   // par point : null, ou le rang { i, g } de la k-distribution du mélange (bande 1150–1450 cm⁻¹)
     {
         const maxAllowedBins = window.CONFIG_COMPUTE.maxSpectralBinsConvergence;
         // 🔬🌈 : posé par le solveur (maxSpectralBinsConvergence, calculations_flux.js evaluerBilan) avant chaque appel.
@@ -1265,22 +1328,27 @@ async function calculateFluxForT0(retrait, sonde) {
             return lambda;
         }
 
-        const adaptive_lambda = buildAdaptiveLambdaGrid(expected_points);
-        for (let i = 0; i < adaptive_lambda.length; i++) lambda_range.push(adaptive_lambda[i]);
-        const base_delta = lambda_range.length > 1 ? (lambda_range[lambda_range.length - 1] - lambda_range[0]) / (lambda_range.length - 1) : lambda_span;
-        for (let i = 0; i < lambda_range.length; i++) {
-            let local_delta;
-            if (lambda_range.length === 1) {
-                local_delta = lambda_span;
-            } else if (i === 0) {
-                local_delta = lambda_range[1] - lambda_range[0];
-            } else if (i === lambda_range.length - 1) {
-                local_delta = lambda_range[i] - lambda_range[i - 1];
-            } else {
-                local_delta = (lambda_range[i + 1] - lambda_range[i - 1]) * 0.5;
-            }
-            lambda_weights.push(local_delta / base_delta);
+        // BANDE 1150–1450 cm⁻¹ (CH₄ ν4, N₂O ν1, H₂O ν2) : les points de la grille en λ qui y tombent sont remplacés, par intervalle de
+        // dI cm⁻¹, par les rangs [F[g], F[g+1]] de la k-distribution du mélange (data/k_melange.js, kappaMelange) : un point par rang, au
+        // centre de l'intervalle (décalé de 10⁻⁹ relatif pour garder λ croissant), de poids Δλ_intervalle·(F[g+1] − F[g]).
+        const base = buildAdaptiveLambdaGrid(expected_points);
+        base_delta = (base[base.length - 1] - base[0]) / (base.length - 1);
+        const largeurBase = (i) => i === 0 ? base[1] - base[0] : i === base.length - 1 ? base[i] - base[i - 1] : (base[i + 1] - base[i - 1]) * 0.5;
+        const bornesBase = (i) => [i === 0 ? base[0] : (base[i - 1] + base[i]) * 0.5, i === base.length - 1 ? base[i] : (base[i] + base[i + 1]) * 0.5];
+        const KM = window.K_MELANGE, lMin = 1e-2 / KM.nu1, lMax = 1e-2 / KM.nu0;
+        const points = [];   // [λ, largeur Δλ, point du mélange { i, g } ou null]
+        for (let i = 0; i < base.length; i++) {
+            if (base[i] >= lMin && base[i] <= lMax) continue;
+            const [lo, hi] = bornesBase(i);
+            points.push([base[i], largeurBase(i) - Math.max(0, Math.min(hi, lMax) - Math.max(lo, lMin)), null]);
         }
+        const nI = Math.round((KM.nu1 - KM.nu0) / KM.dI);
+        for (let i = 0; i < nI; i++) {
+            const nu0 = KM.nu0 + i * KM.dI, lC = 1e-2 / (nu0 + KM.dI / 2), dL = 1e-2 / nu0 - 1e-2 / (nu0 + KM.dI);
+            for (let g = 0; g < KM.F.length - 1; g++) points.push([lC * (1 + 1e-9 * g), dL * (KM.F[g + 1] - KM.F[g]), { i: i, g: g }]);
+        }
+        points.sort((p, q) => p[0] - q[0]);
+        for (const [l, w, q] of points) { lambda_range.push(l); lambda_weights.push(w / base_delta); melange.push(q); }
     }
 
     // Largeur de bin réelle pour l'intégration : Σ π B_λ Δλ doit utiliser le pas de la grille, pas delta_lambda fixe
@@ -1288,7 +1356,9 @@ async function calculateFluxForT0(retrait, sonde) {
     // Idéal LBL : pas spectral piloté par HITRAN (largeur de raie γ_L, γ_D par raie) ; ici grille fixe N bins (🔬🌈).
     // Choix d'évolution : dériver pas max ou N min depuis HITRAN (🔬🌈 gardé mais idéalement rempli par HITRAN). HITRAN : précision par raie,
     // pas identique pour les 3 gaz (CO2, H2O, CH4 ont chacun leurs γ_L, γ_D). Nuages EDS : corps gris, pas de λ (τ uniforme) ; leur effet SW (albédo) est dans calculateAlbedo (🍰🪩⛅ × 🪩🍰⛅).
-    const effective_delta_lambda = lambda_range.length > 1 ? (lambda_range[lambda_range.length - 1] - lambda_range[0]) / (lambda_range.length - 1) : lambda_span;
+    // Normalisation des poids : le pas de la grille en λ de base (sans la bande du mélange : (λ_max − λ_min)/(N − 1), comme avant).
+    const effective_delta_lambda = base_delta;
+    const melJ0 = melange.findIndex((q) => q !== null), nMel = melange.filter((q) => q !== null).length;   // points du mélange : contigus en λ
 
     // Créer la grille z à partir des hauteurs calculées (📏🫧🧿, tropopause). Si tout à 0 → z_max=1e-6, tropo=0 → une couche en une passe.
     const z_range = [];
@@ -1378,7 +1448,7 @@ async function calculateFluxForT0(retrait, sonde) {
     // Remplace τ = ☁️ × CLOUD_LW_TAU_REF (2,6, sans source) réparti uniformément jusqu'à la tropopause.
 
     // Sections efficaces : tables σ(λ) sur la grille de températures (interpolées à la T de chaque couche).
-    const tab = tablesSigma(lambda_range);
+    const tab = tablesSigma(lambda_range, melange);
     const continuum = tablesContinuum(lambda_range);                 // continuum H₂O MT_CKD 4.3, tables [iT][j]
 
     // DIAGNOSTIC CO2 (temporaire) : vérifier l'échantillonnage de la bande 15 µm.
@@ -1467,11 +1537,13 @@ async function calculateFluxForT0(retrait, sonde) {
         const profil = profilAtmosphere(z_range);
         const layers_w = profil.couches;
         if (retrait) for (const c of layers_w) RETRAIT_COUCHE[retrait](c);
+        const km = kappaMelange(layers_w, melange, melJ0, nMel);
         const i_trop = profil.iTrop;
         const { resultBuf, sums, spectra } = await window.spectralWorkerPool.dispatch({
             lambda_range, lambda_weights,
             sigma_CO2: tab.CO2, sigma_H2O: tab.H2O, sigma_CH4: tab.CH4, sigma_O3: tab.O3, sigma_N2O: tab.N2O, nP: tab.nP, cia_CO2: tablesCIA(lambda_range), cont_self: continuum.self, cont_foreign: continuum.foreign,
             earth_flux, layers: layers_w, i_trop, nStrates: N_STRATES,
+            melJ0, km_C: km.C, km_H: km.H, km_N: km.N,
             effective_delta_lambda,
             diffusivite: window.EARTH.DIFFUSIVITE,
             T_surf: DATA['🧮']['🧮🌡️'],
