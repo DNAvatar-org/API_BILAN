@@ -158,7 +158,8 @@ la littérature », s'est révélée bien plus ambiguë que prévu. Les règles 
    sont tracées comme **repères**, hors de la moyenne. Exception décidée et affichée : le modèle de Krissansen-Totton
    (2018) vote au Précambrien, parce que c'est la seule courbe globale de cette époque.
    **Mais il faut le dire** : beaucoup de reconstructions qui votent passent elles-mêmes par un modèle — assimilations
-   (PhanDA dans HadCM3L, le modèle même qu'on écarte chez Valdes ; Osman et Tierney dans iCESM), facteurs d'échelle tirés
+   (PhanDA dans HadCM3L, le modèle même qu'on écarte chez Valdes ; Osman et Tierney dans iCESM ; Zheng passe du local au
+   global par HadCM3L), facteurs d'échelle tirés
    de modèles (Snyder, Friedrich). Au Précambrien, la référence est entièrement modélisée (KT2018, températures des
    glaciations tirées de modèles publiés, équations pour l'Hadéen).
 3. **Une source ne vote qu'aux dates qu'elle résout.** Une série au pas de 5 millions d'années n'a rien à dire sur le
@@ -178,21 +179,23 @@ la littérature », s'est révélée bien plus ambiguë que prévu. Les règles 
   crédences ne servent pas encore de poids : KT2018 à 35 % pèse autant qu'une mesure ;
 - l'ancrage est un choix : niveau mis sur ERA5 (air à 2 m, 1991–2020), Kaufman 2020 comme seul pont vers l'Holocène ;
 - les σ manquants sont empruntés, et les séries sont interpolées entre leurs points ;
-- **sur une grande partie du temps profond, il n'y a qu'une voix** : au Phanérozoïque, la moyenne de PhanDA et de
-  Scotese, qui s'opposent de 13 °C à l'Ordovicien ; au Précambrien, un seul modèle. Là, « voter » est un bien grand mot.
+- **au Phanérozoïque, trois voix qui ne s'accordent pas** : PhanDA (assimilation dans HadCM3L), Scotese (lithologie) et
+  Zheng 2026 (altération chimique de 18 368 roches, sans δ18O, mais passée au global par HadCM3L) ; à l'Ordovicien elles
+  donnent 28, 15 et 10 °C. Zheng ne publie qu'une valeur par période géologique : elle ne vote qu'avant 66 Ma, où les
+  autres voix sont à l'étage. Au Précambrien, un seul modèle : là, « voter » est un bien grand mot.
 
 **Ce que cela montre aux dates clés :**
 
 | Époque | Valeurs des sources | Écart | Commentaire |
 |---|---|---|---|
 | 2000 | ≈ 14,3 °C | 0,05 °C | forcé par l'ancrage commun ; le vrai doute est le niveau (±0,5), pas encore dans la bande |
-| Dernier maximum glaciaire, 21 000 ans | 6,4 à 10,2 °C | ≈ 3,5 °C | sept séries qui votent ; bande de la cyan ≈ ±2 °C autour de 8,5 °C |
+| Dernier maximum glaciaire, 21 000 ans | 6,4 à 9,0 °C | ≈ 2,6 °C | six séries qui votent, trois voix ; bande de la cyan ≈ ±2 °C autour de 8,0 °C |
 | PETM, 56 Ma | 25 à 34 °C | ≈ 9 °C | sources qui votent ; jusqu'à 13 °C en comptant le modèle de Valdes |
-| Ordovicien, 450 Ma | 28 et 15 °C | 13 °C | deux reconstructions (PhanDA, Scotese) ; le modèle de Valdes donne 18 °C |
+| Ordovicien, 450 Ma | 28, 15 et 10 °C | 18 °C | trois reconstructions (PhanDA, Scotese, Zheng) ; le modèle de Valdes donne 18 °C |
 | Archéen, 3,5 Ga | ≈ 18 °C (modèle global KT2018) à 70 °C (chert local) | — | aucune moyenne globale mesurée |
 
 Largeur médiane de la bande obtenue : **0,2 °C** à l'époque instrumentale, **≈ 2 °C** à l'Holocène, **≈ 5 °C** au
-Quaternaire et au Cénozoïque, **≈ 8 °C** au Phanérozoïque, **≈ 18 °C** au Précambrien. C'est l'état de la connaissance
+Quaternaire et au Cénozoïque, **≈ 19 °C** au Phanérozoïque, **≈ 18 °C** au Précambrien. C'est l'état de la connaissance
 tel que ces règles le résument ; d'autres règles donneraient une autre largeur. Il reste bien moins précis que ce que
 suggèrent les courbes lissées des publications.
 
@@ -247,7 +250,20 @@ conclusions, fait partie de la méthode.**
   la définition. »
 - « Sans aucune station, la mer seule se réchauffe de deux tiers à trois quarts autant que l'ensemble terre + mer, selon
   la série de mer choisie. »
-- « Au dernier maximum glaciaire, les reconstructions s'écartent de 3 à 4 °C entre elles. À l'Ordovicien, deux
-  reconstructions donnent 28 et 15 °C. »
+- « Au dernier maximum glaciaire, les reconstructions s'écartent d'environ 2,5 °C entre elles. À l'Ordovicien, trois
+  reconstructions donnent 28, 15 et 10 °C. »
 - « J'ai fait voter les sources, une voix par groupe indépendant, et j'ai pris pour bande l'enveloppe de leurs désaccords
   et de leurs barres d'erreur. C'est un choix large, pas une limite du possible. »
+
+## 11. Ajouts après relecture des groupes (2026-12-06)
+
+- Les cinq séries instrumentales ne font **qu'une voix** : elles partagent les mêmes relevés bruts (navires ICOADS, stations
+  GHCN) ; seules leurs corrections diffèrent, et leur enveloppe donne l'incertitude structurelle.
+- Shakun 2012 ne vote plus : son propre en-tête dit que ce n'est pas une moyenne globale.
+- La glaciation du Paléoprotérozoïque (2,46–2,426 Ga) apparaît dans la référence comme une boule de neige possible
+  (−48 °C, bande −73 à +22 °C), comme celles du Cryogénien : la géologie les date, le modèle doit pouvoir les montrer.
+- Une troisième voix au Phanérozoïque, Zheng et al. 2026 (Nat. Commun.), par l'altération chimique des roches et non par
+  les isotopes de l'oxygène. Elle confirme Scotese plutôt que PhanDA au Paléozoïque inférieur. Sa valeur centrale est la
+  borne chaude des auteurs eux-mêmes.
+- Conséquence : la bande du Phanérozoïque passe d'environ 9 à environ 19 °C de large. Ce n'est pas une perte de
+  précision : c'est le désaccord réel entre trois méthodes indépendantes, qu'on cachait avec deux.
