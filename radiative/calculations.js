@@ -1,6 +1,7 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
-// Version 1.26.2
+// Version 1.26.3
+// - v1.26.3 (2026-12-06): niveau des nuages moyens et des enclumes au franchissement exact de leur seuil (interpolation dans le pas).
 // - v1.26.2 (2026-12-06): vapeur sous la base : le pas raccourci au niveau de condensation compté sous le nuage (continue en T̄).
 // - v1.26.1 (2026-12-02): colonne d'ozone lue dans DATA['🫧']['🛡'] (référence unique).
 // - v1.26.0 (2026-12-02): attribution EDS par retrait : O₃ (🛡) et N₂O (🍳) retirés à leur tour (deux passes spectrales de plus).
@@ -748,9 +749,9 @@ function profilAtmosphere(z_range) {
         tranches: { profondeur: [0], tauSW: [0], tauIR: [0], wMoyen: [0], wSature: [0], tauLiq: [0], tauRLiq: [0] }
     }));
     let dansNuage = false, zBase = 0, z = 0, zTrop = 0;
-    let iEnclume = -1, tEnclume = 0;                     // couche où la parcelle passe T_ENCLUME (nuages hauts)
+    let iEnclume = -1;                                   // couche où la parcelle passe T_ENCLUME (nuages hauts)
     let iMoyen = -1, wSousMoyen = 0, tMoyen = 0;         // couche où p/p_s passe SIGMA_MOYEN (nuages moyens), vapeur effective dessous,
-                                                         // température de l'environnement à ce niveau (pas fin)
+                                                         // température de l'environnement à ce niveau (pas fin, interpolées au niveau)
     // Eau précipitable EFFECTIVE pour la vapeur du rayonnement solaire, à l'échelle des coefficients k de Chou & Suarez 1999
     // (NASA TM-104606 vol. 15, éq. 3.3 et 3.5 ; leur table 2 est calculée raie par raie à p_r = 300 hPa et θ_r = 240 K) [g/cm²] :
     //     w = ∫ q (p/p_r)^0,8 [1 + 0,00135 (T − θ_r)] dp/g
@@ -882,7 +883,7 @@ function profilAtmosphere(z_range) {
                 p_a = p_a + dpa;
                 p_c = PHYS.pSatEau(T);
             }
-            const pAvant = p;
+            const pAvant = p, TeAvant = Te;
             Te = TeDe(z);
             if (Te <= T_strato) {
                 // Tropopause DANS le pas, à l'altitude où la dernière zone atteint T_strato (TeDe.zStrato), p log-linéaire : continue en T̄.
@@ -894,9 +895,15 @@ function profilAtmosphere(z_range) {
                 strato = true;
                 continue;
             }
-            if (iEnclume < 0 && Te <= N.T_ENCLUME) { iEnclume = i - 1; tEnclume = Te; }
-            if (iMoyen < 0 && (p_a + p_c) / P_s <= N.SIGMA_MOYEN) { iMoyen = i - 1; wSousMoyen = wTotal; tMoyen = Te; }
+            if (iEnclume < 0 && Te <= N.T_ENCLUME) iEnclume = i - 1;
             const dw = wEff(vapeurMoyenne(), pas);
+            // Niveau σ = SIGMA_MOYEN DANS le pas : profil linéaire par morceaux entre le début et la fin du pas, à la part
+            // f = (p_début − σ p_s)/(p_début − p_fin) de sa masse. Pris en fin de pas, tMoyen (donc fLiqMoyen) et wSousMoyen
+            // suivaient en marches la place du niveau dans son pas de 100 m (≈ 0,65 K de Te d'un nœud à l'autre).
+            if (iMoyen < 0 && (p_a + p_c) / P_s <= N.SIGMA_MOYEN) {
+                const f = (pAvant - N.SIGMA_MOYEN * P_s) / (pAvant - (p_a + p_c));
+                iMoyen = i - 1; wSousMoyen = wTotal + f * dw; tMoyen = TeAvant + f * (Te - TeAvant);
+            }
             wTotal += dw;
             if (sousBase) wSousBase += dw;
             if (dansNuage && z > zBase) for (const c of nuagesBas) if (!c.sommet) nuage(c, pas, i - 1);
@@ -925,7 +932,9 @@ function profilAtmosphere(z_range) {
     // FRACTIONS PAR ZONE (CALIPSO-GOCCP, MERIDIEN.fractionsZones) : le transfert solaire les lit par zone ; la colonne IR globale
     // prend leur moyenne sur l'aire (Σ_z f_z). ⚠️ hypothèse déclarée : un seul transfert IR, aux fractions moyennes d'aire.
     const iHaut = iEnclume >= 0 ? iEnclume : iTrop - 1;
-    const tHaut = iEnclume >= 0 ? tEnclume : T_strato;
+    // Au niveau T_ENCLUME, Te interpolée dans son pas vaut T_ENCLUME (prise en fin de pas, elle suivait le nœud de 100 m) ; une
+    // colonne partie sous T_ENCLUME a son nuage dans la première couche, où tHaut ne sert qu'au seuil de la glace (< T_TOUT_GLACE).
+    const tHaut = iEnclume >= 0 ? N.T_ENCLUME : T_strato;
     const hautPossible = (iEnclume >= 0 || strato) && iHaut >= 0 && tHaut < N.T_TOUT_GLACE;
     const avecMoyen = avecEau && iMoyen >= 0;
     const fLiqMoyen = avecMoyen ? fLiquide(tMoyen) : 0;   // au pas fin de l'intégration (les couches de l'appelant peuvent être 2)
