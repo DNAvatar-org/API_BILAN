@@ -13,7 +13,7 @@
 //           fraction a couvre, depuis son SOMMET et dans cet ordre, les cellules que son DÔME ATTEINT — un dôme de rayon R ne
 //           couvre que des terres à moins de R de son sommet : la tranche d'une cellule est à la distance max(0, |φ − φ_sommet| −
 //           2,5°) du sommet, et la cellule n'est gagnée que si le dôme qui la couvre a ce rayon (sinon la plus proche ; ❔ la portée est
-//           celle d'un dôme de l'aire cumulée, sans N) —, jusqu'à l'aire a A_bande. Le relief est continu : la marge gagne une cellule par son HAUT, la part couverte d'une cellule est
+//           celle d'un dôme de l'aire cumulée, sans N ; les cellules sous la mer seulement après toute la terre émergée, dome) —, jusqu'à l'aire a A_bande. Le relief est continu : la marge gagne une cellule par son HAUT, la part couverte d'une cellule est
 //           sa part la plus haute (socleCouvert). Le rang est celui du climat du calcul (boîtes, profil méridien), pas une place
 //           posée. SOMMET : un des candidats de la bande, la cellule de terre émergée la plus robuste de chaque tranche (la neige ne s'accumule pas
 //           sur la mer : la calotte gagne le plateau depuis la terre) ; une calotte NAÎT (a = 0) sur le premier, dans l'ordre de
@@ -153,8 +153,9 @@
 //       d'un dôme de l'aire cumulée) ne voit pas la longitude ;
 //       chaque cellule à sa latitude et à son socle moyens (❔ socle uniforme dans la cellule, centré sur sa moyenne et contenu
 //       dans sa classe, pour la part que couvre la marge) ; ⚠️ rang des cellules fixé sur un calcul (orbite de la fin du clic) ;
-//       ❔ le plateau continental est rangé comme une terre au niveau de la mer, et la glace qui le couvre est posée (⚠️ pas de
-//       flottaison : une marge mince sur le plateau est comptée posée) ;
+//       ❔ le plateau continental est rangé comme une terre au niveau de la mer ; la glace qui le couvre n'est POSÉE que là où elle
+//       ne flotte pas, ρ_i H ≥ ρ_w d (echouage ; ❔ socle uniforme dans la cellule, anneaux concentriques) : au-delà de la ligne
+//       d'échouage, une plate-forme, sans poids sur le socle ni place dans le bilan de masse de la glace posée ;
 //       ⚠️ l'écart du socle est porté par cellule : une cellule qui change de rang garde son écart, pas son enfoncement ; relief
 //       du socle ignoré dans la loi plastique (il s'ajoute sous la glace) ; plateaux continentaux jusqu'au seuil du continent de la
 //       table compris (PALEOGEO.socle_continent_m, −1 000 m) ;
@@ -174,6 +175,8 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
+// Version 1.34.0 — rang géométrique : les cellules sous la mer entrent dans le dôme après toute la terre émergée.
+// Version 1.33.0 — flottaison : glace posée si ρ_i H ≥ ρ_w d ; perte de Schoof à la ligne d'échouage ainsi placée.
 // Version 1.32.0 — cellules sous la mer rangées après la terre émergée (une cuvette marine au cœur du dôme effondrait l'Antarctique).
 // Version 1.31.0 — air de la glace hors du point fixe à dT (l'écart de boîte de a_in faisait une marche de S_mid).
 // Version 1.30.0 — coût : mesure GPCP sans ses termes de poids nul, apport et mesure d'une cellule calculés une fois par appel.
@@ -361,6 +364,15 @@
     // Réf : Scotese & Wright 2018, PALEOMAP PaleoDEMs (doi:10.5281/zenodo.5460860) — doc/equation.html#eq-calottes-bilan-integre
     const nDomes = (gb, a) => a === 0 ? 1 : selonPart(gb.nMorceaux, a / gb.continent);
 
+    /** [m] Épaisseur moyenne exacte du dôme plastique H = C √(R − ρ) sur l'anneau ρ₀ … ρ₁ (moyenne en aire), u₀ = R − ρ₀, u₁ = R − ρ₁
+     *  donnés sans soustraction de grands nombres : 2C [(2/3) R P₃ − (2/5) P₅] / ((ρ₀ + ρ₁)(√u₀ + √u₁)), P₃ = u₀ + √(u₀u₁) + u₁,
+     *  P₅ = (u₀^(5/2) − u₁^(5/2)) / (√u₀ − √u₁). */
+    // Réf : Nye 1952, Nature 169:529 — doc/equation.html#eq-calottes-bilan-integre
+    function moyenneAnneau(C, R, r0, r1, u0, u1) {
+        const m = Math.sqrt(u0 * u1), P3 = u0 + m + u1, P5 = u0 * u0 + u0 * m + u0 * u1 + u1 * m + u1 * u1;
+        return 2 * C * (2 / 3 * R * P3 - 2 / 5 * P5) / ((r0 + r1) * (Math.sqrt(u0) + Math.sqrt(u1)));
+    }
+
     /** Géométrie de la calotte de fraction a de la bande (a ≤ continent) : N = nDomes dômes égaux (⚠️ des morceaux de même aire), de
      *  rayon R = √(a A_bande / (N π)), posés sur les cellules dans l'ordre du rang gb.rang (chaque cellule pour sa part dans chaque
      *  dôme) : part couverte f de chaque cellule (la dernière, la marge, en partie), liste des
@@ -370,31 +382,26 @@
     // Réf : Nye 1952, Nature 169:529 ; Paterson 1972, Rev. Geophys. Space Phys. 10:885 — doc/equation.html#eq-calottes-bilan-integre
     function geometrie(a, bande, gb) {
         const N = nDomes(gb, a), Ab = aireBande(bande), A = a * Ab / N, R = Math.sqrt(A / Math.PI), C = plastique();
-        const f = new Float64Array(gb.N), H = new Float64Array(gb.N), phi = new Float64Array(gb.N), bord = new Float64Array(gb.N), couvertes = [];
+        const f = new Float64Array(gb.N), H = new Float64Array(gb.N), phi = new Float64Array(gb.N), couvertes = [];
         const rm = new Float64Array(gb.N);   // [m] rayon médian (en aire) de l'anneau de chaque cellule : son point pour la pente
+        const r0s = new Float64Array(gb.N), r1s = new Float64Array(gb.N), u0s = new Float64Array(gb.N);   // anneau [r0, r1] et R − r0 de chaque cellule (echouage)
         let S = 0;
         for (const i of gb.rang) {
             if (!(S < A)) break;
             const w = gb.aire[i] * Ab / N, reste = A - S, marge = w >= reste, c = marge ? reste : w;   // part de la cellule dans un dôme
             const r0 = Math.sqrt(S / Math.PI), r1 = marge ? R : Math.sqrt((S + c) / Math.PI);
-            const u0 = reste / (Math.PI * (R + r0)), u1 = (reste - c) / (Math.PI * (R + r1)), m = Math.sqrt(u0 * u1);
-            const P3 = u0 + m + u1, P5 = u0 * u0 + u0 * m + u0 * u1 + u1 * m + u1 * u1;
-            H[i] = 2 * C * (2 / 3 * R * P3 - 2 / 5 * P5) / ((r0 + r1) * (Math.sqrt(u0) + Math.sqrt(u1)));
+            const u0 = reste / (Math.PI * (R + r0)), u1 = (reste - c) / (Math.PI * (R + r1));
+            H[i] = moyenneAnneau(C, R, r0, r1, u0, u1);
+            r0s[i] = r0; r1s[i] = r1; u0s[i] = u0;
             f[i] = c / w;
             rm[i] = Math.sqrt((r0 * r0 + r1 * r1) / 2);
             // Part de l'air de la boîte calotte dans l'anneau [r0, r1] : sa distance moyenne au bord, R − (2/3)(r1² + r0 r1 + r0²)/(r1 + r0),
             // rapportée à celle du disque, R/3 (l'air entre par le bord avec la terre libre), plafonnée à 1 au-delà.
             phi[i] = Math.min(1, 3 * (R - 2 / 3 * (r1 * r1 + r0 * r1 + r0 * r0) / (r1 + r0)) / R);
-            // Part de l'anneau [r0, r1] dans la BORDURE du dôme, l'anneau extérieur de largeur R/3 (la distance moyenne d'un point du
-            // disque à son bord) : c'est par elle que l'air entre et que la glace part à la mer (bilanCalotte, perteMarine).
-            // Anneau tout entier dans la bordure (r0 ≥ rb) : 1, sans le quotient de deux aires nulles d'un anneau de largeur nulle (la
-            // marge posée au bord exact d'une cellule, à l'arrondi près).
-            const rb = 2 * R / 3;
-            bord[i] = r1 > rb ? (r0 >= rb ? 1 : (r1 * r1 - rb * rb) / (r1 * r1 - r0 * r0)) : 0;
             couvertes.push(i);
             S += c;
         }
-        return { f: f, H: H, phi: phi, bord: bord, couvertes: couvertes, N: N, R: R, V: N * volumeDome(R), rm: rm };
+        return { f: f, H: H, phi: phi, couvertes: couvertes, N: N, R: R, V: N * volumeDome(R), rm: rm, r0: r0s, r1: r1s, u0: u0s, C: C };
     }
 
     /** [m] Socle moyen de la part f d'une cellule que couvre la calotte (f = 0 : son point le plus haut). La marge gagne une
@@ -409,28 +416,54 @@
         return m + w * (1 - f);
     }
 
-    /** [kg m⁻² an⁻¹] Perte de la calotte g à sa LIGNE D'ÉCHOUAGE, par m² de calotte : là où sa bordure (geometrie, anneau extérieur de
-     *  largeur R/3) repose sur un socle sous la mer, la glace passe la ligne d'échouage au flux d'une calotte marine sans contrefort,
-     *  q = [A (ρ_i g)^(n+1) (1 − ρ_i/ρ_w)^n / (4^n C)]^(1/(m+1)) h_g^((m+n+3)/(m+1)) (Schoof 2007, JGR 112:F03S28, éq. 29),
-     *  h_g = (ρ_w/ρ_i) d l'épaisseur qui flotte sur la profondeur d du socle. Chaque cellule de la bordure porte la part de son aire dans
-     *  l'anneau du pourtour des N dômes (N 2πR, ❔ en proportion de son aire, comme la neige de la marge) ; profondeur : socle de sa part
-     *  couverte moins l'écart porté e, enfoncé de l'Airy de h_g lui-même (❔ local, sans flexion de la lithosphère). Perte totale
-     *  ρ_i Σ q × pourtour, rapportée à l'aire N πR² des dômes (2/R). La glace qui passe la ligne d'échouage part à la mer (plate-forme
-     *  qui fond ou vêle). Sur un socle émergé, rien. La profondeur est comptée sous le NIVEAU MARIN EUSTATIQUE eta [m] (niveauMarin) :
-     *  d = eta − (socle − e), la ligne d'échouage remonte quand la glace des continents abaisse la mer (Schoof 2007, § 5 : h_g suit
-     *  la profondeur d'eau à la ligne d'échouage ; Gomez et al. 2010, Nat. Geosci. 3:850). */
+    /** [m] Profondeur d'eau au socle de la part f de la cellule k que couvre une glace qui y FLOTTE juste (ρ_i H = ρ_w d) : socle
+     *  de sa part couverte (socleCouvert) moins l'écart porté e, sous le NIVEAU MARIN EUSTATIQUE eta (niveauMarin), enfoncé de
+     *  l'Airy de cette glace (❔ local, sans flexion de la lithosphère) : d (1 − (ρ_i/ρ_m)(ρ_w/ρ_i)) = eta + e − socle ; nulle sur
+     *  un socle émergé. */
+    // Réf : Schoof 2007, J. Geophys. Res. 112:F03S28 (§ 2, condition de flottaison) — doc/equation.html#eq-calottes-ligne-echouage
+    function profondeur(geo, k, f, e, eta) {
+        return Math.max(0, eta + e[k] - socleCouvert(geo, k, f)) / (1 - isostasie() * window.CONST.RHO_EAU_MER / window.CONST.RHO_GLACE);
+    }
+
+    /** FLOTTAISON de la calotte g (geometrie) sur son socle (écart e [m], niveau marin eta [m]) : la glace n'est POSÉE que là où
+     *  ρ_i H ≥ ρ_w d, d la profondeur d'eau au socle (profondeur) ; la LIGNE D'ÉCHOUAGE est là où cela cesse d'être vrai, la glace
+     *  au-delà flotte (plate-forme : pas de poids sur le socle, pas d'aire posée, hors du bilan de la glace posée). Dans l'anneau
+     *  [ρ₀, ρ₁] d'une cellule du dôme (❔ croissance concentrique, comme l'épaisseur), H = C √(R − ρ) est posée jusqu'à
+     *  ρ_g = R − (h_f/C)², h_f = (ρ_w/ρ_i) d l'épaisseur qui flotte juste sur cette cellule. Renvoie, par cellule, la part posée de
+     *  sa partie couverte (pose) et l'épaisseur moyenne de cette part posée (Hp, moyenne exacte sur [ρ₀, ρ_g]) ; la part de la
+     *  bande posée (aire) et les lignes d'échouage (passages de la glace posée à la glace flottante, du sommet vers la marge :
+     *  rayon ρ* et épaisseur h* = C √(R − ρ*) de la glace qui les franchit). */
+    // Réf : Weertman 1974, J. Glaciol. 13:3 ; Schoof 2007, J. Geophys. Res. 112:F03S28 — doc/equation.html#eq-calottes-ligne-echouage
+    function echouage(g, geo, e, eta) {
+        const rW = window.CONST.RHO_EAU_MER, rI = window.CONST.RHO_GLACE, C = g.C, R = g.R;
+        const pose = new Float64Array(geo.N), Hp = new Float64Array(geo.N), lignes = [];
+        let aire = 0, posee = true;   // la glace est-elle posée au bord intérieur de la cellule suivante (au sommet : oui)
+        for (const k of g.couvertes) {
+            const hf = rW / rI * profondeur(geo, k, g.f[k], e, eta), uf = (hf / C) * (hf / C), rg = R - uf;
+            const r0 = g.r0[k], r1 = g.r1[k];
+            if (rg >= r1) { pose[k] = 1; Hp[k] = g.H[k]; }
+            else if (rg > r0) { pose[k] = (rg * rg - r0 * r0) / (r1 * r1 - r0 * r0); Hp[k] = moyenneAnneau(C, R, r0, rg, g.u0[k], uf); }
+            if (posee && rg < r1) lignes.push({ rho: Math.max(r0, rg), h: rg > r0 ? hf : C * Math.sqrt(g.u0[k]) });
+            posee = rg >= r1;
+            aire += g.f[k] * geo.aire[k] * pose[k];
+        }
+        return { pose: pose, Hp: Hp, aire: aire, lignes: lignes };
+    }
+
+    /** [kg m⁻² an⁻¹] Perte de la calotte g à ses LIGNES D'ÉCHOUAGE (echouage, E), par m² du dôme : la glace posée y passe au flux
+     *  d'une calotte marine sans contrefort, q = [A (ρ_i g)^(n+1) (1 − ρ_i/ρ_w)^n / (4^n C)]^(1/(m+1)) h*^((m+n+3)/(m+1)) (Schoof
+     *  2007, JGR 112:F03S28, éq. 29), h* l'épaisseur à la ligne d'échouage (celle qui flotte juste sur son socle, ou celle de la
+     *  glace posée qui arrive au bord d'une cellule où elle flotte déjà), le long de chaque ligne de rayon ρ* de chacun des N dômes :
+     *  ρ_i Σ q 2πρ* N, rapportée à l'aire N πR² des dômes (2ρ* / R²). Cette glace quitte la glace posée (plate-forme qui fond ou vêle).
+     *  La profondeur suit le niveau marin eustatique (Schoof 2007, § 5 ; Gomez et al. 2010, Nat. Geosci. 3:850). Sans ligne
+     *  d'échouage (marge sur la terre émergée), rien. */
     // Réf : Schoof 2007, J. Geophys. Res. 112:F03S28 ; Pattyn et al. 2013, J. Glaciol. 59:410 (A, C, m) — doc/equation.html#eq-calottes-ligne-echouage
-    function perteMarine(g, geo, e, eta) {
+    function perteMarine(g, E) {
         const rI = window.CONST.RHO_GLACE, rW = window.CONST.RHO_EAU_MER, n = K.GLEN_N, m = K.SCHOOF_M, gr = window.DATA['📅']['🍎'];
         const Q = Math.pow(K.GLEN_A * Math.pow(rI * gr, n + 1) * Math.pow(1 - rI / rW, n) / (Math.pow(4, n) * K.SCHOOF_C), 1 / (m + 1));
-        let sw = 0, sq = 0;
-        for (const k of g.couvertes) {
-            const wb = g.f[k] * geo.aire[k] * g.bord[k];
-            const d = Math.max(0, eta + e[k] - socleCouvert(geo, k, g.f[k])) / (1 - isostasie() * rW / rI);   // [m] profondeur du socle sous la mer de l'époque
-            sw += wb;
-            sq += wb * Q * Math.pow(rW / rI * d, (m + n + 3) / (m + 1));                                // [m² s⁻¹]
-        }
-        return rI * (sq / sw) * window.CONST.AN_TROPIQUE_JOURS * window.CONV.SECONDS_PER_DAY * 2 / g.R;
+        let s = 0;
+        for (const l of E.lignes) s += Q * Math.pow(l.h, (m + n + 3) / (m + 1)) * 2 * l.rho / (g.R * g.R);   // [s⁻¹ m] × … → [m s⁻¹]
+        return rI * s * window.CONST.AN_TROPIQUE_JOURS * window.CONV.SECONDS_PER_DAY;
     }
 
     /** [m³] Volume de la calotte de part a de la bande (N dômes égaux de l'aire a A_bande, en-tête GÉOMÉTRIE) : il ne dépend que de
@@ -457,11 +490,12 @@
         return C.RHO_GLACE * dV / (C.RHO_EAU_MER * D['🗻']['🍰🗻🌊'] * 4 * Math.PI * R * R);
     }
 
-    /** Charge d'équilibre d'Airy [m], moyenne de chaque cellule : (ρ_i/ρ_m) f H (0 hors de la calotte). */
+    /** Charge d'équilibre d'Airy [m], moyenne de chaque cellule : (ρ_i/ρ_m) f p H_p, la part posée p de sa partie couverte et son
+     *  épaisseur moyenne H_p (E : echouage) ; la glace qui flotte ne pèse pas sur le socle (0 hors de la calotte). */
     // Réf : Le Meur & Huybrechts 1996, Ann. Glaciol. 23:309 — doc/equation.html#eq-calottes-rebond-socle
-    function charge(g, N) {
+    function charge(g, N, E) {
         const L = new Float64Array(N);
-        for (const i of g.couvertes) L[i] = isostasie() * g.f[i] * g.H[i];
+        for (const i of g.couvertes) L[i] = isostasie() * g.f[i] * E.pose[i] * E.Hp[i];
         return L;
     }
 
@@ -781,13 +815,16 @@
         let B = 0, acc = 0, fonte = 0, Ts = 0, z = 0, lat = 0, H = 0, poids = 0, pdd = 0, mN = 0, mG = 0, sS = 0, sA = 0;
         // Neige du point : la précipitation mesurée de sa latitude à la vapeur saturante du point rapportée à celle de la surface
         // de la mesure (contexte.apportPoint) — glace sous son inversion, à la part phi de l'air calotte ; sol nu à son socle.
-        const points = P.points.map((q) => ({ k: q.k, w: q.w, zk: q.zk, glace: q.glace, col: q.col, pente: q.pente, mp: null }));
+        const points = P.points.map((q) => ({ k: q.k, w: q.w, pose: q.pose, zk: q.zk, glace: q.glace, col: q.col, pente: q.pente, mp: null }));
         for (let i = 0; i < points.length; i++) {
             const q = points[i], { k, w, zk, glace, col } = q, ph = glace ? g.phi[k] : 0;
             const mp = bilanPoint(col.Ta, glace ? col : null, c.cycleGlace(bande, o, ph, a), c.insolation(o, bande.h * geo.lat[k]), ab, P.points[i].seb, P.points[i].apport);
-            B += w * mp.B; acc += w * mp.accumulation; fonte += w * mp.fonte; Ts += w * mp.Ts; q.mp = mp; z += w * zk; lat += w * geo.lat[k];
+            B += w * q.pose * mp.B; acc += w * mp.accumulation; fonte += w * mp.fonte; Ts += w * mp.Ts; q.mp = mp; z += w * zk; lat += w * geo.lat[k];
             H += w * g.H[k]; poids += w; pdd += w * mp.pdd; mN += w * mp.mNeige; mG += w * mp.mGlace; sS += w * mp.sS; sA += w * mp.sA;
         }
+        // Bilan de MASSE de la glace POSÉE (echouage), par m² du dôme : la neige et la fonte de sa part posée, moins ce qui passe ses
+        // lignes d'échouage ; la glace qui flotte au-delà (plate-forme) n'y entre pas (❔ le dôme suit la masse de sa glace posée).
+        // Accumulation, fonte, température, altitude et albédo restent ceux de toute la surface de glace du dôme.
         const marin = P.marin;
         B -= marin * poids;
         return { B: B / poids, accumulation: acc / poids, fonte: fonte / poids, marin: marin, Ts: Ts / poids, z: z / poids, lat: lat / poids,
@@ -798,7 +835,7 @@
      *  pente, bilan de fonte, apport de neige) et perte marine — calculés une fois par appel de calculer pour ces entrées
      *  (contexte.partie), puis lus sous chaque orbite par bilanCalotte. */
     function partie(a, bande, geo, c, e, dT) {
-        const g = c.geometrie(a, bande, geo);
+        const g = c.geometrie(a, bande, geo), E = echouage(g, geo, e, c.niveau);
         const cols = c.colonnes(bande, geo);
         // Air de la calotte : le profil zonal du calcul (colonne, Tzone0), décalé de dT [K] seul — l'écart du climat de la date au
         // climat du calcul (calculer : climat du clic interpolé entre son départ et son arrivée) ; comme la mesure de la vapeur
@@ -812,10 +849,10 @@
             const zk = socleCouvert(geo, k, a === 0 ? 0 : g.f[k]) + (1 - isostasie()) * g.H[k] - e[k];
             const glace = a > 0, sa = glace ? pente(g.rm[k], g.R) : null;
             const col = glace ? cols[k].glace(zk, g.phi[k], dC, dL, sa) : cols[k].nu(zk, dL);
-            return { k: k, w: w, zk: zk, glace: glace, col: col, pente: sa, seb: c.seb(bande.zone, col.p),
+            return { k: k, w: w, pose: a === 0 ? 1 : E.pose[k], zk: zk, glace: glace, col: col, pente: sa, seb: c.seb(bande.zone, col.p),
                 apport: c.apportPoint(bande, geo, k, col.e, glace ? g.phi[k] : 0, dT) };
         });
-        return { g: g, points: points, marin: a === 0 ? 0 : perteMarine(g, geo, e, c.niveau) };
+        return { g: g, points: points, marin: perteMarine(g, E) };
     }
 
     /** Cellules de la bande rangées par la ROBUSTESSE du bilan de leur SOL NU : ΔT*, le réchauffement que ce bilan supporte avant
@@ -850,7 +887,14 @@
      *  qu'elle ATTEINT — un dôme de rayon R ne couvre que des terres à moins de R de son sommet. La table ne donne des cellules
      *  que la latitude : distance de s à la tranche de la cellule k, d_k = max(0, |φ_k − φ_s| − Δφ/2) R_p (Δφ : largeur d'une
      *  tranche, R_p : rayon de la planète) ; k est atteinte quand le dôme qui la couvre a le rayon √((S + aire_k)/π) ≥ d_k (S :
-     *  aire déjà couverte). Si aucune ne l'est, la plus proche (la calotte franchit la mer qui l'en sépare). */
+     *  aire déjà couverte). Si aucune ne l'est, la plus proche (la calotte franchit la mer qui l'en sépare).
+     *  RANG GÉOMÉTRIQUE de la marge : une cellule dont le socle est sous la mer n'est gagnée qu'après TOUTE la terre émergée du
+     *  continent de la bande — la glace posée s'étend du sommet vers la côte, la ligne d'échouage n'avance sur le socle marin
+     *  qu'au-delà de la côte, depuis la calotte des terres, et d'abord sur le socle le moins profond (l'ordre de r ; Weertman 1974,
+     *  J. Glaciol. 13:3 ; Schoof 2007, JGR 112:F03S28) ; une cellule sous la mer atteinte avant une terre plus lointaine ne
+     *  s'intercale pas dans le dôme (elle y formerait une cuvette flottante au milieu de la glace posée). ❔ La table ne donne pas
+     *  la distance de chaque cellule à la côte (PALEOGEO.r_libre : celle de la terre libre de la bande, en bloc) : la côte est
+     *  la frontière terre émergée / socle marin des classes de socle. */
     function dome(geo, s, r, bande) {
         const Ab = aireBande(bande), D2R = Math.PI / 180, demi = (Math.asin(bande.x1) - Math.asin(bande.x0)) / D2R / window.PALEOGEO.tranches / 2;
         const rayon = window.DATA['📜']['📐'] * 1000;   // [m] rayon de la planète
@@ -858,8 +902,9 @@
         const reste = r.filter((k) => k !== s), out = [s];
         let S = geo.aire[s] * Ab;
         while (reste.length > 0) {
-            let j = reste.findIndex((k) => dist(k) <= Math.sqrt((S + geo.aire[k] * Ab) / Math.PI));
-            if (j < 0) j = reste.reduce((m, k, i) => (dist(k) < dist(reste[m]) ? i : m), 0);
+            const terre = reste.some(emergee), permise = (k) => !terre || emergee(k);   // la mer après toute la terre émergée
+            let j = reste.findIndex((k) => permise(k) && dist(k) <= Math.sqrt((S + geo.aire[k] * Ab) / Math.PI));
+            if (j < 0) j = reste.reduce((m, k, i) => (permise(k) && dist(k) < dist(reste[m]) ? i : m), reste.findIndex(permise));
             const k = reste.splice(j, 1)[0];
             out.push(k); S += geo.aire[k] * Ab;
         }
@@ -1163,10 +1208,12 @@
             const gb = geo[b.cle], N = gb.N;
             if (socle[b.cle].length !== N) throw new Error('[CALOTTES] socle porté de ' + b.cle + ' : ' + socle[b.cle].length + ' valeurs pour ' + N + ' cellules de la table');
             gb.rang = rangSocle(gb);
-            const tauB = tempsRebond(b, gb), L0 = charge(geometrie(Math.min(depart[b.cle], gb.continent), b, gb), N);
+            // Sans océan, rien ne flotte : toute la charge portée est posée.
+            const g0 = geometrie(Math.min(depart[b.cle], gb.continent), b, gb), tauB = tempsRebond(b, gb);
+            const L0 = charge(g0, N, { pose: new Float64Array(N).fill(1), Hp: g0.H });
             const ex = Math.exp(-dureeAns / tauB);
             const e = Float64Array.from(socle[b.cle], (v, i) => (L0[i] - 1000 * v) * ex);   // [m] écart à l'équilibre sans charge (+ : plus bas)
-            res[b.cle] = { a: 0, aEq: 0, terre: 0, H: 0, z: null, accumulation: 0, fonte: 0, marin: 0, Ts: null, lat: null, tau: Infinity, marge: 0,
+            res[b.cle] = { a: 0, aEq: 0, pose: 0, poseEq: 0, terre: 0, H: 0, z: null, accumulation: 0, fonte: 0, marin: 0, Ts: null, lat: null, tau: Infinity, marge: 0,
                 socle: Array.from(e, (v) => -v / 1000), tauSocle: tauB, sousPas: 0, ecart_m: Math.max(...e.map(Math.abs)),
                 pdd: null, ddf_neige: null, ddf_glace: null, albedo: 0, Gamma_s: null, sommet: null };
         }
@@ -1277,7 +1324,7 @@
             if (socle[b.cle].length !== N) throw new Error('[CALOTTES] socle porté de ' + b.cle + ' : ' + socle[b.cle].length + ' valeurs pour ' + N + ' cellules de la table');
             if (gb.continent === 0) {
                 // Bande sans terre : ni calotte ni sommet ; le socle porté, sans objet, est gardé tel quel.
-                res[b.cle] = { a: 0, aEq: 0, terre: 0, H: 0, z: null, accumulation: 0, fonte: 0, marin: 0, Ts: null, lat: null, tau: Infinity, marge: 0,
+                res[b.cle] = { a: 0, aEq: 0, pose: 0, poseEq: 0, terre: 0, H: 0, z: null, accumulation: 0, fonte: 0, marin: 0, Ts: null, lat: null, tau: Infinity, marge: 0,
                     socle: socle[b.cle], tauSocle: Infinity, sousPas: 0, ecart_m: Math.max(...socle[b.cle].map((v) => 1000 * Math.abs(v))),
                     pdd: null, ddf_neige: null, ddf_glace: null, albedo: 0, Gamma_s: null, sommet: null };
                 continue;
@@ -1323,12 +1370,13 @@
                 return x;
             };
             const taux = (ak, gk, Bk) => Kq * Math.pow(gk.N, 0.2) * Bk;
-            let a = a0, g = c.geometrie(a, b, gb), L = charge(g, N);
+            // Charge : la glace posée seule (echouage), sur le socle du départ du sous-pas (❔ la flottaison tenue sur le sous-pas).
+            let a = a0, g = c.geometrie(a, b, gb), L = charge(g, N, echouage(g, gb, e, c.niveau));
             let d = L.map((v, i) => v + e[i]);                                   // [m] enfoncement moyen de chaque cellule, + vers le bas
             // Socle au bout de h années sous une charge qui passe linéairement de L (calotte courante) à celle de aN :
             // solution exacte de dd/dt = (L(t) − d)/τ_b, d(h) = L_N + (d − L) e^(−x) − (L_N − L)(1 − e^(−x))/x, x = h/τ_b.
             const socleApres = (aN, h) => {
-                const gN = c.geometrie(aN, b, gb), LN = charge(gN, N);
+                const gN = c.geometrie(aN, b, gb), LN = charge(gN, N, echouage(gN, gb, e, c.niveau));
                 const x = h / tauB, ex = Math.exp(-x), ph = x === 0 ? 1 : -Math.expm1(-x) / x;   // (1 − e^(−x))/x, limite 1 en 0
                 const dN = d.map((v, i) => LN[i] + (v - L[i]) * ex - (LN[i] - L[i]) * ph);
                 return { a: aN, g: gN, L: LN, d: dN, e: dN.map((v, i) => v - LN[i]) };
@@ -1371,7 +1419,9 @@
             const mb = bilanCalotte(a, b, gb, c, e, oFin, 0);   // l'état porté, sur son socle porté
             let terre = 0;                                     // part de la bande couverte sur la terre émergée
             for (const k of g.couvertes) if (emergee(k)) terre += g.f[k] * gb.aire[k];
-            res[b.cle] = { a: a, aEq: aEq, terre: terre, H: mb.H, z: mb.z, accumulation: mb.accumulation, fonte: mb.fonte, marin: mb.marin, Ts: mb.Ts, lat: mb.lat, tau: tau,
+            // Part de la bande où la glace est POSÉE (echouage), à la fin du clic et à l'équilibre aEq (socle d'Airy).
+            const pose = echouage(g, gb, e, c.niveau).aire, poseEq = echouage(c.geometrie(aEq, b, gb), gb, zero, c.niveau).aire;
+            res[b.cle] = { a: a, aEq: aEq, pose: pose, poseEq: poseEq, terre: terre, H: mb.H, z: mb.z, accumulation: mb.accumulation, fonte: mb.fonte, marin: mb.marin, Ts: mb.Ts, lat: mb.lat, tau: tau,
                 marge: mb.marge, socle: Array.from(e, (v) => -v / 1000), tauSocle: tauB, sousPas: n, ecart_m: Math.max(...e.map(Math.abs)),
                 pdd: mb.pdd, ddf_neige: mb.ddf_neige, ddf_glace: mb.ddf_glace, albedo: mb.albedo, Gamma_s: 1000 * gs,
                 sommet: a > 0 ? place.s : null, points: mb.points };   // une calotte d'aire nulle n'a pas de sommet : la prochaine naît
