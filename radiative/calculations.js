@@ -1,6 +1,8 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
-// Version 1.26.3
+// Version 1.26.4
+// - v1.26.4 (2026-12-06): vapeur de la stratosphère prise À la tropopause (pTrop), non au bout de son pas ; le pas de la tropopause compté à
+//   l'eau de la colonne ; Γ_d de Held à l'interface p_I interpolée ; pas saturé de la parcelle coupé au point triple (LOI.pasHumide).
 // - v1.26.3 (2026-12-06): niveau des nuages moyens et des enclumes au franchissement exact de leur seuil (interpolation dans le pas).
 // - v1.26.2 (2026-12-06): vapeur sous la base : le pas raccourci au niveau de condensation compté sous le nuage (continue en T̄).
 // - v1.26.1 (2026-12-02): colonne d'ozone lue dans DATA['🫧']['🛡'] (référence unique).
@@ -392,12 +394,29 @@ function loiAdiabatique() {
     /** [K/m] Gradient adiabatique sec du mélange à la fraction massique de vapeur wc. */
     const gammaSec = (T, wc) => g / ((1 - wc) * cpa(T) + wc * cpc(T));
     /** [-] d ln T / d ln p_a de la parcelle saturée à T (p_a, p_c : pressions partielles des non condensables et de la vapeur). */
-    const penteHumide = (T, p_a, p_c) => {
-        const dln = PHYS.dLnPSatEau(T);
+    const penteHumide = (T, p_a, p_c, dln) => {
         const L = R_c * T * T * dln;
         const r = (R_a / R_c) * p_c / p_a;
         return (R_a / cpa(T)) * (1 + L * r / (R_a * T)) /
             (1 + (cpc(T) / cpa(T) + (L / (R_c * T) - 1) * L / (cpa(T) * T)) * r);
+    };
+    // Pas SATURÉ de longueur dz depuis (T, p_a, p_c), ρ la densité de l'hydrostatique : Euler sur la pente du départ, de la phase du
+    // départ (liquide au-dessus du point triple, glace au point triple et dessous : p_sat change de loi, sa pente saute de L_v à L_s).
+    // Le point triple DANS le pas : le pas s'arrête au gel (part h = dz·(T − T_t)/(T − T_fin), T_fin = T_t), la suite repart sur la
+    // pente de la glace — comme la condensation dans un pas sec. Pris tout entier sur la pente du départ, le pas qui franchit 0 °C
+    // décalait toute la parcelle au-dessus de 0,06 K selon la place du gel dans son pas de 100 m (marche d'OLR de 3,4e-3 W/m²).
+    // Renvoie { T, p_a, p_c, dz } : dz la longueur réellement faite.
+    const pasHumide = (T, p_a, p_c, rho, dz) => {
+        const Tt = CONST.T_TRIPLE_WATER;
+        const dln = T > Tt ? PHYS.dLnPSatEau(T) : PHYS.dLnPSatGlace(T);
+        const gam = penteHumide(T, p_a, p_c, dln);
+        // Hydrostatique : dp_a + dp_c = −ρ g dz, avec dp_c = p_c (d ln p_sat/d ln T)(d ln T/d ln p_a) dp_a/p_a
+        // (la vapeur suit la saturation, pas le mélange) : dp_a/dz = −ρ g / [1 + (p_c/p_a)·T·d ln p_sat/dT·γ].
+        const kpa = -rho * g / (1 + p_c / p_a * T * dln * gam);
+        const Tfin = T + gam * T * kpa * dz / p_a;
+        const h = (T > Tt && Tfin < Tt) ? dz * (T - Tt) / (T - Tfin) : dz;
+        const Tn = h < dz ? Tt : Tfin;
+        return { T: Tn, p_a: p_a + kpa * h, p_c: PHYS.pSatEau(Tn), dz: h };
     };
     const ascension = (T0, p0, x0, z) => {
         let T = T0, p_c = x0 * p0, p_a = p0 - p_c, reste = Math.max(0, z);
@@ -414,21 +433,16 @@ function loiAdiabatique() {
                     dz = hi; e = sec(hi);
                 }
                 T = e.T; p_c = Math.min(x * e.pn, PHYS.pSatEau(e.T)); p_a = e.pn - p_c;
-            } else {                                        // saturé : adiabatique humide non diluée
-                // Hydrostatique : dp_a + dp_c = −ρ g dz, avec dp_c = p_c (d ln p_sat/d ln T)(d ln T/d ln p_a) dp_a/p_a
-                // (la vapeur suit la saturation, pas le mélange) : dp_a = −ρ g dz / [1 + (p_c/p_a)·T·d ln p_sat/dT·γ].
-                const gam = penteHumide(T, p_a, p_c);
-                const dpa = -rho * g * dz / (1 + p_c / p_a * T * PHYS.dLnPSatEau(T) * gam);
-                T = T + gam * T * dpa / p_a;
-                p_a = p_a + dpa;
-                p_c = PHYS.pSatEau(T);
+            } else {                                        // saturé : adiabatique humide non diluée (coupée au gel)
+                const e = pasHumide(T, p_a, p_c, rho, dz);
+                T = e.T; p_a = e.p_a; p_c = e.p_c; dz = e.dz;
             }
             reste -= dz;
         }
         return { T: T, p: p_a + p_c, pc: p_c };
     };
     return { nA: nA, wA: wA, M_a: M_a, M_c: M_c, R_a: R_a, R_c: R_c, g: g, cpa: cpa, cpc: cpc,
-        gammaSec: gammaSec, penteHumide: penteHumide, ascension: ascension };
+        gammaSec: gammaSec, penteHumide: penteHumide, pasHumide: pasHumide, ascension: ascension };
 }
 
 // STRATOSPHÈRE EN COUCHES : N_STRATES couches de température chacune en équilibre radiatif (equilibreStratosphere). Les
@@ -557,7 +571,15 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
             gammaHeld: gammaHeld, HT: HT, delta: delta, zStrato: Math.max(zAtteint(pts), HT) };
     };
     const pI = 0.6 * P_s;
-    const gSecI = (pts) => { let iI = pts.findIndex((q) => q.p <= pI); if (iI < 0) iI = pts.length - 1; return LOI.gammaSec(pts[iI].T, 0); };
+    // Γ_d à l'interface p_I, la température de la parcelle interpolée en ln p entre les deux points de 100 m qui l'encadrent. Prise
+    // au premier point sous p_I, elle suivait la place de p_I dans son pas : c_p(T) sautait de ~0,7 K de T d'un nœud à l'autre, Γ, H_T
+    // et Δ de Held avec lui — toute la troposphère des zones mid et pol bougeait de 0,03 K d'un coup (marche d'OLR de 4e-3 W/m²).
+    const gSecI = (pts) => {
+        const iI = pts.findIndex((q) => q.p <= pI);
+        if (iI < 0) return LOI.gammaSec(pts[pts.length - 1].T, 0);
+        const a = pts[iI - 1], b = pts[iI], f = Math.log(a.p / pI) / Math.log(a.p / b.p);
+        return LOI.gammaSec(a.T + f * (b.T - a.T), 0);
+    };
     const TsMid = T_s - dT.mid, ptsMid = ascension(TsMid);
     const gSecMid = gSecI(ptsMid);
     const deltaExtra = stabiliteExtratropicale(gSecMid, pI / P_s);   // [K] stabilité globale des extratropiques
@@ -701,9 +723,10 @@ function profilAtmosphere(z_range) {
     const f_O3 = N_O3 * rO3 / (OZONE_FORME.I(P_s * rO3) * (CONST.R_GAS / CONST.BOLTZMANN_KB) / ((p_a * M_a + p_c * M_c) / P_s * g));
     /** Vapeur MOYENNE au niveau courant (fraction molaire), à la température de l'environnement, bornée par la surface (l'air n'a
      *  pas plus d'eau que la surface qui l'alimente). */
-    const vapeurMoyenne = () => {
-        const p = p_a + p_c;
-        if (Te >= PHYS.EAU.T_C || T_s >= PHYS.EAU.T_C) return p_c / p;
+    const vapeurMoyenne = () => vapeurMoyenneA(p_a + p_c);
+    /** La même au niveau de pression p [Pa] (à Te) : la tropopause, interpolée dans son pas. */
+    const vapeurMoyenneA = (p) => {
+        if (Te >= PHYS.EAU.T_C || T_s >= PHYS.EAU.T_C) return p_c / (p_a + p_c);
         // Humidité relative de radiosonde : par rapport à l'eau LIQUIDE, même sous 0 °C (PHYS.pSatLiquide). Appliquée
         // par rapport à la glace (avant le 2026-10-13), elle privait la haute troposphère de 30–40 % de sa vapeur.
         const sigmaEtire = 1 - (1 - p / P_s) * etirement;
@@ -876,12 +899,12 @@ function profilAtmosphere(z_range) {
                 }
                 T = e.T;
                 p_c = Math.min(e.pc, PHYS.pSatEau(e.T)); p_a = e.pn - p_c;
-            } else {                                        // saturé : adiabatique humide non diluée
-                const gam = LOI.penteHumide(T, p_a, p_c);
-                const dpa = -rho * g * dz / (1 + p_c / p_a * T * PHYS.dLnPSatEau(T) * gam);   // hydrostatique (ascension)
-                T = T + gam * T * dpa / p_a;
-                p_a = p_a + dpa;
-                p_c = PHYS.pSatEau(T);
+            } else {                                        // saturé : adiabatique humide non diluée, pas coupé au gel (LOI.pasHumide)
+                const e = LOI.pasHumide(T, p_a, p_c, rho, dz);
+                reste += dz - e.dz;
+                z -= dz - e.dz;
+                pas = e.dz;
+                T = e.T; p_a = e.p_a; p_c = e.p_c;
             }
             const pAvant = p, TeAvant = Te;
             Te = TeDe(z);
@@ -891,7 +914,12 @@ function profilAtmosphere(z_range) {
                 zTrop = z - pas + f * pas;
                 pTrop = pAvant * Math.pow((p_a + p_c) / pAvant, f);
                 Te = T = T_strato; x_c_strato = p_c / (p_a + p_c);
-                x_v_strato = vapeurMoyenne();               // piège froid : la vapeur MOYENNE de la tropopause, figée
+                // Piège froid : la vapeur MOYENNE À la tropopause (pTrop, T_strato), figée. Prise en fin de pas, elle suivait la place
+                // de la tropopause dans son pas de grille (p du nœud du dessus) : la vapeur de toute la stratosphère sautait de
+                // Δp/p ≈ 0,4–0,9 % quand la tropopause franchit un nœud, une marche d'OLR à chaque pas de grille.
+                x_v_strato = vapeurMoyenneA(pTrop);
+                // Le pas de la tropopause : sa part sous elle (f·pas) et au-dessus ((1 − f)·pas) comptent à l'eau de la colonne.
+                wTotal += wEff(x_v_strato, pas);
                 strato = true;
                 continue;
             }

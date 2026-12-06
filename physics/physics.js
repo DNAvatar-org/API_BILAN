@@ -1,7 +1,9 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
-// Version 2.23.0
+// Version 2.24.0
+// - v2.24.0 (2026-12-06): manteau neigeux : part pérenne continue de la cellule de chaque latitude (bilan net aux bords).
+// - v2.23.1 (2026-12-06): dLnPSatGlace — pente de p_sat sur la glace, appelable au point triple (pas saturé coupé au gel).
 // - v2.23.0 (2026-11-25): glace de mer des bandes pondérée par la part de mer de chaque latitude (C50).
 // - v2.22.0 (2026-11-18): EARTH.NUAGES.K_MER, T_MESURE_FRACTIONS — rétroaction de couverture des nuages bas (Klein 2017, C43).
 // - v2.21.0 (2026-11-17): CONV.SULFATE_FOND_NATUREL_KG et CONV.CCN_PANACHE_FRACTION — le sulfate industriel en panache (C39).
@@ -10,7 +12,7 @@
 // - v2.19.1 (2026-10-30): commentaires de la glace saisonnière : terre de chaque latitude, forêt sous la neige.
 // - v2.19.0 (2026-10-30): neige des terres masquée par la forêt sous la neige (ALBEDO.foretSousNeige), la même à toutes les latitudes ;
 //   la terre de chaque latitude pèse par sa part de terre (SAISONS.cycles).
-// Date: [November 1, 2026]
+// Date: [December 6, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause. 
 // See https://commonsclause.com/ for full terms.
@@ -254,6 +256,13 @@ EARTH.concentrationBanquise = function (b, pt) {
 // nœud, m_k fonte d'une neige qui part sèche (kg m⁻² j⁻¹). Cycle annuel périodique : deux tours depuis W = 0 (le premier tour
 // rencontre W = 0 si la fonte de l'année dépasse la neige de l'année) ; si la neige de l'année dépasse sa fonte, le manteau ne fond
 // jamais : W → ∞, couverture 0,95 toute l'année (une calotte en devenir : physics/calottes.js en porte la masse).
+// Part pérenne de la CELLULE du point (comme l'arc gelé de la banquise, Wagner & Eisenman 2015, J. Climate 28:3998) : sa température
+// annuelle va d'un bord à l'autre de la cellule, écart W_c du profil du moteur entre ses bords (SAISONS : arc.W), la cellule couvre
+// [T − W_c/2, T + W_c/2] au même cycle. Bilan net de l'année N(s) au décalage s, calculé au centre et aux deux bords, linéaire sur
+// chaque demi-cellule : la part p de la cellule où N > 0 est pérenne (0,95), le reste garde le manteau saisonnier du centre (Roesch) :
+//   c_k = p · 0,95 + (1 − p) · c_Roesch,k.
+// Le bord du manteau pérenne avance ainsi DANS la cellule, continûment avec le climat : au centre seul, la couverture d'une latitude
+// sautait de 0,37–0,46 à 0,95 quand son bilan net passait 0 (r147 : −2,9/−3,5 W/m² sur 2e-4 K à ⛄ / 🏂). Aucun paramètre.
 // ⚠️ Déclaré : σ_z = 0 (pas d'orographie sous-maille du modèle : la couverture d'un relief est surestimée) ; tassement, sublimation
 // et neige soufflée absents ; la neige suit la terre de la latitude du point (ses nœuds, SAISONS.arcPoint).
 EARTH.NEIGE_ROESCH = { MAX: 0.95, K: 100, SIGMA_Z: 0, EPS: 1e-8 };   // [-], [1/m d'eau], [m], [m d'eau] — Roesch et al. 2001, éq. 2
@@ -267,21 +276,28 @@ EARTH.couvertureNeige = function (W) {
  *  p[k] probabilité de fonte du nœud, t part de l'année sous la neige (moyenne de c) }. */
 EARTH.manteauNeigeux = function (pt, Sn, P, ab, seb) {
     var n = Sn.length, h = CONST.AN_TROPIQUE_JOURS / n, T0 = CONST.T0_WATER, d = new Float64Array(n), p = new Float64Array(n), c = new Float64Array(n);
-    var k, net = 0, W = 0, t = 0;
-    for (k = 0; k < n; k++) {
-        var r = window.CALOTTES.fonteJour(pt.T[k] - T0, Sn[k], ab, seb);
-        d[k] = h * (P / CONST.AN_TROPIQUE_JOURS * r.gel - r.neige);   // [kg m⁻²] neige tombée moins fonte possible du nœud
-        p[k] = r.p;
-        net += d[k];
-    }
-    if (net > 0) {
-        for (k = 0; k < n; k++) c[k] = EARTH.NEIGE_ROESCH.MAX;
-        return { c: c, p: p, t: EARTH.NEIGE_ROESCH.MAX };
-    }
+    var k, W = 0, t = 0;
+    /** [kg m⁻²] bilan net de l'année au décalage s [K] de la température de la cellule ; d (s = 0 : centre) et p y sont écrits si out. */
+    var bilanNet = function (s, out) {
+        var net = 0;
+        for (var q = 0; q < n; q++) {
+            var r = window.CALOTTES.fonteJour(pt.T[q] - T0 + s, Sn[q], ab, seb);
+            var dq = h * (P / CONST.AN_TROPIQUE_JOURS * r.gel - r.neige);   // [kg m⁻²] neige tombée moins fonte possible du nœud
+            if (out) { d[q] = dq; p[q] = r.p; }
+            net += dq;
+        }
+        return net;
+    };
+    /** part d'un segment où une grandeur linéaire va de u à v et reste > 0 */
+    var partPositive = function (u, v) {
+        return u > 0 && v > 0 ? 1 : (u <= 0 && v <= 0 ? 0 : (u > 0 ? u : v) / Math.abs(u - v));
+    };
+    var nC = bilanNet(0, true), nF = bilanNet(-pt.W / 2, false), nT = bilanNet(pt.W / 2, false);   // centre, bord froid, bord chaud
+    var perenne = (partPositive(nF, nC) + partPositive(nC, nT)) / 2;
     for (k = 0; k < n; k++) W = Math.max(0, W + d[k]);
     for (k = 0; k < n; k++) {
         var W1 = Math.max(0, W + d[k]);
-        c[k] = (EARTH.couvertureNeige(W) + EARTH.couvertureNeige(W1)) / 2;
+        c[k] = perenne * EARTH.NEIGE_ROESCH.MAX + (1 - perenne) * (EARTH.couvertureNeige(W) + EARTH.couvertureNeige(W1)) / 2;
         t += c[k] / n;
         W = W1;
     }
@@ -778,12 +794,18 @@ function dLnPSatEau(T) {
         }
         return -EAU.T_C * f / (T * T) - df / T;
     }
+    return dLnPSatGlace(T);
+}
+PHYS.dLnPSatEau = dLnPSatEau;
+/** [1/K] d(ln p_sat)/dT sur la GLACE (Wagner et al. 2011, éq. 6), dérivée analytique ; au point triple même, la pente du côté glace
+ *  (une parcelle qui y arrive en montant gèle : radiative/calculations.js, loiAdiabatique pasHumide). */
+function dLnPSatGlace(T) {
     const th = T / CONST.T_TRIPLE_WATER;
     let d = 0;
     for (let i = 0; i < 3; i++) d += EAU.SA[i] * (EAU.SB[i] - 1) * Math.pow(th, EAU.SB[i] - 2);
     return d / CONST.T_TRIPLE_WATER;
 }
-PHYS.dLnPSatEau = dLnPSatEau;
+PHYS.dLnPSatGlace = dLnPSatGlace;
 
 /** [K] Température de saturation à la pression partielle de vapeur p [Pa] (inverse de pSatEau, dichotomie sur
  *  la courbe monotone). p ≥ p_c : l'eau ne condense à aucune température → −∞ (aucune contrainte). */

@@ -69,9 +69,10 @@
 //       pondérée par sa part de l'année g, au cycle de la fin du clic ; ⚠️ chaque latitude de mer échange avec la mer moyenne de sa
 //       bande, pas avec ses voisines ; ⚠️ mesures posées faute d'équation : couche de mélange, vitesse de l'air et part de la
 //       colonne d'air qu'elle advecte, effusivité du sol. Calendrier de Kepler et insolation d'une orbite : ceux de physics/orbite.js.
+// Version 2.18.0 — terre : écart W de température entre les bords de la cellule de chaque latitude (part pérenne du manteau neigeux).
 // Version 2.17.0 — glace de mer en mélange λ ; moyenne de bande = profil méridien résolu (extrapolation Rb retirée).
 // Version 2.16.0 — terre de chaque latitude forcée par l'insolation de sa latitude.
-// Date: [November 30, 2026]
+// Date: [December 6, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 
@@ -276,6 +277,12 @@
         }
         return { t: t, fdd: fdd };
     }
+    /** [K] Écart W de température annuelle entre les bords de la cellule [x − Δx/2, x + Δx/2] (Δx = (x1 − x0)/N_X) du point x de la
+     *  bande b, au profil du moteur (temperaturePoint) : la cellule couvre [Tp − W/2, Tp + W/2] autour de son centre (EARTH.manteauNeigeux). */
+    const ecartCellule = (Tboite, b, x, pente) => {
+        const dx = (b.x1 - b.x0) / K.N_X;
+        return Math.abs(temperaturePoint(Tboite, b, x + dx / 2, pente) - temperaturePoint(Tboite, b, x - dx / 2, pente));
+    };
     /** Arc gelé gardé d'un point de la bande ({ x, lat }) : { x, lat, T, f, t, fdd } (arc, tableaux neufs). */
     const arcPoint = (p, Tp, cyc, Tf) => {
         const n = window.CALOTTES.K.NOEUDS, T = new Float64Array(n), f = new Float64Array(n);
@@ -667,7 +674,8 @@
             };
             const terresLat = fL.map((f, i) => lat(f, pts[i].x, i));
             const terre = Object.assign({ T: Tterre, G1: m1.terre, G2: m2.terre, latitudes: terresLat.map((l, i) => Object.assign({ x: pts[i].x, poids: fL[i] }, l)),
-                arcs: pts.map((p, i) => Object.assign(arcPoint(p, temperaturePoint(terresLat[i].T, b, p.x, pentes[b.cle].terre), cycleDe(terresLat[i], Fb), window.CONST.T0_WATER), { poids: fL[i] })) }, cT);
+                arcs: pts.map((p, i) => Object.assign(arcPoint(p, temperaturePoint(terresLat[i].T, b, p.x, pentes[b.cle].terre), cycleDe(terresLat[i], Fb), window.CONST.T0_WATER),
+                    { poids: fL[i], W: ecartCellule(terresLat[i].T, b, p.x, pentes[b.cle].terre) })) }, cT);   // W : écart de sa cellule (manteau neigeux)
             // Surface de la glace de mer de chaque latitude : sa dalle seule (part gelée 1 à son épaisseur h_i), couplée à la mer de la
             // bande — son propre cycle, sans la couche de mélange de la mer libre ; lue pour la fonte de la glace
             // (EARTH.glaceSaisonniere), aux nœuds de chaque point (Tglace).
