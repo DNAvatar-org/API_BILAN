@@ -117,6 +117,20 @@ grandeur du bilan. Le test juste, contre CERES, MSU et AIRS (section 5), reste �
   - **Surprise honnête** : les deux séries de mer, issues des mêmes mesures de navires et de bouées, divergent entre
     elles (+0,71 contre +0,53 °C, 35 %) autant que la terre diverge de la mer. Même la pente dépend fortement des
     corrections et de la couverture choisies : à 20–30 % près.
+- **Le réchauffement de ma courbe est celui du GIEC, et ce n'est pas une confirmation.** Entre 1850–1900 et 2011–2020,
+  la courbe de référence donne **+1,10 °C**. Le GIEC (AR6, groupe I, résumé pour décideurs § A.1.2, relu sur le texte)
+  écrit **1,09 [0,95 à 1,20] °C**, intervalle à 90 %. L'accord à 0,01 °C près n'est pas une vérification indépendante :
+  c'est le même calcul sur les mêmes séries. Le tableau 2.3 du chapitre 2 de l'AR6 moyenne quatre jeux (HadCRUT5 1,12 ;
+  NOAA 1,02 ; Berkeley Earth 1,14 ; Kadow 1,09, qui complète un jeu existant par apprentissage automatique) ; mon ancrage en utilise trois,
+  dans leurs versions actuelles (HadCRUT5 +1,12 ; NOAA v6 +1,01 ; Berkeley Earth +1,18).
+  - Être méfiant envers le GIEC ne change donc pas ce chiffre : sur 1850–1979, il n'existe pas d'autre mesure.
+  - Ce que la méfiance change, c'est la lecture : pour les mêmes relevés bruts, le réchauffement va de **+1,01 à
+    +1,18 °C** selon la série, et la mer seule donne +0,87 °C (HadSST4) ou +0,68 °C (ERSSTv5) sur ces mêmes périodes
+    (GIEC : 0,88 [0,68 à 1,01] sur l'océan, 1,59 [1,34 à 1,83] sur les terres).
+  - Le GIEC écrit lui-même (note 8 du résumé) que la température « de surface » mélangée (eau de mer + air sur les
+    terres) et l'air à 2 m partout diffèrent d'au plus 10 %, sans qu'on sache dans quel sens.
+- **« 14,3 °C en 2000 » est une moyenne de vingt ans.** La courbe donne 14,15 °C pour l'année 2000 seule et 14,27 °C
+  pour la moyenne 1991–2010. Un modèle à l'équilibre ou une moyenne se comparent à la seconde, une année à la première.
 - **Les forages** (température du sol en profondeur, qui garde la mémoire des siècles passés) sont une mesure
   indépendante, mais rares : 616 forages, sur tous les continents sauf l'Antarctique, dans Huang, Pollack & Shen 2000
   (chiffre relu par recherche web, non vérifié dans l'article). Un contrôle, pas une couverture. Aucun isotope ni être
@@ -163,7 +177,8 @@ la littérature », s'est révélée bien plus ambiguë que prévu. Les règles 
    de modèles (Snyder, Friedrich). Au Précambrien, la référence est entièrement modélisée (KT2018, températures des
    glaciations tirées de modèles publiés, équations pour l'Hadéen).
 3. **Une source ne vote qu'aux dates qu'elle résout.** Une série au pas de 5 millions d'années n'a rien à dire sur le
-   dernier maximum glaciaire, il y a 21 000 ans.
+   dernier maximum glaciaire, il y a 21 000 ans. Et une série vote sur toute une ère, ou pas du tout : jamais par morceaux
+   (section 12).
 4. **Les sources dépendantes ne comptent qu'une fois.** Deux reconstructions faites avec le même modèle, les mêmes
    auteurs ou les mêmes données sont moyennées en une seule voix.
 5. **Centre = moyenne des voix** (pas la médiane : avec 2 à 4 voix indépendantes, la médiane n'a presque pas de sens).
@@ -188,14 +203,14 @@ la littérature », s'est révélée bien plus ambiguë que prévu. Les règles 
 
 | Époque | Valeurs des sources | Écart | Commentaire |
 |---|---|---|---|
-| 2000 | ≈ 14,3 °C | 0,05 °C | forcé par l'ancrage commun ; le vrai doute est le niveau (±0,5), pas encore dans la bande |
-| Dernier maximum glaciaire, 21 000 ans | 6,4 à 9,0 °C | ≈ 2,6 °C | six séries qui votent, trois voix ; bande de la cyan ≈ ±2 °C autour de 8,0 °C |
+| 2000 | 14,15 °C pour l'année 2000 seule ; 14,27 °C pour la moyenne 1991–2010 | 0,05 °C | forcé par l'ancrage commun ; le vrai doute est le niveau (±0,5), pas encore dans la bande |
+| Dernier maximum glaciaire, 21 000 ans | 6,4 à 9,8 °C | ≈ 3,4 °C | sept séries qui votent, quatre voix ; bande de la cyan 6,0 à 11,3 °C autour de 8,4 °C |
 | PETM, 56 Ma | 25 à 34 °C | ≈ 9 °C | sources qui votent ; jusqu'à 13 °C en comptant le modèle de Valdes |
 | Ordovicien, 450 Ma | 28, 15 et 10 °C | 18 °C | trois reconstructions (PhanDA, Scotese, Zheng) ; le modèle de Valdes donne 18 °C |
 | Archéen, 3,5 Ga | ≈ 18 °C (modèle global KT2018) à 70 °C (chert local) | — | aucune moyenne globale mesurée |
 
 Largeur médiane de la bande obtenue : **0,2 °C** à l'époque instrumentale, **≈ 2 °C** à l'Holocène, **≈ 5 °C** au
-Quaternaire et au Cénozoïque, **≈ 19 °C** au Phanérozoïque, **≈ 18 °C** au Précambrien. C'est l'état de la connaissance
+Quaternaire et au Cénozoïque, **≈ 20 °C** au Phanérozoïque, **≈ 18 °C** au Précambrien. C'est l'état de la connaissance
 tel que ces règles le résument ; d'autres règles donneraient une autre largeur. Il reste bien moins précis que ce que
 suggèrent les courbes lissées des publications.
 
@@ -250,7 +265,7 @@ conclusions, fait partie de la méthode.**
   la définition. »
 - « Sans aucune station, la mer seule se réchauffe de deux tiers à trois quarts autant que l'ensemble terre + mer, selon
   la série de mer choisie. »
-- « Au dernier maximum glaciaire, les reconstructions s'écartent d'environ 2,5 °C entre elles. À l'Ordovicien, trois
+- « Au dernier maximum glaciaire, les reconstructions s'écartent d'environ 3,5 °C entre elles. À l'Ordovicien, trois
   reconstructions donnent 28, 15 et 10 °C. »
 - « J'ai fait voter les sources, une voix par groupe indépendant, et j'ai pris pour bande l'enveloppe de leurs désaccords
   et de leurs barres d'erreur. C'est un choix large, pas une limite du possible. »
@@ -267,3 +282,24 @@ conclusions, fait partie de la méthode.**
   borne chaude des auteurs eux-mêmes.
 - Conséquence : la bande du Phanérozoïque passe d'environ 9 à environ 19 °C de large. Ce n'est pas une perte de
   précision : c'est le désaccord réel entre trois méthodes indépendantes, qu'on cachait avec deux.
+
+## 12. Ajouts après une relecture indépendante de la construction (2026-12-06)
+
+- La courbe a été relue par une autre IA, sans qu'on lui donne les conclusions de la première. Défaut trouvé : la règle
+  « une source ne vote qu'aux dates qu'elle résout » utilisait des seuils ronds (1 000 ans, 5 Ma, 10 Ma). Les séries au
+  pas irrégulier votaient donc **par morceaux** : PhanDA en 8 morceaux, Hansen en 5 sous 30 000 ans. À chaque entrée ou
+  sortie, le centre sautait, et la série qui se taisait se retrouvait **hors de la bande** — alors que la bande est
+  censée couvrir toutes les sources. Entre 5 et 66 Ma, PhanDA était hors bande à 397 dates sur 1 220.
+- Correction : le seuil de chaque ère est fixé juste au-dessus du plus grand pas des séries qui la résolvent (1,5 ka
+  sous 30 000 ans, 8 Ma au Cénozoïque, 16 Ma au Phanérozoïque). Une série vote sur toute son étendue dans l'ère, ou pas
+  du tout. Résultat mesuré : plus aucun saut du centre de plus de 1 °C dû à un morceau au Quaternaire et au Cénozoïque,
+  PhanDA n'est plus jamais hors bande entre 5 et 541 Ma, et la bande s'élargit un peu (Cénozoïque 4,9 → 5,3 °C,
+  Phanérozoïque 19 → 20 °C). L'époque instrumentale ne change pas.
+- Au dernier maximum glaciaire, la reconstruction benthique de Hansen (9,8 °C) votait à 18 000 et à 25 000 ans mais se
+  taisait à 21 000 : elle vote maintenant partout, et la bande passe de 6,0–9,9 à 6,0–11,3 °C. Le refroidissement
+  glaciaire lu sur la courbe est donc de **−5,1 °C [−7,5 à −2,2]** par rapport à 1850–1900 : plus incertain qu'avant, et
+  plus honnête.
+- Un choix a été écarté et il faut le dire : un seuil de 3 000 ans évitait aussi les morceaux, mais faisait voter à
+  l'Holocène une série benthique (CENOGRID convertie par nous) dont le décalage connu de −1 °C vient de la calibration
+  et non du climat. Elle aurait élargi la bande vers le froid de 1,3 à 2,8 °C entre 8 000 et 11 000 ans. Élargir une
+  bande avec un défaut connu n'est pas du scepticisme, c'est de la complaisance envers le modèle qu'on juge.
