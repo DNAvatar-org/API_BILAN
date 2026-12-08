@@ -4,6 +4,11 @@ Pour l'utilisateur, à lire au retour. Tout ce qui est marqué **à confirmer** 
 délégation rapportée par l'autre session (« décidez seuls ») : rien de tout cela n'est acquis, tout est réversible.
 Le moteur n'a pas été touché : ni physique, ni barycentre, ni réglage.
 
+**Rappel demandé le 6 décembre** : la cyan et le critère étant fixés, la liste de ce que le modèle n'a pas réussi et de
+ce qui n'est pas intégré redevient actuelle — `A_REPRENDRE_2026-12-06.md`, rejugée sur la nouvelle cyan dans son § 4.
+Depuis votre « Reprendre le modèle » du 8 décembre : physique figée, réglage des 9 jauges de flou sur le critère
+(`REGLAGE_2026-12-06.md`).
+
 ## 1. Ce qui est fait
 
 | Objet | Où | État |
