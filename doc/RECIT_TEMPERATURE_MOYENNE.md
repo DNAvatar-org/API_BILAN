@@ -233,8 +233,9 @@ la littérature », s'est révélée bien plus ambiguë que prévu.
    une étude « ne vaut pas grand-chose seul ». C'est un choix large, pas une limite du possible : une bande à un σ
    laisse dehors environ un tiers des cas, et on aurait pu prendre deux σ.
 7. **σ manquant → le plus grand voisin** : une source qui ne publie pas d'incertitude prend la plus grande publiée par
-   une autre source à la même date, et la bande n'a pas d'interruption.
-8. **Pas de trou caché** : là où aucune source ne vote, la courbe est interpolée et tracée en tirets, et la page le dit.
+   une autre source à la même date (à défaut, la plus proche dans le temps), et la bande n'a pas d'interruption.
+8. **Pas de trou caché** : là où aucune source ne vote, la courbe est interpolée entre les deux votes voisins et tracée
+   en tirets, et la page le dit.
 
 **Limites de ces règles, à dire aussi :**
 - les groupes de dépendance et les crédences ont été **proposés par l'IA**. Je ne peux pas les juger moi-même et je
@@ -271,12 +272,13 @@ que ce que suggèrent les courbes lissées des publications.
 
 - Le critère d'accord est défini dans doc/CHI2.md et codé dans CO2/scripts/cyan/critere/. En bref : un point par clic
   de la chaîne du modèle, à sa date. La distance se mesure à la **bande**, pas au centre : un point dans la bande ne
-  coûte rien ; un point dehors coûte le carré de son excès, rapporté au σ de la voix qui fixe ce bord.
+  coûte rien ; un point dehors coûte le carré de son excès, rapporté au σ de la série qui fixe ce bord.
 - Le doute sur le niveau (±0,5 °C, section 4) et la part systématique de l'erreur du modèle forment **un seul décalage
   commun**, appliqué face aux seules séries ancrées sur ERA5 (directement ou par Kaufman), et non un élargissement de
   la bande point par point.
 - Quatre conditions passent avant tout score : peu de points au-delà de deux σ, des boules de neige aux dates de la
-  géologie et nulle part ailleurs, le réchauffement industriel (+1,10 °C), le déséquilibre radiatif actuel.
+  géologie et nulle part ailleurs, le réchauffement industriel (+1,10 °C entre les moyennes 1850–1900 et 2011–2020 ;
+  +1,13 °C lu comme le modèle, sur trois dates de la courbe lissée), le déséquilibre radiatif actuel.
 - Ce n'est pas un χ² statistique : la bande est une enveloppe, pas une loi normale. C'est un outil de réglage, pas un
   résultat affiché.
 - On juge d'abord les **variations entre époques**, puis le niveau.

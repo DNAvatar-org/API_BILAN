@@ -6,7 +6,7 @@
 //       abandonné s'il est au niveau de ▶ (la courbe ne s'en est pas écartée de 1 °C) ; le chemin 🦘 n'est pas une date de la
 //       règle (dernier maximum glaciaire). Cyan = le centre de la courbe de référence (CO2/scripts/cyan), à composition figée
 //       (l'entrée ou la sortie d'une source ne fait pas un extremum), lissée sur 0,4 Ma avant 🦣 — empreinte de cette courbe :
-//       39e2f66a450f. Règle complète : CO2/scripts/histoire/clics_cyan_page.js. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma],
+//       d14632b8b7ab. Règle complète : CO2/scripts/histoire/clics_cyan_page.js. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma],
 //       🔺⚖️🏭 et 🔺⚖️🐄 [kg] (et 🔺⚖️🫁 [kg] sur 🪼), l'écart des masses de CO₂ et de CH₄ entre son départ et son arrivée (le premier
 //       part de la racine de l'époque) ; CLICS.jouer les cumule, getMasses les ajoute à la racine. CO₂ : carottes antarctiques
 //       (Bereiter et al. 2015, ± 1 ka) jusqu'à 805,7 ka ; au-delà PhanDA (Judd et al. 2024, CO2_50 en ln entre étages, tranche
