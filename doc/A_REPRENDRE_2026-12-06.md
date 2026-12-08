@@ -46,3 +46,27 @@ la définition ambiguë de la « température moyenne à 2 m ».
   d'émission T_e = (OLR/σ)^¼ ≈ 255 K, mesurée sans définition à choisir.
 - **Peau de surface, AIRS/MODIS (2002 →)** : niveau absolu de la peau, ciel clair ; à comparer à la peau du moteur, pas à
   l'air à 2 m.
+
+## 4. Rejugé sur la nouvelle cyan (8 décembre)
+
+Chaîne r148 jouée sur les 109 clics de la nouvelle cyan, jugée par le critère (`CHI2.md`, `CO2/scripts/cyan/critere/`) :
+score 11,71, décalage de niveau δ = +0,41 °C, 17 clics hors bande sur 138, aucune porte fermée (détail :
+`COMPTE_RENDU_CYAN_CRITERE_2026-12-08.md`). Chaque ligne du § 1, relue contre ce résultat :
+
+| Défaut du § 1 | Ce que dit la nouvelle cyan | Suite |
+|---|---|---|
+| Air de surface du nord trop froid | Non jugé par la cyan (grandeur interne). Son incidence, le Quaternaire, ne sort plus de la bande | Aucun clic hors bande ne l'exige ; reste au registre |
+| Quaternaire trop faible | Amplitude glaciaire −2,7 °C pour −5,2 au centre, mais la bande permet −7,7 à −2,4 : dedans, de justesse. Segment 0,20 ; trois clics trop chauds de 0,1 à 0,8 °C (2,07 Ma, 1,66 Ma, 874 ka) | N'est plus un échec au sens du critère ; reste un diagnostic (pente 5,6 K par doublement pour 9,3) |
+| Phanérozoïque trop froid en bloc (δ −5,8 K) | Disparu comme défaut de bloc : la bande couvre PhanDA et Scotese, le segment 541–66 Ma vaut 0,06 (un clic hors bande, 308 Ma, de 0,8 °C). Le défaut s'est concentré sur le **Paléogène** : 6 clics sur 10 sous la bande (63,65 à 51,5 Ma et 34,4 Ma), 55,45 Ma à 3,4 °C dessous ; pente 3,5 K par doublement pour 7,2 | Premier défaut du modèle au sens du critère (5,84 points sur 11,71) |
+| Nuages qui réfléchissent trop, compensés | Non jugé par la cyan. La sensibilité aux climats chauds, elle, l'est : c'est le Paléogène ci-dessus | Candidat pour la cause du Paléogène ; à établir avant d'agir |
+| Banquise trop étendue ; neige des terres du nord | Non jugés par la cyan | Aucun clic hors bande ne les exige ; registre |
+| Antarctique | Le clic de la transition Éocène–Oligocène (34,4 Ma) est 0,2 °C sous la bande (pénalité 0,04) | Négligeable au critère ; registre |
+| Chaîne contre frise en 2000 | Chaîne 13,79 °C en 2000 pour 14,16 : c'est le décalage δ = +0,41, dans l'ambiguïté de niveau déclarée (±0,5), compté 1,37 dans le score ; 2025 reste 0,15 °C sous la bande après décalage | Réglable par les jauges (niveau) |
+| Plateau de tolérance de la stratosphère | Non jugé ; la tolérance du solveur pèse sur la porte 4 (±0,003 à ±0,012 W/m² pour une marge de 0,0045) | Inchangé |
+| Validateur (ancien χ²) | Remplacé par le critère (portes + score) | Clos |
+
+Ce qui reste hors bande et pèse : le Paléogène (5,84), les clics « hysteresis » de 652 et 645 Ma (3,66 ; CO₂ de scénario,
+scénario et physique non départagés), le niveau (δ : 1,37 ; instrumental 0,29 × 2). Le reste vaut moins de 0,3.
+
+Ordre retenu (DECISION_2026-12-06 § 0, physique figée) : d'abord le réglage des 9 jauges de flou sur ce critère
+(`CO2/scripts/reglage/`), qui peut reprendre le niveau et une part du Paléogène ; les lois du § 2 restent au registre.
