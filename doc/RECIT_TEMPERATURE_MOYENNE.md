@@ -3,8 +3,7 @@
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 Matière pour un texte ou une vidéo qui explique la démarche. Rédigé à partir de la discussion du 2026-12-06, pendant la
 reconstruction de la courbe de référence (la « cyan », CO2/scripts/cyan/), puis relu par trois relecteurs sceptiques
-(chiffres recalculés depuis les fichiers, physique vérifiée sur les sources, sincérité). Points de validation et de
-sincérité.
+(chiffres recalculés depuis les fichiers, physique vérifiée sur les sources, sincérité).
 
 ---
 
@@ -97,8 +96,8 @@ grandeur du bilan. Le test juste, contre CERES, MSU et AIRS (section 5), reste �
   partie du globe.
   - ⚠️ Ce ±0,5 °C n'a rien à voir avec l'incertitude de mon modèle (un autre ±0,5 K, qui vient de l'échantillonnage du
     spectre). Ce sont deux incertitudes distinctes.
-  - Question encore ouverte : faut-il ajouter ce ±0,5 °C à la bande de la courbe de référence en 2000 ? Pour l'instant,
-    il n'y est pas.
+  - Ce ±0,5 °C n'est pas ajouté à la bande de la courbe de référence. Décision prise : quand on juge le modèle, il est
+    traité comme UN décalage commun à tous les points (section 7), pour juger les variations avant le niveau.
 - **Contrôle de l'effet urbain : la mer seule.** J'ai ajouté deux séries de température de l'eau de mer, sans aucune
   station (HadSST4, ERSSTv5). Réchauffement entre les moyennes 1850–1900 et 1991–2020 :
 
@@ -129,7 +128,7 @@ grandeur du bilan. Le test juste, contre CERES, MSU et AIRS (section 5), reste �
     (GIEC : 0,88 [0,68 à 1,01] sur l'océan, 1,59 [1,34 à 1,83] sur les terres).
   - Le GIEC écrit lui-même (note 8 du résumé) que la température « de surface » mélangée (eau de mer + air sur les
     terres) et l'air à 2 m partout diffèrent d'au plus 10 %, sans qu'on sache dans quel sens.
-- **« 14,3 °C en 2000 » est une moyenne de vingt ans.** La courbe donne 14,15 °C pour l'année 2000 seule et 14,27 °C
+- **« 14,3 °C en 2000 » est une moyenne de vingt ans.** La courbe donne 14,16 °C pour l'année 2000 seule et 14,27 °C
   pour la moyenne 1991–2010. Un modèle à l'équilibre ou une moyenne se comparent à la seconde, une année à la première.
 - **Les forages** (température du sol en profondeur, qui garde la mémoire des siècles passés) sont une mesure
   indépendante, mais rares : 616 forages, sur tous les continents sauf l'Antarctique, dans Huang, Pollack & Shen 2000
@@ -162,64 +161,124 @@ pas la courbe de référence sur 4,5 milliards d'années : aucun satellite n'exi
 ## 6. La courbe de référence (« cyan ») reconstruite sur des critères sceptiques
 
 Pour le passé, il faut une courbe de référence à laquelle comparer le modèle. Mon idée de départ, « prendre ce que dit
-la littérature », s'est révélée bien plus ambiguë que prévu. Les règles retenues :
+la littérature », s'est révélée bien plus ambiguë que prévu.
+
+**Les mots employés ici et à la section 11.**
+
+- **ka, Ma, Ga** : mille, un million, un milliard d'années avant aujourd'hui.
+- **Les époques géologiques citées**, de la plus ancienne à la plus récente : l'Hadéen (avant 4 Ga) et l'Archéen (4 à
+  2,5 Ga) ; le Précambrien, tout ce qui précède 539 Ma ; le Phanérozoïque, les 539 derniers Ma, dont l'Ordovicien (485 à
+  444 Ma) ; le Cénozoïque, les 66 derniers Ma, dont le Pliocène (5,3 à 2,6 Ma) ; le Quaternaire, les 2,6 derniers Ma ;
+  l'Holocène, les 11 700 dernières années.
+- **Étage** : la plus petite division de l'échelle géologique, en général quelques millions d'années.
+- **Ère** : ici, l'une des sept tranches d'âge de la courbe de référence, de l'époque instrumentale (depuis 1850) au
+  Précambrien.
+- **Série** : une courbe de température publiée par une équipe. **Pas** : l'écart de temps entre deux de ses points.
+- **Mesure** : des thermomètres ou des satellites. **Traceur** : une grandeur mesurée dans une roche, une glace ou un
+  fossile, et qui varie avec la température ; par exemple le δ18O, un rapport entre deux isotopes de l'oxygène.
+  **Modèle** : un calcul du climat. **Assimilation** : un modèle de climat corrigé pour passer par des traceurs.
+  **Contrainte** : une valeur donnée pour une date ou un intervalle seulement, pas une courbe.
+- **Voix** : ce qui compte pour un dans la moyenne : une série, ou plusieurs séries dépendantes réunies.
+  **Repère** : une série montrée sur le graphe, mais qui ne vote pas.
+- **Ancrage** : beaucoup de séries sont publiées en écarts par rapport à une période. L'ancrage est le niveau absolu
+  qu'on leur ajoute pour les mettre toutes sur la même échelle.
+- **σ (sigma)** : l'incertitude d'une valeur. La vraie valeur a environ deux chances sur trois d'être à moins d'un σ.
+- **Crédence** : la confiance, en %, accordée à une source.
+
+**Les sources citées, chacune en un mot.**
+
+- **ERA5** : la réanalyse météorologique européenne (les observations depuis 1940, reprises par un modèle de prévision).
+- **Kaufman 2020** : la température globale des 12 000 dernières années, par des traceurs.
+- **Osman 2021** et **Tierney 2020** : deux assimilations de la dernière glaciation dans le modèle de climat iCESM.
+  **Tierney 2022** : la même méthode, appliquée au PETM.
+- **Snyder 2016**, **Friedrich 2016**, **Clark 2024** : des températures de surface de la mer des derniers millions
+  d'années, passées à une moyenne globale par un facteur d'échelle.
+- **Hansen 2013** : une température déduite du δ18O des coquilles du fond des océans, sur 66 Ma. **CENOGRID** : une
+  mesure plus récente de ce même δ18O (Westerhold 2020).
+- **Inglis 2020** : la température globale de trois intervalles chauds, entre 57 et 49 Ma, par six méthodes.
+- **PhanDA** (Judd 2024) : une assimilation de températures de mer dans le modèle de climat HadCM3L, une valeur par
+  étage sur 485 Ma.
+- **Scotese 2021** : une température des 540 derniers Ma, tirée des roches qui marquent le climat (la lithologie).
+- **Zheng 2026** : une température par période géologique, tirée de l'altération chimique des roches.
+- **Valdes 2021** : des simulations du modèle de climat HadCM3L sur 540 Ma. **LOVECLIM** et **PlioMIP2** : d'autres
+  modèles de climat (un modèle de complexité intermédiaire ; un ensemble de 16 modèles du Pliocène).
+- **KT2018** : Krissansen-Totton et al. 2018, un modèle du cycle du carbone, de 4 Ga à aujourd'hui.
+- **Chert** : une roche siliceuse, dont le δ18O donne une température locale.
+- **PETM** : un réchauffement brutal, il y a 56 Ma. **DMG** : le dernier maximum glaciaire, il y a 21 000 ans.
+
+**Les règles retenues.**
 
 1. **Méfiance assumée.** Ce qui vient du GIEC, ou de recherches financées avec un intérêt au résultat, est suspect par
    principe : c'est ma position. Comme presque tout le domaine est concerné, la réponse n'est pas d'exclure, mais de
    **privilégier les mesures directes et les réplications indépendantes**, et de rendre visible le statut de chaque
    source : mesure, traceur, assimilation, modèle, contrainte.
 2. **Un modèle de climat ne juge pas un modèle.** Les sorties de modèles purs (HadCM3L de Valdes, LOVECLIM, PlioMIP2)
-   sont tracées comme **repères**, hors de la moyenne. Exception décidée et affichée : le modèle de Krissansen-Totton
-   (2018) vote au Précambrien, parce que c'est la seule courbe globale de cette époque.
-   **Mais il faut le dire** : beaucoup de reconstructions qui votent passent elles-mêmes par un modèle — assimilations
-   (PhanDA dans HadCM3L, le modèle même qu'on écarte chez Valdes ; Osman et Tierney dans iCESM ; Zheng passe du local au
-   global par HadCM3L), facteurs d'échelle tirés
-   de modèles (Snyder, Friedrich). Au Précambrien, la référence est entièrement modélisée (KT2018, températures des
-   glaciations tirées de modèles publiés, équations pour l'Hadéen).
+   sont tracées comme **repères**, hors de la moyenne. Exception décidée et affichée : KT2018 vote au Précambrien, parce
+   que c'est la seule courbe globale de cette époque.
+   **Mais il faut le dire** : beaucoup de reconstructions qui votent passent elles-mêmes par un modèle. Ce sont des
+   assimilations (PhanDA dans HadCM3L, le modèle même qu'on écarte chez Valdes ; Osman et Tierney dans iCESM), un
+   passage du local au global par HadCM3L (Zheng), ou des facteurs d'échelle tirés de modèles (Snyder, Friedrich). Au
+   Précambrien, la référence est entièrement modélisée (KT2018, températures des glaciations tirées de modèles publiés,
+   équations pour l'Hadéen).
 3. **Une source ne vote qu'aux dates qu'elle résout.** Une série au pas de 5 millions d'années n'a rien à dire sur le
-   dernier maximum glaciaire, il y a 21 000 ans. Et une série vote sur toute une ère, ou pas du tout : jamais par morceaux
-   (section 12).
+   dernier maximum glaciaire, il y a 21 000 ans. Et une série vote sur toute son étendue dans une ère, ou pas du tout :
+   jamais par morceaux. Un événement très court n'est pas étalé entre deux points éloignés d'une série : s'il dure
+   moins que le pas de la courbe (l'hiver d'impact d'il y a 66 millions d'années : des décennies), il est montré et ne
+   vote pas ; s'il dure plus (le PETM), il vote sur sa durée seulement (section 11).
 4. **Les sources dépendantes ne comptent qu'une fois.** Deux reconstructions faites avec le même modèle, les mêmes
    auteurs ou les mêmes données sont moyennées en une seule voix.
 5. **Centre = moyenne des voix** (pas la médiane : avec 2 à 4 voix indépendantes, la médiane n'a presque pas de sens).
-6. **Bande large** : l'**enveloppe** de toutes les bandes à un sigma, c'est-à-dire le désaccord entre les sources **plus**
-   leurs barres d'erreur publiées. Le σ publié par une étude « ne vaut pas grand-chose seul ». C'est un choix large, pas
-   une limite du possible : une bande à un sigma laisse dehors environ un tiers des cas, et on aurait pu prendre ±2σ.
+6. **Bande large** : l'**enveloppe** de toutes les bandes à un σ, du plus bas des bords bas au plus haut des bords
+   hauts. Elle contient donc le désaccord entre les sources **plus** leurs barres d'erreur publiées. Le σ publié par
+   une étude « ne vaut pas grand-chose seul ». C'est un choix large, pas une limite du possible : une bande à un σ
+   laisse dehors environ un tiers des cas, et on aurait pu prendre deux σ.
 7. **σ manquant → le plus grand voisin** : une source qui ne publie pas d'incertitude prend la plus grande publiée par
    une autre source à la même date, et la bande n'a pas d'interruption.
 8. **Pas de trou caché** : là où aucune source ne vote, la courbe est interpolée et tracée en tirets, et la page le dit.
 
 **Limites de ces règles, à dire aussi :**
-- les groupes de dépendance et les crédences (en %) ont été **proposés par l'IA** et ne sont pas encore corrigés ; les
-  crédences ne servent pas encore de poids : KT2018 à 35 % pèse autant qu'une mesure ;
-- l'ancrage est un choix : niveau mis sur ERA5 (air à 2 m, 1991–2020), Kaufman 2020 comme seul pont vers l'Holocène ;
+- les groupes de dépendance et les crédences ont été **proposés par l'IA**. Je ne peux pas les juger moi-même et je
+  m'en remets à elle. Les groupes ont été relus par une relecture sceptique indépendante (section 11), les crédences
+  non. Les crédences ne servent pas de poids : KT2018 à 35 % pèse autant qu'une mesure ;
+- l'ancrage est un choix : le niveau est celui d'ERA5 (air à 2 m, 1991–2020), et Kaufman 2020 est la seule série
+  continue qui relie l'Holocène à 1800–1900 : les séries plus anciennes reçoivent leur niveau par elle seule ;
 - les σ manquants sont empruntés, et les séries sont interpolées entre leurs points ;
 - **au Phanérozoïque, trois voix qui ne s'accordent pas** : PhanDA (assimilation dans HadCM3L), Scotese (lithologie) et
   Zheng 2026 (altération chimique de 18 368 roches, sans δ18O, mais passée au global par HadCM3L) ; à l'Ordovicien elles
-  donnent 28, 15 et 10 °C. Zheng ne publie qu'une valeur par période géologique : elle ne vote qu'avant 66 Ma, où les
-  autres voix sont à l'étage. Au Précambrien, un seul modèle : là, « voter » est un bien grand mot.
+  donnent 28, 15 et 10 °C. Zheng ne publie qu'une valeur par période géologique : elle ne vote qu'avant 66 Ma, là où
+  les autres voix n'ont elles-mêmes qu'une valeur par étage. Au Précambrien, un seul modèle : là, « voter » est un bien
+  grand mot.
 
 **Ce que cela montre aux dates clés :**
 
 | Époque | Valeurs des sources | Écart | Commentaire |
 |---|---|---|---|
-| 2000 | 14,15 °C pour l'année 2000 seule ; 14,27 °C pour la moyenne 1991–2010 | 0,05 °C | forcé par l'ancrage commun ; le vrai doute est le niveau (±0,5), pas encore dans la bande |
-| Dernier maximum glaciaire, 21 000 ans | 6,4 à 9,8 °C | ≈ 3,4 °C | sept séries qui votent, quatre voix ; bande de la cyan 6,0 à 11,3 °C autour de 8,4 °C |
-| PETM, 56 Ma | 25 à 34 °C | ≈ 9 °C | sources qui votent ; jusqu'à 13 °C en comptant le modèle de Valdes |
+| 2000 | 14,16 °C pour l'année 2000 seule ; 14,27 °C pour la moyenne 1991–2010 | 0,04 °C | forcé par l'ancrage commun ; le vrai doute est le niveau (±0,5 °C) : il n'est pas dans la bande, il est traité comme un décalage commun (section 7) |
+| Dernier maximum glaciaire, 21 000 ans | 6,4 à 9,8 °C | ≈ 3,4 °C | sept séries qui votent, quatre voix ; le haut (9,8) est Hansen, dont l'amplitude glaciaire est imposée et non mesurée : sans lui, 6,4 à 9,0 °C ; bande de la cyan 6,0 à 11,3 °C autour de 8,4 °C |
+| PETM, 56 Ma | 31,6 à 34,1 °C | ≈ 2,5 °C | les trois reconstructions qui résolvent l'événement (Inglis, PhanDA, Tierney) ; trois autres séries qui votent ne le montrent pas à cette date (Hansen 25,1 ; Scotese 25,2 ; CENOGRID 26,6 °C, qui le montre un peu plus tard), et le modèle de Valdes donne 21 °C ; bande de la cyan 20,8 à 36,2 °C autour de 30,7 °C |
 | Ordovicien, 450 Ma | 28, 15 et 10 °C | 18 °C | trois reconstructions (PhanDA, Scotese, Zheng) ; le modèle de Valdes donne 18 °C |
 | Archéen, 3,5 Ga | ≈ 18 °C (modèle global KT2018) à 70 °C (chert local) | — | aucune moyenne globale mesurée |
 
-Largeur médiane de la bande obtenue : **0,2 °C** à l'époque instrumentale, **≈ 2 °C** à l'Holocène, **≈ 5 °C** au
-Quaternaire et au Cénozoïque, **≈ 20 °C** au Phanérozoïque, **≈ 18 °C** au Précambrien. C'est l'état de la connaissance
-tel que ces règles le résument ; d'autres règles donneraient une autre largeur. Il reste bien moins précis que ce que
-suggèrent les courbes lissées des publications.
+Largeur de la bande obtenue (la médiane, chaque date comptant pour la durée qu'elle représente) : **0,2 °C** à l'époque
+instrumentale, **0,5 °C** au dernier millénaire, **≈ 2 °C** à l'Holocène, **≈ 4,5 °C** au Quaternaire, **≈ 8,5 °C** au
+Cénozoïque (4 °C au Pliocène, 9 °C avant), **≈ 20 °C** au Phanérozoïque, **≈ 16 °C** au Précambrien. C'est l'état de la
+connaissance tel que ces règles le résument ; d'autres règles donneraient une autre largeur. Il reste bien moins précis
+que ce que suggèrent les courbes lissées des publications.
 
 ---
 
-## 7. Comment juger le modèle (encore à définir)
+## 7. Comment juger le modèle
 
-- Le critère d'accord (un χ²) reste à définir : un point par clic ou par époque, et comment compter l'incertitude propre
-  du modèle (commune à tous les points ou propre à chacun).
+- Le critère d'accord est défini dans doc/CHI2.md et codé dans CO2/scripts/cyan/critere/. En bref : un point par clic
+  de la chaîne du modèle, à sa date. La distance se mesure à la **bande**, pas au centre : un point dans la bande ne
+  coûte rien ; un point dehors coûte le carré de son excès, rapporté au σ de la voix qui fixe ce bord.
+- Le doute sur le niveau (±0,5 °C, section 4) et la part systématique de l'erreur du modèle forment **un seul décalage
+  commun**, appliqué face aux seules séries ancrées sur ERA5 (directement ou par Kaufman), et non un élargissement de
+  la bande point par point.
+- Quatre conditions passent avant tout score : peu de points au-delà de deux σ, des boules de neige aux dates de la
+  géologie et nulle part ailleurs, le réchauffement industriel (+1,10 °C), le déséquilibre radiatif actuel.
+- Ce n'est pas un χ² statistique : la bande est une enveloppe, pas une loi normale. C'est un outil de réglage, pas un
+  résultat affiché.
 - On juge d'abord les **variations entre époques**, puis le niveau.
 
 ## 8. Ce que le modèle n'a pas réussi — à dire aussi
@@ -248,8 +307,9 @@ apparaître :
 - des sources mal rangées ;
 - jusque dans la première version de ce texte, des chiffres faux ou trop flatteurs, trouvés par relecture sceptique.
 
-Chacune a été corrigée, et la règle qui l'a corrigée est écrite. **Le scepticisme envers l'outil, et envers ses propres
-conclusions, fait partie de la méthode.**
+Chacune de celles qui ont été trouvées a été corrigée, et la règle qui l'a corrigée est écrite. Les relectures
+suivantes en ont encore trouvé (section 11) : rien ne garantit qu'il n'en reste pas. **Le scepticisme envers l'outil,
+et envers ses propres conclusions, fait partie de la méthode.**
 
 ---
 
@@ -265,41 +325,86 @@ conclusions, fait partie de la méthode.**
   la définition. »
 - « Sans aucune station, la mer seule se réchauffe de deux tiers à trois quarts autant que l'ensemble terre + mer, selon
   la série de mer choisie. »
-- « Au dernier maximum glaciaire, les reconstructions s'écartent d'environ 3,5 °C entre elles. À l'Ordovicien, trois
+- « Au dernier maximum glaciaire, les reconstructions s'écartent d'environ 3 °C entre elles. À l'Ordovicien, trois
   reconstructions donnent 28, 15 et 10 °C. »
 - « J'ai fait voter les sources, une voix par groupe indépendant, et j'ai pris pour bande l'enveloppe de leurs désaccords
   et de leurs barres d'erreur. C'est un choix large, pas une limite du possible. »
 
-## 11. Ajouts après relecture des groupes (2026-12-06)
+## 11. Ce que les relectures ont changé (2026-12-06)
 
-- Les cinq séries instrumentales ne font **qu'une voix** : elles partagent les mêmes relevés bruts (navires ICOADS, stations
-  GHCN) ; seules leurs corrections diffèrent, et leur enveloppe donne l'incertitude structurelle.
-- Shakun 2012 ne vote plus : son propre en-tête dit que ce n'est pas une moyenne globale.
-- La glaciation du Paléoprotérozoïque (2,46–2,426 Ga) apparaît dans la référence comme une boule de neige possible
-  (−48 °C, bande −73 à +22 °C), comme celles du Cryogénien : la géologie les date, le modèle doit pouvoir les montrer.
-- Une troisième voix au Phanérozoïque, Zheng et al. 2026 (Nat. Commun.), par l'altération chimique des roches et non par
-  les isotopes de l'oxygène. Elle confirme Scotese plutôt que PhanDA au Paléozoïque inférieur. Sa valeur centrale est la
-  borne chaude des auteurs eux-mêmes.
-- Conséquence : la bande du Phanérozoïque passe d'environ 9 à environ 19 °C de large. Ce n'est pas une perte de
-  précision : c'est le désaccord réel entre trois méthodes indépendantes, qu'on cachait avec deux.
+La courbe a été relue plusieurs fois par d'autres IA, sans qu'on leur donne les conclusions des précédentes, avec pour
+consigne de chercher ce qui est faux. Les mots et les noms sont ceux du début de la section 6. Ce qu'elles ont changé :
 
-## 12. Ajouts après une relecture indépendante de la construction (2026-12-06)
+**Qui vote, et ensemble avec qui.**
+- Les cinq séries instrumentales ne font **qu'une voix** : elles partagent les mêmes relevés bruts (navires, stations) ;
+  seules leurs corrections diffèrent, et leur enveloppe donne l'incertitude de ces corrections.
+- Shakun 2012 ne vote plus : c'est la moyenne de 80 séries locales de la déglaciation, non mise à l'échelle d'une
+  température globale. Son refroidissement glaciaire (−3,55 °C il y a 22 000 ans) est plus faible que celui des
+  reconstructions globales.
+- La glaciation d'il y a 2,4 milliards d'années apparaît dans la référence comme une boule de neige possible (−48 °C,
+  bande −73 à +22 °C), comme celles d'il y a 700 millions d'années : la géologie les date, le modèle doit pouvoir les
+  montrer.
+- Une troisième voix au Phanérozoïque, Zheng 2026, par l'altération chimique des roches et non par les isotopes de
+  l'oxygène. Au Paléozoïque inférieur (de 539 à 419 Ma), elle est plus proche de Scotese que de PhanDA, et plus froide
+  encore (à 470 Ma : PhanDA 31, Scotese 19, Zheng 10 °C). Sa valeur centrale est celle que les auteurs donnent comme
+  une borne haute. Elle passe de températures locales à une moyenne globale par le même
+  modèle que PhanDA (HadCM3L) : les trois voix ne sont pas indépendantes.
+- Conséquence : la bande du Phanérozoïque passe d'environ 9 à environ 20 °C de large. C'est le désaccord entre trois
+  méthodes, qu'on cachait avec deux.
 
-- La courbe a été relue par une autre IA, sans qu'on lui donne les conclusions de la première. Défaut trouvé : la règle
-  « une source ne vote qu'aux dates qu'elle résout » utilisait des seuils ronds (1 000 ans, 5 Ma, 10 Ma). Les séries au
-  pas irrégulier votaient donc **par morceaux** : PhanDA en 8 morceaux, Hansen en 5 sous 30 000 ans. À chaque entrée ou
-  sortie, le centre sautait, et la série qui se taisait se retrouvait **hors de la bande** — alors que la bande est
-  censée couvrir toutes les sources. Entre 5 et 66 Ma, PhanDA était hors bande à 397 dates sur 1 220.
-- Correction : le seuil de chaque ère est fixé juste au-dessus du plus grand pas des séries qui la résolvent (1,5 ka
-  sous 30 000 ans, 8 Ma au Cénozoïque, 16 Ma au Phanérozoïque). Une série vote sur toute son étendue dans l'ère, ou pas
-  du tout. Résultat mesuré : plus aucun saut du centre de plus de 1 °C dû à un morceau au Quaternaire et au Cénozoïque,
-  PhanDA n'est plus jamais hors bande entre 5 et 541 Ma, et la bande s'élargit un peu (Cénozoïque 4,9 → 5,3 °C,
-  Phanérozoïque 19 → 20 °C). L'époque instrumentale ne change pas.
-- Au dernier maximum glaciaire, la reconstruction benthique de Hansen (9,8 °C) votait à 18 000 et à 25 000 ans mais se
-  taisait à 21 000 : elle vote maintenant partout, et la bande passe de 6,0–9,9 à 6,0–11,3 °C. Le refroidissement
-  glaciaire lu sur la courbe est donc de **−5,1 °C [−7,5 à −2,2]** par rapport à 1850–1900 : plus incertain qu'avant, et
-  plus honnête.
-- Un choix a été écarté et il faut le dire : un seuil de 3 000 ans évitait aussi les morceaux, mais faisait voter à
-  l'Holocène une série benthique (CENOGRID convertie par nous) dont le décalage connu de −1 °C vient de la calibration
-  et non du climat. Elle aurait élargi la bande vers le froid de 1,3 à 2,8 °C entre 8 000 et 11 000 ans. Élargir une
-  bande avec un défaut connu n'est pas du scepticisme, c'est de la complaisance envers le modèle qu'on juge.
+**Une série vote partout dans son ère, ou pas du tout.**
+- La règle « une source ne vote qu'aux dates qu'elle résout » utilisait des seuils ronds (1 000 ans, 5 Ma, 10 Ma). Les
+  séries dont le pas n'est pas régulier votaient donc **par morceaux** : à chaque entrée ou sortie le centre sautait,
+  et la série qui cessait de voter se retrouvait **hors de la bande** — alors que j'avais décidé que la bande devait
+  couvrir PhanDA et Scotese avec leurs incertitudes. PhanDA était hors bande à 397 dates sur 1 214 entre 5 et
+  66 millions d'années.
+- Correction : le seuil de chaque ère est au moins égal au plus grand pas des séries admises. Le seuil reste un choix :
+  c'est lui qui dit quelles séries sont admises.
+- **Ce que cela a coûté.** Par cette règle seule, la bande **s'élargit** (Cénozoïque 7,25 → 8,68 °C, Phanérozoïque
+  19,28 → 20,22 °C ; aujourd'hui 8,71 et 20,09 °C). Le **centre bouge** là où PhanDA ne votait pas : jusqu'à +3,5 °C (à
+  33 millions d'années : 17,9 → 21,4 °C). Il reste des sauts du centre sans changement de climat : sept de 0,5 à 1 °C
+  au Cénozoïque (des séries qui commencent ou finissent ; la frontière, à 5 millions d'années, entre les deux ères de
+  la courbe « Quaternaire et Pliocène » et « Cénozoïque »), et +5,5 °C là où PhanDA commence, à 481,5 millions
+  d'années. L'époque instrumentale ne change pas.
+- Au dernier maximum glaciaire, la reconstruction de Hansen (9,8 °C) votait à 18 000 et à 25 000 ans mais se taisait à
+  21 000 : elle vote maintenant partout. Le centre monte de 0,45 °C (8,0 → 8,4 °C). Le refroidissement glaciaire lu sur
+  la courbe est de **−5,1 °C, entre −7,5 et −2,2** par rapport à 1850–1900. **Réserve** : le bord chaud de cette
+  fourchette (−2,2 °C) n'est donné par aucune reconstruction. C'est la valeur de Hansen, dont l'amplitude glaciaire est
+  imposée et non mesurée, plus une incertitude de 1,5 °C empruntée à une autre série parce que Hansen n'en publie pas.
+- **Dernier millénaire.** Une série au pas de 1 000 ans (Clark 2024) votait jusqu'en 1775 par une seule interpolation
+  entre l'an 900 et 1950. Ce défaut, c'est ma première correction qui l'avait créé. Seules votent maintenant Kaufman et
+  Osman, dont les points sont espacés de 100 et 200 ans. La bande fait 0,5 °C de large.
+
+**Une série que j'ai convertie moi-même.**
+- CENOGRID est une mesure récente des isotopes de l'oxygène au fond des océans, sur 66 millions d'années. Ses auteurs ne
+  publient pas de température : je l'ai convertie avec les équations de Hansen 2013, réglées sur une autre mesure. Son
+  niveau n'est donc publié par personne. Je le fixe sur les 5 000 dernières années (+0,3 °C) ; avec une fenêtre de
+  8 000 ans ce serait +0,8 °C : c'est un choix.
+- Même ainsi, elle s'écarte de Hansen de −1,0 à +1,7 °C en moyenne selon l'époque. Elle vote avec lui, dans la même
+  voix, pour que la bande porte ce désaccord entre deux mesures passées par les mêmes équations.
+- Elle ne vote pas sous 30 000 ans, parce que son pas (2 000 ans) dépasse le seuil de cette ère. Ce choix cache un
+  désaccord : pendant la dernière déglaciation, entre 8 000 et 16 000 ans, elle est 1,7 à 3,7 °C sous Hansen.
+
+**Les événements courts.**
+- Scotese pose à 66 millions d'années un « hiver d'impact » à 8,4 °C : des décennies, que l'interpolation étalait sur
+  5 millions d'années. Le point est maintenant montré comme repère et ne vote plus (66 Ma : 25,0 °C, bande 21,6–28,3).
+  C'est ma décision, pas celle des auteurs, qui gardent l'événement. Elle n'arrange pas mon modèle : étalé, ce point
+  élargissait la bande et y faisait entrer mon modèle ; sans lui, mon modèle (la chaîne affichée sur la page) est
+  1,2 °C sous la bande à cette date.
+- Le PETM de PhanDA (une tranche de 0,3 million d'années, publiée à part des étages) vote maintenant sur sa durée
+  seulement. À l'entrée et à la sortie, la courbe fait un saut (+4,2 et −2,7 °C). Le premier ressemble à l'événement ;
+  le second dépend de la façon dont je relie les étages de PhanDA après le PETM, et la bande passe pendant 1,3 million
+  d'années sous la valeur que PhanDA publie pour cet étage, l'Yprésien.
+- **Ce n'est pas le seul étage dans ce cas.** PhanDA publie une valeur par étage ; je la place au milieu de l'étage et
+  je relie les milieux. La bande couvre cette courbe reliée, pas la valeur publiée sur toute la durée de l'étage. Pour
+  six étages (Tortonien, Yprésien, Sélandien/Danien, Ludfordien, Katien, Trémadocien), la valeur publiée dépasse le
+  haut de la bande, à 95 dates de la courbe en tout, de 0,6 à 4,0 °C au plus selon l'étage. À 17 de ces dates
+  (Tortonien, Yprésien), toute la fourchette publiée de l'étage est au-dessus de la bande. Ma décision « la bande doit
+  couvrir PhanDA avec ses incertitudes » n'est donc tenue que pour PhanDA reliée entre ses milieux d'étage.
+- Les incertitudes de PhanDA sont maintenant celles que les auteurs publient, les 16ᵉ et 84ᵉ centiles (les valeurs sous
+  lesquelles tombent 16 % et 84 % des cas : l'équivalent de plus ou moins un σ), et non plus une conversion que j'avais
+  faite à partir d'autres centiles : jusqu'à 2,3 °C d'écart.
+
+Ces relectures ont aussi trouvé, dans mes propres textes, des justifications fausses (un écart attribué à tort à la
+résolution d'une série), des chiffres périmés et des formulations trop favorables. Celles qui ont été trouvées sont
+corrigées ici.

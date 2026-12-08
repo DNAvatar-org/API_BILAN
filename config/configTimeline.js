@@ -998,7 +998,8 @@ const timeline = [
         //   RÈGLE : à chaque date, une MESURE datée à ±2 Ma (échantillon publié, méthode et incertitude lues) si elle existe, sinon
         //   la courbe de synthèse publiée la plus récente qui intègre modèles ET proxys, lue à la date, avec son enveloppe.
         //   La racine est lue à 481,965 Ma, la date du CO₂ de la racine (Trémadocien de PhanDA, encadré « CO₂ DES ÉPOQUES ») ;
-        //   le clic de 440,83 Ma (Rhuddanien–Aéronien de PhanDA) porte la valeur à sa date (🔺⚖️🫁, config/clics_cyan.js).
+        //   la valeur de 440,83 Ma (Rhuddanien–Aéronien de PhanDA) est atteinte par une montée linéaire en temps entre ces deux
+        //   dates, chaque clic portant la part de sa durée (🔺⚖️🫁, config/clics_cyan.js).
         //   MESURE : la seule mesure de l'air ancien est la halite (bulles des inclusions fluides ; Brand et al. 2021, Earth-Sci.
         //   Rev. 216:103560, tableau 1 : Ara 542 Ma 18,8 ± 1,5 % (mesure directe) / 19,8 ± 1,3 % (rétro-calcul) ; Majiagou 465 Ma
         //   15,4 / 15,8 % ; Red Head Rapids 445 Ma 15,7 / 16,6 % ; Mallowa 442 Ma 12,9 ± 0,4 % (2 analyses) / 14,3 ± 1,7 %).
@@ -1019,7 +1020,7 @@ const timeline = [
         //   DÉSACCORD NOMMÉ : la halite (16–19 % au Cambrien–Ordovicien) est 6–13 points au-dessus du bilan de masse
         //   isotopique ; à 442 Ma elle rejoint la synthèse (12,9 % en mesure directe, 14,3 % rétro-calculé, contre 13,34 %). La courbe de Mills varie vite autour de
         //   481,965 Ma (5,6–7,4 % à ±1 Ma ; 6,17 % en moyenne sur le Trémadocien 477,08–486,85 Ma).
-        '⚖️🫁': 3.1945e+17, // O₂ = 6,70 % de l'air sec à la racine (encadré ci-dessus) ; 13,34 % à partir du clic de 440,83 Ma
+        '⚖️🫁': 3.1945e+17, // O₂ = 6,70 % de l'air sec à la racine (encadré ci-dessus) ; 13,34 % à partir de 440,83 Ma
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
         //   époque n'existe (voir l'encadré « MASSES DE SULFATE » en tête de fichier).
         '⚖️✈': 4.0e8,
@@ -1203,9 +1204,9 @@ const timeline = [
             '🍰🗻🌍': 0.20,
             '🍰🗻🧊': CALOTTES_SANS
         },
-        '⚖️🏭': window.CLICS_CYAN_RACINES['🐊'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 1 241 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages PETM et Thanétien (comme la courbe cyan)
+        '⚖️🏭': window.CLICS_CYAN_RACINES['🐊'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 1 271 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de la tranche PETM de PhanDA (Judd et al. 2024), en palier de 55,7 à 56 Ma (comme la courbe cyan)
         // CH₄ : Beerling et al. 2011 (PNAS 108:9770, tableau 1), modèle du système Terre de l'Éocène précoce (55 Ma) avec ses zones
-        //   humides et sa chimie : 3 614 ppb à 4 × CO₂ (1 120 ppm), l'expérience la plus proche du CO₂ de l'époque (1 241 ppm), 💻.
+        //   humides et sa chimie : 3 614 ppb à 4 × CO₂ (1 120 ppm), l'expérience la plus proche du CO₂ de l'époque (1 271 ppm), 💻.
         '⚖️🐄': 1.0176e+13, // CH₄ ≈ 3,614 ppm d'air sec (encadré « CH₄ DES ÉPOQUES »)
         '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.4e21,
