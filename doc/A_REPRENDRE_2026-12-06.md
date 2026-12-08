@@ -71,13 +71,15 @@ scénario et physique non départagés), le niveau (δ : 1,37 ; instrumental 0,2
 Ordre retenu (DECISION_2026-12-06 § 0, physique figée) : d'abord le réglage des 9 jauges de flou sur ce critère
 (`CO2/scripts/reglage/`), qui peut reprendre le niveau et une part du Paléogène ; les lois du § 2 restent au registre.
 
-## 5. Chaîne non reproductible (mesuré le 8 décembre, chantier, pas de la physique)
+## 5. Résolution numérique de la chaîne (mesuré le 8 décembre, chantier, pas de la physique)
 
-Deux chaînes aux mêmes jauges, sur la même machine, ne donnent pas le même résultat : 0,020 °C d'écart quadratique par
-point, 0,16 °C au plus (433,5 Ma), 0,14 de score (`REGLAGE_2026-12-06.md` § 2.1). Ce bruit borne ce que le réglage peut
-distinguer (gain de score, colonnes de la jacobienne).
+La chaîne est déterministe et ne dépend pas de la machine : mêmes jauges, même script, M1 et M4 donnent 143 points
+identiques. Mais un seul bit d'arrondi sur une jauge (exposant de l'ozone 0,18200000000000002 au lieu de 0,182) déplace
+les points de 0,020 °C en moyenne quadratique, de 0,16 °C au plus (433,5 Ma), et le score de 0,14
+(`REGLAGE_2026-12-06.md` § 2.1). Ce flou borne ce que le réglage peut distinguer (gain de score, colonnes de la
+jacobienne), et ce qu'un changement de code sans effet physique (ordre d'une somme) fera bouger.
 
-Causes probables, non vérifiées : l'ordre dans lequel le pool spectral (N − 1 workers) rend ses sommes, variable d'un
-calcul à l'autre, et les tolérances du solveur qui amplifient cet écart au fil des 142 clics portés. Une réduction à
-ordre fixe rendrait la chaîne reproductible. C'est une modification du moteur : pas pendant le réglage (moteur figé).
-À vérifier d'abord : le même clic isolé, joué deux fois, donne-t-il deux résultats différents ?
+Cause probable, non vérifiée : le solveur s'arrête à une tolérance, le nombre d'itérations change pour un bit, et 142 clics
+portent l'état de l'un à l'autre. Resserrer la tolérance réduirait ce flou au prix du temps de calcul. C'est une
+modification du moteur : pas pendant le réglage (moteur figé). À mesurer d'abord : où le premier écart naît (3,2 Ga) et
+de combien une tolérance deux fois plus fine le réduit.
