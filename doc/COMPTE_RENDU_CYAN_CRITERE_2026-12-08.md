@@ -213,3 +213,29 @@ Hors de ce travail, vus en passant et non touchés :
 Vous m'aviez demandé de vous le rappeler : `API_BILAN/doc/A_REPRENDRE_2026-12-06.md` — ce que le modèle n'a pas réussi
 (§ 1), les lois au registre, testées et non intégrées (§ 2, patchs dans `_sondes/`), et les validations directes par
 satellite à ajouter (§ 3 : MSU, CERES, AIRS). La cyan et le critère étant posés, c'est la suite prévue.
+
+## 7. Réglage des jauges, 8 décembre : résultat, et une décision à prendre
+
+Détail : `REGLAGE_2026-12-06.md` § 2 (méthode § 1) ; `A_REPRENDRE_2026-12-06.md` §§ 5 à 8. Le moteur n'a pas été modifié.
+
+- **Résultat.** Deux jauges ont bougé (CDNC_OCEAN_CM3 17 → 18,4 % ; LWP_MER 17 → 26,7 %, soit 69,6 → 68,3 g/m²). Score
+  11,573 → 9,565 ; δ +0,40 → +0,14 °C ; an 2000 : 13,80 → 14,13 °C. Contrôle CERES hors critère : l'effet solaire des
+  nuages se rapproche de la mesure (−53,60 → −53,26 pour −45,56 W/m²).
+- **C'est un pas de niveau**, +0,3 °C d'un bloc : à niveau libre le score ne bouge pas (1,056 → 1,096, bruit 0,023), les
+  écarts entre époques restent ce qu'ils étaient. Il se paie sur 1850 → 2300 : réchauffement industriel 1,095 → 1,066 K
+  (cyan 1,13), chaleur stockée 0,565 → 0,545 W/m² (mesure 0,56 – 1,25).
+- **Trouvé en chemin : une bistabilité de banquise dans le préindustriel.** La banquise saisonnière de la zone tempérée
+  sud disparaît d'un coup vers 13,6 °C et ne revient qu'à 13,4 °C ; les deux branches diffèrent de 0,3 °C. Le réchauffement
+  de 1875 à 2000 vaut +0,75 °C quand la bascule y tombe, +0,45 °C sinon : la porte 3 ne passe que grâce à elle. C'est le
+  défaut noté le 25 novembre (banquise à deux modes). La loi du registre « banquise continue » (r144 PF), portée sur une
+  copie, supprime la bistabilité dans la sonde directe ; elle n'est pas intégrée.
+- **Trouvé aussi** : la chaîne est déterministe mais un bit sur une jauge déplace le score de 0,15 (cinq chaînes) ; un
+  plantage (albédo NaN à 639 Ma) pour LWP_MER 36,7 % ; trois jauges sans effet mesurable ; quatre jauges que le critère ne
+  départage pas.
+- **À décider par vous** (REGLAGE § 2.4) : A — banquise continue d'abord, puis nouvelle jacobienne (recommandé ; c'est
+  rouvrir la physique pour une loi) ; B — physique figée, garder le point du pas 1 (demande un barycentre par paramètre) ;
+  C — physique figée, garder le départ.
+- **Décidé en votre absence pendant le réglage, à confirmer** : une seule jauge libre (LWP_MER) dans le groupe colinéaire ;
+  trois jauges sous le flou figées pour la suite ; seuils du flou (5 × et 3 ×) et gain minimal de 0,3 ; règle d'arrêt sur
+  la pente industrielle et la chaleur stockée ; diagnostic à niveau libre ajouté hors critère.
+
