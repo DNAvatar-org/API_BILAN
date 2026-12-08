@@ -144,10 +144,18 @@ Ce que ça entraîne :
 - la réponse régulière du modèle sur 1875 → 2025 (≈ 1,0 °C, dont 0,5 – 0,6 sur 2000 → 2025) est donc plus faible que la
   cyan de 1875 à 2000 ; la banquise réelle recule continûment, le modèle la perd d'un coup dans une bande.
 
-Non vérifié : pourquoi la bande passe de 3,1 % à 0 sans valeurs intermédiaires (épaisseur minimale, ou instabilité de la
-glace mince dans une seule bande de la zone) ; si la même marche existe au nord et à d'autres températures. Test direct
-proposé : la même sonde par pas de 0,02 °C entre 13,5 et 13,7 °C, dans les deux sens (hystérésis ou non). C'est un cas
-concret des « cliquets » du § 5.
+Sonde fine (même état, pas de 0,02 °C de 13,50 à 13,72 °C, montée puis descente) : **ce n'est pas une marche, c'est une
+bistabilité**.
+- À la montée, la glace de la zone décroît régulièrement (3,30 % à 13,50 °C, 2,77 % et 0,14 m à 13,62 °C), puis vaut 0 à
+  13,64 °C ; la banquise polaire sud perd 1,7 point au même pas (74,8 → 73,0 %).
+- À la descente, elle ne revient pas : toujours 0 à 13,50 °C. À la même température, les deux branches diffèrent de
+  0,27 W/m² au sommet (0,16 contre 0,43 W/m² à 13,50 °C), soit ≈ 0,3 °C.
+- Le calcul part de la solution précédente : la branche suivie dépend donc de l'histoire. C'est un cliquet au sens du § 5,
+  et le défaut déjà noté le 25 novembre (C50 : branche chaude trop fragile, banquise à deux modes par bande). Le registre
+  porte une loi de banquise continue (§ 2, r144 PF) : son effet sur cette bistabilité est à tester seul, par cette même sonde.
+
+Non vérifié : le mécanisme dans le code (seuil explicite ou point fixe glace ↔ albédo à deux solutions) ; l'étendue de
+l'hystérésis vers le froid (à quelle température la glace revient) ; l'existence de la même bistabilité au nord.
 
 ## 8. Plantage : albédo de surface NaN à 639 Ma (trouvé le 8 décembre par le réglage)
 
