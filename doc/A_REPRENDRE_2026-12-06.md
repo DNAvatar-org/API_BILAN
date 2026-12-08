@@ -115,3 +115,44 @@ Causes possibles, aucune vérifiée :
 
 Tests directs à faire avant tout changement : le même profil avec l'eau précipitable mesurée ; l'infrarouge sortant par bande
 spectrale contre une référence raie par raie (la sonde `rtmip_mls.js` existe) ; la part au-delà de 100 µm.
+
+## 7. Le réchauffement industriel du modèle contient un saut de banquise (mesuré le 8 décembre, pendant le réglage)
+
+Sur les 16 chaînes complètes du réglage (cache de `reglage.py`), le réchauffement de 1875 à 2000 ne prend que deux valeurs,
+selon la température de 1875 :
+
+| Température du clic 1875 | chaînes | 1875 → 2000 | 2000 → 2025 | chaleur stockée en 2000 | − 1900 → 1750 |
+|---|---|---|---|---|---|
+| 13,04 à 13,38 °C | 12 | +0,69 à +0,76 °C | +0,51 à +0,54 | 0,26 à 0,29 W/m² | +0,34 à +0,42 °C |
+| 13,89 à 13,99 °C | 3 | +0,42 à +0,47 °C | +0,51 à +0,61 | 0,16 à 0,18 W/m² | +0,63 à +0,67 °C |
+| 14,23 °C (déjà 13,84 °C en − 1900) | 1 | +0,46 °C | +0,60 | 0,17 W/m² | +0,38 °C |
+
+Un saut de +0,3 °C se place dans le clic où la température moyenne traverse 13,4 – 13,9 °C : entre 1875 et 2000 quand le
+préindustriel est froid, avant 1750 quand il est plus chaud. Sans lui, le modèle réchauffe de 0,42 à 0,47 °C de 1875 à 2000.
+
+Cause trouvée par sonde directe (🚂 en frise, surface imposée de 12,8 à 14,6 °C par pas de 0,15 ; jauges du pas 1) : la
+**banquise saisonnière de la zone tempérée sud** (`saisons.S_mid.glace`, bande 9) vaut 3,9 % — 3,6 % — 3,1 % de la zone
+à 13,25 — 13,40 — 13,55 °C (épaisseur 0,25 — 0,21 — 0,17 m), puis exactement 0 à 13,70 °C et au-delà. L'albédo de surface
+de la zone passe de 0,1233 à 0,1180, l'absorbé gagne 0,21 W/m² de plus que la pente régulière, et le bilan au sommet n'est
+plus monotone (0,125 → 0,229 → 0,067 W/m² à 13,55 — 13,70 — 13,85 °C). Tout le reste varie continûment.
+
+Ce que ça entraîne :
+- la porte 3 (réchauffement industriel, 0,93 – 1,33 K pour 1,13 ± 0,10 sur la cyan) ne passe au réglage actuel (1,07 – 1,10 K)
+  que parce que ce saut tombe entre 1875 et 2000. Dès que le préindustriel dépasse ≈ 13,6 °C, le modèle donne 0,74 à
+  0,85 K et la porte ferme : c'est ce qui borne le réglage du niveau (REGLAGE § 2.3) ;
+- la chaleur stockée (porte 4) suit le même saut : 0,28 W/m² en 2000 avec lui, 0,17 sans ;
+- la réponse régulière du modèle sur 1875 → 2025 (≈ 1,0 °C, dont 0,5 – 0,6 sur 2000 → 2025) est donc plus faible que la
+  cyan de 1875 à 2000 ; la banquise réelle recule continûment, le modèle la perd d'un coup dans une bande.
+
+Non vérifié : pourquoi la bande passe de 3,1 % à 0 sans valeurs intermédiaires (épaisseur minimale, ou instabilité de la
+glace mince dans une seule bande de la zone) ; si la même marche existe au nord et à d'autres températures. Test direct
+proposé : la même sonde par pas de 0,02 °C entre 13,5 et 13,7 °C, dans les deux sens (hystérésis ou non). C'est un cas
+concret des « cliquets » du § 5.
+
+## 8. Plantage : albédo de surface NaN à 639 Ma (trouvé le 8 décembre par le réglage)
+
+Chaîne aux jauges CDNC_OCEAN_CM3 18,396 %, LWP_MER 36,732 %, les autres au départ : au clic suivant « hysteresis 1b 💫
+(19,9 Ma écoulés) » (639,1 Ma, 12,39 °C), `[MERIDIEN] zone pol : albédo de surface Rg = NaN hors de [0, 1] à T̄ = 249,14 K`.
+Le crash est voulu (crash-first) ; la cause du NaN n'est pas cherchée (calottes du pas, glace saisonnière ou leurs albédos,
+d'après le message). Les chaînes voisines (LWP_MER 26,7 % et 36,4 %) passent ce clic.
+
