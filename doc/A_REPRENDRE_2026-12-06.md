@@ -27,7 +27,7 @@ Tierney contre Annan, PhanDA contre Scotese et Valdes). Chaque ligne est à reju
 |---|---|---|---|
 | r142 SR | socle de l'Antarctique (2ᵉ racine = artefact de socle) | r142_SR.patch | à intégrer en lot avec la table PALEOGEO régénérée depuis PaleoDEM |
 | r143 AC | — (voir AVANCEMENT_AUDIT r143) | r143_AC.patch | registre |
-| r144 PF | banquise continue (pli à −58°) | r144_PF.patch, r144_PF_un.patch | bloquée par l'air de surface HN / océan Austral trop froid |
+| r144 PF | banquise continue (pli à −58°) | r144_PF.patch, r144_PF_un.patch ; porté au moteur du 8 décembre : r149_PF_porte.patch | bloquée par l'air de surface HN / océan Austral trop froid ; supprime la bistabilité du § 7 (test direct du 8 décembre) |
 | r145 NF | neige des calottes à référence fixe | r145_NF.patch | DMG −4,1 K et calottes nord +12 Mkm², mais casse les boules de neige et pose de la glace en climat de serre ; à mettre en lot avec l'air arctique (MN, intégré, lui retire déjà son pli) |
 | r147 SM | socle de l'Antarctique, suite | r147_SM.patch, r147_SM_avecSR.patch | idem SR |
 
@@ -154,8 +154,39 @@ bistabilité**.
   et le défaut déjà noté le 25 novembre (C50 : branche chaude trop fragile, banquise à deux modes par bande). Le registre
   porte une loi de banquise continue (§ 2, r144 PF) : son effet sur cette bistabilité est à tester seul, par cette même sonde.
 
-Non vérifié : le mécanisme dans le code (seuil explicite ou point fixe glace ↔ albédo à deux solutions) ; l'étendue de
-l'hystérésis vers le froid (à quelle température la glace revient) ; l'existence de la même bistabilité au nord.
+Sonde large aller-retour (12,5 → 14,6 → 12,5 °C par 0,15) : les deux branches ne diffèrent qu'à 13,55 °C ; à 13,40 °C la
+glace est revenue. La fenêtre de bistabilité est donc étroite (entre 13,40 et 13,64 °C), mais c'est là que se trouve le
+préindustriel du modèle.
+
+**Mécanisme, lu dans le code** (`physics/saisons.js`, `physics/meridien.js` ; lecture par un agent, non rejouée par moi) :
+- par latitude, la mer gèle si le minimum annuel de la mer LIBRE, pris au centre de la cellule, passe sous le point de
+  gel ; sinon la glace vaut exactement 0 (`saisons.js` 586–611) ;
+- dès qu'elle gèle, la part gelée remplace l'inertie de la couche de mélange par celle de la dalle (ligne 517) : le cycle
+  annuel grandit, l'hiver refroidit, et la plus petite solution est déjà loin de 0 (~0,2) : une marche quasi verticale ;
+- la boucle externe du bilan méridien (`meridien.js`, point fixe glace ↔ gradient) referme cette marche par l'albédo de la
+  latitude et le profil ; elle part du profil laissé par le calcul précédent, d'où la mémoire de la branche. Le
+  commentaire du code dit lui-même que ce point fixe a plusieurs solutions.
+Le même code sert toutes les bandes et les deux hémisphères : toute latitude de mer dont l'hiver sans glace croise le point
+de gel a cette marche. Déduit, non mesuré : la part respective de l'albédo local, du gradient et de la banquise polaire sud.
+
+**Test direct de la loi du registre « banquise continue » (r144 PF)**, 8 décembre. Le patch ne s'appliquait plus au moteur
+actuel (2 morceaux sur 6) ; il a été porté sur une copie (`_sondes/r149_PF_porte.patch`, 2 fichiers, +71 / −26 ; copie
+supprimée après le test). Il remplace le test de gel au centre de la cellule par l'arc gelé de la cellule entière
+(température répartie entre ses bords). Même sonde aller-retour, mêmes jauges (sorties : `_sondes/r149_PF_sonde_*.out`) :
+
+| | moteur actuel | avec r144 PF porté |
+|---|---|---|
+| glace de la zone tempérée sud, 12,5 → 14,6 °C | 5,1 % → 3,1 % (13,55 °C) puis 0 | 5,1 % → 0,2 %, continûment |
+| écart entre montée et descente | 0,26 W/m² à 13,55 °C | ≤ 0,001 W/m² partout |
+| bilan au sommet contre la température | non monotone | monotone |
+| équilibre de 🚂 en frise | 13,96 °C | 13,82 °C |
+
+La loi supprime la bistabilité dans cette sonde. C'est un test direct, pas une intégration : rien n'a tourné en chaîne ;
+le registre la notait « bloquée par l'air de surface HN / océan Austral trop froid » ; le patch divise par la largeur de
+température de la cellule (profil plat → NaN, non vérifié sur les époques). À décider par l'utilisateur.
+
+Non vérifié : la même bistabilité au nord et à d'autres températures (le code est commun ; la sonde n'a montré que celle-ci
+entre 12,5 et 14,6 °C à l'état de 🚂).
 
 ## 8. Plantage : albédo de surface NaN à 639 Ma (trouvé le 8 décembre par le réglage)
 
