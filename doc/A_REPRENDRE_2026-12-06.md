@@ -79,7 +79,9 @@ les points de 0,020 °C en moyenne quadratique, de 0,16 °C au plus (433,5 Ma), 
 (`REGLAGE_2026-12-06.md` § 2.1). Ce flou borne ce que le réglage peut distinguer (gain de score, colonnes de la
 jacobienne), et ce qu'un changement de code sans effet physique (ordre d'une somme) fera bouger.
 
-Cause probable, non vérifiée : le solveur s'arrête à une tolérance, le nombre d'itérations change pour un bit, et 142 clics
-portent l'état de l'un à l'autre. Resserrer la tolérance réduirait ce flou au prix du temps de calcul. C'est une
+Une perturbation de 10⁻¹⁶ qui donne 0,02 °C ne peut pas venir d'une réponse linéaire : c'est une sensibilité à seuil.
+Deux causes possibles, non vérifiées : (1) le solveur s'arrête à une tolérance, et le nombre d'itérations change pour un
+bit ; (2) les cliquets de l'état porté d'un clic au suivant (calottes, banquise), qui basculent d'un côté ou de l'autre
+d'un seuil. Les 142 clics portent ensuite l'écart. Resserrer la tolérance réduirait la première au prix du temps de calcul. C'est une
 modification du moteur : pas pendant le réglage (moteur figé). À mesurer d'abord : où le premier écart naît (3,2 Ga) et
 de combien une tolérance deux fois plus fine le réduit.
