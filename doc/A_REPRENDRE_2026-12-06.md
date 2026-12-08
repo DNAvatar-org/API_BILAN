@@ -85,3 +85,33 @@ bit ; (2) les cliquets de l'état porté d'un clic au suivant (calottes, banquis
 d'un seuil. Les 142 clics portent ensuite l'écart. Resserrer la tolérance réduirait la première au prix du temps de calcul. C'est une
 modification du moteur : pas pendant le réglage (moteur figé). À mesurer d'abord : où le premier écart naît (3,2 Ga) et
 de combien une tolérance deux fois plus fine le réduit.
+
+## 6. Ciel clair : moins d'eau, et pourtant moins d'infrarouge sortant (mesuré le 8 décembre, avant les nuages)
+
+Sonde `controles.js`, 📱 à la température mesurée (14,26 °C), face à CERES EBAF (`REGLAGE_2026-12-06.md` § 2.2) :
+
+| | CERES | modèle | écart |
+|---|---|---|---|
+| Eau précipitable | 24,70 kg/m² | 16,83 | −32 % |
+| Infrarouge sortant, ciel clair | 266,85 W/m² | 261,17 | −5,68 |
+| Infrarouge sortant, tous ciels | 240,10 | 233,04 | −7,06 |
+| Effet solaire des nuages | −45,56 | −53,60 | −8,04 |
+
+(Ces chiffres remplacent ceux du § 1 : effet solaire −54,5 contre −45,8, « ciel clair −7 ».)
+
+Les deux premières lignes se contredisent : à surface égale, un air plus sec laisse sortir PLUS d'infrarouge, pas moins.
+Le ciel clair du modèle retient donc davantage que ce que −5,7 W/m² laisse voir : l'eau manquante en cache une part, non
+chiffrée. C'est le maillon de plus faible crédence, et il passe avant les nuages : la compensation « nuages qui renvoient
+8 W/m² de trop / infrarouge qui en laisse sortir 7 de moins » peut n'en être que la conséquence.
+
+Causes possibles, aucune vérifiée :
+- profil de température : gradient, stratosphère trop froide (déjà relevé le 30 novembre : infrarouge sortant à T observée
+  −9 W/m²) ;
+- spectre : infrarouge lointain coupé à 100 µm (relevé à la validation du 6 novembre ; à revérifier dans le code actuel),
+  continuum de la vapeur, recouvrement CO₂ / H₂O ;
+- vapeur répartie trop haut ;
+- une colonne unique à la température moyenne du globe, comparée à la moyenne CERES d'un globe où T varie (la moyenne de
+  T⁴ dépasse la puissance quatrième de la moyenne).
+
+Tests directs à faire avant tout changement : le même profil avec l'eau précipitable mesurée ; l'infrarouge sortant par bande
+spectrale contre une référence raie par raie (la sonde `rtmip_mls.js` existe) ; la part au-delà de 100 µm.
