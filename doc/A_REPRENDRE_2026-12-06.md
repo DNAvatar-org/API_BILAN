@@ -186,7 +186,14 @@ le registre la notait « bloquée par l'air de surface HN / océan Austral trop 
 température de la cellule (profil plat → NaN, non vérifié sur les époques). À décider par l'utilisateur.
 
 Non vérifié : la même bistabilité au nord et à d'autres températures (le code est commun ; la sonde n'a montré que celle-ci
-entre 12,5 et 14,6 °C à l'état de 🚂).
+entre 12,5 et 14,6 °C à l'état de 🚂). À sonder par la même méthode (aller-retour à surface imposée, sur une plage plus
+large et à d'autres époques) quand la loi sera jugée.
+
+Avant une intégration, la division par la largeur de température de la cellule : quand cette largeur tend vers 0, l'arc
+gelé tend vers 0 ou 1 selon le côté du point de gel — c'est l'ancien test au centre, forme limite de la loi. Vérifier
+d'abord si une cellule du moteur peut avoir une largeur nulle (pôle, zone à une bande, profil plat d'une boule de neige).
+Si le cas n'existe pas : aucune garde (crash-first). S'il existe : écrire la forme limite, avec une largeur minimale
+justifiée par la discrétisation, pas un « si largeur = 0 ».
 
 ## 8. Plantage : albédo de surface NaN à 639 Ma (trouvé le 8 décembre par le réglage)
 
