@@ -70,3 +70,14 @@ scénario et physique non départagés), le niveau (δ : 1,37 ; instrumental 0,2
 
 Ordre retenu (DECISION_2026-12-06 § 0, physique figée) : d'abord le réglage des 9 jauges de flou sur ce critère
 (`CO2/scripts/reglage/`), qui peut reprendre le niveau et une part du Paléogène ; les lois du § 2 restent au registre.
+
+## 5. Chaîne non reproductible (mesuré le 8 décembre, chantier, pas de la physique)
+
+Deux chaînes aux mêmes jauges, sur la même machine, ne donnent pas le même résultat : 0,020 °C d'écart quadratique par
+point, 0,16 °C au plus (433,5 Ma), 0,14 de score (`REGLAGE_2026-12-06.md` § 2.1). Ce bruit borne ce que le réglage peut
+distinguer (gain de score, colonnes de la jacobienne).
+
+Causes probables, non vérifiées : l'ordre dans lequel le pool spectral (N − 1 workers) rend ses sommes, variable d'un
+calcul à l'autre, et les tolérances du solveur qui amplifient cet écart au fil des 142 clics portés. Une réduction à
+ordre fixe rendrait la chaîne reproductible. C'est une modification du moteur : pas pendant le réglage (moteur figé).
+À vérifier d'abord : le même clic isolé, joué deux fois, donne-t-il deux résultats différents ?
