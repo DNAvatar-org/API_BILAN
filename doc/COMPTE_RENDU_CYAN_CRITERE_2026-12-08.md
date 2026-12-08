@@ -55,7 +55,7 @@ Ce qui n'a PAS changé : l'interface affiche toujours l'ancienne cyan (`CO2/hist
 | X5 | δ : alerte au-delà de 0,7 °C et sur la borne ±1,5 °C, sans fermer de porte | — |
 | X6 | Bord d'une fenêtre datée : à un demi-pas de grille au plus d'une date publiée, le clic est comparé à sa date et à l'état voisin, deux états au plus | Les clics de 659,0 et 639,1 Ma sont jugés des deux côtés de la transition ; un clic gelé 4,9 Ma avant le Sturtien ferme la porte 2 |
 | X7 | Porte 3 : cible = la cyan lue comme le modèle (1875, et 2015,5 interpolé entre 2000 et 2025), sur sa courbe LISSÉE (moyenne 1850–1900, droite 1995–2025) — lissage demandé par l'autre session | 1,13 ± 0,20 °C (1,18 aux années isolées, 1,10 entre moyennes de périodes) |
-| X8 | Porte 4 : −`ocean` du clic de 2025 contre les inventaires de chaleur 2005–2025 (0,56 à 1,25 W/m²), sans la géothermie | Avec la géothermie (0,05 W/m²) le modèle serait à 0,51 : hors de l'enveloppe |
+| X8 | Porte 4 : −`ocean` du clic de 2025 (toute la chaleur que le modèle stocke) contre les inventaires TOTAUX 2005–2025 (0,56 à 1,25 W/m²) ; elle ne tranche pas à moins de 0,05 W/m² d'un bord | Contre la seule part de l'océan (89 % : 0,498 à 1,113) le modèle serait dedans de 0,07 ; sans la bande d'indécision de 0,05, la porte « passerait » de 0,0045, moins que la précision du calcul |
 | X9 | Porte 2 : un point gelé là où aucune voix ne vote ferme la porte | — |
 
 ## 3. Le critère sur la chaîne jouée sur les 109 clics
@@ -63,7 +63,8 @@ Ce qui n'a PAS changé : l'interface affiche toujours l'ancienne cyan (`CO2/hist
 `node CO2/scripts/cyan/critere/critere.js _sondes/r148_cyan109_courbe.js` — 138 clics jugés (5 exclus : la frise ⚫, trois
 clics de l'Hadéen à un pas d'un raccord, un clic sans voix à 4 031 Ma).
 
-**Verdict : aucune porte ne ferme ; une porte n'est pas évaluable.** Le modèle n'est donc pas encore déclaré
+**Verdict : aucune porte ne ferme ; deux portes ne tranchent pas** (la 2 faute de clic dans Makganyene, la 4 parce que
+le modèle est au bord)**.** Le modèle n'est donc pas encore déclaré
 « compatible ».
 
 | Porte | Résultat | Marge |
@@ -71,7 +72,26 @@ clics de l'Hadéen à un pas d'un raccord, un clic sans voix à 4 031 Ma).
 | 1. Points au-delà de 2σ | ✅ 3 pour 5 tolérés (N effectif 116 pour 138 points) | 2 points |
 | 2. Boules de neige datées | ⬜ non évaluable : Sturtien 2/2 et Marinoen 2/2 clics gelés, aucun gel ailleurs, mais **la chaîne n'a aucun clic dans la glaciation de Makganyene** (2,46–2,426 Ga) | — |
 | 3. Réchauffement industriel | ✅ modèle 1,10 °C pour 1,13 ± 0,20 °C | 0,17 °C |
-| 4. Chaleur prise par l'océan (clic 2000 → 2025) | ✅ modèle 0,5645 W/m² pour 0,56 à 1,25 | **0,005 W/m² : au ras du bord bas** |
+| 4. Chaleur stockée (clic 2000 → 2025) | ⬜ au bord, non résolue : modèle 0,5645 W/m² pour 0,56 à 1,25 (inventaires totaux) ; contre la part de l'océan, 0,498 à 1,113 : dedans | **0,0045 W/m² du bord bas, pour ±0,05 que laisse le calcul** |
+
+**Porte 4 : au bord, non résolue.** Trois choses ont été vérifiées le 8 décembre, à la demande du relecteur.
+- *Le signe.* Le champ `ocean` est négatif quand l'océan prend la chaleur ; le « −0,22 W/m² » écrit dans la première
+  version de `CHI2.md` était donc 0,22 W/m² PRIS par l'océan, au clic 1875 → 2000 d'une ancienne chaîne (aucune chaîne
+  d'alors ne porte le champ : son origine exacte n'est pas retrouvée). Ici le même clic donne −0,285 et le clic
+  2000 → 2025, celui que lit la porte, −0,5645 : ni le signe ni la définition n'ont changé, le clic lu n'est pas le
+  même. L'océan profond rejoué à part depuis les températures de la chaîne redonne ces valeurs à 0,003 W/m² près sur
+  134 clics ; 132 signes concordent, les 2 contraires sont des flux de 10⁻⁶ à 10⁻⁵ W/m², sous la résolution du rejeu.
+- *La grandeur.* −`ocean` est toute la chaleur que le modèle stocke (son seul réservoir) : contre les inventaires
+  totaux (0,56 à 1,25) il est à 0,0045 du bord bas ; contre la seule part de l'océan (89 % : 0,498 à 1,113) il est
+  dedans de 0,07. Le bilan au sommet du modèle (0,511 W/m²) serait dehors, mais il ne compte pas la chaleur de la
+  géothermie, que l'inventaire compte.
+- *La précision du calcul.* Le même océan rejoué en continu (au lieu d'un pas d'Euler par clic) donne 0,51 à
+  0,54 W/m² ; la tolérance du solveur laisse ±0,003 à ±0,012 ; la dispersion publiée de C₀ et γ, 0,47 à 0,64. Chacun
+  dépasse la marge. La porte ne tranche donc plus à moins de 0,05 W/m² d'un bord : **le modèle n'est ni dedans ni
+  dehors, il est au bord bas** — détail dans `CHI2.md` § 9, porte 4.
+
+**Porte 2.** Elle restera non évaluable tant qu'aucun clic ne tombe dans Makganyene : c'est le chantier déjà noté
+« époques à ajouter au Précambrien » (boule de neige de 2,46–2,426 Ga, fenêtre chaude de 3,45–3,25 Ga).
 
 **Décalage de niveau δ = +0,41 °C** : le modèle est 0,4 °C sous les séries ancrées sur ERA5 (1875 : 13,02 °C pour
 13,46 ; 2000 : 13,79 pour 14,16 ; 2025 : 14,32 pour 14,94). C'est dans l'ambiguïté de niveau déclarée (±0,5 °C), et
@@ -84,9 +104,9 @@ compté 1,37 dans le score.
 | Instrumental (poids 2) | 3 | 0,29 | 2025 reste 0,15 °C sous la bande après décalage |
 | Holocène | 3 | 0,00 | — |
 | Quaternaire | 76 | 0,20 | trois clics trop chauds (2,07 Ma, 1,66 Ma, 874 ka), de 0,1 à 0,8 °C |
-| Cénozoïque | 10 | **5,84** | 55,45 Ma : 20,4 °C pour une bande de 23,8 à 30,5 (3,4 °C dessous) ; 58,3 Ma : 1,6 °C dessous |
+| Cénozoïque | 10 | **5,84** | un seul clic : 55,45 Ma, 20,4 °C pour une bande de 23,8 à 30,5 (pénalité 11,68 ; le segment vaut max/2 = 5,84, la moyenne des dix n'est que 1,67) ; son σ de bord est emprunté |
 | Phanérozoïque | 23 | 0,06 | — |
-| Précambrien | 18 | **3,66** | 652 Ma (clic « hysteresis 1b », entre les deux glaciations) : 25,8 °C pour 11,1 à 17,1 |
+| Précambrien | 18 | **3,66** | un seul clic : 652 Ma (« hysteresis 1b », 7 Ma après la sortie du Sturtien, CO₂ de scénario 28 358 ppm) : 25,8 °C pour 11,1 à 17,1 (pénalité 7,31, max/2) |
 | Hadéen | 5 | 0,00 | comparaison en partie circulaire (mêmes équations) |
 
 Ce que ces chiffres disent du modèle :
@@ -100,7 +120,16 @@ Ce que ces chiffres disent du modèle :
   Quaternaire ne contraint presque pas (bande large de 4 à 5 °C).
 - **Industriel juste en pente, bas en niveau** : +1,10 °C pour +1,13 ; niveau 0,4 °C dessous.
 
+- **652 Ma : scénario ou physique, non départagés.** Le CO₂ y est un scénario (rampe de la sortie du Sturtien vers
+  l'entrée du Marinoen : 97 583 ppm à 659 Ma, 28 358 à 652 Ma, 7 815 à 645 Ma) ; le moteur n'a pas de cycle du carbone
+  (CO₂ imposé, `API_BILAN/doc/PLAN_CYCLE_CARBONE.md`, qui ne chiffre pas la résorption après une sortie de glaciation).
+  Mais à 645 Ma, avec 3,6 fois moins de CO₂, le clic est encore 1,1 °C au-dessus de la bande (18,1 °C pour 11,1 à
+  16,9) : la chaîne ne dit pas quelle part revient au scénario. Reste « à décider » (plus bas).
+
 Fragilités du score lui-même :
+
+- **Deux clics font 9,5 des 11,71 points** : le score d'un segment est max(moyenne, max/2), et au Cénozoïque comme au
+  Précambrien c'est max/2 qui joue — un clic porte tout le segment.
 
 - **La moitié du score repose sur des σ empruntés** : 11,71 → 5,87 si l'on compte 0 pour les 9 points hors bande dont
   le bord est une source sans incertitude publiée (Scotese, Hansen), à qui la règle prête le σ d'une autre. Toute la
@@ -151,6 +180,12 @@ Hors de ce travail, vus en passant et non touchés :
 
 - **L'interface affiche toujours l'ancienne cyan** (`CO2/histoire.html`, graines et fourchettes de `configTimeline.js`).
 - Des textes d'époque faux dans `CO2/static/texts/epochs_alt2sec.js`.
+- La fiche de l'océan profond du moteur (`doc/equation.html#eq-ocean-profond`, `data/dico.js`, `data/episteme.js`,
+  `doc/js/donnees_bilan_interieur.js`) appelle γ_eff (T − T₀) « le déséquilibre au sommet » (c'est la chaleur stockée :
+  le sommet vaut cela moins la géothermie) et porte les chiffres d'une ancienne chaîne (0,15 et 0,40 W/m² en 2000 et
+  2025 ; chaîne actuelle 0,285 et 0,5645).
+- La chaîne ne garde pas le résidu Δ du bilan de chaque clic : le garder dans `point_modele.js` lèverait le doute de la
+  tolérance du solveur sur la porte 4.
 - `reprendre.py` et `sauver_etats.py` ne vérifient pas que les états sauvés viennent de la même séquence de clics.
 - Commentaires périmés : `configTimeline.js:1328`, `meridien.js:825`, `episteme.js:740`, `quaternaire_chaine.js:12`.
 - Le fichier source de PhanDA (`CO2/scripts/sources/`) n'a pas de fiche `SOURCE.md`.
@@ -158,11 +193,14 @@ Hors de ce travail, vus en passant et non touchés :
 ## 5. Ce qui n'a pas été vérifié
 
 - Les valeurs publiées citées par la porte 3 et la porte 4 (HadCRUT5 1,12, Berkeley 1,18, NOAA 1,01, AR6, Johnson
-  2016, Loeb 2021, von Schuckmann 2023, Forster 2026) n'ont pas été relues sur leurs sources pendant ces deux jours.
+  2016, Loeb 2021, Forster 2026 ; von Schuckmann 2023 : résumé seul, plus bas) n'ont pas été relues sur leurs sources pendant ces deux jours.
 - Les masses de CO₂, CH₄ et O₂ de chaque clic (`clics_cyan.js`) : seuls les ppm et les dates ont été recalculés
   indépendamment.
-- Le sens physique de −`ocean` comme « déséquilibre radiatif » n'a qu'une chaîne pour lui (celle-ci), et les périodes
-  ne coïncident pas (clic 2000 → 2025 contre inventaires 2005–2025).
+- Porte 4 : une seule chaîne porte le champ `ocean` (celle-ci) ; les périodes ne coïncident pas (clic 2000 → 2025
+  contre inventaires 2005–2025) ; la cible sur laquelle Geoffroy et al. 2013 calent C₀ et γ n'a pas pu être relue (le
+  site de l'éditeur refuse la lecture) ; de von Schuckmann et al. 2023 seuls le résumé (0,48 ± 0,1 sur 1971–2020,
+  0,76 ± 0,2 sur 2006–2020, océan « about 89 % ») et le début de l'introduction ont été lus mot à mot ; ce que les
+  inventaires font de la géothermie n'y a pas été trouvé.
 - La variante « marches de Zheng interpolées » (9 dates de clic changeraient) n'a pas été rejouée par un relecteur.
 
 ## 6. Rappel : ce qui était à reprendre après la cyan

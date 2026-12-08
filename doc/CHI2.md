@@ -111,15 +111,18 @@ Avec T le modèle (décalé de δ là où δ s'applique, § 3) :
    couverture) ; les bords de l'enveloppe ne conviennent pas (erreurs corrélées). Porte : écart ≤ 2σ = 0,20 °C. Aucun
    autre jeu de la cyan ne publie d'incertitude pour cette différence ; les changements de VERSION d'un même jeu pèsent
    autant (Berkeley 1,10 → 1,18).
-4. **Déséquilibre radiatif** du clic 2000 → 2025 (la chaleur prise par l'océan profond, −`ocean` : ce que mesurent les
-   inventaires ; la géothermie n'y entre pas) contre les inventaires de chaleur 2005–2025, intervalles tels que
-   publiés : Johnson et al. 2016 0,71 ± 0,10 W/m² (2005,5–2015,5) ;
+4. **Chaleur stockée** sur le clic 2000 → 2025 (−`ocean` : l'océan profond est le seul réservoir du modèle, donc toute
+   la chaleur que son système gagne — bilan au sommet + géothermie — y entre ; c'est ce que mesurent les inventaires)
+   contre les inventaires de chaleur TOTAUX 2005–2025, intervalles tels que publiés : Johnson et al. 2016 0,71 ± 0,10 W/m² (2005,5–2015,5) ;
    Loeb et al. 2021 0,77 ± 0,06 (mi-2005 → mi-2019) ; von Schuckmann et al. 2023 0,76 ± 0,2 (2006–2020) ; Forster et al.
    2026 1,04 [0,82 à 1,25] (2006–2025) → porte : dans l'enveloppe **0,56 à 1,25 W/m²**. CERES n'est pas une seconde
    mesure du niveau : sa moyenne est calée sur l'océan (0,71 sur 07/2005–06/2015 par construction) ; seule sa tendance
    (+0,50 ± 0,47 W/m² par décennie) est indépendante. La chaîne ne gardait pas ce flux : le champ `ocean` est ajouté aux
-   points (`CO2/static/histoire/point_modele.js`). Le « −0,22 W/m² » écrit ici auparavant était le clic 1875 → 2000 d'une
-   ancienne chaîne, pas la fenêtre 2005–2025 : rien n'établit que le modèle échoue.
+   points (`CO2/static/histoire/point_modele.js`). **Signe** : le champ est négatif
+   quand l'océan PREND la chaleur (`fluxOceanProfond` : γ_eff × (T de l'océan profond − T), γ_eff = γ C₀/(C₀ + γ Δt) :
+   0,37 W/m²/K pour un clic de 125 ans, 0,61 pour 25 ans) ; la porte lit le clic 2000 → 2025 et aucun autre. La porte ne
+   tranche qu'à plus de 0,05 W/m² d'un bord — ce que le calcul lui-même laisse sur −`ocean` ; en deçà : « au bord, non
+   résolu ». Mesure et lectures voisines : § 9, porte 4.
 
 Un réglage qui passe les 4 portes est **compatible** ; le score départage les compatibles.
 
@@ -195,7 +198,9 @@ Prises le 2026-12-06 par les deux sessions de travail, sur délégation rapport�
 9. **Porte 1** : position prise à la date jugée, N effectif gardé, marge affichée (§ 9) — décidé en l'absence de l'utilisateur, à confirmer.
 10. **Bord de fenêtre datée** : un demi-pas de grille au plus d'une date PUBLIÉE de la fenêtre, deux états voisins au plus (§ 9) — décidé en l'absence de l'utilisateur, à confirmer.
 11. **Porte 3** : le modèle est lu sur ses clics de 1875, 2000 et 2025, la cyan par la même formule sur son centre lissé (moyenne 1850–1900, droite 1995–2025) : cible 1,13 °C (§§ 5, 9) ; remplace l'erreur d'interpolation du point 4. Le lissage a été demandé par l'autre session (les années isolées portent ≈ 0,05 °C de bruit) — décidé en l'absence de l'utilisateur, à confirmer.
-12. **Porte 4** : −`ocean` comparé aux inventaires, sans la géothermie ; erreur si le champ manque au clic de 2025 (§ 9) — décidé en l'absence de l'utilisateur, à confirmer.
+12. **Porte 4** : −`ocean` (toute la chaleur stockée par le modèle) comparé aux inventaires TOTAUX, la lecture la plus
+    exigeante au bord bas ; la part de l'océan (89 %) et le bilan au sommet du modèle sont affichés sans voter ; la
+    porte ne tranche pas à moins de 0,05 W/m² d'un bord (« au bord, non résolu ») ; erreur si le champ manque au clic de 2025 (§ 9) — décidé en l'absence de l'utilisateur, à confirmer.
 13. **Porte 2** : un point gelé là où aucune voix ne vote ferme la porte (§ 9) — décidé en l'absence de l'utilisateur, à confirmer.
 
 ## 9. Choix du code là où ce texte ne tranchait pas (`CO2/scripts/cyan/critere/`)
@@ -285,12 +290,41 @@ Les exemples chiffrés sont ceux de la chaîne `_sondes/r141_courbe.js` contre l
   T(2025) = droite des moindres carrés 1995–2025 lue à ces dates (1,13 °C). Le rapport affiche aussi, pour information,
   la cyan aux trois années isolées (1,18 °C) et entre ses moyennes de périodes (1,10 °C). Seuil : 2 × 0,10 °C. Sans les
   trois clics : « non évaluable ». Sur r141 : 1,08 °C.
-- **Porte 4 (G)** : −`ocean` du clic de 2025 (flux moyen du clic 2000 → 2025) contre les inventaires 2005–2025. Les
-  périodes ne coïncident pas ; rien n'a mesuré que l'enveloppe 0,56–1,25 l'absorbe. La géothermie (`geo`, 0,053 W/m² en
-  2025) n'entre pas : les inventaires mesurent la chaleur stockée. Chaîne sans aucun champ `ocean` (r136, r141, r146,
-  antérieures à ce champ) : « non évaluable ». Chaîne qui le porte mais sans clic de 2025 : « non évaluable » aussi.
-  Chaîne qui le porte mais dont le clic de 2025 ne l'a pas : erreur. Première chaîne à le porter,
-  `_sondes/r148_cyan109_courbe.js` : 0,5645 W/m², à 0,005 du bord bas de l'enveloppe (avec la géothermie : 0,51, dehors).
+- **Porte 4 (G)** : −`ocean` du clic de 2025 (flux moyen du clic 2000 → 2025, au sens de son unique pas d'Euler
+  implicite) contre les inventaires 2005–2025. Les périodes ne coïncident pas ; rien n'a mesuré que l'enveloppe
+  0,56–1,25 l'absorbe. `geo` (0,053 W/m² en 2025) n'est ni ajouté ni retranché : la chaleur de la géothermie est déjà
+  dans ce que l'océan stocke. Chaîne sans aucun champ `ocean` (r136, r141, r146, antérieures à ce champ), ou sans clic
+  de 2000 ou de 2025 : « non évaluable ». Chaîne qui le porte mais dont un de ces deux clics n'a pas `ocean`, dont le
+  clic de 2025 n'a pas `geo` ou ne dure pas 25 ans : erreur.
+  *Verdict à trois états* : passe ou échoue seulement à plus de 0,05 W/m² d'un bord ; sinon « au bord, non résolu »
+  (compté parmi les portes non évaluées). 0,05 est ce que le calcul laisse sur −`ocean` : le même océan rejoué en
+  continu depuis les températures de la chaîne (surface en rampe ou en marche entre les clics, ou pas d'Euler
+  sous-découpé) donne 0,51 à 0,54 W/m² pour 0,565 avec un pas par clic ; la tolérance du solveur (|Δ| ≤ 0,01 W/m² à
+  📱) laisse ±0,003 à ±0,012.
+  *Première chaîne à porter le champ*, `_sondes/r148_cyan109_courbe.js` : 0,5645 W/m², à 0,0045 du bord bas →
+  **au bord, non résolu**.
+  *Signe et valeur, mesurés* : l'océan profond rejoué à part depuis les seules températures de la chaîne (C₀ = 91
+  W an m⁻² K⁻¹, γ = 0,74 W m⁻² K⁻¹, Euler implicite par clic) redonne −0,288 (1875 → 2000) et −0,565 (2000 → 2025) ;
+  sur les 134 clics à océan l'écart au champ de la chaîne est de 0,003 W/m² au plus ; 132 signes concordent, les 2
+  contraires (2,243 Ma, 954 ka) sont des flux de 10⁻⁶ à 10⁻⁵ W/m², sous la résolution du rejeu (T à 0,01 °C). L'océan
+  profond passe de 13,40 °C (2000) à 13,56 °C (2025) sous une surface à 14,32 °C.
+  *Grandeur comparée, trois lectures* (le code les affiche, seule la première vote) :
+  (1) −`ocean` contre les inventaires TOTAUX (0,56 à 1,25) : 0,5645, à 0,0045 du bord bas. Le modèle n'a qu'un
+  réservoir de chaleur (la glace y fond sans coût d'énergie) ; ce qu'il y met est tout ce que son système gagne, comme
+  l'inventaire total est tout ce que la Terre gagne.
+  (2) −`ocean` contre la seule part de l'océan, 89 % de l'inventaire (von Schuckmann et al. 2023, résumé : « about
+  89 % ») : 0,498 à 1,113, dedans de 0,07. C'est la lecture homogène si l'on tient l'océan profond du modèle pour le
+  seul océan réel.
+  (3) Bilan au sommet du modèle, −`ocean` − `geo` = 0,511 W/m² : hors de 0,56–1,25, mais cette comparaison-là n'est pas
+  homogène — l'équilibre du moteur est solaire absorbé + géothermie + `ocean` − infrarouge sortant = 0, donc le sommet
+  ne voit pas la chaleur que la géothermie apporte, alors qu'un inventaire compte la chaleur stockée quelle qu'en soit
+  l'origine. La lecture (1) est la plus exigeante des deux lectures homogènes au bord bas (au bord haut, c'est la 2).
+  *Ce qui déplace −`ocean` de plus que la marge* : le schéma en temps (−0,02 à −0,05) ; la tolérance du solveur
+  (±0,003 à ±0,012) ; le choix de lecture (0,05 à 0,06) ; la dispersion de C₀ et γ que le projet cite (91 ± 27 et
+  0,74 ± 0,18 : −`ocean` de 0,47 à 0,64 à températures figées) ; les périodes qui ne coïncident pas.
+  *Dans l'autre sens* : le modèle ne compte pas la chaleur de la couche de mélange (traitée à l'équilibre) : sa
+  capacité (7,3 W an m⁻² K⁻¹, `physics.js`) × 0,53 °C en 25 ans = 0,155 W/m² de plus.
+  *Non relu* : la cible sur laquelle Geoffroy et al. 2013 calent C₀ et γ (le site de l'éditeur refuse la lecture).
 - **Amplitude glaciaire (B)** : un diagnostic, il ne vote pas. Modèle : le clic le plus proche de 21 ka BP, pris dans la
   tranche 19–23 ka BP (le palier des contraintes du DMG de la cyan, Tierney 2020 et Annan 2022, lu dans leurs séries),
   moins le clic de 1875 (1850–1900, le préindustriel de la cyan). Cyan : son centre aux deux mêmes dates, sans
@@ -321,7 +355,8 @@ Les exemples chiffrés sont ceux de la chaîne `_sondes/r141_courbe.js` contre l
 Moteur r148, barycentres 17 / 45 / 70, chaîne complète (142 clics, tous convergés), 138 jugés. δ = +0,41 °C ; score 11,71
 (19,39 à δ = 0) : instrumental 0,29, Holocène 0,00, Quaternaire 0,20, Cénozoïque 5,84, Phanérozoïque 0,06, Précambrien
 3,66, Hadéen 0,00. Portes : 1 passe (3 points pour 5 tolérés, N effectif 116) ; 2 non évaluable (aucun clic dans
-Makganyene ; Sturtien 2/2, Marinoen 2/2, aucun gel ailleurs) ; 3 passe (1,10 °C pour 1,13 ± 0,20) ; 4 passe (0,5645 W/m²
-pour 0,56 à 1,25). σ empruntés : 50 % du score (11,71 → 5,87, 9 points). Amplitude glaciaire : −2,74 °C pour −5,15 (la
+Makganyene ; Sturtien 2/2, Marinoen 2/2, aucun gel ailleurs) ; 3 passe (1,10 °C pour 1,13 ± 0,20) ; 4 au bord, non résolue (0,5645 W/m²
+pour 0,56 à 1,25, à 0,0045 du bord bas quand le calcul laisse ±0,05 ; contre la part de l'océan 0,498 à 1,113 : dedans ;
+bilan au sommet 0,511 : dehors, lecture non homogène — § 9). σ empruntés : 50 % du score (11,71 → 5,87, 9 points). Amplitude glaciaire : −2,74 °C pour −5,15 (la
 bande permet −7,69 à −2,36). Hors bande : 17 clics sur 138, dont 55,45 Ma (p 11,68), 652 Ma (7,31), 58,3 Ma (3,42).
 Détail et lecture : `COMPTE_RENDU_CYAN_CRITERE_2026-12-08.md`.

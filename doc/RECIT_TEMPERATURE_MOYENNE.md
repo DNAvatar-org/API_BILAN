@@ -278,7 +278,7 @@ que ce que suggèrent les courbes lissées des publications.
   la bande point par point.
 - Quatre conditions passent avant tout score : peu de points au-delà de deux σ, des boules de neige aux dates de la
   géologie et nulle part ailleurs, le réchauffement industriel (+1,10 °C entre les moyennes 1850–1900 et 2011–2020 ;
-  +1,13 °C lu comme le modèle, sur trois dates de la courbe lissée), le déséquilibre radiatif actuel.
+  +1,13 °C lu comme le modèle, sur trois dates de la courbe lissée), la chaleur que le système stocke aujourd'hui.
 - Ce n'est pas un χ² statistique : la bande est une enveloppe, pas une loi normale. C'est un outil de réglage, pas un
   résultat affiché.
 - On juge d'abord les **variations entre époques**, puis le niveau.
