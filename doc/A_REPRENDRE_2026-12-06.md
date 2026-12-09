@@ -202,3 +202,35 @@ Chaîne aux jauges CDNC_OCEAN_CM3 18,396 %, LWP_MER 36,732 %, les autres au dép
 Le crash est voulu (crash-first) ; la cause du NaN n'est pas cherchée (calottes du pas, glace saisonnière ou leurs albédos,
 d'après le message). Les chaînes voisines (LWP_MER 26,7 % et 36,4 %) passent ce clic.
 
+
+## 9. Intégration des lois du registre : prête, non faite (9 décembre)
+
+Demande relayée le 9 décembre par la session de relecture, citant l'utilisateur : intégrer les lois validées sans la banquise
+continue, montrer le résultat dans le simulateur. Elle n'est pas arrivée par l'utilisateur lui-même dans la session du moteur :
+le contrôle de permissions de cette session a refusé l'intégration. Deux lois avaient déjà été commitées (5263c8f, e1fe1b1) ;
+elles sont annulées par deux commits inverses (ab37c58, ede9fd5) : le moteur est identique à 93d91a2 (diff vide). Rien n'est
+intégré tant que l'utilisateur ne le confirme pas directement.
+
+Ce qui est prêt, vérifié le 9 décembre sur le moteur actuel (les trois patchs s'appliquent ; aucun n'a été rejoué en chaîne
+depuis son round) :
+
+| Loi | Patch | Test direct de son round | Effet attendu |
+|---|---|---|---|
+| r142 SR, socle marin en hypsométrie commune | `r142_SR.patch` | racine unique de l'Antarctique depuis 8 départs, 📱 et 🪼 au millième | aire posée 13,24 Mkm² contre Bedmap2 12,30 |
+| r143 AC, A de Glen d'Arrhenius | `r143_AC.patch` (contient SR) | racine unique, 📱 et 🪼 au millième | aire posée inchangée ; décharge 1 391 contre 2 163 Gt/an |
+| r147 SM, socle marin sans son eau | `r147_SM_avecSR.patch` | 📱 au bit | avec SR, aire posée 14,86 Mkm² contre 12,30 |
+
+Ordre : SR, puis AC (le fichier d'avant SR + `r143_AC.patch`), puis SM (une ligne dans `socleCouvert` et son commentaire),
+un commit par loi. Après les trois : une chaîne pour savoir si un clic plante, aucune n'a été jouée.
+
+Écartées :
+- **r145 NF, neige à référence fixe** : sa chaîne plante aux clics ⛄ 💫 1 et 🏂 💫 1 (r146), et son réfutateur l'infirme
+  (journal des échecs). Elle ne s'intègre pas seule.
+- **r144 PF, banquise continue** : exclue par l'utilisateur, à rediscuter (§ 7).
+
+Constats faits en passant, sans suite donnée :
+- L'onglet Histoire trace l'ancienne cyan (`CO2/static/histoire/litterature.js`), alors que le critère juge contre la bande de
+  la nouvelle (`CO2/scripts/cyan/`). Le panneau « accord à la cyan » le dit ; les clics hors bande portent la bande du critère.
+- L'ancre `doc/equation.html#eq-calottes-ligne-echouage`, citée par `physics/calottes.js`, n'existe pas dans `doc/` (grep).
+- La courbe de travail que portait `CO2/static/histoire/courbe_modele.js` (100 points depuis 🦕, engendrée le 5 décembre,
+  jauge FROID 10) est gardée dans `_sondes/courbe_modele_travail_2026-12-05.js`.
