@@ -4,9 +4,9 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
-// Version 1.10.6
-// - v1.10.6 (2026-11-29): LWP_MER sans mesure climatologique (❔), Wood & Hartmann 2006 table 2 = 4 scènes d'exemple.
-// Date: [November 29, 2026]
+// Version 1.11.0
+// - v1.11.0 (2026-12-09): jauges FROID 23 / CHAUD 45 / SUBTIL 60 (évaluation sur la chaîne, doc/REGLAGE_2026-12-06.md § 3).
+// Date: [December 09, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -53,8 +53,10 @@
         // FROID 60 (2026-11-18, après C39–C45) : chemin 1750 → 2025 à FROID 61 : 14,01 / 14,88 / 15,46 °C, forme juste (+1,45 K),
         // hauteur +0,55 K ; −0,47 K par point de FROID (balayage 61 → 50 : −5,2 K ; plus bas = plus de nuages bas = plus froid).
         // ⚠️ les commentaires ci-dessus datent d'une autre physique : leur sens n'est plus celui-ci.
-        // FROID 17 / CHAUD 45 / SUBTIL 70 : bary mesuré avec la bande CH₄ en k du mélange (📱 frise 14,34 °C ; balayage 0,08–0,10 K par point de FROID).
-        baryByGroup: { FROID: 17, CHAUD: 45, SUBTIL: 70 },
+        // FROID 23 / CHAUD 45 / SUBTIL 60 : évaluation des jauges sur la chaîne ⚫ → 2025 contre la cyan figée (doc/REGLAGE_2026-12-06.md § 3) :
+        // niveau sur la cyan (δ −0,06 °C ; 1875 / 2000 / 2025 à 13,70 / 14,31 / 14,87 °C). De FROID 20 à 22 le préindustriel reste sous
+        // 13,4 °C et le réchauffement industriel compte 0,1 °C de plus, qui tient au niveau et non au forçage (§ 3.2).
+        baryByGroup: { FROID: 23, CHAUD: 45, SUBTIL: 60 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page

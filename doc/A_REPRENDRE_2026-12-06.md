@@ -320,3 +320,27 @@ marge côté chaud). Aucun lot complet n'existe. Les 9 jauges ne peuvent pas la 
   Dong 2005, Leahy 2012, Shonk 2010 ; les valeurs CERES, NSIDC et Bedmap2 sont recopiées d'articles
   (`data/controles_mesures.js`), aucun fichier dans `_donnees_brutes/`.
 
+
+## 11. Réponse transitoire trop faible, et la fenêtre 13,4–13,6 °C (mesuré le 9 décembre par l'évaluation des jauges)
+
+Détail et tableaux : `REGLAGE_2026-12-06.md` § 3. Jauges posées : FROID 23, CHAUD 45, SUBTIL 60 (niveau sur la cyan, δ −0,06).
+
+- **Le défaut que les jauges ne règlent pas.** Dans toutes les positions des jauges (24 jeux joués en chaîne complète), le
+  modèle gagne 0,55 à 0,64 °C de 2000 à 2025 pour 0,70 à 0,90 sur la cyan ; au-dessus de la bosse il gagne 0,84 à 0,96 °C de
+  1875 à 2015 pour 1,13 ± 0,10 et stocke 0,49 à 0,53 W/m² pour 0,56 à 1,25 mesurés. Un seul défaut : la réponse
+  transitoire est trop faible d'environ un quart. Leviers physiques non essayés : l'océan (capacité de la couche de
+  mélange C₀, échange profond γ), la sensibilité du ciel clair (§ 6), le forçage des aérosols (l'exposant du sulfate à sa
+  borne basse 0,11 ajouterait de l'ordre de 0,2 à 0,4 °C au réchauffement industriel, par règle de trois sur un seul pas :
+  +0,026 °C pour −10 % à FROID 23, +0,064 pour −10 % à FROID 17 — la réponse n'est pas linéaire, à mesurer en chaîne).
+- **La fenêtre.** Aucune chaîne pas à pas (🐾) n'a son préindustriel entre 13,37 et 13,62 °C (la chaîne du saut 🦘 s'y tient,
+  13,54 °C en 1875 : c'est l'histoire des glaces qui décide du côté) : la pente du bilan net y tombe à
+  −0,5 W/m²/K (contre −0,8 autour) quand la banquise saisonnière des latitudes moyennes sud recule. La bande de la cyan en
+  1875 (13,33–13,61 °C) est cette fenêtre. Le réchauffement industriel fait une bosse selon le niveau : 0,88–0,98 °C dans les
+  chaînes les plus froides (1875 à 12,88–13,06), 1,03–1,19 quand 1875 est entre 12,97 et 13,36, 0,84–0,96 quand 1875 est
+  à 13,63 ou plus ; un point de jauge fait changer de régime (REGLAGE § 3.2). À vérifier contre NSIDC : la banquise des latitudes moyennes sud du modèle (aux jauges
+  posées : 2,3 % de la bande en 1875, 0,03 % en 2025) et sa perte de 1875 à 2025.
+- **Le nord.** Calotte des latitudes moyennes nord au dernier maximum glaciaire : 0,0005 à 0,0128 de la bande selon les
+  jauges (0,05 à 1,2 Mkm², pour plus de 10 Mkm² reconstruits — ordre de grandeur à sourcer) ; elle grandit ensuite pendant
+  l'Holocène au lieu de fondre. L'amplitude glaciaire reste à −2,6 à −3,0 °C pour −5,15 dans toutes les chaînes.
+- **Couche catabatique** : +10 % refroidit 1875–2025 de 0,10 °C, à l'inverse de son groupe CHAUD (une chaîne ; à confirmer).
+- **Températures des chaînes gardées à 0,01 °C** (`CO2/static/histoire/point_modele.js`) : les portes ne se lisent pas à mieux.

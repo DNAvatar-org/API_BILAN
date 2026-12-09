@@ -16,7 +16,8 @@
 //       Un 🎯 n'est un contrôle que si la mesure n'a fixé aucune entrée du calcul : celle qui a servi à ajuster un paramètre
 //       (D de North, η et λ du rebond) ou à choisir une forme (air sur la glace des calottes), ou qui EST l'entrée
 //       (graine du clic frise), est 📖 pour cet usage ; la forme ainsi choisie est 🔧.
-// Version 1.20.1
+// Version 1.20.2
+// - v1.20.2 (2026-12-09): jauges de groupe 23 / 45 / 60.
 // - v1.20.1 (2026-12-09): banquise à la concentration de son hémisphère à toute latitude gelée, arc gelé de la cellule de mer ; ligne d'échouage des calottes.
 // - v1.20.0 (2026-12-02): calottes : bilan d'énergie de la neige, vent de Ball, pente de Vialov, vent de fond, contrôles.
 // Date: [December 09, 2026]
@@ -824,7 +825,7 @@
         { cible: 'eq:eq-tables-grille-spectrale', ref: null, statut: '⚠️', usage: '🔢', quoi: 'nombre de points de la grille spectrale, 🔬🌈 = maxSpectralBinsConvergence = 2 000 à chaque évaluation du solveur (calculations_flux.js evaluerBilan ; configTimeline.js) : une grille plus grossière décale l’OLR de ±1 à 3 W/m² selon l’état ; régions de λ pesées par leur largeur, l’infrarouge lointain 100–1 000 µm à ~3 % des points (spectralGridHomogeneous, calculations.js:941-1012) ; un point par intervalle, sans pondération' },
         { cible: 'eq:eq-tables-grille-spectrale', ref: null, statut: '⚠️', usage: '🔢', quoi: 'grille déterministe pour un nombre de points donné : son erreur est un biais fixe ; l’OLR ne converge pas avec le nombre de points, il oscille d’environ ±0,4 W/m² sur ΔF de 500 à 8 000 points (sonde de l’audit du 2026-11-29)' },
         { cible: 'eq:eq-tolerance-recherche-racine', ref: null, statut: '⚠️', usage: '🔧', quoi: 'premier pas de la recherche sous la pente de Planck au niveau d’émission, ΔT = Δ/(4σT_e³), puis sécante des deux derniers points ; pas au plus maxSearchStepK = 20 K et au plus le double du pas précédent (computeSearchIncrement, calculations_flux.js:368-404 ; configTimeline.js:1980-1987) : chemin retenu sur ses effets — une sécante dès le premier pas met 1a à −67 °C ; avec un plafond de 140 K, l’arrivée de 🔥 dans 🦠 saute sa branche chaude' },
-        { cible: 'dico:🎚️', ref: null, statut: '⚠️', usage: '🔧', quoi: 'barycentres des jauges, baryByGroup = FROID 13, CHAUD 40, SUBTIL 70 (data/initDATA.js:56) : la position de chaque jauge dans sa fourchette, réglée en regardant la température de la chaîne (1750 → 2025 ; −0,47 K par point de FROID, sensibilité à remesurer sous la physique actuelle, initDATA.js:54-55) — un calage' },
+        { cible: 'dico:🎚️', ref: null, statut: '⚠️', usage: '🔧', quoi: 'barycentres des jauges, baryByGroup = FROID 23, CHAUD 45, SUBTIL 60 (data/initDATA.js) : la position de chaque groupe de jauges dans ses fourchettes mesurées, choisie sur la chaîne ⚫ → 2025 contre la courbe de référence (niveau, réchauffement industriel, chaleur stockée ; doc/REGLAGE_2026-12-06.md § 3) — un calage, borné aux fourchettes' },
 
         // Vapeur, rayonnement : comparaisons
         { cible: 'eq:eq-vapeur-surface', ref: 'dai2006', statut: '📡', usage: '🎚️', quoi: 'humidité relative de surface 0,70–0,80 : jauge H2O_SURFACE_RH_01' },
