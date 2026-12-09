@@ -21,15 +21,15 @@ Tierney contre Annan, PhanDA contre Scotese et Valdes). Chaque ligne est à reju
 | Plateau de tolérance de la stratosphère | marche de 3e-3 W/m² à ±0,03 K de l'équilibre (STRATO_EVAL_TOL_K = 0,05 K) | Erreur bornée (≈ 0,002 K de T̄) ; la retirer coûte un paramètre ou des transferts |
 | Validateur (ancien χ²) | 🦠 → 2025 χ²_ν 2,19 (critère 1,5) | Le χ² lui-même est à refaire (poids, plancher 0,5 K, densité des clics) : ce chiffre ne vaut plus |
 
-## 2. Lois au registre, testées, non intégrées (patchs dans _sondes/)
+## 2. Lois au registre (patchs dans _sondes/) — état au 9 décembre
 
 | Round | Loi | Patch | Pourquoi pas intégrée |
 |---|---|---|---|
-| r142 SR | socle de l'Antarctique (2ᵉ racine = artefact de socle) | r142_SR.patch | à intégrer en lot avec la table PALEOGEO régénérée depuis PaleoDEM |
-| r143 AC | — (voir AVANCEMENT_AUDIT r143) | r143_AC.patch | registre |
-| r144 PF | banquise continue (pli à −58°) | r144_PF.patch, r144_PF_un.patch ; porté au moteur du 8 décembre : r149_PF_porte.patch | bloquée par l'air de surface HN / océan Austral trop froid ; supprime la bistabilité du § 7 (test direct du 8 décembre) |
+| r142 SR | socle de l'Antarctique (2ᵉ racine = artefact de socle) | r142_SR.patch | **intégrée le 9 décembre** (§ 9) ; la table PALEOGEO reste à régénérer depuis PaleoDEM |
+| r143 AC | A de Glen d'Arrhenius | r143_AC.patch | **intégrée le 9 décembre** (§ 9) |
+| r144 PF | banquise continue (pli à −58°) | r144_PF.patch, r144_PF_un.patch ; portage r149_PF_porte.patch | **intégrée le 9 décembre** (§ 9) ; la variante `un` (glace jointive des latitudes gelées toute l'année, 📱 −0,38 K) reste au registre |
 | r145 NF | neige des calottes à référence fixe | r145_NF.patch | DMG −4,1 K et calottes nord +12 Mkm², mais casse les boules de neige et pose de la glace en climat de serre ; à mettre en lot avec l'air arctique (MN, intégré, lui retire déjà son pli) |
-| r147 SM | socle de l'Antarctique, suite | r147_SM.patch, r147_SM_avecSR.patch | idem SR |
+| r147 SM | socle de l'Antarctique, suite | r147_SM.patch, r147_SM_avecSR.patch | **intégrée le 9 décembre** (§ 9) |
 
 Données déjà téléchargées pour ces lots : `_donnees_brutes/oisst_v2_ltm/` (SST et glace de mer 1991–2020) et
 `_donnees_brutes/paleodem_2018/` (109 cartes).
@@ -107,8 +107,8 @@ chiffrée. C'est le maillon de plus faible crédence, et il passe avant les nuag
 Causes possibles, aucune vérifiée :
 - profil de température : gradient, stratosphère trop froide (déjà relevé le 30 novembre : infrarouge sortant à T observée
   −9 W/m²) ;
-- spectre : infrarouge lointain coupé à 100 µm (relevé à la validation du 6 novembre ; à revérifier dans le code actuel),
-  continuum de la vapeur, recouvrement CO₂ / H₂O ;
+- spectre : continuum de la vapeur, recouvrement CO₂ / H₂O (la coupure à 100 µm relevée le 6 novembre n'existe plus : la
+  grille va jusqu'à 1 000 µm, `radiative/calculations.js` 1249–1252, vérifié le 9 décembre) ;
 - vapeur répartie trop haut ;
 - une colonne unique à la température moyenne du globe, comparée à la moyenne CERES d'un globe où T varie (la moyenne de
   T⁴ dépasse la puissance quatrième de la moyenne).
@@ -203,34 +203,95 @@ Le crash est voulu (crash-first) ; la cause du NaN n'est pas cherchée (calottes
 d'après le message). Les chaînes voisines (LWP_MER 26,7 % et 36,4 %) passent ce clic.
 
 
-## 9. Intégration des lois du registre : prête, non faite (9 décembre)
+## 9. Intégration des lois du registre (9 décembre, sur la demande directe de l'utilisateur)
 
-Demande relayée le 9 décembre par la session de relecture, citant l'utilisateur : intégrer les lois validées sans la banquise
-continue, montrer le résultat dans le simulateur. Elle n'est pas arrivée par l'utilisateur lui-même dans la session du moteur :
-le contrôle de permissions de cette session a refusé l'intégration. Deux lois avaient déjà été commitées (5263c8f, e1fe1b1) ;
-elles sont annulées par deux commits inverses (ab37c58, ede9fd5) : le moteur est identique à 93d91a2 (diff vide). Rien n'est
-intégré tant que l'utilisateur ne le confirme pas directement.
+Le matin, une demande relayée par une autre session avait été refusée par le contrôle de permissions (deux commits annulés).
+L'utilisateur l'a confirmée lui-même l'après-midi : « oui, intègre, puis commit », et « la priorité est de finir toutes les
+intégrations prévues […] éliminer les compensations ». Fait, un commit par loi :
 
-Ce qui est prêt, vérifié le 9 décembre sur le moteur actuel (les trois patchs s'appliquent ; aucun n'a été rejoué en chaîne
-depuis son round) :
+| Loi | Commit | Ce qu'elle change |
+|---|---|---|
+| r142 SR, socle marin en hypsométrie commune | 5261519 | une seule racine de l'Antarctique |
+| r143 AC, A de Glen d'Arrhenius | 786ae6c | perte de glace à la mer au coefficient mesuré |
+| r147 SM, socle marin sans son eau | e2de681 | la colonne d'eau n'est plus comptée deux fois |
+| r144 PF, banquise continue (portage r149) | fe294ec | la mer d'une latitude ne gèle plus d'un coup : plus de bascule de banquise |
 
-| Loi | Patch | Test direct de son round | Effet attendu |
+Mesuré le 9 décembre (jauges 17 / 45 / 70, mêmes 109 clics ; chaînes ⚫ → 2025 de 35 min sur le M4, courbes dans `_sondes/`) :
+
+| | avant (r148) | + SR, AC, SM (r150) | + banquise continue (r151) |
 |---|---|---|---|
-| r142 SR, socle marin en hypsométrie commune | `r142_SR.patch` | racine unique de l'Antarctique depuis 8 départs, 📱 et 🪼 au millième | aire posée 13,24 Mkm² contre Bedmap2 12,30 |
-| r143 AC, A de Glen d'Arrhenius | `r143_AC.patch` (contient SR) | racine unique, 📱 et 🪼 au millième | aire posée inchangée ; décharge 1 391 contre 2 163 Gt/an |
-| r147 SM, socle marin sans son eau | `r147_SM_avecSR.patch` | 📱 au bit | avec SR, aire posée 14,86 Mkm² contre 12,30 |
+| 📱 en frise | 14,31 °C | 14,31 (contrôles CERES identiques) | 14,28 (contrôles à 0,05 W/m² près) |
+| Chaîne : 1875 / 2000 / 2025 | 13,02 / 13,79 / 14,32 °C | 12,90 / 13,46 / 14,17 | 12,98 / 13,54 / 14,17 |
+| Score du critère ; niveau δ | 11,71 ; +0,41 | 14,12 ; +0,55 | 14,08 ; +0,55 |
+| Porte 3, réchauffement 1875 → 2015 (1,13 ± 0,20) | 1,10 °C | 1,00 | 0,95 |
+| Porte 4, chaleur stockée 2000 → 2025 (0,56 – 1,25 W/m²) | 0,565 (au bord) | 0,614 | 0,559 (au bord) |
+| Cénozoïque / Précambrien / Quaternaire (pénalités) | 5,84 / 3,66 / 0,20 | 7,10 / 3,66 / 0,11 | 6,84 / 3,66 / 0,09 |
+| Amplitude glaciaire (cyan −5,15 °C) | −2,7 | −2,76 | −2,92 |
 
-Ordre : SR, puis AC (le fichier d'avant SR + `r143_AC.patch`), puis SM (une ligne dans `socleCouvert` et son commentaire),
-un commit par loi. Après les trois : une chaîne pour savoir si un clic plante, aucune n'a été jouée.
+Aucune des deux chaînes ne plante, aucun clic ne gèle hors glaciation datée. Lecture :
+- les lois du socle refroidissent la chaîne de 0,3 à 0,5 °C au Quaternaire et de 0,3 °C en 2000 (Antarctique plus étendu :
+  aire posée attendue 14,86 Mkm² pour 12,30 mesurés) ; l'écart chaîne / frise en 2000 passe de 0,5 à 0,8 °C ;
+- sans la banquise continue, la bascule de banquise tombait entre 2000 et 2025 (+0,71 °C sur ce clic) et c'est elle qui ouvrait
+  la porte 4 ; avec elle, le réchauffement est régulier (1875 → 2000 : +0,56 ; 2000 → 2025 : +0,63) et la porte 3 passe
+  sans bascule (0,95 °C), ce que le § 7 ne donnait pas pour acquis (0,74 à 0,85 attendus) ;
+- le score monte de 2,4 points : 1,1 par le niveau (δ), 1,0 par le Paléogène (55,45 Ma : 20,35 → 20,07 °C). C'est un pas de
+  niveau, que les jauges reprennent (FROID a ≈ 1,5 K de marge côté chaud).
 
-Écartées :
-- **r145 NF, neige à référence fixe** : sa chaîne plante aux clics ⛄ 💫 1 et 🏂 💫 1 (r146), et son réfutateur l'infirme
-  (journal des échecs). Elle ne s'intègre pas seule.
-- **r144 PF, banquise continue** : exclue par l'utilisateur, à rediscuter (§ 7).
+La chaîne r151 a été jouée sur une copie (e2de681 + `r149_PF_porte.patch`) ; le commit fe294ec en retire le code inutilisé
+(champ `un`, somme `sP`) : identique au bit sur 🚂 et 🪼 en frise (température, albédo, glace des six bandes).
 
-Constats faits en passant, sans suite donnée :
-- L'onglet Histoire trace l'ancienne cyan (`CO2/static/histoire/litterature.js`), alors que le critère juge contre la bande de
-  la nouvelle (`CO2/scripts/cyan/`). Le panneau « accord à la cyan » le dit ; les clics hors bande portent la bande du critère.
+Écartée, avec sa raison mesurée : **r145 NF, neige à référence fixe** — sa chaîne (r146) plante aux clics ⛄ 💫 1 et
+🏂 💫 1 et pose 8 à 11 Mkm² de calotte nord en climat de serre (🦕, 🦤, 🐊) ; elle demande d'abord l'air de surface du
+nord (§ 1, première ligne), qui n'a pas de loi.
+
+Constats faits en passant :
 - L'ancre `doc/equation.html#eq-calottes-ligne-echouage`, citée par `physics/calottes.js`, n'existe pas dans `doc/` (grep).
-- La courbe de travail que portait `CO2/static/histoire/courbe_modele.js` (100 points depuis 🦕, engendrée le 5 décembre,
-  jauge FROID 10) est gardée dans `_sondes/courbe_modele_travail_2026-12-05.js`.
+- La courbe de travail que portait `CO2/static/histoire/courbe_modele.js` (100 points depuis 🦕, 5 décembre, jauge FROID 10)
+  est gardée dans `_sondes/courbe_modele_travail_2026-12-05.js`.
+- La cyan est figée (`CO2/scripts/cyan/SOURCES.md`, en-tête) ; l'onglet Histoire la trace, avec l'orange du moteur actuel et,
+  en fin, les deux chaînes d'avant (`CO2/scripts/histoire/variantes_page.js`).
+
+
+## 10. État des lieux des compensations (9 décembre, après la demande directe de l'utilisateur)
+
+Demande : finir les intégrations prévues, éliminer les compensations en priorité, laisser les calages qui ne déplacent presque
+pas la température. Quatre lecteurs et quatre réfutateurs ont relu le code et le journal (lecture seule ; rapports :
+`_sondes/r150_etat_des_lieux.json`). Ce qui en sort, vérifié par les réfutateurs dans le code et les sorties de sondes :
+
+### 10.1 La compensation principale n'a aucun correctif prêt
+
+À surface imposée (14,26 °C) : lumière réfléchie +8,2 W/m² (toute par les nuages), infrarouge sortant −7,1 W/m² (ciel clair
+−5,7, nuages +1,5). Aujourd'hui n'est juste que par cette annulation.
+
+| Côté | Ce qui est établi | Ce qui a été essayé | Ce qui manque |
+|---|---|---|---|
+| Nuages, solaire | l'excès est tropical (+11,5 W/m² aux tropiques, +3,6 aux latitudes moyennes, −1,6 aux pôles) et vient des nuages bas ; vus d'en haut ils sont trop nombreux (0,30 pour 0,23) et tous les étages trop épais ; la diffusion de Rayleigh manque dans les colonnes nuageuses (+4,15 W/m² mesurés) : l'excès réel est d'environ 12 | Rayleigh seul : 📱 9,6 à 10,8 °C et 482 Ma gèle ; nuages minces seuls : 17,7 °C ; les deux ensemble (r123) : −54,45 → −54,70, rien ne ferme ; facteur commun sur l'eau : calage, interdit ; six essais par zone ISCCP : une époque gèle à chaque fois | une loi d'état de l'épaisseur des nuages bas tropicaux, ou une climatologie mesurée de leur eau (MAC-LWP, Elsaesser 2017 : non téléchargée) |
+| Ciel clair, infrarouge | le transfert est à ≈ 1 W/m² du raie par raie à profil imposé : ce n'est pas l'opacité ; le défaut est le PROFIL de température (stratosphère trop froide : +2,0 à +3,4 W/m² ; basse troposphère hors tropiques trop froide de 3 à 6,6 K) | neuf rounds sur la stratosphère (point froid, couche de transition, Brewer-Dobson, proche infrarouge) : aucun ne passe ; repère de Manabe & Wetherald : assèchement, rejeté ; infrarouge corrigé seul : 📱 en boule de neige | une loi du profil ; substituer un profil mesuré (AFGL, CIRA) serait un calage par table |
+| Eau précipitable | **ce n'est pas un défaut du transfert** : 16,8 kg/m² est la colonne à la température MOYENNE du globe, comparée à la moyenne de l'eau d'un globe où T varie (saturation convexe) ; la somme des trois zones du moteur donne 21,3 (−14 %), avec les saisons ≈ 22,6 à 22,9 ; le reste vient du même profil trop froid hors tropiques. La référence 24,7 est la réanalyse ERA-40 (± 2), pas CERES | vapeur des zones dans la colonne unique (r80) : +7,4 K ; infrarouge par zone (r81) : +0,3 W/m² pour un calcul ×3 | rien à intégrer ; la ligne « eau » du contrôle compare deux grandeurs différentes |
+| Échantillonnage spectral (2 000 points) | accord fortuit à ±1 W/m² sur profils mesurés ; stratosphère haute 248 K contre 267 K à 6 000 points | hybride stratosphère 6 000 / reste 2 000 points : infrarouge de ciel clair +0,96 W/m², 📱 −1,3 K, seul correctif mesuré qui réduit les deux côtés | son coût : ×1,7 en régime établi, ×2,2 au premier clic (chaîne de 35 min → 1 h à 1 h 15) |
+
+Les deux côtés doivent entrer ensemble (chacun seul gèle ou surchauffe aujourd'hui, et la jauge FROID n'a que ≈ 1,5 K de
+marge côté chaud). Aucun lot complet n'existe. Les 9 jauges ne peuvent pas la fermer : toute la plage de l'eau marine reprend
+≈ 2,3 W/m² sur 8.
+
+### 10.2 Ce qui était prêt et éliminait une compensation
+
+- **Banquise continue (r144 PF portée)** : INTÉGRÉE le 9 décembre (fe294ec, § 9). Elle lève la bascule de banquise qui
+  tenait le réchauffement industriel (§ 7) : la porte 3 passe maintenant par la réponse régulière du modèle.
+
+### 10.3 Classement des autres points (ne plus s'en occuper sauf mention)
+
+- Moins de 0,2 K aujourd'hui, à laisser : configs frontière (Sturtien, CO₂ « choisi en regardant »), obliquité de l'Archéen,
+  glace sale, pas du solveur, première eau, effusivité du sol, température d'enclume, tolérance de la stratosphère, vent de
+  fond, couche catabatique, exposant de l'ozone. Les clics de 652 et 645 Ma (3,66 points du score) relèvent des conditions
+  initiales : à voir avec la courbe par époque.
+- Paramètres à fort levier posés à une valeur (f_ad 0,3 ; gouttes continentales 200 cm⁻³ ; glace des nuages 30 µm « de
+  mémoire » ; océan profond ; transport océanique sur la table de Trenberth & Caron) : aucun n'est une compensation en soi ;
+  ne pas en faire des jauges (f_ad a 6,5 K de levier : ce serait le nouveau bouton).
+- Le gain de f_ad sur l'effet solaire des nuages (−57,4 → −49,1) a été repris par le recalage de la jauge FROID (−53,6
+  aujourd'hui) : chaque loi qui retire une part de la compensation est rattrapée par la jauge. Indicateur à suivre : la
+  position de FROID dans sa plage.
+- Sources citées par le code sans fiche dans `doc/BIBLIOGRAPHIE.html` : MAC-LWP, Mlawer 1997, Burnet & Brenguier 2007,
+  Dong 2005, Leahy 2012, Shonk 2010 ; les valeurs CERES, NSIDC et Bedmap2 sont recopiées d'articles
+  (`data/controles_mesures.js`), aucun fichier dans `_donnees_brutes/`.
+
