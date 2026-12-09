@@ -193,7 +193,7 @@ EARTH.orbiteCirculaire = function (eps_deg) {
 // bilan d'énergie de North, Cahalan & Coakley 1981 forcé par l'insolation de la date). La terre garde
 // la neige tant que T est sous la fusion de la glace (CONST.T0_WATER) ; la mer gèle sous EARTH.T_FREEZE_SEAWATER_K — la glace de Stefan
 // de saisons.js, dalle qui change l'impédance de la mer, la seule part gelée de la mer : son aire, son albédo et sa masse
-// (H2O.masseGlaceMer). Arc gelé de chaque point sur les nœuds de l'année du bilan des calottes (SAISONS.arc).
+// (H2O.masseGlaceMer). Arc gelé sur les nœuds de l'année du bilan des calottes : du point pour la terre (SAISONS.arc), de la cellule pour la mer (arcCellule).
 // La glace pèse par l'ÉNERGIE solaire qui tombe sur elle (insolation de chaque nœud à la latitude du point, à la date), pas par la part
 // du temps. Son ALBÉDO suit la saison nœud par nœud, comme celui d'une calotte (physics/calottes.js, bilanPoint) : neige sèche hors
 // fonte (ALBEDO.albedoGlaceSeche) ; pendant la fonte — probabilité de fonte du nœud par la loi des calottes (CALOTTES.fonteJour :
@@ -220,8 +220,8 @@ EARTH.orbiteCirculaire = function (eps_deg) {
  * (albedo/calculations_albedo.js) et par la masse de glace de mer (h2o/calculations_h2o.js). Écrit dans DATA['🪩'], par bande et
  * pour ses terres et sa mer ({ N_pol: { terre, mer }, S_pol, … } ; les lecteurs les pondèrent par la terre et la mer libres de la
  * bande, MERIDIEN.surfacesBandes) :
- *   🍰📅🧊 = part de l'ANNÉE sous la glace — terre : moyenne des points de la bande pondérée par leur part de terre ; mer : g de
- *            saisons.js (moyenne des points pondérée par leur part de mer) ;
+ *   🍰📅🧊 = part de l'ANNÉE sous la glace — terre : moyenne des points de la bande pondérée par leur part de terre ; mer : c_H g de
+ *            saisons.js (concentration × moyenne des points pondérée par leur part de mer) ;
  *   🍰☀️🧊 = part de l'ÉNERGIE solaire annuelle de la bande qui tombe sur la glace, Σ_points w Σ_nœuds S f / Σ w S (w : part de
  *            terre de la latitude sur la terre, 1 sur la mer), moins la fin de
  *            saison de fonte où la glace de mer a fondu (mer libre) ;
@@ -390,7 +390,7 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
                 }
                 // Énergie sur la glace et sa part en fonte, concentrées (glaceConcentree ; la terre : toute la neige de la latitude).
                 var mer = SURFACES[s] === 'mer', iF = mer ? EARTH.glaceConcentree(b, sF) : sF, iFP = mer ? EARTH.glaceConcentree(b, sFP) : sFP;
-                tot += pw * sT;   // même ordre de sommation que E : sous une glace de toute l'année, E = tot exactement
+                tot += pw * sT;   // même ordre de sommation que E : sous une glace de toute l'année, E = tot exactement sur la terre, c_H tot sur la mer
                 E += pw * iF;
                 var eLoc = iF, rLoc;
                 if (liquide) {
@@ -470,8 +470,8 @@ EARTH.T_FREEZE_SEAWATER_K = 271.15;  // [K]
 // pas d'équation en 1D) laissent de l'eau libre. MESURÉE, NSIDC Sea Ice Index G02135 v4.0, moyennes 2001–2020 des fichiers
 // mensuels : AIRE (concentration comprise) / ÉTENDUE (cellules à ≥ 15 %) = 8,94 / 10,76 au nord, 8,89 / 11,69 au sud
 // (doc/CONSTATS.md C25, C33). La mer gelée d'une latitude du modèle est l'étendue ; sa glace, l'aire. ⚠️ Déclaré : la moyenne
-// annuelle pour toute saison et toute époque ; ❔ une latitude gelée toute l'année (pack pérenne, boule de neige) est couverte
-// entière — sans bord libre, la glace n'a pas où s'écarter.
+// annuelle pour toute saison et toute époque ; ⚠️ une latitude gelée toute l'année (pack pérenne, boule de neige) garde c_H
+// (EARTH.glaceConcentree), alors que sans bord libre la glace n'a pas où s'écarter.
 // [-] Humidité relative de l'air au-dessus de la banquise qui fond : l'air y est refroidi et humidifié par la surface elle-même,
 // sa vapeur tend vers la saturation de la surface à 0 °C et le flux latent vers zéro — MESURÉ : 1,1 W/m² en moyenne annuelle à SHEBA,
 // les flux turbulents d'été 5 à 10 W/m² plus faibles que dans les bilans antérieurs (Persson et al. 2002, JGR 107(C10):8045,

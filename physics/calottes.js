@@ -176,9 +176,9 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
+// Version 1.37.1 — hypsométrie marine sans borne finale vide (0 / 0 au point le plus profond) ; A de Glen borné au point de fusion.
 // Version 1.37.0 — socle sous la mer SANS son eau : la table le donne rechargé d'eau de mer, l'Airy du moteur la compte une seule fois.
 // Version 1.36.0 — perte marine : A de Glen d'Arrhenius (Cuffey & Paterson 2010) sur la colonne qui passe la ligne d'échouage.
-// Version 1.35.0 — socle sous la mer : hypsométrie marine commune, la ligne d'échouage avance sur le socle le moins profond.
 // Date: [December 09, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -451,6 +451,9 @@
                 const [m, w] = boites[j];
                 return S + gb.aire[k] * (z >= m + w ? 0 : z <= m - w ? 1 : (m + w - z) / (2 * w));
             }, 0));
+            // Deux cellules de même socle ont leur bas de boîte à un arrondi près : la dernière borne ne porte alors aucune aire
+            // (G égal), et le point le plus profond de la mer s'y lirait en 0 / 0.
+            while (G[G.length - 1] === G[G.length - 2]) { Z.pop(); G.pop(); }
             const I = [0];
             for (let j = 1; j < Z.length; j++) I.push(I[j - 1] + (G[j] - G[j - 1]) * (Z[j - 1] + Z[j]) / 2);
             let S = 0;
@@ -516,7 +519,7 @@
      *  ρ_i Σ q 2πρ* N, rapportée à l'aire N πR² des dômes (2ρ* / R²). Cette glace quitte la glace posée (plate-forme qui fond ou vêle).
      *  La profondeur suit le niveau marin eustatique (Schoof 2007, § 5 ; Gomez et al. 2010, Nat. Geosci. 3:850). Sans ligne
      *  d'échouage (marge sur la terre émergée), rien. */
-    // Réf : Schoof 2007, J. Geophys. Res. 112:F03S28 ; Pattyn et al. 2013, J. Glaciol. 59:410 (A, C, m) — doc/equation.html#eq-calottes-ligne-echouage
+    // Réf : Schoof 2007, J. Geophys. Res. 112:F03S28 ; Pattyn et al. 2013, J. Glaciol. 59:410 (C, m ; A : glenMoyen) — doc/equation.html#eq-calottes-ligne-echouage
     function perteMarine(g, E, Ts) {
         const rI = window.CONST.RHO_GLACE, rW = window.CONST.RHO_EAU_MER, n = K.GLEN_N, m = K.SCHOOF_M, gr = window.DATA['📅']['🍎'];
         const Q = (A) => Math.pow(A * Math.pow(rI * gr, n + 1) * Math.pow(1 - rI / rW, n) / (Math.pow(4, n) * K.SCHOOF_C), 1 / (m + 1));
@@ -528,7 +531,8 @@
     /** [Pa⁻³ s⁻¹] Facteur de Glen de la COLONNE qui passe une ligne d'échouage, moyenne verticale de la viscosité de la glace :
      *  Ā = (⟨A^(−1/n)⟩_z)^(−n) (B = A^(−1/n), moyenne de l'écoulement en couche mince d'une glace qui glisse, MacAyeal 1989, JGR 94:4071),
      *  A(T_h) d'Arrhenius (Cuffey & Paterson 2010, éq. 3.35), en température homologue T_h de la surface Ts [K] (température annuelle
-     *  de la surface, celle de la glace à ~10 m ; Cuffey & Paterson 2010 § 9.4) au point de fusion au lit (T_h = T₀ : lit tempéré à la
+     *  de la surface, celle de la glace à ~10 m ; Cuffey & Paterson 2010 § 9.4 ; bornée au point de fusion : sous une surface
+     *  plus chaude la colonne est tempérée, la loi d'Arrhenius ne va pas au-delà) au point de fusion au lit (T_h = T₀ : lit tempéré à la
      *  ligne d'échouage, où la glace glisse ; ❔) ; ⚠️ profil linéaire de conduction pure, sans l'advection qui refroidit la colonne
      *  (Robin 1955) : la glace y est plus chaude que mesurée, A par excès. */
     // Réf : Cuffey & Paterson 2010, The Physics of Glaciers, éq. 3.35, table 3.4 ; MacAyeal 1989, JGR 94:4071 — doc/equation.html#eq-calottes-ligne-echouage
@@ -536,7 +540,7 @@
         const T0 = window.CONST.T0_WATER, N = K.GLEN_COUCHES, n = K.GLEN_N;
         let b = 0;
         for (let i = 0; i < N; i++) {
-            const T = Ts + (T0 - Ts) * (i + 0.5) / N, Qc = T < K.GLEN_T_ETOILE ? K.GLEN_Q_FROID : K.GLEN_Q_CHAUD;
+            const Tg = Math.min(Ts, T0), T = Tg + (T0 - Tg) * (i + 0.5) / N, Qc = T < K.GLEN_T_ETOILE ? K.GLEN_Q_FROID : K.GLEN_Q_CHAUD;
             b += Math.pow(K.GLEN_A_ETOILE * Math.exp(-Qc / window.CONST.R_GAS * (1 / T - 1 / K.GLEN_T_ETOILE)), -1 / n) / N;
         }
         return Math.pow(b, -n);

@@ -48,6 +48,7 @@
 //         · TEMPÉRATURE D'UN POINT de latitude x = sin |φ| (temperaturePoint, la seule) : sa boîte plus le profil méridien dans la
 //           bande, T(h x) − T_bande, au cycle de sa boîte (annuel et semi-annuel) ; ARC GELÉ d'un point (arc) : ses nœuds de
 //           l'année (ceux du bilan des calottes) sous le seuil de gel, interpolés linéairement entre eux, et ses degrés-jours de gel ;
+//           sur la mer, arc gelé de la CELLULE (arcCellule) : la température répartie sur l'écart W entre ses bords ;
 //         · glace de mer : chaque latitude de la bande (N_X points) gèle sous 271,15 K avec SA part gelée g_i, SON épaisseur de
 //           Stefan h_i et donc SON impédance, échangeant avec la mer de la bande par l'air de son cercle (ν_φ, à sa part de mer) ;
 //           la mer de la bande a la moyenne g de ses latitudes et leur épaisseur moyenne h ; la SURFACE de la glace de chaque
@@ -312,7 +313,7 @@
         return { t: t, fdd: fdd };
     }
     /** [K] Écart W de température annuelle entre les bords de la cellule [x − Δx/2, x + Δx/2] (Δx = (x1 − x0)/N_X) du point x de la
-     *  bande b, au profil du moteur (temperaturePoint) : la cellule couvre [Tp − W/2, Tp + W/2] autour de son centre (EARTH.manteauNeigeux). */
+     *  bande b, au profil du moteur (temperaturePoint) : la cellule couvre [Tp − W/2, Tp + W/2] autour de son centre (EARTH.manteauNeigeux, et arcCellule pour la glace de mer). */
     const ecartCellule = (Tboite, b, x, pente) => {
         const dx = (b.x1 - b.x0) / K.N_X;
         return Math.abs(temperaturePoint(Tboite, b, x + dx / 2, pente) - temperaturePoint(Tboite, b, x - dx / 2, pente));
@@ -471,7 +472,7 @@
      *   MERIDIEN.surfacesBandes (calottes du pas de la même itération).
      * Date du forçage de la moyenne annuelle et de la glace de mer : l'âge courant (fin du clic, date()).
      * Renvoie { cle: { calotte, terre, mer, glace, h_glace } }, calotte, terre (libre) et mer (libre) = { T [K] moyenne annuelle, G1, G2 [K/(W/m²), complexes]
-     * réponse au forçage solaire de la bande, a1, d1, r2, i2 : cycle à cette date, arcs : arc gelé de chacun de ses points (arcPoint ;
+     * réponse au forçage solaire de la bande, a1, d1, r2, i2 : cycle à cette date, arcs : arc gelé de chacun de ses points (arcPoint sur la terre, arcPointCellule sur la mer ;
      * terre sous CONST.T0_WATER, au cycle de la terre de sa latitude, avec son poids — sa part de terre ; mer sous
      * EARTH.T_FREEZE_SEAWATER_K) } ; terre.latitudes : la terre de la latitude de chaque point { x, poids, T, G1, G2 } ;
      * glace = part de l'année où la mer est gelée (moyenne de ses
@@ -773,6 +774,6 @@
     const terreDe = (terre, b, x) => terre.latitudes[Math.floor((x - b.x0) / (b.x1 - b.x0) * K.N_X)];
 
     window.SAISONS = { K: K, date: date, cle: cle, moyenne: moyenne, terreDe: terreDe, soleil: soleil, reference: reference, forcage: forcage, sommesNoeuds: sommesNoeuds, noeuds: noeuds, cycleDe: cycleDe,
-        points: points, terrePoints: terrePoints, temperaturePoint: temperaturePoint, temperaturesNoeuds: temperaturesNoeuds, arc: arc, arcPoint: arcPoint, arcCellule: arcCellule, epaisseurGlaceMer: epaisseurGlaceMer,
+        points: points, terrePoints: terrePoints, temperaturePoint: temperaturePoint, temperaturesNoeuds: temperaturesNoeuds, arc: arc, arcPoint: arcPoint, epaisseurGlaceMer: epaisseurGlaceMer,
         cycles: cycles };
 })();
