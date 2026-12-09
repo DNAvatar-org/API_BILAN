@@ -4,9 +4,10 @@ File: API_BILAN/doc/equation.html
 Desc: Les équations du moteur telles qu'elles sont CODÉES, chacune classée : P physique, M mesure, F fourchette
       (jauge), C calage, N numérique, ⚠️ sans source. Ouverte dans la modale « 📐 Équations » de CO2/index.html.
       Écrite en relisant le code (API_BILAN/*), pas la documentation : chaque carte nomme son fichier et sa fonction.
-Version 2.12.0
+Version 2.12.1
+  - v2.12.1 (2026-12-09): banquise par cellule à la concentration de son hémisphère ; carte de la ligne d'échouage des calottes.
   - v2.12.0 (2026-11-29): cartes recalées sur le code (stratosphère, partition, continuum, phase, bilan méridien).
-Date: [November 29, 2026]
+Date: [December 09, 2026]
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 Licensed under Apache License 2.0 with Commons Clause.
 -->
@@ -763,11 +764,13 @@ Licensed under Apache License 2.0 with Commons Clause.
     </div>
     <div class="eq P" id="eq-albedo-glace-selon-temperature">
         <div class="titre"><span class="cl P">P</span> Albédo de la glace saisonnière : il suit la saison</div>
-        <div class="f" data-tex="r_b = \frac{\sum_i \ell_i\sum_k S_{i,k}\,f_{i,k}\,\alpha_{i,k}}{\sum_i \ell_i\sum_k S_{i,k}},\quad \alpha_{i,k} = f_F\,\alpha_{\text{forêt enneigée}} + (1-f_F)\Big[(1-P_{i,k})\,\alpha_{\text{sèche}} + P_{i,k}\big(p_i\,\alpha_{\text{neige mouillée}} + (1-p_i-w_i)\,\alpha_{\text{dessous}}\big)\Big],\quad P = \Phi\Big(\frac{T - T^*_{\text{sec}}}{\sigma}\Big),\quad T = \begin{cases}T_{\text{terre libre}} & \text{terres}\\ \min(T_{\text{dalle}},\,0\,^\circ\text{C}) & \text{banquise}\end{cases},\quad w_i = \max\Big(0,\ 1 - p_i - \frac{\rho_i h_i}{m_G}\Big)"></div>
+        <div class="f" data-tex="r_b = \frac{\sum_i \lambda_i\sum_k S_{i,k}\,\chi\,f_{i,k}\,\alpha_{i,k}}{\sum_i \lambda_i\sum_k S_{i,k}},\quad \alpha_{i,k} = f_F\,\alpha_{\text{forêt enneigée}} + (1-f_F)\Big[(1-P_{i,k})\,\alpha_{\text{sèche}} + P_{i,k}\big(p_i\,\alpha_{\text{neige mouillée}} + (1-p_i-w_i)\,\alpha_{\text{dessous}}\big)\Big],\quad P = \Phi\Big(\frac{T - T^*_{\text{sec}}}{\sigma}\Big),\quad T = \begin{cases}T_{\text{terre libre}} & \text{terres}\\ \min(T_{\text{dalle}},\,0\,^\circ\text{C}) & \text{banquise}\end{cases},\quad w_i = \max\Big(0,\ 1 - p_i - \frac{\rho_i h_i}{m_G}\Big)"></div>
         <p>La glace saisonnière de chaque latitude \(i\) d'une bande réfléchit nœud par nœud de l'année (les 24 nœuds du bilan des
             calottes), comme une calotte (carte « Fonte des calottes : bilan d'énergie… ») ; \(S\) : insolation du nœud à la latitude du
-            point, à la date ; \(f\) : part gelée du nœud (carte suivante) ; \(\ell_i\) : part de terre de la latitude sur les terres
-            (carte « Cycle saisonnier calculé »), 1 sur la mer. Hors fonte, une neige sèche, 🪩🍰❄️ = 0,85 (Warren &amp;
+            point, à la date ; \(f\) : part gelée du nœud (carte suivante) ; \(\lambda_i\) : poids de la latitude, sa part de terre
+            \(\ell_i\) sur les terres, sa part de mer \(m_i\) sur la mer (carte « Cycle saisonnier calculé ») ; \(\chi\) :
+            concentration de la glace, 1 sur les terres, \(c_H\) de l'hémisphère sur la mer (EARTH.glaceConcentree, carte
+            suivante) — les poids et la concentration de \(e_b\). Hors fonte, une neige sèche, 🪩🍰❄️ = 0,85 (Warren &amp;
             Wiscombe 1980) ; ❔ aux tropiques, une glace n'existe que dans une boule de neige : fraîche, elle est neigeuse ; établie,
             sublimée et poussiéreuse (Pierrehumbert 2005 ; Abbot &amp; Pierrehumbert 2010), elle va de 🪩🍰❄️ à 🪩🍰🧊 avec l'étendue de
             la glace du globe (carte « Trois zones de latitude »), évaluée dans le point fixe du bilan méridien. Pendant la fonte, avec la
@@ -775,10 +778,13 @@ Licensed under Apache License 2.0 with Commons Clause.
             seuil \(T^*_{\text{sec}}\) où une neige SÈCHE, sous son propre albédo, atteint la fusion au niveau de la mer (carte de la
             fonte des calottes : la même loi, CALOTTES.fonteJour) — la neige de
             l'année, mouillée, 🪩🍰🧊 = 0,70, couvre la part \(p\) de la saison de fonte (précipitation mesurée GPCP de la latitude, carte de la neige des calottes, les jours
-            de gel, contre la fonte possible : elle fond d'abord, Reeh 1991), puis ce qu'elle découvre : sur les terres, le sol 🪩🍰🌍 ;
+            de gel, contre la fonte possible : elle fond d'abord, Reeh 1991), puis ce qu'elle découvre (\(\alpha_{\text{dessous}}\)) :
             sur la mer, la glace nue à mares 🪩🍰🏊 = 0,50 (Perovich et al. 2002, SHEBA), jusqu'à ce que la fonte possible d'une glace
-            nue \(m_G\) ait fondu sa masse de Stefan \(\rho_i h\) — sur la part \(w\) qui reste, la mer est libre et sort de la glace
-            (son albédo est celui de l'eau, dans le bilan méridien).</p>
+            nue \(m_G\) ait fondu sa masse \(\rho_i h\) (\(h\) : épaisseur de la glace de la latitude sous sa neige,
+            SAISONS.epaisseurGlaceMer) — sur la part \(w\) qui reste, la mer est libre et sort de la glace
+            (son albédo est celui de l'eau, dans le bilan méridien). Sur les terres d'un monde à océan, \(f\) est la couverture du
+            manteau neigeux (EARTH.manteauNeigeux, carte suivante) et la neige qui fond y est mouillée toute la saison de fonte
+            (\(p_i = 1\), \(w_i = 0\)) : le sol qu'elle découvre sort de la couverture.</p>
         <p>L'air de la loi de fonte, une définition par surface. Sur les terres, l'air de la terre de la latitude au point, sans
             palier. Sur la banquise, la surface de la dalle de glace seule (la mer toute gelée, à l'épaisseur \(h\) : carte
             « Cycle saisonnier calculé » ; la couche de mélange de la mer libre voisine n'amortit pas la surface d'une banquise ; ❔ air
@@ -799,33 +805,58 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p class="src">Warren &amp; Wiscombe 1980 ; Briegleb et al. 2004 ; Perovich et al. 2002, JGR 107:8044 ; Seguinot &amp; Rogozhina
             2014 ; Adler et al. 2018 ; Reeh 1991 ; Maykut &amp; Untersteiner 1971, JGR 76:1550 ; Robock 1980, Mon. Weather Rev.
             108:267 ; Betts &amp; Ball 1997, JGR 102:28901 ; Qu &amp; Hall 2007, J. Climate 20:3971</p>
-        <p class="code">physics.js → EARTH.glaceSaisonniere ; calculations_albedo.js → albedoGlaceSeche, poserForet, FORET ;
-            physics/calottes.js → fonteJour, contexte, normale ; physics/saisons.js → arc, epaisseurStefan ; physics/meridien.js → etendueGlace</p>
+        <p class="code">physics.js → EARTH.glaceSaisonniere, manteauNeigeux, glaceConcentree ; calculations_albedo.js → albedoGlaceSeche, poserForet, FORET ;
+            physics/calottes.js → fonteJour, contexte, normale ; physics/saisons.js → SAISONS.arc, epaisseurGlaceMer ; physics/meridien.js → etendueGlace</p>
     </div>
     <div class="eq P" id="eq-glace-saisonniere-voit-soleil">
         <div class="titre"><span class="cl P">P</span> La glace saisonnière ne voit que le soleil d'hiver</div>
-        <div class="f" data-tex="T_i(\theta) = T_{b,i} + T_2\big(P_2(x_i) - \langle P_2\rangle_z\big) + a_{1,i}\sin(\theta - d_{1,i}) + r_{2,i}\cos 2\theta - i_{2,i}\sin 2\theta,\qquad t_b = \frac{\sum_i \ell_i\,\bar f_i}{\sum_i \ell_i},\qquad e_b = \frac{\sum_i \ell_i\sum_k S_{i,k}\,f_{i,k}\,(1 - w_i P_{i,k})}{\sum_i \ell_i\sum_k S_{i,k}}"></div>
+        <div class="f" data-tex="\begin{gathered}\bar T(x) = T_{\text{boîte}} + p\,(x - x_c) + \delta(x) - \langle\delta\rangle_b,\quad T_i(\theta) = \bar T(x_i) + a_{1,i}\sin(\theta - d_{1,i}) + r_{2,i}\cos 2\theta - i_{2,i}\sin 2\theta,\qquad W_i = \Big|\bar T\big(x_i + \tfrac{\Delta x}{2}\big) - \bar T\big(x_i - \tfrac{\Delta x}{2}\big)\Big|,\quad \Delta x = \frac{x_1 - x_0}{N_X}\\ \gamma(u, v) = \frac{M_2(c_1) - M_2(c_2) - M_2(c_1 + L) + M_2(c_2 + L)}{L\,W},\quad F(u, v) = \frac{M_3(c_1) - M_3(c_2) - M_3(c_1 + L) + M_3(c_2 + L)}{L\,W},\qquad c_{1,2} = \min(u, v) \mp \tfrac{W}{2},\quad L = |v - u|,\quad M_2(z) = \tfrac{1}{2}\max(0, -z)^2,\quad M_3(z) = \tfrac{1}{6}\max(0, -z)^3\\ t_{b,\text{terre}} = \frac{\sum_i \ell_i\,t_i}{\sum_i \ell_i},\qquad t_{b,\text{mer}} = c_H\,\frac{\sum_i m_i\,t_i}{\sum_i m_i},\qquad e_b = \frac{\sum_i \lambda_i\sum_k S_{i,k}\,\chi\,f_{i,k}\,(1 - w_i P_{i,k})}{\sum_i \lambda_i\sum_k S_{i,k}}\end{gathered}"></div>
         <p>La glace saisonnière de chaque bande (une zone dans un hémisphère) est celle de ses \(N_X\) = 10 latitudes, uniformes en
-            \(x = \sin\varphi\) (SAISONS.points), chacune à la température d'un point : sa boîte plus le profil méridien dans la bande
-            (SAISONS.temperaturePoint, la seule), au cycle annuel ET semi-annuel de sa boîte — sur les terres, la terre de sa latitude ;
-            sur la mer, la mer de la bande (carte « Cycle saisonnier calculé ») —, recalculées à chaque itération du bilan méridien. Arc gelé d'un point (SAISONS.arc) : sa
+            \(x = \sin\varphi\) (SAISONS.points), chacune à la température d'un point (SAISONS.temperaturePoint, la seule) : sa boîte,
+            la pente \(p\) de l'écart de la boîte à sa bande, centrée entre les bandes voisines du même hémisphère, autour du centre
+            \(x_c\) de la bande, et le profil méridien de son hémisphère \(\delta(x) = T_2 P_2(x) + r(x)\) moins sa moyenne de bande ; au cycle annuel ET semi-annuel de sa latitude — sur les terres,
+            la terre de sa latitude ; sur la mer, la mer de sa latitude, couplée à la mer de la bande (cartes « Cycle saisonnier
+            calculé » et « Mer gelée ») —, recalculées à chaque itération du bilan méridien. Terres, arc gelé d'un POINT (SAISONS.arc) : sa
             température aux 24 nœuds de l'année (ceux du bilan des calottes), linéaire entre deux nœuds ; part gelée \(f\) de chaque
-            nœud, croisements interpolés (continue), et degrés-jours de gel de l'interpolant. Terres : la neige reste sous 273,15 K
-            (fusion de la glace) ; \(t_b\) = moyenne des parts gelées des points pondérée par leur part de terre \(\ell_i\) (sur la
-            mer, \(\ell_i\) = 1). Mer : chaque latitude gèle sous 271,15 K au cycle de la
-            boîte de mer ; \(g_b\) = moyenne des parts gelées des latitudes, la seule glace de mer — son aire, son albédo, sa masse et
-            l'impédance de la mer —, sa glace à la concentration mesurée \(c\) (NSIDC, aire / étendue : 0,831 au nord, 0,760 au sud ;
-            1 à une latitude gelée toute l'année), le reste en mer libre, \(h_b\) = épaisseur de Stefan de chaque latitude moyennée sur la glace présente (\(g h\) = moyenne
-            des \(t_i h_i\), la masse exacte). \(e_b\) = part de l'énergie solaire annuelle de la bande qui tombe sur la glace :
+            nœud, croisements interpolés (continue), et degrés-jours de gel de l'interpolant. La neige reste sous 273,15 K
+            (fusion de la glace) ; \(t_{b,\text{terre}}\) = moyenne des parts gelées des points pondérée par leur part de terre \(\ell_i\).
+            Dans un monde à océan (H2O.mondeOcean : une phase liquide possible), la neige des terres est un manteau
+            (EARTH.manteauNeigeux) : sa masse tombe les jours de gel et fond par la loi de fonte des calottes, \(f\) de chaque nœud
+            est la couverture du sol par ce manteau (Roesch et al. 2001, Clim. Dyn. 17:933, éq. 2 ; 0,95 sur la part de la cellule
+            où il ne fond jamais) et \(t_i\) la moyenne de cette couverture sur l'année ; l'arc du point ne les donne que sans phase
+            liquide.</p>
+        <p>Mer, arc gelé de la CELLULE de chaque latitude (physics/saisons.js, arcCellule), sous 271,15 K. La cellule
+            \([x_i - \Delta x/2,\ x_i + \Delta x/2]\) est d'aire uniforme en \(x\) et sa température annuelle va linéairement d'un bord à
+            l'autre : elle est uniforme sur \([\bar T(x_i) - W_i/2,\ \bar T(x_i) + W_i/2]\), \(W_i\) [K] l'écart du profil du moteur
+            entre ses bords (ecartCellule), au même cycle. Sur chaque demi-intervalle d'un nœud, l'écart au seuil de gel va
+            linéairement de \(u\) à \(v\) [K] (au nœud, \(T_k - T_f\) ; à son bord, la moyenne avec le nœud voisin) ; la part gelée
+            \(\gamma(u, v)\) [sans dimension] et le froid \(F(u, v)\) [K], moyenne de \(\max(0, -\text{écart})\), sont leurs moyennes sur
+            la cellule, en forme fermée (\(L\) = 0 : \(\gamma = [M_1(c_1) - M_1(c_2)]/W\), \(F = [M_2(c_1) - M_2(c_2)]/W\),
+            \(M_1(z) = \max(0, -z)\) ; \(M_2\) et \(M_3\) ses primitives successives). Part gelée du nœud \(f_k\) : moyenne des
+            \(\gamma\) de ses deux demi-intervalles ; part gelée de l'année
+            \(t_i = \frac{1}{n}\sum_k f_k\), \(n\) = 24 ; degrés-jours de gel \(\mathrm{FDD}_i = \frac{365{,}2422}{2n}\sum_k (F_k^- + F_k^+)\)
+            [K·jour]. Le bord de glace avance ainsi DANS la cellule, continûment avec le climat (bord de glace continu en latitude,
+            Wagner &amp; Eisenman 2015). Aucun paramètre : \(W_i\) est l'écart du profil du moteur entre les bords de la cellule.</p>
+        <p>Chaque latitude de mer gèle avec sa part gelée \(g_i = t_i\) ; \(g_b\) = moyenne des latitudes pondérée par leur part de mer
+            \(m_i\), la seule glace de mer — son aire, son albédo, sa masse et l'impédance de la mer. Sa glace est à la concentration
+            mesurée de son hémisphère, \(c_H\) (NSIDC, aire / étendue : 0,831 au nord, 0,760 au sud ; EARTH.glaceConcentree :
+            \(c_H\,q\) pour toute grandeur \(q\) de la glace), à TOUTE latitude gelée, gelée toute l'année comprise ; le reste en mer
+            libre. \(h_i\) = épaisseur de la glace de chaque latitude sous sa neige, aux degrés-jours de gel de sa cellule
+            (SAISONS.epaisseurGlaceMer), \(h_b\) sa moyenne sur la glace présente (\(g h\) = moyenne des \(t_i h_i\), la masse
+            exacte). \(e_b\) = part de l'énergie solaire annuelle de la bande qui tombe sur la glace :
             insolation de chaque nœud à la latitude du point, À LA DATE (orbite de 1950 plus l'écart de la date ; hors La2004, orbite
-            circulaire de l'époque) × Soleil de l'époque, sur ses nœuds gelés, moins la fin de la saison de fonte où la banquise a fondu
-            (\(w\), carte précédente) — exactement 0 sans glace et 1 sous une glace de toute l'année. La glace pèse dans l'albédo par
+            circulaire de l'époque) × Soleil de l'époque, sur ses nœuds gelés (terres : \(\lambda_i = \ell_i\), \(\chi\) = 1 ; mer :
+            \(\lambda_i = m_i\), \(\chi = c_H\)), moins la fin de la saison de fonte où la banquise a fondu
+            (\(w\), carte précédente) — exactement 0 sans glace, et \(e_b = c_H\) sous une glace de toute l'année sur la mer. La glace
+            pèse dans l'albédo par
             l'énergie qu'elle reçoit (\(e\)) et par celle qu'elle réfléchit (\(r\)) : le co-albédo de zone du bilan méridien et l'albédo
             planétaire lisent la même glace, rangée par bande dans DATA (🪩.🍰📅🧊, 🪩.🍰☀️🧊, 🪩.🍰☀️🪩🧊). Sans mémoire d'un calcul à
             l'autre : le point fixe du bilan méridien part sans glace saisonnière. Sans eau (⚖️💧 = 0), pas de glace.</p>
-        <p>❔ Neige des terres dès que la surface est sous 0 °C, sans bilan de chute et de fonte pour sa présence (la fonte n'en
-            règle que l'albédo). ⚠️ Une seule dalle de mer par bande, à l'épaisseur moyenne de ses latitudes gelées ; la mer de toutes
-            les latitudes d'une bande au cycle de sa boîte de mer. Sur 📱 (part de l'année / part de l'énergie solaire) : pôle nord,
+        <p>❔ Sans phase liquide, neige des terres dès que la surface est sous 0 °C, sans bilan de chute pour sa présence. ❔ \(c_H\), mesurée aujourd'hui en moyenne annuelle, pour toute saison et toute époque (Voigt &amp;
+            Abbot 2012) ; ⚠️ une latitude gelée toute l'année garde \(c_H\) (pas de glace jointive), alors que sans bord libre la glace
+            n'a pas où s'écarter. ⚠️ Épaisseur de la glace tirée des degrés-jours MOYENS de la cellule, parties jamais gelées
+            comprises : une glace naissante est mince, elle s'épaissit avec la part gelée de la cellule. ⚠️ La boîte de mer de la bande
+            n'a qu'une dalle, à la part gelée et à l'épaisseur moyennes de ses latitudes. Sur 📱 (part de l'année / part de l'énergie solaire) : pôle nord,
             terres 0,63 / 0,31, mer 0,74 / 0,65 ; pôle sud, mer 0,61 / 0,53 (aucune terre libre : la calotte couvre la terre émergée) ;
             latitudes moyennes, terres 0,43 / 0,24 au nord et 0,05 / 0,03 au sud, mer jamais gelée.</p>
         <p>🎯 Étendues sur 📱, contre la mesure (❔ valeurs approchées des climatologies 1981–2010, sans script de relevé) : banquise
@@ -834,9 +865,9 @@ Licensed under Apache License 2.0 with Commons Clause.
             Lab : ~45–47 et ~2–4). Le cycle est trop ample : trop de glace l'hiver, presque pas de banquise pérenne l'été — la glace de
             l'arc disparaît dès que la mer passe au-dessus du gel, sans enthalpie de glace d'une année à l'autre.</p>
         <p class="src">Fetterer et al. 2017 (NSIDC Sea Ice Index, G02135 v3) ; Robinson &amp; Estilow 2012 (NOAA CDR de la neige de
-            l'hémisphère nord) ; Stefan 1891</p>
-        <p class="code">physics.js → EARTH.glaceSaisonniere ; physics/saisons.js → SAISONS.cycles, points, temperaturePoint, arc, noeuds,
-            epaisseurStefan ; physics/meridien.js → resoudre</p>
+            l'hémisphère nord) ; Stefan 1891 ; Wagner &amp; Eisenman 2015, J. Climate 28:3998 ; Voigt &amp; Abbot 2012, Clim. Past 8:2079</p>
+        <p class="code">physics.js → EARTH.glaceSaisonniere, manteauNeigeux, glaceConcentree, CONCENTRATION_BANQUISE ; physics/saisons.js → SAISONS.cycles, points,
+            temperaturePoint, arc, noeuds, epaisseurGlaceMer ; arcCellule, ecartCellule (internes) ; physics/meridien.js → resoudre</p>
     </div>
     <div class="eq P" id="eq-trois-zones-latitude">
         <div class="titre"><span class="cl P">P</span> Trois zones de latitude</div>
@@ -951,7 +982,7 @@ Licensed under Apache License 2.0 with Commons Clause.
             monde à océan (h2o/calculations_h2o.js, mondeOcean : eau sans phase condensée — au-dessus de son point critique,
             647,096 K, ou toute en vapeur — ou aucune atmosphère qui porte la neige) : aire, masse, accumulation, fonte et albédo nuls,
             et le socle relaxe sans charge (carte suivante). ❔ Le plateau continental est rangé comme une terre au niveau de la mer ;
-            ⚠️ pas de flottaison : une marge mince sur le plateau est comptée posée ; plateaux continentaux jusqu'à −1 000 m compris.
+            la glace n'y est posée que là où elle ne flotte pas (carte « Calottes : flottaison, ligne d'échouage et perte marine ») ; plateaux continentaux jusqu'à −1 000 m compris.
             ⚠️ Rang fixé sur un calcul (orbite de la fin du clic). ❔ Avant 540 Ma (pas de carte) : la terre de l'époque dans chaque
             bande tropicale et moyenne d'abord, aux pôles seulement ce qui dépasse leur aire (⚫ sans océan : toute la planète) — aucune glaciation n'est connue entre 2,2 et 0,72 Ga
             (Hoffman et al. 2017), Rodinia est reconstruite aux basses latitudes (Li et al. 2008), les données paléomagnétiques ne
@@ -1078,17 +1109,84 @@ Licensed under Apache License 2.0 with Commons Clause.
             (montee, surfaceVent, ball, pente de Vialov ; lire, glace, libre, nu), equilibre, calculer, engager, sansCalotte ; DATA['🗻']['📿🗻🧊'] ; physics/saisons.js → SAISONS.cycles ; h2o/calculations_h2o.js → mondeOcean ; radiative/calculations.js → loiAdiabatique ; data/paleogeo_zones.js
             (CO2/scripts/paleogeo/paleodem_zones.py)</p>
     </div>
+    <div class="eq P" id="eq-calottes-ligne-echouage">
+        <div class="titre"><span class="cl P">P</span> Calottes : flottaison, ligne d'échouage et perte marine</div>
+        <div class="f" data-tex="\begin{gathered}d = \frac{\max(0,\ \eta + e - b)}{1 - \rho_w/\rho_m},\qquad \rho_i H \ge \rho_w d,\quad h_f = \frac{\rho_w}{\rho_i}\,d,\quad \rho_g = R - \Big(\frac{h_f}{C}\Big)^2\\ q = \left[\frac{\bar A\,(\rho_i g)^{n+1}\,(1 - \rho_i/\rho_w)^n}{4^n\,C_s}\right]^{\frac{1}{m+1}} h_*^{\frac{m+n+3}{m+1}},\qquad M = \rho_i \sum_{\text{lignes}} q\,\frac{2\rho_*}{R^2},\qquad \bar B = \frac{\sum_k f_k\,A_k\,p_k\,B_k}{\sum_k f_k\,A_k} - M\\ \bar A = \Big\langle A(T)^{-1/n}\Big\rangle_z^{-n},\quad A(T) = A_*\exp\Big[-\frac{Q_c}{R_g}\Big(\frac{1}{T} - \frac{1}{T_*}\Big)\Big],\qquad b_{\text{mer}} = \Big(1 - \frac{\rho_w}{\rho_m}\Big)\,\frac{1}{s_1 - s_0}\int_{s_0}^{s_1} Q(s)\,ds\end{gathered}"></div>
+        <p>FLOTTAISON. La glace d'un dôme n'est POSÉE sur une cellule que là où son poids dépasse celui de l'eau qu'elle déplace,
+            \(\rho_i H \ge \rho_w d\) (\(\rho_i\) = 917 kg/m³, eau de mer \(\rho_w\) = 1 025 kg/m³). Profondeur d'eau \(d\) [m] au socle
+            de la part couverte de la cellule : son socle couvert \(b\) [m] (socleCouvert) moins l'écart porté \(e\) [m] (+ : plus bas,
+            carte « rebond retardé du socle »), sous le niveau marin eustatique \(\eta\) [m], le socle enfoncé de l'Airy de la glace qui
+            y flotte juste (manteau \(\rho_m\) = 3 300 kg/m³ ; ❔ local, sans flexion de la lithosphère) ; nulle sur un socle émergé.
+            Dans l'anneau \([\rho_0, \rho_1]\) [m] que la cellule occupe dans le dôme (❔ croissance concentrique, comme l'épaisseur),
+            \(H = C\sqrt{R - \rho}\) (carte précédente : \(C\) [\(\text{m}^{1/2}\)], \(R\) rayon du dôme [m]) est posée jusqu'au rayon
+            \(\rho_g\), où elle vaut l'épaisseur qui flotte juste, \(h_f\) [m] : part posée de la partie couverte
+            \(p = (\rho_g^2 - \rho_0^2)/(\rho_1^2 - \rho_0^2)\), 1 si \(\rho_g \ge \rho_1\), 0 si \(\rho_g \le \rho_0\), et épaisseur
+            moyenne exacte \(H_p\) de cette part. Au-delà, une plate-forme : sans poids sur le socle (charge d'Airy
+            \(\frac{\rho_i}{\rho_m}\,f\,p\,H_p\), carte « rebond retardé du socle »), sans aire posée, hors du bilan de masse de la glace
+            posée. LIGNE D'ÉCHOUAGE : chaque passage de la glace posée à la glace flottante, du sommet vers la marge, de rayon
+            \(\rho_* = \max(\rho_0, \rho_g)\) et d'épaisseur \(h_*\) : \(h_f\) quand la ligne est dans l'anneau, \(C\sqrt{R - \rho_0}\)
+            quand la glace posée arrive au bord d'une cellule où elle flotte déjà. Niveau marin \(\eta\), celui du départ du clic
+            rapporté à celui de la carte de l'époque : la glace des continents en plus de celle de la config est de l'eau retirée de
+            l'océan, \(\eta = \rho_i\,(V_{\text{config}} - V_{\text{départ}})/(\rho_w A_{\text{océan}})\) (niveauMarin ; ❔ sans réponse
+            visco-élastique ni géoïde, tenu sur le clic ; nul au clic de frise).</p>
+        <p>PERTE MARINE. À chaque ligne d'échouage, la glace posée passe au flux d'une calotte marine sans contrefort (Schoof 2007,
+            éq. 29), \(q\) [m² s⁻¹, par mètre de ligne], avec \(n\) = 3 (Glen), le frottement de Weertman d'exposant \(m\) = 1/3 et
+            \(C_s = 10^7\ \text{Pa}\,\text{m}^{-1/3}\,\text{s}^{1/3}\) de l'expérience MISMIP3d (Pattyn et al. 2013), \(g\) [m s⁻²] la gravité de
+            l'époque : \(q \propto \bar A^{3/4}\,h_*^{19/4}\). Le long de chaque ligne de chacun des \(N\) dômes,
+            \(\rho_i \sum q\,2\pi\rho_* N\), rapportée à l'aire \(N\pi R^2\) des dômes : \(M\) [kg m⁻² an⁻¹, par m² du dôme, à l'année
+            tropique], retirée du bilan intégré de la glace posée \(\bar B\) (\(A_k\) aire de la cellule, \(f_k\) sa part couverte,
+            \(p_k\) la part posée de cette partie couverte, \(B_k\) [kg m⁻² an⁻¹] son bilan de surface, carte précédente) : cette
+            glace quitte la glace posée (plate-forme qui
+            fond ou vêle). Sans ligne d'échouage (marge sur la terre émergée), \(M\) = 0. La profondeur suit le niveau marin eustatique
+            (Schoof 2007, § 5 ; Gomez et al. 2010, Nat. Geosci. 3:850).</p>
+        <p>A DE GLEN. \(\bar A\) [Pa⁻³ s⁻¹] : facteur de Glen de la COLONNE qui passe la ligne d'échouage, moyenne verticale de la
+            viscosité \(A^{-1/n}\) (écoulement en couche mince d'une glace qui glisse, MacAyeal 1989, JGR 94:4071), sur 200 couches.
+            \(A(T)\) : loi d'Arrhenius de Cuffey &amp; Paterson 2010 (éq. 3.35), \(A_*\) = 3,5·10⁻²⁵ Pa⁻³ s⁻¹ à \(T_*\) = 263,15 K
+            (−10 °C homologue ; table 3.4, ± ≈ 20 % selon la glace), \(Q_c\) = 60 kJ/mol sous \(T_*\), 115 kJ/mol au-dessus,
+            \(R_g\) = 8,314 J mol⁻¹ K⁻¹ ; la table 3.4 est restituée à ≤ 2 % de −30 à 0 °C. Température de la colonne : linéaire, de la
+            température annuelle de la surface de la cellule de la ligne (celle de la glace à ~10 m, Cuffey &amp; Paterson 2010 § 9.4 ;
+            bornée au point de fusion : sous une surface plus chaude la colonne est tempérée, la loi d'Arrhenius ne va pas au-delà) au
+            point de fusion au lit, 273,15 K (❔ lit tempéré à la ligne d'échouage, où la glace glisse). ⚠️ Profil de conduction pure,
+            sans l'advection qui refroidit la colonne (Robin 1955, J. Glaciol. 2:523) : la glace y est plus chaude que mesurée, \(\bar A\) par excès.</p>
+        <p>SOCLE SOUS LA MER. Hypsométrie marine COMMUNE : les cellules de la bande dont le socle est sous la mer, chacune uniforme
+            sur \([m_k - w_k,\ m_k + w_k]\) (socle moyen et demi-largeur dans sa classe, carte précédente), sont mises en commun.
+            \(G(z) = \sum_k A_k \times\) (part de \([m_k - w_k,\ m_k + w_k]\) au-dessus de \(z\)), \(A_k\) l'aire entière de la cellule, est l'aire du socle marin plus haut que
+            \(z\) [part de la bande], linéaire par morceaux ; sa réciproque \(Q(s)\) [m], le socle de l'aire marine \(s\) couverte la
+            moins profonde d'abord, est continue et décroissante. La ligne d'échouage avance sur le socle le moins profond (Weertman
+            1974 ; Schoof 2007) de TOUTE la mer du continent de la bande, pas d'une seule cellule : deux cellules d'une même classe se
+            recouvrent en altitude, le haut de l'une est moins profond que le bas de celle qui la précède. Une cellule marine couverte
+            sur sa part \(f_k\) tient l'aire \([s_0,\ s_1 = s_0 + f_k A_k]\), \(s_0\) l'aire marine des cellules qui la précèdent dans le
+            rang (les cellules sous la mer viennent après toute la terre émergée, la moins profonde d'abord) ; son socle est la moyenne
+            de \(Q\) sur cet intervalle, \(Q(s_0)\) pour \(f_k\) = 0 : le point le plus haut du socle marin encore libre. SANS SON EAU : la
+            table (data/paleogeo_zones.js) donne le socle marin \(z\) à l'équilibre d'Airy sous sa colonne d'eau de mer,
+            \(z = u/(1 - \rho_w/\rho_m)\) ; le moteur pose sur le socle l'Airy de toute sa charge et lit donc le socle sans charge,
+            \(u = z\,(1 - \rho_w/\rho_m)\) (isostasie d'Airy, Turcotte &amp; Schubert 2014, § 2.2) : la colonne d'eau est comptée une
+            seule fois, et une glace qui flotte juste ne déplace pas le socle (\(d = -z\) pour \(\eta = e = 0\)).</p>
+        <p>❔ Socle uniforme dans chaque cellule ; ❔ anneaux concentriques ; ❔ le dôme suit la masse de sa glace posée
+            (accumulation, fonte, température, altitude et albédo restent ceux de toute la surface de glace du dôme). ⚠️ \(C_s\) et
+            \(m\) d'une expérience idéalisée : le frottement n'existe qu'en champ inversé, sans valeur continentale publiée à cet
+            exposant ; flux sans contrefort.</p>
+        <p class="src">Schoof 2007, J. Geophys. Res. 112:F03S28 ; Pattyn et al. 2013, J. Glaciol. 59:410 ; Weertman 1974, J. Glaciol.
+            13:3 ; Cuffey &amp; Paterson 2010, The Physics of Glaciers (4ᵉ éd.) ; MacAyeal 1989, JGR 94:4071 ; Robin 1955, J. Glaciol.
+            2:523 ; Turcotte &amp; Schubert 2014, Geodynamics ; Gomez et al. 2010, Nat. Geosci. 3:850</p>
+        <p class="code">physics/calottes.js → socleCouvert, hypsometrieMarine, socleMarin, profondeur, echouage, perteMarine, glenMoyen,
+            niveauMarin, charge, bilanCalotte, K.GLEN_*, K.SCHOOF_C, K.SCHOOF_M</p>
+    </div>
     <div class="eq P" id="eq-calottes-rebond-socle">
         <div class="titre"><span class="cl P">P</span> Calottes : rebond retardé du socle et conservation de la masse</div>
-        <div class="f" data-tex="\frac{dV}{dt} = \frac{a\,A\,\bar B(a, d)}{\rho_i},\quad V = N\,\frac{8\pi}{15}\,C\,R^{5/2},\ R = \sqrt{\frac{a\,A}{N\,\pi}},\qquad \frac{\partial d}{\partial t} = \frac{\frac{\rho_i}{\rho_m}\,H - d}{\tau_b},\qquad \tau_b = \frac{4\pi\eta}{\rho_m\,g\,\lambda},\quad \lambda = \frac{3\,000}{1\,350}\;2\sqrt{\frac{A_{\text{continent}}}{\pi}}"></div>
+        <div class="f" data-tex="\frac{dV}{dt} = \frac{a\,A\,\bar B(a, d)}{\rho_i},\quad V = N\,\frac{8\pi}{15}\,C\,R^{5/2},\ R = \sqrt{\frac{a\,A}{N\,\pi}},\qquad \frac{\partial d_k}{\partial t} = \frac{L_k - d_k}{\tau_b},\quad L_k = \frac{\rho_i}{\rho_m}\,f_k\,p_k\,H_{p,k},\qquad \tau_b = \frac{4\pi\eta}{\rho_m\,g\,\lambda},\quad \lambda = \frac{3\,000}{1\,350}\;2\sqrt{\frac{A_{\text{continent}}}{\pi}}"></div>
         <p>Au clic time, la calotte avance par la conservation de sa masse : son volume \(V\) (celui de ses \(N\) dômes égaux de rayon \(R\) ; \(A\) aire de la bande) gagne ce que son bilan intégré lui apporte ; plafond : le continent
-            de la bande, le surplus part à la mer. Le socle ne suit pas sa charge sans retard : son enfoncement \(d\), porté par cellule (48 par bande), relaxe vers l'équilibre d'Archimède \(\frac{\rho_i}{\rho_m}H\) en un temps \(\tau_b\) (asthénosphère
-            relaxante locale, Le Meur &amp; Huybrechts 1996, éq. 1 et 4). Une calotte qui recule reste posée sur un socle encore
+            de la bande, le surplus part à la mer. Le socle ne suit pas sa charge sans retard : son enfoncement \(d_k\), porté par cellule (48 par bande), relaxe vers la charge d'équilibre d'Airy \(L_k\) de la cellule en un temps \(\tau_b\) (asthénosphère
+            relaxante locale, Le Meur &amp; Huybrechts 1996, éq. 1 et 4). \(L_k\) est la charge de la glace POSÉE seule, en moyenne sur
+            la cellule : \(f_k\) sa part couverte, \(p_k\) la part posée de cette partie couverte, \(H_{p,k}\) [m] l'épaisseur moyenne
+            de cette part posée ; la glace qui flotte ne pèse pas sur le socle (carte « Calottes : flottaison, ligne d'échouage et perte
+            marine »), la flottaison étant lue sur le socle du départ du sous-pas (❔ tenue sur le sous-pas). Une calotte qui recule reste posée sur un socle encore
             enfoncé par sa charge passée : sa surface est plus basse, plus chaude, et fond davantage (Abe-Ouchi et al. 2013). À
-            l'équilibre \(d = \frac{\rho_i}{\rho_m}H\) : l'équilibre d'une calotte et le clic de frise ne dépendent pas du retard. La masse
+            l'équilibre \(d_k = L_k\) : l'équilibre d'une calotte et le clic de frise ne dépendent pas du retard. La masse
             des calottes du pas, \(\rho_i \sum V\) (🗻.🧮⚖️🗻🧊), est engagée avec elles (🗻.⚖️🗻🧊) : c'est la glace continentale du
             partage de l'eau. Sans calotte (hors d'un monde à océan), le socle relaxe sans charge depuis son enfoncement porté,
-            \(d(t) = (L_0 + e_0)\,e^{-t/\tau_b}\) (solution exacte).</p>
+            \(d(t) = (L_0 + e_0)\,e^{-t/\tau_b}\) (solution exacte ; \(L_0\) : charge de la calotte portée, toute posée — sans océan
+            rien ne flotte ; \(e_0\) : écart porté).</p>
         <p>\(\tau_b\) : mode d'un demi-espace visqueux (Haskell ; Schubert, Turcotte &amp; Olson 2001, éq. 5.2.32). ⚠️ η =
             10²¹ Pa·s, mesure posée : viscosité moyenne du manteau jusqu'à ~1 400 km, tirée par cette même équation du soulèvement
             daté de la Fennoscandie (Haskell 1935 ; Mitrovica 1996 : 0,65–1,1·10²¹). ❔ λ = (3 000 / 1 350) × largeur de la charge, le
@@ -1335,7 +1433,7 @@ Licensed under Apache License 2.0 with Commons Clause.
             26:7852 ; Scotese &amp; Wright 2018 (PaleoDEM) ; Stefan 1891 ; Carslaw &amp; Jaeger 1959 ; Carnahan et al. 2021 ; Feistel &amp; Wagner 2006 ; IOC et al. 2010 (TEOS-10) ; Willmott &amp;
             Matsuura (UDel)</p>
         <p class="code">physics/saisons.js → SAISONS.cycles (terre.latitudes), terreLatitudes, terreDe, forcage, noeuds, points,
-            temperaturePoint, arc, epaisseurStefan, K.PART_AIR ; physics/saisons.js → systeme, distanceLibre ; physics/calottes.js → geographie, parts (rLibre, nMorceaux), nDomes ; physics/meridien.js → resoudre,
+            temperaturePoint, arc, epaisseurGlaceMer, K.PART_AIR ; physics/saisons.js → systeme, distanceLibre ; physics/calottes.js → geographie, parts (rLibre, nMorceaux), nDomes ; physics/meridien.js → resoudre,
             surfacesBandes (colonnes d'un m² de calotte, de terre libre et de mer libre, à chaque itération) ; physics/orbite.js → insolationCumulee, REFERENCE ; data/paleogeo_zones.js
             (CO2/scripts/paleogeo/paleodem_zones.py → distance_libre)</p>
     </div>
@@ -1355,7 +1453,7 @@ Licensed under Apache License 2.0 with Commons Clause.
             calculé »). Elle pèse dans l'albédo par sa part \(e_{b,\text{mer}}\) de l'énergie solaire, moins la fin de la saison de fonte où
             la banquise a fondu sa masse (mer libre, carte « Albédo de la glace saisonnière »), et réfléchit sa part
             \(r_{b,\text{mer}}\). Aucune rampe sur T̄.</p>
-        <p class="code">physics.js → EARTH.glaceSaisonniere ; physics/saisons.js → SAISONS.cycles (impedanceMer, reponsePoint, glacePoint, resoudreGlace), arc, epaisseurStefan ;
+        <p class="code">physics.js → EARTH.glaceSaisonniere ; physics/saisons.js → SAISONS.cycles (impedanceMer, reponsePoint, glacePoint, resoudreGlace), arc, epaisseurGlaceMer ;
             calculations_albedo.js → calculateAlbedo ; h2o/calculations_h2o.js → masseGlaceMer</p>
     </div>
     <div class="eq P" id="eq-inertie-calottes">

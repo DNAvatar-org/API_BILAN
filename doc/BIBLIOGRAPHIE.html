@@ -251,7 +251,7 @@
     <div class="title">The Physics of Glaciers (4ᵉ édition)</div>
     <div class="venue">Academic Press, Amsterdam (2010)</div>
     <div class="doi">ISBN 978-0-12-369461-4</div>
-    <div class="used-in">Albédo de la glace, de 0,34 (glace propre) à 0,98 (neige fraîche sèche), tableau 5.2 : bande de la courbe du corps noir ⚫ de l’onglet Histoire (<code>CO2/static/histoire/litterature.js</code>).</div>
+    <div class="used-in">Albédo de la glace, de 0,34 (glace propre) à 0,98 (neige fraîche sèche), tableau 5.2 : bande de la courbe du corps noir ⚫ de l’onglet Histoire (<code>CO2/static/histoire/litterature.js</code>). A de Glen de la perte marine des calottes : loi d’Arrhenius (éq. 3.35, table 3.4), <code>physics/calottes.js</code> (glenMoyen).</div>
 </article>
 
 <article class="ref" id="robock1980" data-tags="snow albedo forest observation">
@@ -2632,7 +2632,16 @@
     <div class="title">Sea-ice dynamics strongly promote Snowball Earth initiation and destabilize tropical sea-ice margins</div>
     <div class="venue">Climate of the Past, 8(6):2079–2092 (2012)</div>
     <div class="doi"><a href="https://doi.org/10.5194/cp-8-2079-2012">10.5194/cp-8-2079-2012</a></div>
-    <div class="used-in">La dynamique de la glace déplace la couverture critique d’une boule de neige de 55 à 85 % : avertissement de la concentration de banquise, <code>physics/physics.js</code> (EARTH.concentrationBanquise).</div>
+    <div class="used-in">La dynamique de la glace déplace la couverture critique d’une boule de neige de 55 à 85 % : avertissement de la concentration de banquise, <code>physics/physics.js</code> (EARTH.glaceConcentree).</div>
+</article>
+
+<article class="ref" id="wagnerEisenman2015" data-tags="sea-ice stability ice-edge energy-balance">
+    <div class="cite-key">[wagnerEisenman2015]</div>
+    <div class="authors">Wagner, T. J. W. &amp; Eisenman, I.</div>
+    <div class="title">How Climate Model Complexity Influences Sea Ice Stability</div>
+    <div class="venue">Journal of Climate, 28(10):3998–4014 (2015)</div>
+    <div class="doi"><a href="https://doi.org/10.1175/JCLI-D-14-00654.1">10.1175/JCLI-D-14-00654.1</a></div>
+    <div class="used-in">Bord de glace continu en latitude : arc gelé de la cellule de mer de chaque latitude, <code>physics/saisons.js</code> (arcCellule). Référence vérifiée (Crossref), texte non relu.</div>
 </article>
 
 <article class="ref" id="warren1999" data-tags="snow sea-ice arctic density field">
@@ -3344,7 +3353,7 @@
     <div class="title">Ice sheet grounding line dynamics: Steady states, stability, and hysteresis</div>
     <div class="venue">Journal of Geophysical Research, 112:F03S28 (2007)</div>
     <div class="doi"><a href="https://doi.org/10.1029/2006JF000664">10.1029/2006JF000664</a></div>
-    <div class="used-in">Flux à la ligne d'échouage : perte marine de l'Antarctique, essai C50 en attente de la banquise (doc/essais/C50_versionX_calottes.patch).</div>
+    <div class="used-in">Condition de flottaison et flux à la ligne d'échouage (éq. 29) : perte marine des calottes, <code>physics/calottes.js</code> (echouage, perteMarine).</div>
 </article>
 
 <article class="ref" id="pattyn2013" data-tags="ice-sheet grounding-line intercomparison">
@@ -3353,7 +3362,7 @@
     <div class="title">Grounding-line migration in plan-view marine ice-sheet models: results of the ice2sea MISMIP3d intercomparison</div>
     <div class="venue">Journal of Glaciology, 59:410–422 (2013)</div>
     <div class="doi"><a href="https://www.cambridge.org/core/services/aop-cambridge-core/content/view/907970F6B3715340FECE9DF4ECF2E98A/S0022143000204425a.pdf/grounding-line-migration-in-plan-view-marine-ice-sheet-models-results-of-the-ice2sea-mismip3d-intercomparison.pdf">cambridge.org</a></div>
-    <div class="used-in">A et C de l'expérience idéalisée, pour le flux de Schoof : essai C50 (doc/essais/C50_versionX_calottes.patch).</div>
+    <div class="used-in">C et m de l'expérience idéalisée MISMIP3d, pour le flux de Schoof : <code>physics/calottes.js</code> (K.SCHOOF_C, K.SCHOOF_M).</div>
 </article>
 
 <article class="ref" id="reese2018" data-tags="ice-sheet grounding-line buttressing">
@@ -3362,7 +3371,43 @@
     <div class="title">Grounding-line flux formula applied as a flux condition in numerical simulations fails for buttressed Antarctic ice streams</div>
     <div class="venue">The Cryosphere, 12:3229 (2018)</div>
     <div class="doi"><a href="https://doi.org/10.5194/tc-12-3229-2018">10.5194/tc-12-3229-2018</a></div>
-    <div class="used-in">Limite du flux de Schoof sans contrefort : essai C50 (doc/essais/C50_versionX_calottes.patch).</div>
+    <div class="used-in">Limite du flux de Schoof : la perte marine est celle d'une calotte marine sans contrefort, <code>physics/calottes.js</code> (perteMarine).</div>
+</article>
+
+<article class="ref" id="weertman1974" data-tags="ice-sheet grounding-line marine stability">
+    <div class="cite-key">[weertman1974]</div>
+    <div class="authors">Weertman, J.</div>
+    <div class="title">Stability of the Junction of an Ice Sheet and an Ice Shelf</div>
+    <div class="venue">Journal of Glaciology, 13(67):3–11 (1974)</div>
+    <div class="doi"><a href="https://doi.org/10.3189/S0022143000023327">10.3189/S0022143000023327</a></div>
+    <div class="used-in">La ligne d'échouage avance d'abord sur le socle le moins profond : hypsométrie marine commune de la bande et rang des cellules sous la mer, <code>physics/calottes.js</code> (hypsometrieMarine, socleMarin, echouage, robustesse, dome). Référence vérifiée (Crossref), texte non relu.</div>
+</article>
+
+<article class="ref" id="macAyeal1989" data-tags="ice-sheet ice-stream shallow-shelf viscosity">
+    <div class="cite-key">[macAyeal1989]</div>
+    <div class="authors">MacAyeal, D. R.</div>
+    <div class="title">Large-scale ice flow over a viscous basal sediment: Theory and application to ice stream B, Antarctica</div>
+    <div class="venue">Journal of Geophysical Research: Solid Earth, 94(B4):4071–4087 (1989)</div>
+    <div class="doi"><a href="https://doi.org/10.1029/JB094iB04p04071">10.1029/JB094iB04p04071</a></div>
+    <div class="used-in">Écoulement en couche mince d'une glace qui glisse : A de Glen de la colonne qui passe la ligne d'échouage, moyenne verticale de la viscosité, Ā = ⟨A^(−1/n)⟩_z^(−n), <code>physics/calottes.js</code> (glenMoyen). Référence vérifiée (Crossref), texte non relu.</div>
+</article>
+
+<article class="ref" id="robin1955" data-tags="ice-sheet temperature advection">
+    <div class="cite-key">[robin1955]</div>
+    <div class="authors">Robin, G. de Q.</div>
+    <div class="title">Ice Movement and Temperature Distribution in Glaciers and Ice Sheets</div>
+    <div class="venue">Journal of Glaciology, 2(18):523–532 (1955)</div>
+    <div class="doi"><a href="https://doi.org/10.3189/002214355793702028">10.3189/002214355793702028</a></div>
+    <div class="used-in">L'advection refroidit la colonne de glace : avertissement du profil linéaire de conduction pure de la colonne qui passe la ligne d'échouage (glace plus chaude que mesurée, Ā par excès), <code>physics/calottes.js</code> (glenMoyen). Référence vérifiée (Crossref), texte non relu.</div>
+</article>
+
+<article class="ref" id="gomez2010" data-tags="ice-sheet grounding-line sea-level">
+    <div class="cite-key">[gomez2010]</div>
+    <div class="authors">Gomez, N., Mitrovica, J. X., Huybers, P. &amp; Clark, P. U.</div>
+    <div class="title">Sea level as a stabilizing factor for marine-ice-sheet grounding lines</div>
+    <div class="venue">Nature Geoscience, 3(12):850–853 (2010)</div>
+    <div class="doi"><a href="https://doi.org/10.1038/ngeo1012">10.1038/ngeo1012</a></div>
+    <div class="used-in">La profondeur d'eau à la ligne d'échouage suit le niveau marin : niveau eustatique du départ du clic, sans la réponse visco-élastique ni le géoïde, <code>physics/calottes.js</code> (niveauMarin, profondeur, perteMarine). Référence vérifiée (Crossref), texte non relu.</div>
 </article>
 
 <article class="ref" id="paterson1972" data-tags="ice-sheet plasticity volume">
