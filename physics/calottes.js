@@ -176,15 +176,9 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
+// Version 1.37.0 — socle sous la mer SANS son eau : la table le donne rechargé d'eau de mer, l'Airy du moteur la compte une seule fois.
 // Version 1.36.0 — perte marine : A de Glen d'Arrhenius (Cuffey & Paterson 2010) sur la colonne qui passe la ligne d'échouage.
 // Version 1.35.0 — socle sous la mer : hypsométrie marine commune, la ligne d'échouage avance sur le socle le moins profond.
-// Version 1.34.0 — rang géométrique : les cellules sous la mer entrent dans le dôme après toute la terre émergée.
-// Version 1.33.0 — flottaison : glace posée si ρ_i H ≥ ρ_w d ; perte de Schoof à la ligne d'échouage ainsi placée.
-// Version 1.32.0 — cellules sous la mer rangées après la terre émergée (une cuvette marine au cœur du dôme effondrait l'Antarctique).
-// Version 1.31.0 — air de la glace hors du point fixe à dT (l'écart de boîte de a_in faisait une marche de S_mid).
-// Version 1.30.0 — coût : mesure GPCP sans ses termes de poids nul, apport et mesure d'une cellule calculés une fois par appel.
-// Version 1.29.0 — air libre de la colonne d'un point = profil de sa zone (Held 1982, Δ de la zone barocline).
-// Version 1.28.0 — ligne d'échouage de Schoof sous le niveau marin eustatique (glace des continents en plus de celle de la config).
 // Date: [December 09, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -419,9 +413,14 @@
      *  d'une cellule que son socle moyen m et sa classe [bas, haut] : socle uniforme, centré sur m et contenu dans la classe, de
      *  demi-largeur w = min(haut − m, m − bas) (la classe du haut n'a pas de borne haute : w = m − bas ; la classe du bas a pour
      *  borne basse le seuil du continent de la table, PALEOGEO.socle_continent_m) ; la part couverte la plus haute a pour moyenne
-     *  m + w (1 − f), m quand la cellule est couverte. */
+     *  m + w (1 − f), m quand la cellule est couverte. Sous la mer, le socle SEC : la table (data/paleogeo_zones.js) donne le socle
+     *  à l'équilibre d'Airy sous sa colonne d'eau de mer (bathymétrie de la carte ; socle déchargé de sa glace puis rechargé d'eau,
+     *  z = u / (1 − ρ_w/ρ_m)), alors que le moteur pose sur le socle l'Airy de toute sa charge (glace posée : charge ; glace qui
+     *  flotte juste, du poids de l'eau qu'elle déplace : profondeur) ; le socle sans charge est u = z (1 − ρ_w/ρ_m), la colonne
+     *  d'eau comptée une seule fois (une glace qui flotte juste ne déplace pas le socle : d = −z). */
+    // Réf : Turcotte & Schubert 2014, Geodynamics § 2.2 (isostasie d'Airy)
     function socleCouvert(gb, i, f) {
-        if (!emergee(i)) return socleMarin(gb, i, f);
+        if (!emergee(i)) return socleMarin(gb, i, f) * (1 - window.CONST.RHO_EAU_MER / K.RHO_MANTEAU);
         const [m, w] = boite(gb, i);
         return m + w * (1 - f);
     }
