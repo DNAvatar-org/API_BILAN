@@ -231,9 +231,10 @@ Mesuré le 9 décembre (jauges 17 / 45 / 70, mêmes 109 clics ; chaînes ⚫ →
 Aucune des deux chaînes ne plante, aucun clic ne gèle hors glaciation datée. Lecture :
 - les lois du socle refroidissent la chaîne de 0,3 à 0,5 °C au Quaternaire et de 0,3 °C en 2000 (Antarctique plus étendu :
   aire posée attendue 14,86 Mkm² pour 12,30 mesurés) ; l'écart chaîne / frise en 2000 passe de 0,5 à 0,8 °C ;
-- sans la banquise continue, la bascule de banquise tombait entre 2000 et 2025 (+0,71 °C sur ce clic) et c'est elle qui ouvrait
-  la porte 4 ; avec elle, le réchauffement est régulier (1875 → 2000 : +0,56 ; 2000 → 2025 : +0,63) et la porte 3 passe
-  sans bascule (0,95 °C), ce que le § 7 ne donnait pas pour acquis (0,74 à 0,85 attendus) ;
+- avec la banquise continue, 1875 → 2000 vaut +0,56 °C et 2000 → 2025 +0,63 (sans elle : +0,56 et +0,71, chaleur stockée
+  0,614 au lieu de 0,559 W/m²) ; l'écart sur le dernier clic (0,08 °C, 0,055 W/m²) est ce que la bascule y ajoutait
+  (déduit de la comparaison des deux chaînes, non sondé). La porte 3 passe par la réponse régulière (0,95 °C), ce que le
+  § 7 ne donnait pas pour acquis (0,74 à 0,85 attendus) ; la porte 4 revient au bord ;
 - le score monte de 2,4 points : 1,1 par le niveau (δ), 1,0 par le Paléogène (55,45 Ma : 20,35 → 20,07 °C). C'est un pas de
   niveau, que les jauges reprennent (FROID a ≈ 1,5 K de marge côté chaud).
 
