@@ -1,18 +1,11 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
-// Version 2.24.0
+// Version 2.25.0
+// - v2.25.0 (2026-12-09): glace de mer concentrée à toute latitude gelée (EARTH.glaceConcentree), avec l'arc gelé par cellule de SAISONS.
 // - v2.24.0 (2026-12-06): manteau neigeux : part pérenne continue de la cellule de chaque latitude (bilan net aux bords).
 // - v2.23.1 (2026-12-06): dLnPSatGlace — pente de p_sat sur la glace, appelable au point triple (pas saturé coupé au gel).
-// - v2.23.0 (2026-11-25): glace de mer des bandes pondérée par la part de mer de chaque latitude (C50).
-// - v2.22.0 (2026-11-18): EARTH.NUAGES.K_MER, T_MESURE_FRACTIONS — rétroaction de couverture des nuages bas (Klein 2017, C43).
-// - v2.21.0 (2026-11-17): CONV.SULFATE_FOND_NATUREL_KG et CONV.CCN_PANACHE_FRACTION — le sulfate industriel en panache (C39).
-// - v2.20.0 (2026-11-16): EARTH.OCEAN_PROFOND (C₀, γ de Geoffroy et al. 2013) — l'océan profond des tictimes (C37).
-// - v2.19.2 (2026-11-01): commentaire : ω des trois boîtes de chaque bande.
-// - v2.19.1 (2026-10-30): commentaires de la glace saisonnière : terre de chaque latitude, forêt sous la neige.
-// - v2.19.0 (2026-10-30): neige des terres masquée par la forêt sous la neige (ALBEDO.foretSousNeige), la même à toutes les latitudes ;
-//   la terre de chaque latitude pèse par sa part de terre (SAISONS.cycles).
-// Date: [December 6, 2026]
+// Date: [December 9, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause. 
 // See https://commonsclause.com/ for full terms.
@@ -237,15 +230,12 @@ EARTH.orbiteCirculaire = function (eps_deg) {
  * Équilibre du cycle courant, sans inertie d'un calcul à l'autre : seules les calottes ont une mémoire. Sans eau (⚖️💧 = 0, corps
  * noir avant ses météorites), pas de glace.
  */
-/** [m²/m²] Concentration de la glace de la mer gelée au point pt (arc de SAISONS, t : part de l'année gelée) de la bande b : celle
- *  de NSIDC de son hémisphère (EARTH.CONCENTRATION_BANQUISE, aire / étendue mesurées) si la glace est saisonnière, 1 si la
- *  latitude est gelée toute l'année (sans mer libre où la glace diverge). ❔ La marche à t = 1 vaut ~0,03–0,15 W/m² sur le globe
- *  (une latitude) ; une rampe c_H + (1 − c_H) t, essayée, portait la banquise de 📱 à ~+80 % de l'aire NSIDC (contre ~+10 à +34 %
- *  avec la marche) : rejetée par la mesure. c_H mesurée aujourd'hui vaut à toute époque : la dynamique de la glace déplace la
- *  couverture critique d'une boule de neige de 55 à 85 % (Voigt & Abbot 2012, Clim. Past 8:2079) — l'un des suspects d'un seuil
- *  de bascule faux. */
-EARTH.concentrationBanquise = function (b, pt) {
-    return pt.t >= 1 ? 1 : EARTH.CONCENTRATION_BANQUISE[b.h > 0 ? 'N' : 'S'];
+/** [m²/m² de mer] Glace CONCENTRÉE de la mer de la bande b, pour une grandeur q de la glace sur la part gelée de l'année :
+ *  c_H q, concentration de NSIDC de son hémisphère (EARTH.CONCENTRATION_BANQUISE, aire / étendue mesurées), à toute latitude gelée.
+ *  ❔ c_H mesurée aujourd'hui vaut à toute époque (Voigt & Abbot 2012, Clim. Past 8:2079) ; ⚠️ une latitude gelée toute l'année
+ *  garde c_H (pas de glace jointive). */
+EARTH.glaceConcentree = function (b, q) {
+    return EARTH.CONCENTRATION_BANQUISE[b.h > 0 ? 'N' : 'S'] * q;
 };
 // ─── MANTEAU NEIGEUX DE LA TERRE ───────────────────────────────────────────────────────────────────────────────────────
 // La neige d'une terre libre n'est pas la surface sous 0 °C : c'est une MASSE (équivalent en eau W, kg/m²) qui tombe les jours de gel
@@ -331,11 +321,11 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
         var tTerre = 0, pTerre = 0, arcsT = saisons[b.cle].terre.arcs;
         for (j = 0; j < arcsT.length; j++) { tTerre += arcsT[j].poids * arcsT[j].t; pTerre += arcsT[j].poids; }
         tTerre /= pTerre;
-        // Mer : part de l'année gelée de chaque latitude × concentration de sa glace (concentrationBanquise), moyenne des latitudes.
+        // Mer : part de l'année gelée de chaque latitude, concentrée (glaceConcentree), moyenne des latitudes.
         var arcsM = saisons[b.cle].mer.arcs, tMer = 0, tP = [];
         var pMer = 0;
         for (j = 0; j < arcsM.length; j++) {
-            var cT = EARTH.concentrationBanquise(b, arcsM[j]) * arcsM[j].t;
+            var cT = EARTH.glaceConcentree(b, arcsM[j].t);
             tMer += arcsM[j].poids * cT; pMer += arcsM[j].poids; tP.push(cT);
         }
         temps[b.cle] = { terre: tTerre, mer: tMer / pMer };
@@ -367,7 +357,6 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
             for (j = 0; j < arcs.length; j++) {
                 pt = arcs[j];
                 var pw = pt.poids;   // poids de la latitude : sa part de terre sur la terre, sa part de mer sur la mer
-                var cG = SURFACES[s] === 'mer' ? EARTH.concentrationBanquise(b, pt) : 1;   // glace de la mer gelée (le reste : mer libre)
                 var fF = foret[SURFACES[s]][j], aSecS = (1 - fF) * aSec + fF * M['🪩🍰🌳❄️'];
                 if (!(pt.lat in insolation)) insolation[pt.lat] = S.noeuds(o, pt.lat, n).map(function (v) { return sol * v; });   // [W/m²]
                 var Sn = insolation[pt.lat], sT = 0, sF = 0, sFP = 0, mN = 0, mG = 0, gel = 0;
@@ -399,9 +388,11 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
                         gel += pt.f[k] * r.gel / n;            // part de l'année gelée et sous 0 °C
                     }
                 }
+                // Énergie sur la glace et sa part en fonte, concentrées (glaceConcentree ; la terre : toute la neige de la latitude).
+                var mer = SURFACES[s] === 'mer', iF = mer ? EARTH.glaceConcentree(b, sF) : sF, iFP = mer ? EARTH.glaceConcentree(b, sFP) : sFP;
                 tot += pw * sT;   // même ordre de sommation que E : sous une glace de toute l'année, E = tot exactement
-                E += pw * cG * sF;
-                var eLoc = cG * sF, rLoc;
+                E += pw * iF;
+                var eLoc = iF, rLoc;
                 if (liquide) {
                     // Neige de l'année les jours de gel (eau qui tombe sur une surface gelée à la latitude du point, CALOTTES contexte.apport), fondue d'abord ; puis la surface
                     // découverte (Reeh 1991) : part p de la saison de fonte sous la neige. Sur la mer, la glace nue fond ensuite :
@@ -410,13 +401,13 @@ EARTH.glaceSaisonniere = function (saisons, absorbe) {
                     // la mer est libre (son albédo vient du bilan méridien, hors de la glace). Sans énergie de fonte, rien ne fond.
                     var neige = c.apport(b, pt.x, SURFACES[s], 0) * gel, p = neige === 0 ? 0 : Math.min(1, neige / mN);
                     var w = SURFACES[s] === 'mer' && mG > 0 ? Math.max(0, 1 - p - CONST.RHO_GLACE * S.epaisseurGlaceMer(b, pt.x, pt.t, pt.fdd) / mG) : 0;
-                    rLoc = cG * (aSecS * sF - (1 - fF) * (aSec - (p * M['🪩🍰🧊'] + (1 - p - w) * aSous)) * sFP);
-                    eLoc -= cG * w * sFP;
+                    rLoc = aSecS * iF - (1 - fF) * (aSec - (p * M['🪩🍰🧊'] + (1 - p - w) * aSous)) * iFP;
+                    eLoc -= w * iFP;
                 } else {
-                    rLoc = cG * aSecS * sF;
+                    rLoc = aSecS * iF;
                 }
                 R += pw * rLoc;
-                if (liquide) E -= pw * cG * w * sFP;   // la fin de saison où la glace de mer a fondu (mer libre)
+                if (liquide) E -= pw * w * iFP;   // la fin de saison où la glace de mer a fondu (mer libre)
                 eP.push(eLoc / sT); rP.push(rLoc / sT);   // la même glace, au m² de terre (ou de mer) de la latitude du point
             }
             if (pCouv > 0) temps[b.cle].terre = tCouv / pCouv;   // terre : part de l'année sous la neige (couverture moyenne)

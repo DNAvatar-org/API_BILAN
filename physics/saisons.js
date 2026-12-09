@@ -69,10 +69,10 @@
 //       pondérée par sa part de l'année g, au cycle de la fin du clic ; ⚠️ chaque latitude de mer échange avec la mer moyenne de sa
 //       bande, pas avec ses voisines ; ⚠️ mesures posées faute d'équation : couche de mélange, vitesse de l'air et part de la
 //       colonne d'air qu'elle advecte, effusivité du sol. Calendrier de Kepler et insolation d'une orbite : ceux de physics/orbite.js.
+// Version 2.19.0 — glace de mer : arc gelé de la CELLULE de chaque latitude (sa température répartie entre ses bords), non plus de son centre.
 // Version 2.18.0 — terre : écart W de température entre les bords de la cellule de chaque latitude (part pérenne du manteau neigeux).
 // Version 2.17.0 — glace de mer en mélange λ ; moyenne de bande = profil méridien résolu (extrapolation Rb retirée).
-// Version 2.16.0 — terre de chaque latitude forcée par l'insolation de sa latitude.
-// Date: [December 6, 2026]
+// Date: [December 9, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 
@@ -277,6 +277,40 @@
         }
         return { t: t, fdd: fdd };
     }
+    // Arc gelé d'une CELLULE de mer [x_i − Δx/2, x_i + Δx/2] (Δx = (x1 − x0)/N_X, aire uniforme en x = sin |φ|) : sa température
+    // annuelle va linéairement d'un bord à l'autre (profil méridien de temperaturePoint), écart W [K] entre ses bords ; à aire égale,
+    // la température annuelle de la cellule est uniforme sur [Tp − W/2, Tp + W/2] autour de celle de son centre, au même cycle. La part
+    // gelée de chaque intervalle et les degrés-jours sont leurs moyennes sur la cellule, en forme fermée : sur un segment où l'écart au
+    // seuil va linéairement de u à w (bas l = min(u, w), longueur L = |w − u|), décalé de s uniforme sur [−W/2, W/2],
+    //   part gelée  = [R(c₁) − R(c₂) − R(c₁ + L) + R(c₂ + L)] / (L W),   froid ∫ max(0, −écart) = [S(c₁) − S(c₂) − S(c₁ + L) + S(c₂ + L)] / (L W),
+    //   c₁,₂ = l ∓ W/2, M(z) = max(0, −z), R = M²/2, S = M³/6 (L = 0 : [M(c₁) − M(c₂)]/W et [R(c₁) − R(c₂)]/W).
+    // Le bord de glace avance ainsi DANS la cellule, continûment avec le climat (bord de glace continu en latitude, Wagner & Eisenman
+    // 2015, J. Climate 28:3998) : au centre seul, une latitude passait d'un coup de « jamais au gel » à « gelée 28 % de l'année » (r142 :
+    // S_mid pt 9, Δ +0,237 W/m² sur 0,01 K de T̄, 📱). Aucun paramètre : W est l'écart du profil du moteur entre les bords de la cellule.
+    // ⚠️ Épaisseur de Stefan tirée des degrés-jours MOYENS de la cellule (parties jamais gelées comprises) : une glace naissante est
+    // mince, elle s'épaissit avec la part gelée de la cellule.
+    const R2 = (z) => (z < 0 ? z * z / 2 : 0), S3 = (z) => (z < 0 ? -z * z * z / 6 : 0);
+    const geleCellule = (u, w, W) => {
+        const l = Math.min(u, w), L = Math.abs(w - u), c1 = l - W / 2, c2 = l + W / 2;
+        return L === 0 ? (Math.max(0, -c1) - Math.max(0, -c2)) / W : (R2(c1) - R2(c2) - R2(c1 + L) + R2(c2 + L)) / (L * W);
+    };
+    const froidCellule = (u, w, W) => {
+        const l = Math.min(u, w), L = Math.abs(w - u), c1 = l - W / 2, c2 = l + W / 2;
+        return L === 0 ? (R2(c1) - R2(c2)) / W : (S3(c1) - S3(c2) - S3(c1 + L) + S3(c2 + L)) / (L * W);
+    };
+    /** arc d'une cellule de mer d'écart W [K] entre ses bords (ci-dessus) : T aux nœuds au centre (Tp), f et fdd moyens de la cellule. */
+    function arcCellule(Tp, W, cyc, Tf, T, f) {
+        const n = T.length, demi = window.CONST.AN_TROPIQUE_JOURS / (2 * n);   // [jour] demi-nœud
+        temperaturesNoeuds(Tp, cyc, T);
+        let t = 0, fdd = 0;
+        for (let k = 0; k < n; k++) {
+            const v = T[k] - Tf, a = (T[(k + n - 1) % n] - Tf + v) / 2, b = (v + T[(k + 1) % n] - Tf) / 2;   // écarts aux bords du nœud
+            f[k] = (geleCellule(a, v, W) + geleCellule(v, b, W)) / 2;
+            t += f[k] / n;
+            fdd += demi * (froidCellule(a, v, W) + froidCellule(v, b, W));
+        }
+        return { t: t, fdd: fdd };
+    }
     /** [K] Écart W de température annuelle entre les bords de la cellule [x − Δx/2, x + Δx/2] (Δx = (x1 − x0)/N_X) du point x de la
      *  bande b, au profil du moteur (temperaturePoint) : la cellule couvre [Tp − W/2, Tp + W/2] autour de son centre (EARTH.manteauNeigeux). */
     const ecartCellule = (Tboite, b, x, pente) => {
@@ -287,6 +321,11 @@
     const arcPoint = (p, Tp, cyc, Tf) => {
         const n = window.CALOTTES.K.NOEUDS, T = new Float64Array(n), f = new Float64Array(n);
         return Object.assign({ x: p.x, lat: p.lat, T: T, f: f }, arc(Tp, cyc, Tf, T, f));
+    };
+    /** Arc gelé gardé de la cellule de mer d'un point (arcCellule, tableaux neufs). */
+    const arcPointCellule = (p, Tp, W, cyc, Tf) => {
+        const n = window.CALOTTES.K.NOEUDS, T = new Float64Array(n), f = new Float64Array(n);
+        return Object.assign({ x: p.x, lat: p.lat, T: T, f: f }, arcCellule(Tp, W, cyc, Tf, T, f));
     };
 
     /** Harmoniques { S0 [W/m²], F1, F2 [W/m², complexes] } de la moyenne de bande d'une série par pas, tirée de sommes cumulées P
@@ -500,6 +539,7 @@
         for (const b of window.CALOTTES.BANDES) {
             const { fT, Fb, aC, aT, aM, p, pA, xm, nu, kap, kp, Tbande, Q, thC, thA, rL, u, Tcal, Tterre, Tmer } = BX[b.cle];
             const pts = points(b), Tf = window.EARTH.T_FREEZE_SEAWATER_K, TmerP = pts.map((q) => temperaturePoint(Tmer, b, q.x, pentes[b.cle].mer));
+            const WmerP = pts.map((q) => ecartCellule(Tmer, b, q.x, pentes[b.cle].mer));   // [K] écart de la cellule de mer de chaque point
             // Un harmonique n : impédances de la calotte et de la terre libre (⚠️ la même) et de la mer, système des trois boîtes ;
             // réponse par W/m² d'insolation.
             // Impédance de la mer à l'harmonique n pour une part gelée g de l'année et une épaisseur h de sa glace : part libre, couche
@@ -613,7 +653,7 @@
             /** Glace de la latitude i, la mer de la bande répondant m1.mer et m2.mer : { g, h, cyc, a (arc) }. */
             const glacePoint = (i, m1, m2) => resoudreGlace((g, h) => {
                 const cyc = cycle(mul(reponsePoint(i, 1, g, h, m1.mer), Fb.F1), mul(reponsePoint(i, 2, g, h, m2.mer), Fb.F2));
-                const a = arc(TmerP[i], cyc, Tf, Tt, ft);
+                const a = arcCellule(TmerP[i], WmerP[i], cyc, Tf, Tt, ft);
                 return { h: h, d: (a.t === 0 ? 0 : epaisseurGlaceMer(b, pts[i].x, a.t, a.fdd)) - h, gN: a.t, cyc: cyc };
             }, ', latitude ' + pts[i].lat + '°');
             // Mer de la bande : sa part gelée g et l'épaisseur h de sa glace (moyennes de ses latitudes pondérées par leur part de mer ;
@@ -687,7 +727,7 @@
                     const q = glaces[i], A = Object.assign({ x: p.x, lat: p.lat, T: new Float64Array(nN), f: new Float64Array(nN), t: 0, fdd: 0 },
                         { poids: wM[i], h: q.h, Tglace: new Float64Array(nN) });
                     for (const [lam, e] of q.parts) {
-                        const a = arcPoint(p, TmerP[i], e.cyc, Tf);
+                        const a = arcPointCellule(p, TmerP[i], WmerP[i], e.cyc, Tf);
                         const cG = cycle(mul(reponsePoint(i, 1, 1, e.h, m1.mer), Fb.F1), mul(reponsePoint(i, 2, 1, e.h, m2.mer), Fb.F2));
                         const Tg = temperaturesNoeuds(TmerP[i], cG, new Float64Array(nN));
                         for (let k = 0; k < nN; k++) { A.T[k] += lam * a.T[k]; A.f[k] += lam * a.f[k]; A.Tglace[k] += lam * Tg[k]; }
@@ -733,6 +773,6 @@
     const terreDe = (terre, b, x) => terre.latitudes[Math.floor((x - b.x0) / (b.x1 - b.x0) * K.N_X)];
 
     window.SAISONS = { K: K, date: date, cle: cle, moyenne: moyenne, terreDe: terreDe, soleil: soleil, reference: reference, forcage: forcage, sommesNoeuds: sommesNoeuds, noeuds: noeuds, cycleDe: cycleDe,
-        points: points, terrePoints: terrePoints, temperaturePoint: temperaturePoint, temperaturesNoeuds: temperaturesNoeuds, arc: arc, arcPoint: arcPoint, epaisseurGlaceMer: epaisseurGlaceMer,
+        points: points, terrePoints: terrePoints, temperaturePoint: temperaturePoint, temperaturesNoeuds: temperaturesNoeuds, arc: arc, arcPoint: arcPoint, arcCellule: arcCellule, epaisseurGlaceMer: epaisseurGlaceMer,
         cycles: cycles };
 })();
