@@ -154,8 +154,7 @@
 //       chaque cellule à sa latitude et à son socle moyens (❔ socle uniforme dans la cellule, centré sur sa moyenne et contenu
 //       dans sa classe, pour la part que couvre la marge) ; ⚠️ rang des cellules fixé sur un calcul (orbite de la fin du clic) ;
 //       ❔ le plateau continental est rangé comme une terre au niveau de la mer ; la glace qui le couvre n'est POSÉE que là où elle
-//       ne flotte pas, ρ_i H ≥ ρ_w d (echouage ; ❔ anneaux concentriques ; le socle sous la mer est l'hypsométrie de toute la
-//       mer du continent de la bande, couverte la moins profonde d'abord, hypsometrieMarine : ❔ socle uniforme dans chaque cellule) : au-delà de la ligne
+//       ne flotte pas, ρ_i H ≥ ρ_w d (echouage ; ❔ socle uniforme dans la cellule, anneaux concentriques) : au-delà de la ligne
 //       d'échouage, une plate-forme, sans poids sur le socle ni place dans le bilan de masse de la glace posée ;
 //       ⚠️ l'écart du socle est porté par cellule : une cellule qui change de rang garde son écart, pas son enfoncement ; relief
 //       du socle ignoré dans la loi plastique (il s'ajoute sous la glace) ; plateaux continentaux jusqu'au seuil du continent de la
@@ -176,7 +175,6 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
-// Version 1.35.0 — socle sous la mer : hypsométrie marine commune, la ligne d'échouage avance sur le socle le moins profond.
 // Version 1.34.0 — rang géométrique : les cellules sous la mer entrent dans le dôme après toute la terre émergée.
 // Version 1.33.0 — flottaison : glace posée si ρ_i H ≥ ρ_w d ; perte de Schoof à la ligne d'échouage ainsi placée.
 // Version 1.32.0 — cellules sous la mer rangées après la terre émergée (une cuvette marine au cœur du dôme effondrait l'Antarctique).
@@ -184,7 +182,7 @@
 // Version 1.30.0 — coût : mesure GPCP sans ses termes de poids nul, apport et mesure d'une cellule calculés une fois par appel.
 // Version 1.29.0 — air libre de la colonne d'un point = profil de sa zone (Held 1982, Δ de la zone barocline).
 // Version 1.28.0 — ligne d'échouage de Schoof sous le niveau marin eustatique (glace des continents en plus de celle de la config).
-// Date: [December 09, 2026]
+// Date: [November 30, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 
@@ -413,59 +411,9 @@
      *  borne basse le seuil du continent de la table, PALEOGEO.socle_continent_m) ; la part couverte la plus haute a pour moyenne
      *  m + w (1 − f), m quand la cellule est couverte. */
     function socleCouvert(gb, i, f) {
-        if (!emergee(i)) return socleMarin(gb, i, f);
-        const [m, w] = boite(gb, i);
-        return m + w * (1 - f);
-    }
-
-    /** Socle d'une cellule selon la table : [moyenne m, demi-largeur w] de son socle uniforme centré sur m et contenu dans sa classe
-     *  (socleCouvert). */
-    function boite(gb, i) {
         const G = window.PALEOGEO, B = G.socle_bornes_m, k = i % nClasses(), m = gb.socle[i];
-        const bas = k === 0 ? G.socle_continent_m : B[k - 1];
-        return [m, k === B.length ? m - bas : Math.min(B[k] - m, m - bas)];
-    }
-
-    /** HYPSOMÉTRIE DU SOCLE SOUS LA MER de la bande, pour le rang gb.rang (calculée une fois par rang) : les cellules dont le socle est
-     *  sous la mer, chacune uniforme sur [m − w, m + w] (boite), mises en commun. G(z) = Σ aire_k × part de [m_k − w_k, m_k + w_k]
-     *  au-dessus de z est l'aire du socle marin plus haut que z (linéaire par morceaux entre les bornes des cellules) ; sa réciproque
-     *  Q(s), le socle de l'aire marine s couverte la moins profonde d'abord, est continue et décroissante. La ligne d'échouage avance sur
-     *  le socle le moins profond (Weertman 1974, J. Glaciol. 13:3 ; Schoof 2007, JGR 112:F03S28) : celui de TOUTE la mer du continent,
-     *  pas seulement d'une cellule — deux cellules d'une même classe se recouvrent en altitude, et le haut de l'une est moins profond
-     *  que le bas de celle qui la précède. Renvoie les bornes Z (décroissantes), G(Z), l'intégrale I(Z) = ∫₀^G Q ds et le début
-     *  dans s de chaque cellule marine (aire marine des cellules qui la précèdent dans le rang). */
-    // Réf : Weertman 1974, J. Glaciol. 13:3 ; Schoof 2007, J. Geophys. Res. 112:F03S28 — doc/equation.html#eq-calottes-ligne-echouage
-    const hypsometries = new WeakMap();
-    function hypsometrieMarine(gb) {
-        if (!hypsometries.has(gb.rang)) {
-            const cel = gb.rang.filter((k) => !emergee(k)), boites = cel.map((k) => boite(gb, k)), debut = new Map();
-            const Z = [...new Set(boites.flatMap(([m, w]) => [m - w, m + w]))].sort((p, q) => q - p);
-            const G = Z.map((z) => cel.reduce((S, k, j) => {
-                const [m, w] = boites[j];
-                return S + gb.aire[k] * (z >= m + w ? 0 : z <= m - w ? 1 : (m + w - z) / (2 * w));
-            }, 0));
-            const I = [0];
-            for (let j = 1; j < Z.length; j++) I.push(I[j - 1] + (G[j] - G[j - 1]) * (Z[j - 1] + Z[j]) / 2);
-            let S = 0;
-            for (const k of cel) { debut.set(k, S); S += gb.aire[k]; }
-            hypsometries.set(gb.rang, { Z: Z, G: G, I: I, debut: debut });
-        }
-        return hypsometries.get(gb.rang);
-    }
-
-    /** [m] Socle moyen de la part f de la cellule marine i que couvre la calotte, sur l'hypsométrie marine de la bande
-     *  (hypsometrieMarine) : la cellule tient l'aire marine [s₀, s₀ + f aire_i] (s₀ : son début dans le rang), son socle est la
-     *  moyenne de Q sur cet intervalle, (I(s₁) − I(s₀))/(s₁ − s₀) ; f = 0 : Q(s₀), le point le plus haut du socle marin encore libre. */
-    function socleMarin(gb, i, f) {
-        const h = hypsometrieMarine(gb), s0 = h.debut.get(i), s1 = s0 + f * gb.aire[i];
-        const point = (s) => {   // [Q(s), I(s)] : Q linéaire en s entre deux bornes (G linéaire en z)
-            let j = 0;
-            while (j < h.Z.length - 2 && !(s < h.G[j + 1])) j++;
-            const z = h.Z[j] + (h.Z[j + 1] - h.Z[j]) * (s - h.G[j]) / (h.G[j + 1] - h.G[j]);
-            return [z, h.I[j] + (s - h.G[j]) * (h.Z[j] + z) / 2];
-        };
-        const p0 = point(s0);
-        return f === 0 ? p0[0] : (point(s1)[1] - p0[1]) / (s1 - s0);
+        const bas = k === 0 ? G.socle_continent_m : B[k - 1], w = k === B.length ? m - bas : Math.min(B[k] - m, m - bas);
+        return m + w * (1 - f);
     }
 
     /** [m] Profondeur d'eau au socle de la part f de la cellule k que couvre une glace qui y FLOTTE juste (ρ_i H = ρ_w d) : socle
