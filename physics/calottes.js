@@ -176,7 +176,6 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
-// Version 1.36.0 — perte marine : A de Glen d'Arrhenius (Cuffey & Paterson 2010) sur la colonne qui passe la ligne d'échouage.
 // Version 1.35.0 — socle sous la mer : hypsométrie marine commune, la ligne d'échouage avance sur le socle le moins profond.
 // Version 1.34.0 — rang géométrique : les cellules sous la mer entrent dans le dôme après toute la terre émergée.
 // Version 1.33.0 — flottaison : glace posée si ρ_i H ≥ ρ_w d ; perte de Schoof à la ligne d'échouage ainsi placée.
@@ -246,17 +245,10 @@
         LAMBDA_SUR_LARGEUR: 3000 / 1350,
         MEMOIRE_ANS: 1e5,        // [an] fin d'un clic intégrée en Heun ; avant, Euler implicite en pas doublés (coût borné)
         QUART_PRECESSION_ANS: 5750,   // [an] quart de la période climatique de la précession, ~23 ka (Berger 1978)
-        // Ligne d'échouage (Schoof 2007) : n de Glen ; A de Glen MESURÉ, loi d'Arrhenius de Cuffey & Paterson 2010 (The Physics of
-        // Glaciers, 4e éd., éq. 3.35 et table 3.4 : A* = 3,5e-25 Pa⁻³ s⁻¹ à T* = −10 °C homologue ; Q = 60 kJ/mol sous T*, 115 kJ/mol
-        // au-dessus ; table 3.4 restituée à ≤ 2 % de −30 à 0 °C), moyenné sur la colonne qui passe la ligne (perteMarine) ;
-        // ⚠️ C de l'expérience idéalisée MISMIP3d (Pattyn et al. 2013, J. Glaciol. 59:410 : C = 10⁷ Pa m^(−1/3) s^(1/3), frottement de
-        // Weertman d'exposant m = 1/3) : le frottement n'existe qu'en champ inversé, sans valeur continentale publiée à cet exposant.
+        // Ligne d'échouage (Schoof 2007) : n de Glen, ⚠️ A et C de l'expérience idéalisée MISMIP3d (Pattyn et al. 2013, J. Glaciol.
+        // 59:410 : A = 10⁻²⁵ Pa⁻³ s⁻¹, glace vers −21,6 °C par l'Arrhenius de Cuffey & Paterson 2010 p. 75 ; C = 10⁷ Pa m^(−1/3) s^(1/3), frottement de Weertman d'exposant m = 1/3).
         GLEN_N: 3,               // [-] Glen 1955 (Cuffey & Paterson 2010, § 3.3)
-        GLEN_A_ETOILE: 3.5e-25,  // [Pa⁻³ s⁻¹] A à T* (C&P 2010 table 3.4, ± ≈ 20 % selon la glace)
-        GLEN_T_ETOILE: 263.15,   // [K] T* homologue (C&P 2010 éq. 3.35)
-        GLEN_Q_FROID: 6e4,       // [J/mol] énergie d'activation sous T* (C&P 2010 p. 76)
-        GLEN_Q_CHAUD: 1.15e5,    // [J/mol] énergie d'activation au-dessus de T* (C&P 2010 p. 76)
-        GLEN_COUCHES: 200,       // [-] couches de la moyenne verticale de A^(−1/n) (midpoint ; numérique, 200 → 2000 : < 1e-5)
+        GLEN_A: 1e-25,           // [Pa⁻³ s⁻¹]
         SCHOOF_C: 1e7,           // [Pa m^(−1/3) s^(1/3)]
         SCHOOF_M: 1 / 3,         // [-]
         PLAGE_RANG_K: 40         // [K] plage de la recherche de ΔT* (rang des cellules), 10 bissections : 0,08 K — numérique
@@ -503,7 +495,7 @@
             const r0 = g.r0[k], r1 = g.r1[k];
             if (rg >= r1) { pose[k] = 1; Hp[k] = g.H[k]; }
             else if (rg > r0) { pose[k] = (rg * rg - r0 * r0) / (r1 * r1 - r0 * r0); Hp[k] = moyenneAnneau(C, R, r0, rg, g.u0[k], uf); }
-            if (posee && rg < r1) lignes.push({ k: k, rho: Math.max(r0, rg), h: rg > r0 ? hf : C * Math.sqrt(g.u0[k]) });
+            if (posee && rg < r1) lignes.push({ rho: Math.max(r0, rg), h: rg > r0 ? hf : C * Math.sqrt(g.u0[k]) });
             posee = rg >= r1;
             aire += g.f[k] * geo.aire[k] * pose[k];
         }
@@ -518,29 +510,12 @@
      *  La profondeur suit le niveau marin eustatique (Schoof 2007, § 5 ; Gomez et al. 2010, Nat. Geosci. 3:850). Sans ligne
      *  d'échouage (marge sur la terre émergée), rien. */
     // Réf : Schoof 2007, J. Geophys. Res. 112:F03S28 ; Pattyn et al. 2013, J. Glaciol. 59:410 (A, C, m) — doc/equation.html#eq-calottes-ligne-echouage
-    function perteMarine(g, E, Ts) {
+    function perteMarine(g, E) {
         const rI = window.CONST.RHO_GLACE, rW = window.CONST.RHO_EAU_MER, n = K.GLEN_N, m = K.SCHOOF_M, gr = window.DATA['📅']['🍎'];
-        const Q = (A) => Math.pow(A * Math.pow(rI * gr, n + 1) * Math.pow(1 - rI / rW, n) / (Math.pow(4, n) * K.SCHOOF_C), 1 / (m + 1));
+        const Q = Math.pow(K.GLEN_A * Math.pow(rI * gr, n + 1) * Math.pow(1 - rI / rW, n) / (Math.pow(4, n) * K.SCHOOF_C), 1 / (m + 1));
         let s = 0;
-        for (const l of E.lignes) s += Q(glenMoyen(Ts.get(l.k))) * Math.pow(l.h, (m + n + 3) / (m + 1)) * 2 * l.rho / (g.R * g.R);   // [s⁻¹ m] × … → [m s⁻¹]
+        for (const l of E.lignes) s += Q * Math.pow(l.h, (m + n + 3) / (m + 1)) * 2 * l.rho / (g.R * g.R);   // [s⁻¹ m] × … → [m s⁻¹]
         return rI * s * window.CONST.AN_TROPIQUE_JOURS * window.CONV.SECONDS_PER_DAY;
-    }
-
-    /** [Pa⁻³ s⁻¹] Facteur de Glen de la COLONNE qui passe une ligne d'échouage, moyenne verticale de la viscosité de la glace :
-     *  Ā = (⟨A^(−1/n)⟩_z)^(−n) (B = A^(−1/n), moyenne de l'écoulement en couche mince d'une glace qui glisse, MacAyeal 1989, JGR 94:4071),
-     *  A(T_h) d'Arrhenius (Cuffey & Paterson 2010, éq. 3.35), en température homologue T_h de la surface Ts [K] (température annuelle
-     *  de la surface, celle de la glace à ~10 m ; Cuffey & Paterson 2010 § 9.4) au point de fusion au lit (T_h = T₀ : lit tempéré à la
-     *  ligne d'échouage, où la glace glisse ; ❔) ; ⚠️ profil linéaire de conduction pure, sans l'advection qui refroidit la colonne
-     *  (Robin 1955) : la glace y est plus chaude que mesurée, A par excès. */
-    // Réf : Cuffey & Paterson 2010, The Physics of Glaciers, éq. 3.35, table 3.4 ; MacAyeal 1989, JGR 94:4071 — doc/equation.html#eq-calottes-ligne-echouage
-    function glenMoyen(Ts) {
-        const T0 = window.CONST.T0_WATER, N = K.GLEN_COUCHES, n = K.GLEN_N;
-        let b = 0;
-        for (let i = 0; i < N; i++) {
-            const T = Ts + (T0 - Ts) * (i + 0.5) / N, Qc = T < K.GLEN_T_ETOILE ? K.GLEN_Q_FROID : K.GLEN_Q_CHAUD;
-            b += Math.pow(K.GLEN_A_ETOILE * Math.exp(-Qc / window.CONST.R_GAS * (1 / T - 1 / K.GLEN_T_ETOILE)), -1 / n) / N;
-        }
-        return Math.pow(b, -n);
     }
 
     /** [m³] Volume de la calotte de part a de la bande (N dômes égaux de l'aire a A_bande, en-tête GÉOMÉTRIE) : il ne dépend que de
@@ -929,7 +904,7 @@
             return { k: k, w: w, pose: a === 0 ? 1 : E.pose[k], zk: zk, glace: glace, col: col, pente: sa, seb: c.seb(bande.zone, col.p),
                 apport: c.apportPoint(bande, geo, k, col.e, glace ? g.phi[k] : 0, dT) };
         });
-        return { g: g, points: points, marin: perteMarine(g, E, new Map(points.map((q) => [q.k, q.col.Ts]))) };
+        return { g: g, points: points, marin: perteMarine(g, E) };
     }
 
     /** Cellules de la bande rangées par la ROBUSTESSE du bilan de leur SOL NU : ΔT*, le réchauffement que ce bilan supporte avant
