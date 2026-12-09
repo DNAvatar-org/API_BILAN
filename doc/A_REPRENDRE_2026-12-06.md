@@ -238,6 +238,30 @@ Aucune des deux chaînes ne plante, aucun clic ne gèle hors glaciation datée. 
 - le score monte de 2,4 points : 1,1 par le niveau (δ), 1,0 par le Paléogène (55,45 Ma : 20,35 → 20,07 °C). C'est un pas de
   niveau, que les jauges reprennent (FROID a ≈ 1,5 K de marge côté chaud).
 
+**Relecture contradictoire du même jour** (trois relecteurs, puis deux correcteurs relus) : le code intégré est identique aux
+patchs testés. Deux fragilités des lois de calottes, présentes dans les patchs, sont corrigées (b28fde6) :
+- `hypsometrieMarine` : une dernière borne sans aire (deux bas de boîte à un arrondi près) donnait 0 / 0 au point le plus profond
+  de la mer, sur 4 cartes de la table (S_pol 505 Ma, S_trop 325 Ma, N_mid 20 et 425 Ma) ; aucun clic actuel n'y tombait ;
+- `glenMoyen` : la surface n'était pas bornée au point de fusion, l'Arrhenius était extrapolé (flux de Schoof ×1,4 à +5 °C).
+Chaîne rejouée (r152, `_sondes/r152_courbe.js`, celle de l'onglet Histoire) : 80 points sur 143 bougent, de 0,17 °C au plus
+(Quaternaire plus froid, la glace perd moins à la mer), rms 0,04 °C ; 2025 : 14,17 °C ; 1875 → 2015 : 0,94 °C ; chaleur stockée
+0,556 W/m² (au bord) ; score 14,18, δ +0,56 ; contrôles CERES de 📱 identiques.
+
+Laissé par la relecture, sans effet mesuré sur les clics :
+- `geleCellule` / `froidCellule` (physics/saisons.js) : différence seconde divisée par L·W, mal conditionnée quand l'amplitude du
+  cycle ou l'écart W de la cellule tombe sous ~1e-9 K (part gelée fausse de 1e-6 à 1e-2) ; W = 0 exact donne NaN, qui plante
+  plus loin dans MERIDIEN. Forme bien conditionnée proposée par le relecteur (égale à 6e-9 près), non intégrée : elle change
+  les bits de la chaîne pour rien de mesurable.
+- 36 cellules marines de demi-largeur nulle : leur aire est étalée jusqu'à la borne suivante (1 à 7 m d'écart, ≤ 0,7 % de la bande).
+- `demo/parametres.html` ne se régénère plus (`CO2/scripts/params_doc/generate.py` sort en erreur sur son contrôle d'unités :
+  clés absentes de UNITE_1, `EARTH.HR_BANQUISE` sans unité, dix `CLOUD_SW.*` lues mais non définies) ; trois formules corrigées à la main.
+- Le manteau neigeux des terres n'a pas de carte dans `doc/equation.html` ; Roesch et al. 2001 n'a pas de fiche ; les valeurs
+  📱 citées par les cartes de la glace (neige, albédos, parts de l'année) ne sont pas remesurées.
+- La cyan gravée commence à 4,6 Ga : les quatre clics ⚫ (5,0 à 4,7 Ga) n'ont pas de trait dessous, alors que le critère en
+  juge trois. Graver les ancres plus vieilles que la grille change l'empreinte : décision de l'utilisateur (`--refiger`).
+- La graine des époques (violette) vient de `litterature.js`, pas de la cyan figée : écarts de 3 à 85 °C aux glaciations
+  (chantier du calage de la magenta).
+
 La chaîne r151 a été jouée sur une copie (e2de681 + `r149_PF_porte.patch`) ; le commit fe294ec en retire le code inutilisé
 (champ `un`, somme `sP`) : identique au bit sur 🚂 et 🪼 en frise (température, albédo, glace des six bandes).
 
