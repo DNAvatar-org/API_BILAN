@@ -128,7 +128,9 @@ function getEpochDateConfig() {
         // bary ∈ [0,1] = temps écoulé / durée de l'époque, depuis 📜⏳ (la seule horloge). Avant 2026-10-14, hors 🏔, un
         // compte de tics / floor(durée / 1er pas) : 🪸 (3 × 600 Ma pour 1 780) atteignait les masses de ☃ au 2ᵉ clic, 580 Ma
         // trop tôt, sous un Soleil plus faible ; 🦣 et 1b de même.
-        const bary = Math.min(1, deltaYearsFromTics / Math.abs(EPOCH['▶'] - EPOCH['◀']));
+        // 🔀⏳ [Ma] : durée que l'époque déclare pour sa rampe (hysteresis 1b : la retombée du CO₂), sinon celle de l'époque.
+        const dureeRampe = ('🔀⏳' in W) ? W['🔀⏳'] * 1e6 : Math.abs(EPOCH['▶'] - EPOCH['◀']);
+        const bary = Math.min(1, deltaYearsFromTics / dureeRampe);
         H['bary'] = bary;
         for (const groupKey of interpolKeys) {
             const endObj = interpolEnd[groupKey];

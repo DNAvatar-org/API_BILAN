@@ -18,7 +18,7 @@
 window.CLICS = (function () {
 
     /** État propre à une époque : remis à zéro à chaque changement d'époque (frise ou passage). */
-    const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮'];
+    const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮'];
     /** Ce qu'une entrée de 🕰.order peut changer en son clic, cumulé dans 📜 depuis l'entrée dans l'époque (getMasses, getEpochDateConfig) :
      *  écarts de CO₂, de CH₄ et d'O₂ [kg] et de biosphère marine. Une entrée qui n'en porte pas ne les change pas. */
     const DELTAS_CLIC = ['🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫'];
@@ -68,7 +68,9 @@ window.CLICS = (function () {
         const avant = window.DATA['📜']['🔺⚖️🏭⏮'], tranche = {};
         Object.keys(W[active]).forEach(function (key) {
             const a = W[active][key], emis = ('×' in a) ? avant * a['×'] : a['🔺⚖️🏭'];
-            tranche[key] = { '🔺⏳': W['🔺⏳'], '🔺⚖️🏭': emis, '🔺⚖️🏭⏮': ('×' in a) ? emis : a['🔺⚖️🏭⏮'] };
+            // CH₄ [kg] et N₂O [mol/mol] : l'écart MESURÉ que déclare une action fixe ; une action à facteur ne change que le CO₂.
+            tranche[key] = { '🔺⏳': W['🔺⏳'], '🔺⚖️🏭': emis, '🔺⚖️🏭⏮': ('×' in a) ? emis : a['🔺⚖️🏭⏮'],
+                '🔺⚖️🐄': ('×' in a) ? 0 : a['🔺⚖️🐄'], '🔺🍰🧪🍳': ('×' in a) ? 0 : a['🔺🍰🧪🍳'] };
         });
         return tranche;
     }
@@ -236,6 +238,8 @@ window.CLICS = (function () {
                 // 📱 : émission + puits sur la durée du clic (une fois par événement), 📿💫 compte les clics.
                 H['🔺⚖️🏭'] += cfg['🔺⚖️🏭'];
                 H['🔺⚖️🏭⏮'] = cfg['🔺⚖️🏭⏮'];   // ce que multipliera le clic suivant
+                H['🔺⚖️🐄'] += cfg['🔺⚖️🐄'];
+                H['🔺🍰🧪🍳'] += cfg['🔺🍰🧪🍳'];
                 window.CO2.advanceCarbonSinks(cfg['🔺⏳'] * 1e6, cfg['🔺⚖️🏭']);
                 H['📿💫'] += 1;
             } else if (key === '☄️') {

@@ -8,9 +8,9 @@ piste avec sa réfutation : `_sondes/r156_tri_hors_bande.json`.
 
 ## État
 
-Chaîne ⚫ → 2025 aux jauges FROID 23 / CHAUD 45 / SUBTIL 60, jugée par le critère (`CHI2.md`) sur la cyan figée : score 9,10,
-niveau δ −0,06 °C, 16 clics hors bande sur 138, aucune porte fermée (chaleur stockée au bord : 0,53 pour 0,56 à 1,25 W/m²).
-La courbe par époque suit la chaîne (`config/etats_chaine.js`). Presque tout le score tient à deux clics : 55,45 Ma et 652 Ma.
+Chaîne ⚫ → 2025 aux jauges FROID 23 / CHAUD 45 / SUBTIL 60, jugée par le critère (`CHI2.md`) sur la cyan figée : score 2,53,
+niveau δ +0,02 °C, 13 clics hors bande sur 138, les quatre portes évaluables passent (chaleur stockée 0,65 pour 0,56 à 1,25 W/m²).
+La courbe par époque suit la chaîne (`config/etats_chaine.js`). Presque tout le score tient au Paléogène (55,45 et 58,3 Ma).
 
 ## 1. Aujourd'hui est juste par compensation (priorité)
 
@@ -31,29 +31,31 @@ L'eau précipitable (16,8 kg/m² pour 24,7) n'est PAS un défaut : c'est la colo
 moyenne d'un globe où T varie ; la somme des zones donne 21,3, avec les saisons ≈ 22,7.
 Tests directs avant tout changement : l'infrarouge sortant par bande spectrale contre le raie par raie (`sondes/rtmip_mls.js`).
 
-## 2. Réponse transitoire trop faible d'environ un quart (pèse sur 1850 → 2300)
+## 2. Ère industrielle : dans la bande, mais par un seuil de banquise (pèse sur 1850 → 2300)
 
-De 2000 à 2025 le modèle gagne 0,56 °C pour 0,70 à 0,90 sur la cyan ; de 1875 à 2015, 0,96 pour 1,13 ± 0,10 ; il stocke
-0,53 W/m² pour 0,56 à 1,25. Aucune position des jauges ne le règle (24 chaînes). Leviers non essayés : l'océan (C₀ = 91 ± 27,
-γ = 0,74 ± 0,18), la sensibilité du ciel clair (§ 1), le forçage des aérosols (exposant du sulfate).
+De 2000 à 2025 le modèle gagne 0,66 °C pour 0,70 à 0,90 sur la cyan ; de 1875 à 2015, 1,18 pour 1,13 ± 0,20 ; il stocke
+0,65 W/m² pour 0,56 à 1,25. Le clic 2000 → 2025 porte le CH₄ et le N₂O mesurés (+0,09 °C). Le reste du gain vient d'un
+préindustriel passé de 13,72 à 13,38 °C : un état amont différent (Éocène plus chaud) l'a fait tomber du côté froid du seuil
+ci-dessous. Ce n'est pas une réponse transitoire corrigée ; leviers non essayés : l'océan (C₀ = 91 ± 27, γ = 0,74 ± 0,18),
+la sensibilité du ciel clair (§ 1), le forçage des aérosols (exposant du sulfate).
 Le préindustriel du modèle se trouve là où la banquise saisonnière des latitudes moyennes sud recule (13,4–13,6 °C) : la pente
-du bilan y tombe à −0,5 W/m²/K, et le réchauffement industriel fait une bosse selon le niveau (un point de jauge change de
-régime). À vérifier contre NSIDC : cette banquise (2,3 % de la bande en 1875, 0,03 % en 2025).
-Condition manquante (tri des points hors bande, estimations non mesurées) : le clic 2000 → 2025 ne change que le CO₂ ; le CH₄
-reste à 1,74 ppm pour 1,94 mesuré et le N₂O à 316 ppb pour 338 (≈ +0,08 et +0,07 W/m², ≈ +0,05 °C chacun sur 2025). Les clics
-du futur en héritent.
+du bilan y tombe à −0,5 W/m²/K ; un point de jauge, ou un état amont, change de régime. À vérifier contre NSIDC.
+Conditions encore absentes : 1875 garde la composition de 1750 (Law Dome à 1875 non lu) ; après 2025 seuls le CO₂ change
+(CH₄, N₂O et sulfate restent ceux de 2025 et de 2000).
 
 ## 3. Paléogène trop froid
 
-Cinq clics de 63,65 à 51,5 Ma sous la bande, de 1,3 à 3,1 °C (55,45 Ma : 20,7 °C pour 23,8 au bord). Le modèle réchauffe
-de 3,6 K par doublement de CO₂ où la cyan en demande 7,2 ; son plafond chaud est vers 21 °C.
-Aucune condition dans sa fourchette ne ramène 55,45 Ma (il faudrait ≈ 2 000 ppm pour 900 à 1 330 sourcés) : défaut du modèle.
-À mesurer : la biosphère marine 🧫 passe de 0,3 (🦤) à 1,0 (🐊) à 56,0 Ma, ce qui coûterait ≈ 1 °C au moment du PETM
-(déduit des points de la chaîne) ; l'excursion de CO₂ du PETM de la config est la moitié de celle de Tierney et al. 2022.
+Clics de 63,65 à 55,45 Ma sous la bande, de 0,6 à 2,1 °C (55,45 Ma : 21,7 °C pour 23,8 au bord). Le modèle réchauffe
+de 4,1 K par doublement de CO₂ où la cyan en demande 7,2. Aucun CO₂ sourcé ne ramène 55,45 Ma (il faudrait ≈ 2 000 ppm pour
+900 à 1 330) : défaut du modèle.
+🧫 (biosphère marine) : 0,3 tenu sur toute la serre du Paléocène–Éocène (+1 °C sur 🐊), au lieu d'un saut à 1,0 à la date du
+PETM. 🔧 ❔ Hypothèse de Kump & Pollard 2008 (plancton stressé par la chaleur, moins de noyaux de condensation), pas une
+mesure ; le Crétacé de 🦕 garde 1,0 : incohérence à lever, fiche de la référence à ajouter. L'excursion de CO₂ du PETM de la
+config est la moitié de celle de Tierney et al. 2022.
 
 ## 4. Glaciations trop plates, nord trop froid
 
-- Amplitude glaciaire −3,0 °C pour −5,15 (bande −7,7 à −2,4 : dedans, de justesse) ; quatre creux du Quaternaire trop chauds
+- Amplitude glaciaire −2,7 °C pour −5,15 (bande −7,7 à −2,4 : dedans, de justesse) ; quatre creux du Quaternaire trop chauds
   de 0,1 à 1,0 °C.
   Avant 806 ka le CO₂ des clics est une moyenne, sans creux glaciaire ; N₂O, poussières et végétation glaciaires absents.
 - La calotte nord ne se construit pas (0,05 à 1,2 Mkm² au dernier maximum glaciaire pour plus de 10 reconstruits) et grandit
@@ -68,12 +70,9 @@ Aucune condition dans sa fourchette ne ramène 55,45 Ma (il faudrait ≈ 2 000 p
 
 ## 5. Cryogénien entre les deux boules de neige
 
-652 Ma : 26,1 °C pour une bande 11–17 ; 645 Ma : 18,3 pour 11–16,9 ; 659 et 635,2 Ma : 36,5 pour 40–60. Configs de scénario
-(rampe de CO₂ de la sortie du Sturtien vers le Marinoen) : relève des conditions des époques, pas de la physique.
-Piste la plus sûre du tri : le CO₂ et le CH₄ retombent en ligne droite sur les 20 Ma de l'époque, durée qui ne vient d'aucune
-source ; Le Hir et al. 2009 (déjà cité) donne un retour au fond en quelques Ma. Les deux clics seraient alors vers 12 °C, dans
-la bande (score estimé 9,1 → 5,3) ; le passage vers le Marinoen est à rejouer. La date d'entrée du Marinoen est elle-même
-floue (649,9 à 639,0 Ma, Hoffman et al. 2017).
+Réglé pour 652 et 645 Ma (11,8 et 11,9 °C, bande 11–17) : la retombée du CO₂ finit au premier clic (`🔀⏳` = 7 Ma ; Le Hir
+et al. 2009 : quelques Ma ; Higgins & Schrag 2003 : ~10 Ma ; Mills et al. 2011 : plus lent — le bout court, ❔).
+Restent 659 et 635,2 Ma : 36,5 °C pour 40–60 à la sortie des deux boules de neige (CO₂ déjà au plafond de sa fourchette).
 
 ## 6. Validations directes à ajouter (idée de l'utilisateur)
 

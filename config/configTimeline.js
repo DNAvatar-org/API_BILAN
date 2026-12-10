@@ -176,9 +176,11 @@ const QUATERNAIRE_CH4_KG = 1.9550e12;   // [kg] CH₄ ≈ 0,695 ppm : préindust
 // 2006, J. Geophys. Res. 111:D14317, table 1). Règle des époques sans N₂O mesuré : celui de 1860 (❔ ; 🚂 est 1750, ~5 ppb plus bas,
 // ~0,02 W/m²). ⚫ et 🔥 : 0 (⚛ sources biologiques, nitrification et dénitrification ; pas encore de vie) ; 🦠 : 0 (pas de couche
 // d'ozone, N₂O photolysé). Constant dans
-// l'époque : ni 🔀, ni écart porté par les clics (Quaternaire glaciaire ~200 ppb : non représenté, ~0,3 W/m²), ni émissions de 📱 après 2000.
+// l'époque : ni 🔀, ni écart porté par les clics (Quaternaire glaciaire ~200 ppb : non représenté, ~0,3 W/m²) — sauf le clic 2000 → 2025 de 📱, qui porte
+// l'écart mesuré (🔺🍰🧪🍳) ; les clics du futur gardent le N₂O de 2025.
 const N2O_1860 = 275e-9;   // [mol/mol] Collins et al. 2006, table 1
 const N2O_2000 = 316e-9;   // [mol/mol] Collins et al. 2006, table 1
+const N2O_2025 = 338.86e-9;   // [mol/mol] NOAA GML, moyenne globale 2025 : 338,86 ± 0,02 ppb (gml.noaa.gov/aggi)
 // Sturtien : ☃ (hysteresis 1a, ◀ = 717 Ma) et ⛄ (▶ = 717 Ma) sont la MÊME planète au même instant — même CO₂, même CH₄,
 // deux états (branche chaude / snowball). FRONTIÈRE mesurée le 2026-10-14, CO₂ et CH₄ descendus ENSEMBLE dans leurs fourchettes
 // (CO₂ = 500 + 1 500 s, CH₄ = 10 + 40 s ppm d'air sec), dichotomie bornée à 12 pas, critère « frise = clic » : ☃ chaud au CLIC
@@ -823,6 +825,10 @@ const timeline = [
             //   sortie du Sturtien (CO₂ au seuil de sortie), puis retombée du CO₂ jusqu'à la frontière d'entrée
             //   du Marinoen. Le 3ᵉ 💫 (21 Ma ≥ 20) passe dans 🏂.
             '🔀': ['⚖️'],
+            // 🔀⏳ [Ma] : durée de la retombée, au lieu des 20 Ma de l'époque (qui ne viennent d'aucune source). L'altération ramène
+            // le CO₂ au fond en quelques Ma (Le Hir et al. 2009) à ~10 Ma (Higgins & Schrag 2003) ; plus lentement pour Mills et al.
+            // 2011. ❔ Le bout court : la retombée finit avec le premier clic (652 Ma), où la courbe cyan est déjà tempérée.
+            '🔀⏳': 7,
             '💫': { '🔺🌡️💫': 0 }, // v-2026-09-24 : 🔺⏳ 90 → 7 (2 clics (rampe vers 🏂), le 3ᵉ passe — 20 Ma)
         },
         // 🧫 : ⛈ Sortie Marinoen (690→600 Ma) — dégel post-snowball, hyper-greenhouse,
@@ -1221,8 +1227,11 @@ const timeline = [
             'order': window.CLICS_CYAN['🐊'],   // Clics : config/clics_cyan.js (dates de la courbe cyan, ce qui change en chacun).
             '💫': { '🔺🌡️💫': 0 },
         },
-        // 🧫 : 🐊 Éocène (50→35 Ma) — PETM, CLAW moderne.
-        '🧫': 1.0,
+        // 🧫 : celle de 🦤 (lue de 💀) tenue pendant toute la serre du Paléocène–Éocène ; la boucle moderne revient à 34 Ma (🐧).
+        // 🔧 ❔ Hypothèse, pas une mesure : en climat très chaud le plancton qui émet le DMS est stressé, les noyaux de condensation
+        // manquent et les nuages réfléchissent moins (Kump & Pollard 2008, Science 320:195, pour le Crétacé). Avant : 1,0 dès 56,0 Ma,
+        // un saut posé à la date du PETM. Le Crétacé de 🦕 garde la boucle moderne : incohérence à lever.
+        get '🧫'() { return epoqueDe('💀')['🧫']; },
         // 🌊🏭 : pompe Urey AMPLIFIÉE à partir de l'Éocène moyen. Collision Inde/Asie (~50 Ma)
         // + orogenèse himalayenne exposent basaltes frais du Deccan + silicates tibétains →
         // weathering accru (Raymo & Ruddiman 1992 Nature 359:117 "uplift-weathering hypothesis").
@@ -1503,7 +1512,9 @@ const timeline = [
             '🔺⏳': 0.000025,   // [Ma] 25 ans par clic, toutes les tranches
             // 2000–2025 : les émissions MESURÉES, 973 GtCO₂ (cumul 2000–2024 du Global Carbon Budget). Le clic passe au suivant
             // la référence 🔺⚖️🏭⏮ = 1 000 GtCO₂ par tranche, le rythme actuel (≈ 40 GtCO₂/an ; 41,6 mesurés en 2024).
-            2000: { '🛢': { '🔺⚖️🏭': 973e12, '🔺⚖️🏭⏮': 1000e12 } },
+            // Le même clic pose le CH₄ et le N₂O MESURÉS en 2025 (NOAA GML) : CH₄ 1,741 → 1,936 ppm (🔺⚖️🐄 [kg] = la masse de la
+            // racine × 0,195 / 1,741), N₂O 316 → 338,86 ppb (🔺🍰🧪🍳 [mol/mol]). Les tranches suivantes ne changent que le CO₂.
+            2000: { '🛢': { '🔺⚖️🏭': 973e12, '🔺⚖️🏭⏮': 1000e12, '🔺⚖️🐄': 5.486e11, '🔺🍰🧪🍳': N2O_2025 - N2O_2000 } },
             // À partir de 2025, chaque bouton multiplie l'émission de la tranche précédente (📜🔺⚖️🏭⏮, CLICS.trancheActive) :
             // 🌈 la moitié, ⛽ les trois quarts, 🛢 la même, 🪾 une fois et demie. Des règles mécaniques, pas des prévisions ; les
             // facteurs restent à régler. Jusqu'à la borne de la frise (window.TIMELINE_FUTUR ◀ = 2300).

@@ -40,7 +40,7 @@
             titre: 'Réchauffement',
             x: { min: 0, max: 1.6, titre: 'ΔT [K]' }, y: { cats: ['2000 → 2025', '1750 → 2025'] },
             series: [
-                { type: 'barres', c: 1, nom: 'modèle (clics de 125 puis 25 ans)', decal: -4, pts: [{ y: 0, x: 0.56, t: '2000 → 2025 : +0,56 K' }, { y: 1, x: 1.15, t: '1750 → 2025 : +1,15 K' }] },
+                { type: 'barres', c: 1, nom: 'modèle (clics de 125 puis 25 ans)', decal: -4, pts: [{ y: 0, x: 0.66, t: '2000 → 2025 : +0,66 K' }, { y: 1, x: 1.46, t: '1750 → 2025 : +1,46 K' }] },
                 { type: 'points', c: 2, forme: 'carre', nom: 'mesuré (≈)', decal: 4, pts: [{ y: 0, x: 0.8, t: '2000 → 2025 : +0,70 à +0,90 K' }, { y: 1, x: 1.4, t: '1750 → 2025 : ≈ +1,4 K' }] }
             ]
         }, {
