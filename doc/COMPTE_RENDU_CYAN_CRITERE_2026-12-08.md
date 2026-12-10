@@ -5,7 +5,7 @@ délégation rapportée par l'autre session (« décidez seuls ») : rien de tou
 Le moteur n'a pas été touché : ni physique, ni barycentre, ni réglage.
 
 **Rappel demandé le 6 décembre** : la cyan et le critère étant fixés, la liste de ce que le modèle n'a pas réussi et de
-ce qui n'est pas intégré redevient actuelle — `A_REPRENDRE_2026-12-06.md`, rejugée sur la nouvelle cyan dans son § 4.
+ce qui n'est pas intégré redevient actuelle — `A_REPRENDRE.md`, rejugée sur la nouvelle cyan dans son § 4.
 Depuis votre « Reprendre le modèle » du 8 décembre : physique figée, réglage des 9 jauges de flou sur le critère
 (`REGLAGE_2026-12-06.md`).
 
@@ -210,13 +210,13 @@ Hors de ce travail, vus en passant et non touchés :
 
 ## 6. Rappel : ce qui était à reprendre après la cyan
 
-Vous m'aviez demandé de vous le rappeler : `API_BILAN/doc/A_REPRENDRE_2026-12-06.md` — ce que le modèle n'a pas réussi
+Vous m'aviez demandé de vous le rappeler : `API_BILAN/doc/A_REPRENDRE.md` — ce que le modèle n'a pas réussi
 (§ 1), les lois au registre, testées et non intégrées (§ 2, patchs dans `_sondes/`), et les validations directes par
 satellite à ajouter (§ 3 : MSU, CERES, AIRS). La cyan et le critère étant posés, c'est la suite prévue.
 
 ## 7. Réglage des jauges, 8 décembre : résultat, et une décision à prendre
 
-Détail : `REGLAGE_2026-12-06.md` § 2 (méthode § 1) ; `A_REPRENDRE_2026-12-06.md` §§ 5 à 8. Le moteur n'a pas été modifié.
+Détail : `REGLAGE_2026-12-06.md` § 2 (méthode § 1) ; `A_REPRENDRE.md` §§ 5 à 8. Le moteur n'a pas été modifié.
 
 - **Résultat.** Deux jauges ont bougé (CDNC_OCEAN_CM3 17 → 18,4 % ; LWP_MER 17 → 26,7 %, soit 69,6 → 68,3 g/m²). Score
   11,573 → 9,565 ; δ +0,40 → +0,14 °C ; an 2000 : 13,80 → 14,13 °C. Contrôle CERES hors critère : l'effet solaire des

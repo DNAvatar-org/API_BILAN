@@ -153,7 +153,7 @@ mesurent, au même niveau :
     validation publiée porte sur la v6, pas la v7. Le satellite Aqua dérive en fin de mission : la série diverge après
     2023. Un satellite n'est pas une vérité absolue ; il est seulement plus homogène qu'un réseau de stations.
 
-Ces validations directes sont notées pour la reprise du modèle (doc/A_REPRENDRE_2026-12-06.md, § 3). Elles ne remplacent
+Ces validations directes sont notées pour la reprise du modèle (doc/A_REPRENDRE.md, § 3). Elles ne remplacent
 pas la courbe de référence sur 4,5 milliards d'années : aucun satellite n'existait avant 1979.
 
 ---
@@ -286,7 +286,7 @@ que ce que suggèrent les courbes lissées des publications.
 ## 8. Ce que le modèle n'a pas réussi — à dire aussi
 
 Après un an d'acharnement à le rendre précis, le modèle garde des défauts identifiés (liste complète :
-doc/A_REPRENDRE_2026-12-06.md). Ils ont été mesurés contre l'**ancienne** référence ; il faudra les remesurer contre la
+doc/A_REPRENDRE.md). Ils ont été mesurés contre l'**ancienne** référence ; il faudra les remesurer contre la
 nouvelle :
 
 - l'air de l'hémisphère nord, hors tropiques, trop froid de 5 à 8 °C (transport de chaleur océanique vers l'Arctique
