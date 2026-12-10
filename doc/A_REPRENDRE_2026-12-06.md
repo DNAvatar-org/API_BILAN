@@ -253,8 +253,7 @@ Laissé par la relecture, sans effet mesuré sur les clics :
   plus loin dans MERIDIEN. Forme bien conditionnée proposée par le relecteur (égale à 6e-9 près), non intégrée : elle change
   les bits de la chaîne pour rien de mesurable.
 - 36 cellules marines de demi-largeur nulle : leur aire est étalée jusqu'à la borne suivante (1 à 7 m d'écart, ≤ 0,7 % de la bande).
-- `demo/parametres.html` ne se régénère plus (`CO2/scripts/params_doc/generate.py` sort en erreur sur son contrôle d'unités :
-  clés absentes de UNITE_1, `EARTH.HR_BANQUISE` sans unité, dix `CLOUD_SW.*` lues mais non définies) ; trois formules corrigées à la main.
+- `demo/parametres.html` ne se régénérait plus ; réparé le 10 décembre (§ 12).
 - Le manteau neigeux des terres n'a pas de carte dans `doc/equation.html` ; Roesch et al. 2001 n'a pas de fiche ; les valeurs
   📱 citées par les cartes de la glace (neige, albédos, parts de l'année) ne sont pas remesurées.
 - La cyan gravée commence à 4,6 Ga : les quatre clics ⚫ (5,0 à 4,7 Ga) n'ont pas de trait dessous, alors que le critère en
@@ -273,8 +272,8 @@ Constats faits en passant :
 - L'ancre `doc/equation.html#eq-calottes-ligne-echouage`, citée par `physics/calottes.js`, n'existe pas dans `doc/` (grep).
 - La courbe de travail que portait `CO2/static/histoire/courbe_modele.js` (100 points depuis 🦕, 5 décembre, jauge FROID 10)
   est gardée dans `_sondes/courbe_modele_travail_2026-12-05.js`.
-- La cyan est figée (`CO2/scripts/cyan/SOURCES.md`, en-tête) ; l'onglet Histoire la trace, avec l'orange du moteur actuel et,
-  en fin, les deux chaînes d'avant (`CO2/scripts/histoire/variantes_page.js`).
+- La cyan est figée (`CO2/scripts/cyan/SOURCES.md`, en-tête) ; l'onglet Histoire la trace, avec l'orange du moteur actuel
+  (les variantes de la chaîne et le chemin 🦘 n'y sont plus tracés depuis le 10 décembre).
 
 
 ## 10. État des lieux des compensations (9 décembre, après la demande directe de l'utilisateur)
@@ -360,6 +359,7 @@ Détail et tableaux : `REGLAGE_2026-12-06.md` § 3. Jauges posées : FROID 23, C
 - **L'état initial ne suit pas les jauges** : `config/etats_chaine.js` vaut pour 23 / 45 / 60. Un clic frise sous d'autres
   jauges part de l'arrivée de cette chaîne-là (avant : de la courbe cyan et des calottes de la config, qui ne les suivaient
   pas non plus). Le fichier porte ses jauges en commentaire, sans contrôle à l'exécution.
-- **`CO2/scripts/params_doc/generate.py` refuse d'écrire** `demo/parametres.html` (contrôles d'unité : 🌊〰️, 📐☀️🫧🛩, 🛡,
-  EARTH.HR_BANQUISE, clés CLOUD_SW lues dans les jauges) : la page a été reportée à la main pour les clés changées.
+- **`CO2/scripts/params_doc/generate.py` écrit de nouveau** `demo/parametres.html` (v1.2.0) : trois clés récentes sans unité
+  déclarée (🛡, 🌊〰️, 📐☀️🫧🛩), `EARTH.HR_BANQUISE` sans `[unité]`, et dix constantes de nuages retirées du moteur que lisaient
+  encore de vieilles sondes de travail hors dépôt (`scripts/bench_headless/_sondes/`), que le générateur parcourait.
 

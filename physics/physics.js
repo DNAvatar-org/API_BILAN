@@ -478,7 +478,7 @@ EARTH.T_FREEZE_SEAWATER_K = 271.15;  // [K]
 // doi:10.1029/2000JC000705, table 1 et §4). L'humidité de surface du globe (🎚️ H2O_SURFACE_RH_01 ≈ 0,8, celle d'un océan qui
 // s'évapore) y donnait ~28 W/m² d'évaporation, dix fois la mesure. ❔ Saturation posée (couche limite à l'équilibre avec une surface
 // uniforme), à toute époque ; les calottes (Groenland, air catabatique) gardent l'humidité du globe.
-EARTH.HR_BANQUISE = 1;
+EARTH.HR_BANQUISE = 1;   // [Pa/Pa] humidité relative de l'air sur la banquise : saturation
 EARTH.CONCENTRATION_BANQUISE = { N: 8.94 / 10.76, S: 8.89 / 11.69 };   // [m²/m²]
 
 // ─── OCÉAN PROFOND : la mémoire d'un clic à l'autre (modèle à deux couches, Held et al. 2010) ───
