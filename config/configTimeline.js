@@ -208,17 +208,6 @@ const CALOTTES_OLIGOCENE = { S_pol: 0.44540, N_pol: 0, S_mid: 0, N_mid: 0, S_tro
 // Une époque de la timeline par son 📅 : une valeur qu'une époque prend d'une autre se LIT chez elle (accesseur), elle n'est pas
 // recopiée (🧫 de 🦕 et de 🦤).
 const epoqueDe = (id) => timeline.find((e) => e['📅'] === id);
-/** La séquence `order` d'une époque qui part de `debutAn` [an], son premier clic qui arrive à `ageAn` ou après portant en plus
- *  l'écart `cle` = d() (accesseur : lu au clic, quand toutes les époques existent). */
-const avecEcart = (order, debutAn, ageAn, cle, d) => {
-    let a = debutAn, pose = false;
-    return order.map((e) => {
-        a -= e['🔺⏳'] * 1e6;
-        if (pose || a > ageAn) return e;
-        pose = true;
-        return Object.defineProperty(Object.assign({}, e), cle, { enumerable: true, get: d });
-    });
-};
 const timeline = [
     {// Corps noir
         '📅': '⚫', // Corps noir
@@ -1141,10 +1130,7 @@ const timeline = [
         '⚖️✈': 4.0e8,
         '⚖️💨': N2_1PAL_KG,
         '🕰': {
-            // 🔺🧫 du premier clic qui arrive au Jurassique supérieur (151,9 Ma) ou après : la boucle CLAW moderne, celle de 📱 —
-            // dinoflagellés et coccolithophoridés apparus au Trias supérieur, dinoflagellés rayonnés au Jurassique inférieur
-            // (Falkowski et al. 2004, Science 305:354).
-            'order': avecEcart(window.CLICS_CYAN['🦕'], 251.902e6, 151.9e6, '🔺🧫', () => epoqueDe('📱')['🧫'] - epoqueDe('💀')['🧫']),
+            'order': window.CLICS_CYAN['🦕'],   // Clics : config/clics_cyan.js (dates de la courbe cyan, ce qui change en chacun).
             '💫': { '🔺🌡️💫': 0 },
             '🎇': { '⏩': '🦤' }, // Big impact (K-Pg) → Cénozoïque, le dernier clic
         },
@@ -1152,8 +1138,9 @@ const timeline = [
         // appliquée à son lendemain). Le phytoplancton eucaryote moderne ne monte qu'à partir du Trias moyen : dinoflagellés et
         // coccolithophoridés apparaissent au Trias supérieur, les dinoflagellés rayonnent au Jurassique inférieur, et l'anoxie dure
         // plusieurs Ma après la crise (Falkowski et al. 2004, Science 305:354) ; les écosystèmes marins se reconstruisent par étapes
-        // (Chen & Benton 2012, Nat. Geosci. 5:375) : la boucle CLAW pleine est celle du Jurassique–Crétacé, pas de la base du Trias.
-        // Le premier clic du Jurassique supérieur porte la sienne (🔺🧫 ci-dessus).
+        // (Chen & Benton 2012, Nat. Geosci. 5:375). 🔧 ❔ Tenue sur toute l'époque, comme sur 🦤 et 🐊 : la serre chaude du
+        // Mésozoïque à l'Éocène garde un plancton à DMS stressé par la chaleur (hypothèse de Kump & Pollard 2008, Science 320:195,
+        // écrite pour le Crétacé) ; la boucle moderne revient à 34,4 Ma. Aucune mesure : 0,3 ↔ 1 vaut environ 1 °C.
         get '🧫'() { return epoqueDe('💀')['🧫']; },
         // 🌊🏭 : pompe Urey standard — serre chaude stable, feedback silicate actif mais
         // géographie (Gondwana/Laurasia → Pangée) maintient CO₂ atm élevé ~2500 ppm (Berner 2001).
@@ -1229,8 +1216,8 @@ const timeline = [
         },
         // 🧫 : celle de 🦤 (lue de 💀) tenue pendant toute la serre du Paléocène–Éocène ; la boucle moderne revient à 34 Ma (🐧).
         // 🔧 ❔ Hypothèse, pas une mesure : en climat très chaud le plancton qui émet le DMS est stressé, les noyaux de condensation
-        // manquent et les nuages réfléchissent moins (Kump & Pollard 2008, Science 320:195, pour le Crétacé). Avant : 1,0 dès 56,0 Ma,
-        // un saut posé à la date du PETM. Le Crétacé de 🦕 garde la boucle moderne : incohérence à lever.
+        // manquent et les nuages réfléchissent moins (Kump & Pollard 2008, Science 320:195, pour le Crétacé). Même valeur de 252 à
+        // 34,4 Ma (🦕, 🦤, 🐊).
         get '🧫'() { return epoqueDe('💀')['🧫']; },
         // 🌊🏭 : pompe Urey AMPLIFIÉE à partir de l'Éocène moyen. Collision Inde/Asie (~50 Ma)
         // + orogenèse himalayenne exposent basaltes frais du Deccan + silicates tibétains →

@@ -236,8 +236,9 @@ Les exemples chiffrés sont ceux de la chaîne `_sondes/r141_courbe.js` contre l
   t ± 1 ka, par pas de 100 ans ; au bord d'une fenêtre datée, aussi à l'état voisin (ci-dessous). La plus favorable est
   retenue, avec sa bande et son σ. Ailleurs : aucune tolérance.
 - **Bord d'une fenêtre datée (E)** : une contrainte qui vote change d'état (elle apparaît, disparaît ou change de valeur)
-  à ses lignes, à un demi-pas de grille de ses lignes — elle vote jusque-là hors de son palier, c'est la résolution de
-  la grille — et à mi-chemin de deux lignes voisines. Si un tel changement se trouve à un demi-pas de grille au plus du
+  à ses lignes, à un demi-pas de grille de ses lignes — un point isolé et les paliers du DMG votent jusque-là, c'est la
+  résolution de la grille ; une glaciation aux bords datés ne vote pas hors de son palier — et à mi-chemin de deux lignes
+  voisines. Si un tel changement se trouve à un demi-pas de grille au plus du
   clic, le clic est comparé à sa date et à UNE seule autre : l'état juste de l'autre côté du changement LE PLUS PROCHE
   (à égalité, le plus ancien). Deux états voisins au plus, jamais trois. **La tolérance se compte depuis une date
   publiée** : seule une contrainte dont une ligne (ou l'entrée `depuis`) est à un demi-pas de grille au plus du clic
@@ -245,7 +246,7 @@ Les exemples chiffrés sont ceux de la chaîne `_sondes/r141_courbe.js` contre l
   était admis, avec une pénalité nulle, jusqu'à un pas entier (5 Ma au Précambrien) hors d'une glaciation datée — plus
   que la durée du Marinoen. Mesuré sur des chaînes d'essai (un clic à −40 °C ajouté à une chaîne au centre de la cyan) :
   721,9 Ma (4,9 Ma avant le Sturtien) et 641,6 Ma (2,6 Ma avant le Marinoen) ferment la porte 2 ; 719,0, 641,4 et
-  640,0 Ma (à un demi-pas au plus de l'entrée publiée, là où la cyan vote elle-même la glaciation) et 635,0 Ma (à
+  640,0 Ma (à un demi-pas au plus de l'entrée publiée : admis par l'état voisin, la cyan elle-même n'y est plus gelée) et 635,0 Ma (à
   0,2 Ma de la fin publiée) restent admis. Un clic strictement à l'intérieur d'un palier où
   la contrainte vote ne reçoit d'elle aucune tolérance : son état est daté. Un clic pile sur une date où la table porte
   plusieurs lignes (fin d'une glaciation et sa sortie) est comparé à l'état que la cyan y retient, la dernière ligne, et
