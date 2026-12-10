@@ -259,8 +259,8 @@ Laissé par la relecture, sans effet mesuré sur les clics :
   📱 citées par les cartes de la glace (neige, albédos, parts de l'année) ne sont pas remesurées.
 - La cyan gravée commence à 4,6 Ga : les quatre clics ⚫ (5,0 à 4,7 Ga) n'ont pas de trait dessous, alors que le critère en
   juge trois. Graver les ancres plus vieilles que la grille change l'empreinte : décision de l'utilisateur (`--refiger`).
-- La graine des époques (violette) vient de `litterature.js`, pas de la cyan figée : écarts de 3 à 85 °C aux glaciations
-  (chantier du calage de la magenta).
+- La fourchette `tC` du banc et la graine de ⚫ viennent de `litterature.js`, pas de la cyan figée ; la graine des autres
+  époques est l'arrivée de la chaîne de clics (`config/etats_chaine.js`, § 12).
 
 La chaîne r151 a été jouée sur une copie (e2de681 + `r149_PF_porte.patch`) ; le commit fe294ec en retire le code inutilisé
 (champ `un`, somme `sP`) : identique au bit sur 🚂 et 🪼 en frise (température, albédo, glace des six bandes).
@@ -344,3 +344,22 @@ Détail et tableaux : `REGLAGE_2026-12-06.md` § 3. Jauges posées : FROID 23, C
   l'Holocène au lieu de fondre. L'amplitude glaciaire reste à −2,6 à −3,0 °C pour −5,15 dans toutes les chaînes.
 - **Couche catabatique** : +10 % refroidit 1875–2025 de 0,10 °C, à l'inverse de son groupe CHAUD (une chaîne ; à confirmer).
 - **Températures des chaînes gardées à 0,01 °C** (`CO2/static/histoire/point_modele.js`) : les portes ne se lisent pas à mieux.
+
+## 12. Restes du calage de la courbe par époque (10 décembre, `REGLAGE_2026-12-06.md` § 4)
+
+- **🦠 : clic frise 0,42 °C sous la chaîne.** Cause non identifiée : même intérieur ; la chaîne arrive par le chaud
+  (🔥, 878 K), le clic frise part de la graine. Piste à vérifier : les limites de grille verticale enregistrées dans l'état
+  d'arrivée (📏🫧🛩 13,4 km, 📏🫧🧿 220 km : 465 K) contre 8,2 et 140 km au clic frise — remises à chaque évaluation, donc a
+  priori un reste d'affichage. Sorties de boule de neige 1b et 1c : +0,25 °C
+  (la chaîne arrive par le froid). Un état qui dépend du chemin du calcul n'est pas un équilibre unique : à comprendre.
+- **Contrôles des calottes publiés** (`doc/equation.html`, `data/episteme.js`) : mesurés sur les calottes de la config ; à
+  remesurer sur l'état initial des époques (validation finale des équations).
+- **Clics qui suivent un clic frise, de 🐊 à 🚂 : jusqu'à 0,2 °C de la chaîne.** Le clic frise recalcule l'époque et retombe
+  à 0,02–0,08 °C de l'arrivée ; les états voisins de la banquise (§ 11) amplifient. Un recalcul de 🚂 sans rien changer passe
+  de 13,64 à 13,70 °C : le calcul n'y est pas idempotent.
+- **L'état initial ne suit pas les jauges** : `config/etats_chaine.js` vaut pour 23 / 45 / 60. Un clic frise sous d'autres
+  jauges part de l'arrivée de cette chaîne-là (avant : de la courbe cyan et des calottes de la config, qui ne les suivaient
+  pas non plus). Le fichier porte ses jauges en commentaire, sans contrôle à l'exécution.
+- **`CO2/scripts/params_doc/generate.py` refuse d'écrire** `demo/parametres.html` (contrôles d'unité : 🌊〰️, 📐☀️🫧🛩, 🛡,
+  EARTH.HR_BANQUISE, clés CLOUD_SW lues dans les jauges) : la page a été reportée à la main pour les clés changées.
+

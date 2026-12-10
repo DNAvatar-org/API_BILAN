@@ -1,7 +1,7 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
-// Version 1.14.0 — séquences de 🪼 à 🦣 lues dans config/clics_cyan.js (dates de la cyan, écarts de CO₂ et CH₄ par clic).
-// Date: [November 29, 2026]
+// Version 1.15.0 — état initial de chaque époque (graine 🌡️🧮 et 🚩) lu dans config/etats_chaine.js : l'arrivée de la chaîne de clics.
+// Date: [December 10, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -145,8 +145,10 @@ const EAU_PREMIER_KG = 1.0e17;
 const EAU_CUMUL_KG = (k, N) => EAU_ACCRETEE_KG * Math.pow(EAU_PREMIER_KG / EAU_ACCRETEE_KG, (N - k) / (N - 1));
 const EAU_DU_CLIC_KG = (k, N) => EAU_CUMUL_KG(k, N) - (k > 1 ? EAU_CUMUL_KG(k - 1, N) : 0);
 // ═══════════════════════════════════════════════════════════════════════════
-// CALOTTES AU CLIC FRISE (EPOCH['🗻']['🍰🗻🧊']) : part de chaque bande de latitude, par hémisphère, sous calotte
-// permanente à ▶ de l'époque. Le clic time les fait ensuite évoluer par leur bilan de masse (physics/calottes.js).
+// CALOTTES DE RÉFÉRENCE DE L'ÉPOQUE (EPOCH['🗻']['🍰🗻🧊']) : part de chaque bande de latitude, par hémisphère, sous calotte
+// permanente à ▶ de l'époque — la référence du niveau de la mer (CALOTTES.niveauMarin) et l'état de départ de ⚫. L'état initial
+// du clic frise est celui où la chaîne de clics arrive (encadré « L'ÉTAT INITIAL … », config/etats_chaine.js) ; le clic time
+// le fait ensuite évoluer par le bilan de masse (physics/calottes.js).
 // Aire d'une bande polaire (60–90°) d'un hémisphère : 2πR²(1 − sin 60°) = 34,168e6 km² (R = 6 371 km).
 // Une part de 1 = toute la bande : le continent de la bande (PaleoDEM) la plafonne.
 //   Antarctique : 12,295e6 km² de glace posée, plates-formes exclues (Bedmap2, Fretwell et al. 2013, The Cryosphere 7:375,
@@ -526,15 +528,15 @@ const timeline = [
     //   Quatre frontières : entrée Sturtien (CO₂ de 1a = ⛄), sortie Sturtien (1b), entrée Marinoen (CO₂
     //   de 🏂, cible de la rampe de 1b), sortie Marinoen (1c).
     //
-    // CE QUI LES TESTE. Pas leur graine. Recliquer une époque dans la frise la réinitialise depuis
-    // 🌡️🧮 : c'est artificiel. Le vrai processus, c'est le TICTIME : il garde la T° COURANTE (l'état
+    // CE QUI LES TESTE. Pas leur clic frise : recliquer une époque dans la frise la repose dans l'état où la
+    // chaîne y arrive (config/etats_chaine.js), cela ne teste rien. Le vrai processus, c'est le TICTIME : il garde la T° COURANTE (l'état
     // où l'on arrive, glace comprise), change les conditions, et calcule. Une hystérésis se juge donc
     // sur le PASSAGE, joué depuis l'époque précédente :
     //     1a  : arriver chaud, puis 🗻 (voile SW)            → ⛄ doit s'effondrer (T ≪ 0, glace ~1)
     //     1b  : partir de ⛄ gelé, puis 💫 🌋 (CO₂, glace sale) → 1b doit SORTIR (T > 0, glace → 0)
     //     2   : partir de 🐊, puis ⛰                         → 🏔 : entrée en glaciation
     // Le banc headless le fait : CO2/scripts/bench_headless/bench19.js, section « passages ».
-    // La T° de 1b depuis sa graine (≈ 28–29 °C) ne veut RIEN dire — seule compte la sortie depuis ⛄.
+    // La T° du clic frise de 1b ne veut RIEN dire — seule compte la sortie depuis ⛄.
     //
     // CE QU'ON RÈGLE. Chaque config d'hystérésis se place JUSTE DE L'AUTRE CÔTÉ du seuil qu'elle doit
     // franchir, par une MESURE et non par la fourchette : une dichotomie scriptée (banc headless) trouve
@@ -543,7 +545,7 @@ const timeline = [
     // TOUJOURS MESURER SUR LA CHAÎNE DE CLICS (bench19.js, « passages ») : frise sur l'époque d'avant, puis
     // chaque tictime comme l'interface (🔀 fait glisser les masses pendant les 💫 !). Un chemin raccourci
     // (graine → époque suivante) donne un autre seuil : au vrai clic, ⛄ tombait à 0 °C au lieu de −60.
-    // Et régler les graines 🌡️🧮 sur la convergence AU CLIC : la frise doit donner la même chose, plus vite.
+    // Les graines 🌡️🧮 et l'état initial viennent de la chaîne (etats_chaine.py) : la frise donne la même chose, plus vite.
     // Mesuré le 2026-09-24 (bary 62 %, vraies dates), sur la chaîne de clics, dichotomie 0,05 % :
     //   entrée Sturtien  1a = ⛄ : 72,1 ppm → 1a −0,01 °C (glace 0,09) · 0,1 ppm de moins → −62,2 °C ;
     //                              puis 🗻 → ⛄ −65,0 °C ; 💫 (voile retiré) → ⛄ reste à −62,5 °C
@@ -1291,7 +1293,7 @@ const timeline = [
             // Graine 🌡️🧮 interpolée de ▶ vers ◀ (les masses : les clics).
             '🔀': ['📜'],
             '◀': {
-                // 🌡️🧮 : graine du clic, la courbe cyan à ◀ (accesseur en fin de fichier).
+                // 🌡️🧮 : graine du clic à ◀, celle de l'époque suivante (accesseur en fin de fichier).
                 '📜': { '🌡️🧮': null },
             },
         },
@@ -1344,10 +1346,10 @@ const timeline = [
             },
             '🐾': { '🔺🌡️💫': 0 },
             '🦘': { '🔺🌡️💫': 0 },
-            // Interpolation linéaire 🌡️🧮 (graine solveur, 📜) de ▶ vers ◀ de 🦣, deux points de la courbe cyan.
+            // Interpolation linéaire 🌡️🧮 (graine solveur, 📜) de ▶ vers ◀ de 🦣 : de sa graine à celle de l'époque suivante.
             '🔀': ['📜'],
             '◀': {
-                '📜': { '🌡️🧮': null },   // la courbe cyan à ◀ (accesseur en fin de fichier)
+                '📜': { '🌡️🧮': null },   // la graine de l'époque suivante (accesseur en fin de fichier)
             },
         },
         // 🧫 : 🦣 Quaternaire — CLAW moderne, cycles Milankovitch.
@@ -1615,12 +1617,20 @@ window.epochIndex = function () {
 //   ⚫ Corps noir fait exception dans l'autre sens : sa fourchette est CALCULABLE,
 //   T_eq = [S(1−A)/4σ]^¼ = −18,5 °C pour S = 1361 W/m² et A = 0,293, bien dans [−19, −17]. ✅
 //
-// ─── LA GRAINE 🌡️🧮 ET LA FOURCHETTE tC SONT LA COURBE CYAN ─────────────────────────────────
-//   Ni l'une ni l'autre n'est écrite dans ce fichier : à ▶ de chaque époque, 🌡️🧮 = la médiane et tC = la
-//   bande de la courbe de la littérature que trace l'onglet Histoire (CO2/static/histoire/litterature.js,
-//   L.a(t)) — accesseurs en fin de fichier. Le banc juge donc le modèle sur la bande que la page dessine.
-//   Les états d'hystérésis y sont aussi : la courbe met la glace (−48 °C) sur ⛄ et 🏂, la serre de sortie
-//   (50 °C) sur 1b et 1c ; leur graine SÉLECTIONNE UNE BRANCHE — la remesurer si la courbe change.
+// ─── L'ÉTAT INITIAL (🌡️🧮, 🚩) EST L'ARRIVÉE DE LA CHAÎNE ; LA FOURCHETTE tC EST LA COURBE CYAN ──────────
+//   Ni l'un ni l'autre n'est écrit dans ce fichier (accesseurs en fin de fichier).
+//   ÉTAT INITIAL d'une époque = l'état où la chaîne de clics ⚫ → 2025 y arrive à ▶ (config/etats_chaine.js, engendré par
+//   CO2/scripts/bench_headless/etats_chaine.py) : 🌡️🧮, la graine du clic frise [K], et 🚩, ce que le clic frise pose sur l'état
+//   vierge (CLICS.frise) — les calottes portées par la chaîne, et l'océan profond de 📱 (en 2000 il est 0,3 K sous la surface :
+//   le clic frise de 📱 n'est pas un équilibre, c'est l'an 2000). Un clic frise rend ainsi le point de la chaîne, et les clics
+//   suivants la continuent : la frise court-circuite la chaîne. Mesuré : la graine seule ne déplace rien hors des états à deux
+//   branches (⛄ : 13 °C ; 🚂 : ±0,15 °C) ; les calottes portées font l'écart (jusqu'à 2,5 °C sur 🍄 ; ⛄ : 19 °C avec la graine) ;
+//   l'océan profond, 0,24 °C sur 📱. Les calottes de la config (🗻.🍰🗻🧊) restent la RÉFÉRENCE sourcée de l'époque (le niveau de la mer est
+//   compté depuis elles, CALOTTES) : elles ne sont pas l'état initial. ⚫, départ de la chaîne : graine = la courbe de la
+//   littérature à ▶ (CO2/static/histoire/litterature.js), 🚩 sans état (🧮.🌡️🌊 null, pas de 🗻). ⚠️ À régénérer après tout changement du moteur, des configs
+//   ou des jauges (un état ne vaut que pour eux) ; les états d'hystérésis se jugent toujours sur le passage par tictime.
+//   FOURCHETTE tC = la bande de la courbe de la littérature que trace l'onglet Histoire, à ▶ (L.a(t)) : le banc juge le modèle
+//   sur la bande que la page dessine.
 //   tCRepere : la fourchette des sources propres à chaque époque (PhanDA 5–95 % de l'étage à ▶, Copernicus,
 //   GISTEMP…, ou ⚠️ non sourcée), avec son src. Le banc l'affiche en blanc à côté de tC pour voir l'écart ;
 //   elle ne juge rien. Les fourchettes h2oVap (C-C « à tC ») sont calculées sur elle.
@@ -2066,24 +2076,29 @@ window.CONFIG_COMPUTE.logRnDNotes = true;
 
 
 // ═══════════════════════════════════════════════════════════════════════════
-// GRAINE 🌡️🧮 ET FOURCHETTE tC = LA COURBE CYAN (encadré « LA GRAINE … » plus haut)
-// window.HISTOIRE.litterature (CO2/static/histoire/litterature.js, chargé après ce fichier) : lue à l'accès, jamais
-// recopiée. Âge : ▶ / ◀ géologiques sont déjà « avant le présent » (▶ > ◀) ; calendaires, AN_PRESENT − l'année. Graine de ◀ :
-// là où l'époque l'interpole (🕰.◀.📜.🌡️🧮, 🏔 et 🦣).
+// ÉTAT INITIAL (🌡️🧮, 🚩) = L'ARRIVÉE DE LA CHAÎNE ; FOURCHETTE tC = LA COURBE CYAN (encadré « L'ÉTAT INITIAL … » plus haut)
+// window.ETATS_CHAINE (config/etats_chaine.js, chargé par le moteur) : la graine et 🚩 de chaque époque ; ⚫, départ de la
+// chaîne, n'y a pas de graine : la sienne est la courbe de la littérature. window.HISTOIRE.litterature
+// (CO2/static/histoire/litterature.js, chargé après ce fichier). Les deux sont LUS À L'ACCÈS, jamais recopiés : une page qui ne
+// calcule pas (onglet Histoire, scripts de la cyan) charge ce fichier sans eux. Âge : ▶ / ◀ géologiques sont déjà « avant le
+// présent » (▶ > ◀) ; calendaires, AN_PRESENT − l'année. Graine de ◀, là où l'époque l'interpole (🕰.◀.📜.🌡️🧮, 🏔 et 🦣) :
+// celle de l'époque suivante, qui commence à cette date.
 // ═══════════════════════════════════════════════════════════════════════════
 (function () {
     const age = (EP, an) => EP['▶'] > EP['◀'] ? an : window.AN_PRESENT - an;
     const cyan = (EP, an) => window.HISTOIRE.litterature.a(age(EP, an));
-    for (const EP of window.TIMELINE) {
-        Object.defineProperty(EP, '🌡️🧮', { enumerable: true, get: () => cyan(EP, EP['▶'])[2] + 273.15 });
+    window.TIMELINE.forEach((EP, i) => {
+        Object.defineProperty(EP, '🚩', { enumerable: true, get: () => window.ETATS_CHAINE[EP['📅']]['🚩'] });
+        Object.defineProperty(EP, '🌡️🧮', { enumerable: true,
+            get: i === 0 ? () => cyan(EP, EP['▶'])[2] + 273.15 : () => window.ETATS_CHAINE[EP['📅']]['🌡️🧮'] });
         const W = EP['🕰'];
         if ('◀' in W && '📜' in W['◀'] && '🌡️🧮' in W['◀']['📜']) {
-            Object.defineProperty(W['◀']['📜'], '🌡️🧮', { enumerable: true, get: () => cyan(EP, EP['◀'])[2] + 273.15 });
+            Object.defineProperty(W['◀']['📜'], '🌡️🧮', { enumerable: true, get: () => window.TIMELINE[i + 1]['🌡️🧮'] });
         }
         const B = window.BENCH_LIT_BY_EPOCH_ID[EP['📅']];
         Object.defineProperty(B, 'tC', { enumerable: true, get: () => { const c = cyan(EP, EP['▶']); return [c[1], c[3]]; } });
         Object.defineProperty(B.src, 'tC', { enumerable: true, get: () => '📈 bande de la courbe cyan d\'Histoire à ▶ : ' + cyan(EP, EP['▶'])[4] });
-    }
+    });
     // Fourchettes d'une ligne du banc arrivée à date (unité de ▶ de son époque : âge ou année) : à ▶, celles de l'époque ;
     // ailleurs, la littérature À CETTE DATE — la courbe cyan (tC) et les fourchettes datées (BENCH_LIT_DATEES) —, une
     // fourchette de ▶ ne valant pas pour une autre date. Rien après AN_PRESENT : aucune mesure du futur.

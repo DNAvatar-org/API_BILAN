@@ -230,7 +230,7 @@ Les exemples chiffrés sont ceux de la chaîne `_sondes/r141_courbe.js` contre l
   score du Cénozoïque (6,07). **La formule est gardée (A)** ; le rapport affiche, par segment et au total, la part du
   score qui disparaît quand on compte 0 pour les points hors bande dont le σ du bord est emprunté (δ inchangé) : 52 % du
   score (11,70 → 5,63, 7 points), 100 % de la pénalité du Cénozoïque (5 points).
-- **Points jugés** : les clics seulement (une frise a sa graine imposée). Exclus : date sans voix ; date à un pas de
+- **Points jugés** : les clics seulement (un point de frise part d'un état initial imposé : celui où la chaîne de clics arrive à l'époque, `config/etats_chaine.js`). Exclus : date sans voix ; date à un pas de
   grille au plus d'une date de grille sans voix (le pas de grille est celui de la date du point).
 - **Dates candidates** : un point est comparé à sa date ; au Quaternaire (11,7 ka – 2,58 Ma), aussi aux dates de
   t ± 1 ka, par pas de 100 ans ; au bord d'une fenêtre datée, aussi à l'état voisin (ci-dessous). La plus favorable est

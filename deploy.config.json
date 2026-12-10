@@ -37,6 +37,10 @@
       "dest": "pages/bilan_radiatif/API_BILAN/config/clics_cyan.js"
     },
     {
+      "src": "config/etats_chaine.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/config/etats_chaine.js"
+    },
+    {
       "src": "config/configTimeline.js",
       "dest": "pages/bilan_radiatif/API_BILAN/config/configTimeline.js"
     },

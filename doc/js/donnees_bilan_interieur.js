@@ -40,19 +40,19 @@
             titre: 'Réchauffement',
             x: { min: 0, max: 1.6, titre: 'ΔT [K]' }, y: { cats: ['2000 → 2025', '1750 → 2025'] },
             series: [
-                { type: 'barres', c: 1, nom: 'modèle (clics de 125 puis 25 ans)', decal: -4, pts: [{ y: 0, x: 0.46, t: '2000 → 2025 : +0,46 K' }, { y: 1, x: 0.84, t: '1750 → 2025 : +0,84 K' }] },
-                { type: 'points', c: 2, forme: 'carre', nom: 'mesuré (≈)', decal: 4, pts: [{ y: 0, x: 0.64, t: '2000 → 2025 : ≈ +0,64 K' }, { y: 1, x: 1.4, t: '1750 → 2025 : ≈ +1,4 K' }] }
+                { type: 'barres', c: 1, nom: 'modèle (clics de 125 puis 25 ans)', decal: -4, pts: [{ y: 0, x: 0.56, t: '2000 → 2025 : +0,56 K' }, { y: 1, x: 1.15, t: '1750 → 2025 : +1,15 K' }] },
+                { type: 'points', c: 2, forme: 'carre', nom: 'mesuré (≈)', decal: 4, pts: [{ y: 0, x: 0.8, t: '2000 → 2025 : +0,70 à +0,90 K' }, { y: 1, x: 1.4, t: '1750 → 2025 : ≈ +1,4 K' }] }
             ]
         }, {
             titre: 'Déséquilibre au sommet',
             x: { min: 0, max: 1.2, titre: 'W/m²' }, y: { cats: ['modèle 2000', 'modèle 2025', 'CERES'] },
             series: [
-                { type: 'barres', c: 1, nom: 'modèle γ_eff (T − T₀)', pts: [{ y: 0, x: 0.15, t: '2000 : 0,15 W/m²' }, { y: 1, x: 0.40, t: '2025 : 0,40 W/m²' }] },
+                { type: 'barres', c: 1, nom: 'modèle γ_eff (T − T₀)', pts: [{ y: 0, x: 0.22, t: '2000 : 0,22 W/m²' }, { y: 1, x: 0.53, t: '2025 : 0,53 W/m²' }] },
                 { type: 'intervalles', c: 3, nom: '🎯 Loeb et al. 2021 : +0,5 → +1,0 W/m²', pts: [{ y: 2, de: 0.5, a: 1.0, t: 'de +0,5 à +1,0 W/m² (2005 → 2019)' }] }
             ]
         }],
-        legende: '<span class="ecart">ÉCART</span> déclaré : le modèle réchauffe de 0,6 à 0,7 fois la mesure et reste sous le déséquilibre '
-            + 'observé — sa sensibilité transitoire est trop basse, ce que l’équilibre (+1,36 K) masquait. C₀ = '
+        legende: '<span class="ecart">ÉCART</span> déclaré : le modèle réchauffe de 0,6 à 0,8 fois la mesure et reste sous le déséquilibre '
+            + 'observé — sa réponse transitoire est trop faible. C₀ = '
             + fr(window.EARTH.OCEAN_PROFOND.C0_W_AN) + ' W an m⁻² K⁻¹, γ = ' + fr(window.EARTH.OCEAN_PROFOND.GAMMA)
             + ' W m⁻² K⁻¹ (moteur, EARTH.OCEAN_PROFOND ; Geoffroy et al. 2013 : 91 ± 27 et 0,74 ± 0,18).'
     }));

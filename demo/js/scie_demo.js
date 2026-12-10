@@ -3,9 +3,10 @@
 //       epoque dans la frise, et la MISE EN CHAMPS de cette configuration pour qu'elle soit
 //       modifiable. Cote CO2 la page est une iframe : le parent lui pousse un DATA deja calcule
 //       et elle l'affiche. Ici la page est seule, donc c'est elle qui charge et elle qui edite.
-// Version 1.1.0
-// Date: 2026-10-12
+// Version 1.1.1
+// Date: 2026-12-10
 // logs :
+//   - v1.1.1: la graine 🌡️🧮 (accesseur : l'arrivée de la chaîne de clics) n'est plus un champ éditable, ni réécrite par ↺.
 //   - v1.1.0: prechargerConfigEpoque ne remet plus l'époque à zéro (c'est selectEpoch → CLICS.frise) ;
 //     « retour visuel après un événement » retiré : un clic lance maintenant le vrai calcul (jouerScie).
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -35,15 +36,15 @@ window.prechargerConfigEpoque = prechargerConfigEpoque;
 // CONFIGURATION MODIFIABLE
 // ============================================================================
 //
-// Ce qu'on edite ici, c'est la LIGNE D'EPOQUE de TIMELINE — la t° attendue 🌡️🧮, les masses,
-// l'orbite. C'est la seule chose qui merite un champ : les six categories que la page affiche
+// Ce qu'on edite ici, c'est la LIGNE D'EPOQUE de TIMELINE — les masses, l'orbite (pas la graine
+// 🌡️🧮 : un accesseur, l'arrivee de la chaine de clics). C'est la seule chose qui merite un champ : les six categories que la page affiche
 // plus bas (🔘 📜 🕰 ⚖️ 🌕 ☀️) sont de l'etat derive, recalcule a chaque convergence, et un
 // champ pose dessus serait efface au calcul suivant.
 //
 // Les bornes ▶ et ◀ sont volontairement absentes : elles ne reglent pas l'epoque, elles la
 // definissent, et les bouger desynchroniserait la frise de ce qu'elle annonce.
 
-var CLES_NON_EDITABLES = ['📅', '▶', '◀', '🔒', '🕰'];
+var CLES_NON_EDITABLES = ['📅', '▶', '◀', '🔒', '🕰', '🌡️🧮'];   // 🌡️🧮 : accesseur (l'arrivée de la chaîne de clics), pas un réglage de la ligne
 
 // Copie de reference, prise avant toute edition : c'est elle que rend le bouton ↺.
 var TIMELINE_ORIGINE = null;
@@ -124,7 +125,7 @@ function reinitialiserEpoque() {
     const ligne = window.TIMELINE[idx];
     if (!origine || !ligne) return;
     Object.keys(origine).forEach(function (cle) {
-        if (typeof origine[cle] === 'number') ligne[cle] = origine[cle];
+        if (CLES_NON_EDITABLES.indexOf(cle) === -1 && typeof origine[cle] === 'number') ligne[cle] = origine[cle];
     });
     selectEpoch(D['📜']['🗿']);
 }

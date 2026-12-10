@@ -124,8 +124,9 @@
 //           pas de phase condensée (au-dessus de son point critique, ou toute en vapeur) ou aucune atmosphère ne porte de neige :
 //           aire, masse et albédo nuls, socle qui relaxe sans charge ;
 //         · ÉTAT PORTÉ (DATA['🗻']['🍰🗻🧊'], le socle ['🔺📏🗻🧊'] par cellule et le sommet ['📿🗻🧊'], datés 📅🗻🧊) : au clic sur
-//           la frise, l'état vient de la CONFIG de l'époque (EPOCH['🗻']['🍰🗻🧊'], aires sourcées), socle à l'équilibre sous elle,
-//           sommet à placer (null) ; au clic time, il
+//           la frise, l'état est l'état initial de l'époque (EPOCH['🚩'], celui où la chaîne de clics y arrive : CLICS.frise) ; les
+//           aires sourcées de la CONFIG (EPOCH['🗻']['🍰🗻🧊']) sont la référence du niveau de la mer, et l'état de ⚫ (socle à
+//           l'équilibre, sommet à placer) ; au clic time, il
 //           part de l'état du clic précédent et avance sur le temps écoulé par la CONSERVATION DE LA MASSE,
 //           dV/dt = a A_bande B̄ / ρ_i (plafond : le continent de la bande, le surplus part à la mer), avec le socle. Variable
 //           intégrée q = V^(1/5) : pour N dômes égaux, dq/dt = (π/5) ((8π/15) C)^(−4/5) N^(1/5) B̄ / ρ_i, fini à la naissance et
@@ -558,7 +559,7 @@
      *  mer de son époque, que la config pose avec sa glace (EPOCH.🗻.🍰🗻🧊) ; la glace des continents en plus de celle-là est de l'eau
      *  retirée de l'océan, eta = ρ_i (V_config − V_départ) / (ρ_mer A_océan), A_océan = 🍰🗻🌊 × 4πR² (conservation de la masse d'eau,
      *  ❔ sans la réponse visco-élastique ni le géoïde, Gomez et al. 2010 ; ❔ niveau du départ du clic, tenu sur le clic ; ⚠️ la carte
-     *  à la glace de la config). Nul au clic frise. Lu par perteMarine (profondeur de la ligne d'échouage, Schoof 2007). */
+     *  à la glace de la config). Lu par perteMarine (profondeur de la ligne d'échouage, Schoof 2007). */
     // Réf : Schoof 2007, J. Geophys. Res. 112:F03S28 ; Lambeck et al. 2014, PNAS 111:15296 (contrôle 🎯 : −134 m au DMG)
     function niveauMarin(geo, depart) {
         const D = window.DATA, C = window.CONST, cfg = D['📅']['🗻']['🍰🗻🧊'], R = D['📜']['📐'] * 1000;
@@ -1378,7 +1379,7 @@
     function integrer(saisons, absorbe, integre) {
         const D = window.DATA, CONST = window.CONST, depart = D['🗻']['🍰🗻🧊'], socle = D['🗻']['🔺📏🗻🧊'], portes = D['🗻']['📿🗻🧊'];
         const ageFin = window.INTERIEUR.ageCourant(), dureeAns = D['🗻']['📅🗻🧊'] - ageFin;   // [an] âge courant, temps écoulé
-        const climatDepart = D['🗻']['🌡️🗻🧊'];   // { T [K], dT { bande } [K] } du départ du clic (engager) ; null au clic frise, où la durée est nulle
+        const climatDepart = D['🗻']['🌡️🗻🧊'];   // { T [K], dT { bande } [K] } du départ du clic (engager) ; au clic frise, celui de l'état initial de l'époque, et la durée est nulle
         const ecartsArrivee = window.MERIDIEN.ecartsBandes();
         const duree = integre ? dureeAns : 0;   // [an] temps intégré : nul pour la calotte portée
         if (!(dureeAns >= 0)) throw new Error('[CALOTTES] durée ' + dureeAns + ' an : l\'état des calottes est daté APRÈS la date courante (clic frise oublié ?)');
@@ -1519,9 +1520,10 @@
         return out;
     }
 
-    /** Clic sur la frise : l'état des calottes est celui de la CONFIG de l'époque (part de chaque bande sous calotte à ▶),
-     *  daté de ▶, socle à l'équilibre sous elles, sommets à placer (null : la config donne l'aire, pas la place ; le calcul
-     *  les pose, rangBilan). Une part de 1 = toute la bande : le continent de la bande la plafonne. */
+    /** Clic sur la frise, avant l'état initial de l'époque (EPOCH.🚩, que CLICS.frise pose par-dessus : les calottes où la chaîne
+     *  de clics arrive) : l'état des calottes de la CONFIG de l'époque (part de chaque bande sous calotte à ▶), daté de ▶, socle
+     *  à l'équilibre sous elles, sommets à placer (null : la config donne l'aire, pas la place ; le calcul les pose, rangBilan).
+     *  Une part de 1 = toute la bande : le continent de la bande la plafonne. */
     function depuisConfig() {
         const DATA = window.DATA, EPOCH = DATA['📅'];
         const C = EPOCH['🗻']['🍰🗻🧊'], etat = {}, places = {};

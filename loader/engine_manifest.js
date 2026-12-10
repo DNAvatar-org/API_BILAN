@@ -4,13 +4,11 @@
 //       le charge par API_BILAN/loader/loader.js, qui lit cette liste. Avant, chaque page recopiait sa propre
 //       liste (7 copies divergentes : event_bus.js manquait au banc, model_tuning.js vide traînait dans CO2…).
 //       Chemins relatifs à API_BILAN/.
-// Version 1.0.9
+// Version 1.0.10
+// - v1.0.10 (2026-12-10): config/etats_chaine.js (état initial des époques : celui où la chaîne de clics y arrive).
 // - v1.0.9 (2026-10-27): physics/saisons.js (cycle annuel calculé des terres et des mers, diagnostic du bilan méridien).
 // - v1.0.8 (2026-10-26): orbite La2004 (astronomie_la04.js) à la place des tables de Berger & Loutre 1991.
-// - v1.0.7 (2026-10-22): orbite de Berger & Loutre 1991 (CO2/static/astronomie*.js) et physics/orbite.js.
-// - v1.0.6 (2026-10-15): radiative/nuages_isccp.js + data/isccp_h_2010.js (simulateur ISCCP et sa référence).
-// - v1.0.5 (2026-10-15): CO2/static/histoire/point_modele.js (point des courbes du modèle, une seule fabrique).
-// Date: 2026-10-10
+// Date: [December 10, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
 'use strict';
@@ -18,8 +16,9 @@
 window.ENGINE_SCRIPTS = [
     'config/model_tuning_biblio.js',
     'config/clics_cyan.js',      // séquences de clics des époques de la courbe cyan (CO2/scripts/histoire/clics_cyan.py)
+    'config/etats_chaine.js',    // état initial des époques (graine et 🚩) : l'arrivée de la chaîne de clics (CO2/scripts/bench_headless/etats_chaine.py)
     'config/configTimeline.js',
-    '../CO2/static/histoire/litterature.js',   // la courbe cyan : graine 🌡️🧮 et fourchette tC (accesseurs de configTimeline)
+    '../CO2/static/histoire/litterature.js',   // la courbe cyan : fourchette tC, graine de ⚫ (accesseurs de configTimeline)
     '../CO2/static/histoire/point_modele.js',  // un point des courbes du modèle d'Histoire (banc headless, banc de l'index)
     '../CO2/static/astronomie_la04.js',        // table La2004 (Laskar et al. 2004) de l'orbite, lue par astronomie.js
     '../CO2/static/astronomie.js',             // leur calcul : orbite et insolation journalière à une date

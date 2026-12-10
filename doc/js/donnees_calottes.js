@@ -96,7 +96,7 @@
                     { type: 'ligne', c: 4, tirets: true, nom: 'T₂ ≈ −23 °C (🦣)', pts: T.courbe(facteur(-23), 0, 90, 60) }
                 ]
             }, {
-                titre: 'Contrôles au clic frise de 🦣',
+                titre: 'Contrôles sur les calottes de la config de 🦣',
                 x: { min: 100, max: 400, titre: 'kg m⁻² an⁻¹' }, y: { cats: ['Groenland', 'Antarctique'] },
                 series: [
                     { type: 'intervalles', c: 3, nom: '🎯 mesuré', decal: 4, pts: [

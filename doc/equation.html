@@ -68,13 +68,15 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p>Modèle à deux couches (Held et al. 2010). La couche de mélange (C = 7,3 W an m⁻² K⁻¹, 77 m) rejoint son équilibre en
             τ_f = 4,1 ans, moins que les clics les plus courts (25 ans) : elle est prise à l'équilibre. L'océan profond, de capacité
             C₀ = 91 W an m⁻² K⁻¹ (≈ 1 000 m), échange γ = 0,74 W m⁻² K⁻¹ avec elle ; sa température T₀ avance en Euler implicite sur la
-            durée Δt du clic. Δt → ∞ (clics du Quaternaire) redonne l'équilibre ; un clic de 25 ans en garde le retard. Clic frise :
-            l'équilibre, T₀ = T. Hors d'un monde à océan : rien. Le déséquilibre au sommet vaut γ_eff (T − T₀).</p>
+            durée Δt du clic. Δt → ∞ (clics du Quaternaire) redonne l'équilibre ; un clic de 25 ans en garde le retard. Calcul sans
+            animation (clic frise, recalcul de l'époque) : l'équilibre, T₀ = T — sauf pour 📱, dont l'état initial est l'an 2000 de
+            la chaîne de clics : son océan profond, 0,3 K sous la surface, reçoit γ (T − T₀) et n'avance pas (durée nulle).
+            Hors d'un monde à océan : rien. Le déséquilibre au sommet vaut γ_eff (T − T₀).</p>
         <p>💻 C₀ et γ : moyennes de 16 modèles CMIP5 sans INM-CM4 (Geoffroy et al. 2013, table 4 : 91 ± 27 et 0,74 ± 0,18 ; avec lui
             106 ± 62 et 0,73 ± 0,18). ❔ Valeurs de la Terre actuelle (océan sur 70 %) appliquées à toute époque à océan.</p>
-        <p>🎯 Chemin 1750 → 1875 → 2000 → 2025 (clics de 125 puis 25 ans) : 14,29 / 14,67 / 15,13 °C, déséquilibre 0,15 W/m² en 2000
-            et 0,40 en 2025 (Loeb et al. 2021 : +0,5 → +1,0 W/m²) ; réchauffement 2000 → 2025 +0,46 K (mesuré ≈ +0,64), 1750 → 2025
-            +0,84 K (≈ +1,4) : la sensibilité du modèle est trop basse, ce que l'équilibre (+1,36 K) masquait.</p>
+        <p>🎯 Chemin 1750 → 1875 → 2000 → 2025 (clics de 125 puis 25 ans) : 13,72 / 13,70 / 14,31 / 14,87 °C, déséquilibre
+            0,22 W/m² en 2000 et 0,53 en 2025 (Loeb et al. 2021 : +0,5 → +1,0 W/m²) ; réchauffement 2000 → 2025 +0,56 K (mesuré
+            +0,70 à +0,90), 1750 → 2025 +1,15 K (≈ +1,4) : la réponse transitoire du modèle est trop faible.</p>
         <p class="src">Held et al. 2010, J. Climate 23:2418 ; Geoffroy et al. 2013, J. Climate 26:1841 ; contrôle : Loeb et al. 2021, GRL 48:e2021GL093047</p>
         <p class="code">physics/physics.js → EARTH.OCEAN_PROFOND ; convergence/calculations_flux.js → fluxOceanProfond, avancerOceanProfond ; convergence/clics.js → passer (garde la durée du clic)</p>
     </div>
@@ -88,8 +90,9 @@ Licensed under Apache License 2.0 with Commons Clause.
             précédent (ne pas sauter la fenêtre d’une branche chaude : la planète traverse les températures intermédiaires et s’arrête
             au premier équilibre rencontré ; la pente sécante, mesurée entre deux états d'eau et d'albédo différents, peut annoncer
             un équilibre lointain), ≤ 101 itérations. ❔ Au clic frise, la recherche part de la graine 📜🌡️🧮 de l'époque, qui est la
-            courbe cyan d'Histoire à ▶ (sa médiane ; glissée vers ◀ le long de 🏔 et 🦣) : sur les états à deux branches, c'est la
-            cible qui choisit la branche (clé 🌡️🧮 du dictionnaire).</p>
+            température où la chaîne de clics ⚫ → 2025 y arrive (config/etats_chaine.js ; ⚫, départ de la chaîne : la médiane de la
+            courbe cyan d'Histoire), avec l'état que la chaîne y porte (calottes, océan profond de l'an 2000) : sur les états à deux
+            branches, c'est la chaîne qui choisit la branche (clé 🌡️🧮 du dictionnaire).</p>
         <p>Oscillation : deux états évalués à moins de 0,02 K l'un de l'autre (2 ε_T, constante du solveur), de \(\Delta F\) opposés et tous deux hors
             tolérance — \(\Delta F\) y saute de plus de deux tolérances, il n'y a pas d'équilibre à cette précision. Une dichotomie qui
             encadre une racine change de signe par construction et va jusqu'à la tolérance ; les motifs de la trace des pas (période 2,
@@ -991,8 +994,8 @@ Licensed under Apache License 2.0 with Commons Clause.
             et terre émergée, répartie par classe de socle comme la terre émergée de toutes les bandes de la carte de 540 Ma, dans la
             tranche du milieu de la bande. ❔ Pics isolés et éclats des PaleoDEM (7 800 m à 63° S sur la carte de
             30 Ma, sur 330 km²) : la règle de naissance les écarte quand leur dôme ne grandit pas, ils restent dans le rang et parmi les
-            candidats d'une calotte posée. Sur 📱, le meilleur \(\bar B\) pose l'Antarctique sur un sommet à 64° S (cellule de 719 m),
-            la marge mince sur les cellules polaires froides — un ordre de cellules, pas une géographie (à 🦣 : 86° S, 2 792 m).</p>
+            candidats d'une calotte posée. Sur les calottes de la config de 📱, le meilleur \(\bar B\) pose l'Antarctique sur un sommet à 64° S (cellule de 719 m),
+            la marge mince sur les cellules polaires froides — un ordre de cellules, pas une géographie (config de 🦣 : 86° S, 2 792 m).</p>
         <p>GÉOMÉTRIE : un dôme parfaitement plastique (Nye 1952) sur un socle à l'équilibre d'Airy : \(\tau = \rho_i g H|\nabla z_s|\),
             \(z_s\) = socle déchargé + \((1-\rho_i/\rho_m)H\), d'où \(H = C\sqrt{s}\), \(s\) distance à la marge (\(H^2\) proportionnel
             à \(s\)). Une calotte est d'un seul tenant, mais sur la carte son aire se répartit en morceaux : quand elle couvre la part
@@ -1128,7 +1131,7 @@ Licensed under Apache License 2.0 with Commons Clause.
             quand la glace posée arrive au bord d'une cellule où elle flotte déjà. Niveau marin \(\eta\), celui du départ du clic
             rapporté à celui de la carte de l'époque : la glace des continents en plus de celle de la config est de l'eau retirée de
             l'océan, \(\eta = \rho_i\,(V_{\text{config}} - V_{\text{départ}})/(\rho_w A_{\text{océan}})\) (niveauMarin ; ❔ sans réponse
-            visco-élastique ni géoïde, tenu sur le clic ; nul au clic de frise).</p>
+            visco-élastique ni géoïde, tenu sur le clic ; au clic frise, celui des calottes où la chaîne de clics arrive).</p>
         <p>PERTE MARINE. À chaque ligne d'échouage, la glace posée passe au flux d'une calotte marine sans contrefort (Schoof 2007,
             éq. 29), \(q\) [m² s⁻¹, par mètre de ligne], avec \(n\) = 3 (Glen), le frottement de Weertman d'exposant \(m\) = 1/3 et
             \(C_s = 10^7\ \text{Pa}\,\text{m}^{-1/3}\,\text{s}^{1/3}\) de l'expérience MISMIP3d (Pattyn et al. 2013), \(g\) [m s⁻²] la gravité de
@@ -1182,7 +1185,7 @@ Licensed under Apache License 2.0 with Commons Clause.
             de cette part posée ; la glace qui flotte ne pèse pas sur le socle (carte « Calottes : flottaison, ligne d'échouage et perte
             marine »), la flottaison étant lue sur le socle du départ du sous-pas (❔ tenue sur le sous-pas). Une calotte qui recule reste posée sur un socle encore
             enfoncé par sa charge passée : sa surface est plus basse, plus chaude, et fond davantage (Abe-Ouchi et al. 2013). À
-            l'équilibre \(d_k = L_k\) : l'équilibre d'une calotte et le clic de frise ne dépendent pas du retard. La masse
+            l'équilibre \(d_k = L_k\) : l'équilibre d'une calotte ne dépend pas du retard ; le clic frise part du socle où la chaîne de clics arrive. La masse
             des calottes du pas, \(\rho_i \sum V\) (🗻.🧮⚖️🗻🧊), est engagée avec elles (🗻.⚖️🗻🧊) : c'est la glace continentale du
             partage de l'eau. Sans calotte (hors d'un monde à océan), le socle relaxe sans charge depuis son enfoncement porté,
             \(d(t) = (L_0 + e_0)\,e^{-t/\tau_b}\) (solution exacte ; \(L_0\) : charge de la calotte portée, toute posée — sans océan
@@ -1257,7 +1260,7 @@ Licensed under Apache License 2.0 with Commons Clause.
             zonale ; sublimation de la glace négligée (mesurée : 7 % de la précipitation sur l'Antarctique, van
             Wessem et al. 2018 ; ~12 % sur le Groenland, Box &amp; Steffen 2001) ; ❔ seules l'altitude et l'air libre répartissent
             la précipitation d'une latitude, ni la distance à la mer ni l'ombre des reliefs.</p>
-        <p>🎯 Contrôles au clic frise de 🦣 (préindustriel figé, calottes posées) : Groenland 242 kg m⁻² an⁻¹ contre 300 ± 24 (Bales
+        <p>🎯 Contrôles sur les calottes de la config de 🦣 (préindustriel figé, calottes posées) : Groenland 242 kg m⁻² an⁻¹ contre 300 ± 24 (Bales
             et al. 2009) à 337 ± 48 (Burgess et al. 2010) mesurés — ÉCART, 12 % sous la borne basse ; Antarctique posé 274 contre 178 à 193 de précipitation (CloudSat,
             ERA-Interim : Behrangi et al. 2016) et 143 ± 4 d'accumulation nette (Arthern et al. 2006) — ÉCART : le profil du modèle
             (T₂ ≈ −23 °C) a des pôles plus chauds que celui de la mesure (−28 °C), et la vapeur saturante y est plus grande ; l'écart
@@ -1311,10 +1314,10 @@ Licensed under Apache License 2.0 with Commons Clause.
             l'air libre, de la boîte calotte (sa marge : la terre libre) et du bilan de la neige ; valeur du modèle à remesurer sur 📱.
             📖 Leur bilan, −3,6 / −1,5 / ~0 m d'eau par an, n'est pas un contrôle : le vent et \(z_0\) du bilan de fonte sont pris à
             ces mêmes stations.</p>
-        <p>❔ 🎯 Sur 📱, l'équilibre de l'Antarctique posé vaut 0,410 de sa bande (14,0·10⁶ km²) pour 0,3598 posé (12,3·10⁶ ; contrôle
-            en partie dépendant de l'entrée : l'aire posée de Bedmap2 ferme τ), +14 % ; à la frise 🦣, 0,368 (12,5·10⁶) : l'équilibre
-            dépend du sommet que choisit le meilleur \(\bar B\) (64° S à 📱, 86° S à 🦣). 🎯 La calotte nord posée (0,0502 de sa bande,
-            le Groenland ; équilibre 0) — ÉCHEC : accumulation 43 contre fonte 502 kg m⁻² an⁻¹ (frise 📱) ; la fonte vient des anneaux
+        <p>❔ 🎯 Sur la config de 📱, l'équilibre de l'Antarctique posé vaut 0,410 de sa bande (14,0·10⁶ km²) pour 0,3598 posé (12,3·10⁶ ; contrôle
+            en partie dépendant de l'entrée : l'aire posée de Bedmap2 ferme τ), +14 % ; sur la config de 🦣, 0,368 (12,5·10⁶) : l'équilibre
+            dépend du sommet que choisit le meilleur \(\bar B\) (64° S sur la config de 📱, 86° S sur celle de 🦣). 🎯 La calotte nord posée (0,0502 de sa bande,
+            le Groenland ; équilibre 0) — ÉCHEC : accumulation 43 contre fonte 502 kg m⁻² an⁻¹ (config de 📱) ; la fonte vient des anneaux
             extérieurs, au pic d'été de la terre libre de 60–90° N (chiffres à remesurer avec les trois boîtes par bande).</p>
         <p class="src">Brutsaert 1975, Water Resour. Res. 11:742 ; Högström 1996, Boundary-Layer Meteorol. 78:215 ; van den Broeke
             et al. 2008, The Cryosphere 2:179 ; Andreas 1987, Boundary-Layer Meteorol. 38:159 ; Calov &amp; Greve 2005, J. Glaciol.

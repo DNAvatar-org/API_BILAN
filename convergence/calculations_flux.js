@@ -1,26 +1,9 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
-// Version 1.20.1 — intérieur fondu : l'Init ferme son flux sur l'OLR de l'opérateur des évaluations (evaluerBilan) ; stratosphère :
-//   un pas d'Anderson à contre-sens du résidu est remplacé par le pas simple.
-// - v1.17.0 (2026-12-03): crash-first (B3b) : un état final dont le point fixe méridien saute (« saut ») ou dont la racine est encadrée
-//   sur une discontinuité de Δ(T̄) (« bistable », les deux côtés nommés) n'est pas un équilibre ; résolution d'eau morte au gel retirée.
-// - v1.16.1 (2026-12-03): une évaluation = une résolution méridienne, sans option de cycles eau/albédo multiples (B3a).
-// - v1.16.0 (2026-12-02): parts EDS de l'O₃ (🛡) et du N₂O (🍳) par retrait.
-// - v1.15.0 (2026-12-01): stratosphère au point fixe entre transferts, à la tolérance (pas amorti + Anderson), à l'Init comme à chaque
-//   évaluation ; sans point fixe : crash.
-// - v1.14.1 (2026-11-30): l'arrêt par encadrement prend max(📜🧲🔬, MERIDIEN.TOLERANCE_K) : un crochet plus serré que le point fixe
-//   méridien ne distingue plus deux états (📱 : 0,002 K demandés, T₂ résolu à 0,01 K).
-// - v1.14.0 (2026-11-30): Δ(T̄) est une fonction : chaque évaluation part de l'état d'entrée du clic (même graine), à la résolution
-//   spectrale maximale et à stratosphère stable ; un calcul sans équilibre (oscillation, max_iter, max_water) crashe (B3a, B3b).
-// - v1.13.0 (2026-11-28): calottes du clic en prédicteur-correcteur (CALOTTES.predire / corriger) : le bilan redevient une fonction de T (C54).
-// - v1.12.1 (2026-11-25): Init : la stratosphère qui oscille avec l'albédo est relaxée (moyenne des deux derniers profils), même point fixe (C50).
-// - v1.12.0 (2026-11-17): tolérance = précision × pente MESURÉE du bilan (sécante entre deux évaluations), plus Planck seul (C41).
-// - v1.11.0 (2026-11-16): océan profond à deux couches (Geoffroy 2013) : un tictime cède γ_eff (T − T₀) à l'océan profond (C37).
-// - v1.10.0 (2026-11-16): chaque évaluation du solveur à stratosphère stable (transfertStratoStable) : plus de Δ en retard (C36).
-// - v1.9.0 (2026-11-16): respirations entre les étapes lourdes du fil principal (événement 'respiration', compteur de cycles).
-// - v1.8.0 (2026-11-06): graine de la stratosphère (🫧 🌡️🫧🛩) au début du calcul.
-// Date: [November 16, 2026]
+// Version 1.21.0 — calcul sans animation : l'océan profond ne joue que s'il est celui de l'état initial de l'époque (EPOCH.🚩, 📱).
+// - v1.20.1 (2026-12-05): intérieur fondu : l'Init ferme son flux sur l'OLR de l'opérateur des évaluations (evaluerBilan).
+// Date: [December 10, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -338,10 +321,16 @@ const STRATO_EVAL_MAX = 40;
 // ─── OCÉAN PROFOND (EARTH.OCEAN_PROFOND, modèle à deux couches) ───
 // Tictime d'un monde à océan : la surface (couche de mélange à l'équilibre) cède γ_eff (T − T₀) à l'océan profond, T₀ celle de la
 // fin du clic précédent, γ_eff = γ C₀/(C₀ + γ Δt) — l'océan profond avancé en Euler implicite sur la durée Δt du clic
-// (📜🔺⏳) : Δt → ∞ (clics du Quaternaire) redonne l'équilibre, Δt → 0 la réponse rapide seule. Clic frise : l'équilibre, sans flux,
-// et T₀ = T à la fin. Hors d'un monde à océan : ni flux ni mémoire.
+// (📜🔺⏳) : Δt → ∞ (clics du Quaternaire) redonne l'équilibre, Δt → 0 la réponse rapide seule. Calcul sans animation (clic frise,
+// puis tout recalcul de l'époque) : l'équilibre, sans flux, et T₀ = T à la fin ; sauf tant que T₀ est celui de l'état initial de
+// l'époque (EPOCH.🚩.🧮.🌡️🌊, config/etats_chaine.js : 📱, où la chaîne arrive en 2000 avec un océan profond en retard ; null
+// ailleurs) : durée nulle, la surface lui cède γ (T − T₀) et il n'avance pas. Sans océan profond posé (null : aucun calcul abouti depuis le clic frise) ou
+// hors d'un monde à océan : ni flux ni mémoire.
 // Réf : Held et al. 2010, J. Climate 23:2418 ; Geoffroy et al. 2013, J. Climate 26:1841 — doc/equation.html#eq-ocean-profond
-function oceanProfondActif() { return window.SYNC_STATE.animEnabled && window.H2O.mondeOcean(); }
+function oceanProfondActif() {
+    const D = window.DATA, T0 = D['🧮']['🌡️🌊'];
+    return T0 !== null && window.H2O.mondeOcean() && (window.SYNC_STATE.animEnabled || T0 === D['📅']['🚩']['🧮']['🌡️🌊']);
+}
 /** [W/m²] flux que la surface à T reçoit de l'océan profond pendant ce clic (négatif : elle lui cède sa chaleur) */
 function fluxOceanProfond(T) {
     if (!oceanProfondActif()) return 0;

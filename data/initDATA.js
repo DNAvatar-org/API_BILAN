@@ -130,7 +130,7 @@
         }
 
 
-        // Calottes : posées par CLICS.frise depuis la config de l'époque (physics/calottes.js). null d'ici là : un calcul lancé
+        // Calottes : posées par CLICS.frise (config de l'époque, puis son état initial EPOCH.🚩 — physics/calottes.js). null d'ici là : un calcul lancé
         // sans clic frise crashe à la lecture au lieu de partir d'un état inventé.
         DATA['🗻']['🍰🗻🧊'] = null;
         DATA['🗻']['🧮🍰🗻🧊'] = null;   // posé par MERIDIEN.resoudre à chaque itération
@@ -145,7 +145,7 @@
         DATA['🧮']['🌡️🎱'] = null;         // T₂ du profil méridien, posé au clic frise (physics/meridien.js)
         DATA['🧮']['🌡️🎱〰️'] = null;      // reste du profil méridien hors P₂ [K] aux 120 cellules de MERIDIEN.GRILLE (x = sin φ de −1 à 1), posé au clic frise
         DATA['🧮']['🌊〰️'] = null;         // transport océanique vers le nord aux 121 bords de MERIDIEN.GRILLE [W/m² par unité de x], posé par le profil
-        DATA['🧮']['🌡️🌊'] = null;         // T de l'océan profond, posée à la fin du premier calcul (clic frise)
+        DATA['🧮']['🌡️🌊'] = null;         // T de l'océan profond : celle de l'état initial de l'époque (CLICS.frise, EPOCH.🚩), sinon posée à la fin du premier calcul
         DATA['🌕']['🧲🌕〰️'] = null;      // courbe magma de 🔥, posée par CONVERGE.poserMagma (api.run) au premier clic frise qui en a besoin
         DATA['📜']['🔘🔬'] = null;         // précision demandée sur T (K), posée par api.prepare (config.precisionK)
         DATA['📜']['🧫'] = null;           // biosphère marine du clic, posée à chaque calcul (getEpochDateConfig, convergence/compute.js)

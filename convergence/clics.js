@@ -9,8 +9,8 @@
 //
 //       Temps : DATA['📜']['⏳'] = Ma écoulés dans l'époque courante, somme des 🔺⏳ des clics joués. C'est la
 //       seule horloge : getEpochDateConfig en tire la date (▶ ∓ ⏳), l'interface en fait window.infoTimeMa.
-// Version 1.8.0 — un clic frise repart de DATA vierge (DONNEES_VIERGES), jauges et réglages de page gardés : rien du clic précédent.
-// Date: [December 03, 2026]
+// Version 1.9.0 — un clic frise pose l'état initial de l'époque (EPOCH.🚩 : l'arrivée de la chaîne de clics) sur DATA vierge.
+// Date: [December 10, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
 'use strict';
@@ -147,10 +147,12 @@ window.CLICS = (function () {
             return Math.abs(EP['◀'] - EP['▶']) / 1e6;
         },
 
-        /** Clic sur la frise : on (re)part de l'époque, sa graine, sans rien hériter (voile, eau des météorites,
-         *  ni l'état de l'intérieur : 🌡️🌕 = 0 → INTERIEUR.avancer repart de la condition initiale de la config et
-         *  intègre jusqu'à la date de l'époque, au lieu de prolonger l'histoire des clics précédents ; ni les calottes :
-         *  celles de la config de l'époque, datées de ▶ ; ni le gradient méridien : T₂ à sa condition initiale). */
+        /** Clic sur la frise : on (re)part de l'époque, sa graine, sans rien hériter du clic précédent (voile, eau des
+         *  météorites, ni l'état de l'intérieur : 🌡️🌕 = 0 → INTERIEUR.avancer repart de la condition initiale de la config et
+         *  intègre jusqu'à la date de l'époque, au lieu de prolonger l'histoire des clics précédents ; ni le gradient méridien :
+         *  T₂ à sa condition initiale). L'état initial est celui de la CONFIG de l'époque : EPOCH.🚩, l'état où la chaîne de
+         *  clics arrive à ▶ (config/etats_chaine.js) — calottes portées, et océan profond là où il n'a pas rejoint la surface
+         *  (📱) : le clic frise rend le point de la chaîne, les clics suivants la continuent. */
         frise: function (epochId) {
             // L'état d'où part un clic frise ne dépend que de l'époque : chaque groupe de DATA est remis à son état VIERGE
             // (window.DONNEES_VIERGES, data/initDATA.js — la même référence que CONVERGE.poserMagma), en place : les objets des
@@ -176,6 +178,8 @@ window.CLICS = (function () {
             window.DATA['🌕']['🌡️🌕'] = 0;
             window.CALOTTES.depuisConfig();
             window.MERIDIEN.depuisConfig();
+            const E0 = window.DATA['📅']['🚩'];   // par groupe de DATA ; toute époque porte 🧮.🌡️🌊 (lu par oceanProfondActif) ; ⚫ : null, sans 🗻
+            for (const g of Object.keys(E0)) Object.assign(D[g], structuredClone(E0[g]));
         },
 
         /**

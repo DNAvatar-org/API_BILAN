@@ -65,8 +65,8 @@ function getEpochDateConfig() {
 
     // Delta de température par tictime (graine sans anim : calculateT0).
     H['🔺🌡️💫'] = ('💫' in W) ? W['💫']['🔺🌡️💫'] : 0;
-    // Graine du clic (calculateT0) : la courbe cyan à ▶ (accesseur de l'époque) ; 🔀 '📜' plus bas l'interpole le long de
-    // l'époque quand son ◀ en porte une (🏔, 🦣).
+    // Graine du clic (calculateT0) : la température où la chaîne de clics arrive à ▶ (accesseur de l'époque, config/etats_chaine.js ;
+    // ⚫ : la courbe cyan) ; 🔀 '📜' plus bas l'interpole le long de l'époque quand son ◀ en porte une (🏔, 🦣 : celle de l'époque suivante).
     H['🌡️🧮'] = EPOCH['🌡️🧮'];
     H['🧲🔬'] = Math.max(EPOCH['🧲🔬'], H['🔘🔬']);   // la plus lâche : celle de l'époque, ou celle que l'appelant demande
     // Biosphère marine du clic (gate CLAW du sulfate efficace, calculations_albedo.js) : celle de l'époque plus le cumul des 🔺🧫

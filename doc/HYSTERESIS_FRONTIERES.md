@@ -18,6 +18,8 @@ Pour n'en mesurer que certaines, préfixer le script de `window.__FRONTIERES__=[
   `configTimeline.js`) : x = min + s (max − min), s ∈ [0, 1], ppm d'air sec, masses calculées avec le N₂ et l'O₂ de l'époque.
 - **Frise = clic** : l'état attendu doit tenir au CLIC FRISE sur l'époque ET à l'arrivée par la CHAÎNE DE CLICS
   (frise ⚫ puis tous les clics, T° et glace conservées — la chaîne du bench tictime). La frise (un calcul) est testée d'abord.
+  Depuis le 10 décembre 2026 le clic frise part de l'état initial enregistré de l'époque (`config/etats_chaine.js` : graine et
+  calottes de la chaîne aux configs posées) : sous le CO₂ essayé, c'est un second chemin vers l'état, depuis cette graine.
 - **Borné** : s reste dans [0, 1], on n'extrapole pas hors des fourchettes. Les deux bouts sont mesurés d'abord ; même
   verdict aux deux → « pas de frontière dans les fourchettes », config non touchée. Sinon 12 bisections (1/4096 de la
   fourchette) et une revérification.

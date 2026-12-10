@@ -12,8 +12,8 @@ glace-albédo (Snowball néoprotérozoïque, calotte antarctique) et les cycles 
 > l'intégration de référence : en cas de doute, c'est ce fichier qui fait foi, pas ce README.
 >
 > **Pour manipuler une époque : [`demo/scie_compute.html`](demo/scie_compute.html)** — la frise
-> charge la configuration d'une époque, les champs la rendent modifiable (température attendue,
-> masses, orbite), et ▶️ fait converger. Même moteur, même résultat que le banc : l'Archéen y
+> charge la configuration d'une époque, les champs la rendent modifiable (masses, orbite),
+> et ▶️ fait converger depuis l'état où la chaîne de clics arrive à l'époque. Même moteur, même résultat que le banc : l'Archéen y
 > donne 18,748 °C dans les deux.
 >
 > **Pour voir comment le moteur s'enchaîne : [`demo/graphe.html`](demo/graphe.html)** — le graphe

@@ -378,7 +378,7 @@ function calculateAlbedo() {
     // 🔒 BILAN MÉRIDIEN (physics/meridien.js, North et al. 1981) : T₂ (DATA['🧮']['🌡️🎱']) et, à ce T₂, la glace saisonnière des bandes
     // (DATA['🪩']['🍰📅🧊'] et ['🍰☀️🧊'], EARTH.glaceSaisonniere) et les calottes du pas (DATA['🗻']['🧮🍰🗻🧊'] et ['🧮🔺📏🗻🧊']) :
     // c'est cette glace que l'albédo planétaire lit plus bas. Calottes : état porté DATA['🗻']['🍰🗻🧊'] et son socle
-    // DATA['🗻']['🔺📏🗻🧊'] (config de l'époque au clic frise, socle à l'équilibre ; état du clic précédent au clic time), avancés
+    // DATA['🗻']['🔺📏🗻🧊'] (état initial de l'époque au clic frise, EPOCH.🚩 ; état du clic précédent au clic time), avancés
     // ensemble sur le temps écoulé depuis leur date (📅🗻🧊), engagés en fin de convergence (calculations_flux.js → CALOTTES.engager).
     // Le bilan méridien lit tout cela dans DATA ; seule la colonne nuageuse de ce calcul lui est passée. Il rend aussi l'albédo
     // planétaire au sommet (meridien.A) : la lumière réfléchie par chaque zone, pondérée par l'insolation qu'elle reçoit.
