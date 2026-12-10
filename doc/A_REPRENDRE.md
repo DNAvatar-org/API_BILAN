@@ -3,7 +3,8 @@
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 
 Journal tenu à jour : il ne porte que ce qui est OUVERT. Ce qui est réglé en sort (l'historique est dans git, les mesures
-dans `REGLAGE_2026-12-06.md` et `_sondes/`). Lois essayées et rejetées : `ECHECS.md`.
+dans `REGLAGE_2026-12-06.md` et `_sondes/`). Lois essayées et rejetées : `ECHECS.md`. Tri des clics hors bande, piste par
+piste avec sa réfutation : `_sondes/r156_tri_hors_bande.json`.
 
 ## État
 
@@ -38,16 +39,23 @@ De 2000 à 2025 le modèle gagne 0,56 °C pour 0,70 à 0,90 sur la cyan ; de 187
 Le préindustriel du modèle se trouve là où la banquise saisonnière des latitudes moyennes sud recule (13,4–13,6 °C) : la pente
 du bilan y tombe à −0,5 W/m²/K, et le réchauffement industriel fait une bosse selon le niveau (un point de jauge change de
 régime). À vérifier contre NSIDC : cette banquise (2,3 % de la bande en 1875, 0,03 % en 2025).
+Condition manquante (tri des points hors bande, estimations non mesurées) : le clic 2000 → 2025 ne change que le CO₂ ; le CH₄
+reste à 1,74 ppm pour 1,94 mesuré et le N₂O à 316 ppb pour 338 (≈ +0,08 et +0,07 W/m², ≈ +0,05 °C chacun sur 2025). Les clics
+du futur en héritent.
 
 ## 3. Paléogène trop froid
 
 Cinq clics de 63,65 à 51,5 Ma sous la bande, de 1,3 à 3,1 °C (55,45 Ma : 20,7 °C pour 23,8 au bord). Le modèle réchauffe
 de 3,6 K par doublement de CO₂ où la cyan en demande 7,2 ; son plafond chaud est vers 21 °C.
+Aucune condition dans sa fourchette ne ramène 55,45 Ma (il faudrait ≈ 2 000 ppm pour 900 à 1 330 sourcés) : défaut du modèle.
+À mesurer : la biosphère marine 🧫 passe de 0,3 (🦤) à 1,0 (🐊) à 56,0 Ma, ce qui coûterait ≈ 1 °C au moment du PETM
+(déduit des points de la chaîne) ; l'excursion de CO₂ du PETM de la config est la moitié de celle de Tierney et al. 2022.
 
 ## 4. Glaciations trop plates, nord trop froid
 
 - Amplitude glaciaire −3,0 °C pour −5,15 (bande −7,7 à −2,4 : dedans, de justesse) ; quatre creux du Quaternaire trop chauds
   de 0,1 à 1,0 °C.
+  Avant 806 ka le CO₂ des clics est une moyenne, sans creux glaciaire ; N₂O, poussières et végétation glaciaires absents.
 - La calotte nord ne se construit pas (0,05 à 1,2 Mkm² au dernier maximum glaciaire pour plus de 10 reconstruits) et grandit
   pendant l'Holocène au lieu de fondre.
 - Air de surface du nord hors tropiques trop froid de 5 à 8 K (CIRA-86, ERA5) : neige des calottes 2 à 5 fois trop faible ;
@@ -62,6 +70,10 @@ de 3,6 K par doublement de CO₂ où la cyan en demande 7,2 ; son plafond chaud 
 
 652 Ma : 26,1 °C pour une bande 11–17 ; 645 Ma : 18,3 pour 11–16,9 ; 659 et 635,2 Ma : 36,5 pour 40–60. Configs de scénario
 (rampe de CO₂ de la sortie du Sturtien vers le Marinoen) : relève des conditions des époques, pas de la physique.
+Piste la plus sûre du tri : le CO₂ et le CH₄ retombent en ligne droite sur les 20 Ma de l'époque, durée qui ne vient d'aucune
+source ; Le Hir et al. 2009 (déjà cité) donne un retour au fond en quelques Ma. Les deux clics seraient alors vers 12 °C, dans
+la bande (score estimé 9,1 → 5,3) ; le passage vers le Marinoen est à rejouer. La date d'entrée du Marinoen est elle-même
+floue (649,9 à 639,0 Ma, Hoffman et al. 2017).
 
 ## 6. Validations directes à ajouter (idée de l'utilisateur)
 
