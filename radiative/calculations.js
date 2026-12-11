@@ -1,6 +1,8 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
-// Version 1.26.4
+// Version 1.27.0
+// - v1.27.0 (2026-12-11): une pile de stratosphère par zone sur SA tropopause, circulation résiduelle mesurée, ozone mesuré de la zone,
+//   eau du piège froid tropical dans les piles.
 // - v1.26.4 (2026-12-06): vapeur de la stratosphère prise À la tropopause (pTrop), non au bout de son pas ; le pas de la tropopause compté à
 //   l'eau de la colonne ; Γ_d de Held à l'interface p_I interpolée ; pas saturé de la parcelle coupé au point triple (LOI.pasHumide).
 // - v1.26.3 (2026-12-06): niveau des nuages moyens et des enclumes au franchissement exact de leur seuil (interpolation dans le pas).
@@ -329,7 +331,7 @@ function coucheWorker(T, P, n_air, n_CO2, n_H2O, n_CH4, n_O3, n_N2O, x_v, dz, ta
     return {
         T: T, n_air: n_air, n_CO2: n_CO2, n_H2O: n_H2O, n_CH4: n_CH4, n_O3: n_O3, n_N2O: n_N2O, delta_z_real: dz,
         tauNuage: tauNuage,   // τ_eff d'absorption IR des nuages de la couche (gris), profilAtmosphere
-        strates: [], parts: [], fStrato: 0,   // couches de stratosphère couvertes et parts (profilAtmosphere) ; [] : troposphère
+        strates: [], parts: [], o3Strates: [], h2oStrates: [], fStrato: 0,   // couches des piles couvertes, parts, ozone de la zone / colonne ; [] : troposphère
         iT: it.iT, wT: it.wT, uT: it.uT, qT: it.qT,
         lnTO3: lnTSigma('O3', it.iT), lnTCH4: lnTSigma('CH4', it.iT),   // CO₂, H₂O, N₂O : table TIPS jusqu'à 5 000 K, toujours en ln
         iP: ip.iP, wP: ip.wP,                 // O₃, N₂O (traces : sans auto-élargissement)
@@ -478,17 +480,16 @@ function partsStrates(sBas, sHaut) {
     }
     return { k: k, w: w };
 }
-/** FORME de l'ozone (data/ozone_afgl.js) : rapport de mélange x(p) [mol/mol], interpolé en ln p, et ∫₀^p x dp [Pa], qui
- *  normalise la forme à une colonne : N(au-dessus de p) = I(p)·N_A/(M̄ g). Hors de la table : la valeur de son bord. */
-const OZONE_FORME = (function () {
-    const O = window.OZONE_AFGL;
-    const p = O.p_hPa.map((v) => v * 100).reverse(), x = O.x.slice().reverse();   // p croissant
+/** FORME de l'ozone d'une table (p_hPa décroissant, x [mol/mol]) : x(p) interpolé en ln p, et ∫₀^p x dp [Pa], qui normalise la
+ *  forme à une colonne : N(au-dessus de p) = I(p)·N_A/(M̄ g). Hors de la table : la valeur de son bord. */
+function formeOzone(pHPa, xs, pTropPa) {
+    const p = pHPa.map((v) => v * 100).reverse(), x = xs.slice().reverse();   // p croissant
     const I = [p[0] * x[0]];
     for (let i = 1; i < p.length; i++) I.push(I[i - 1] + 0.5 * (x[i] + x[i - 1]) * (p[i] - p[i - 1]));
     const lnp = p.map(Math.log);
     const cherche = (P) => { let i = 0; while (i < p.length - 2 && p[i + 1] < P) i++; return i; };
     return {
-        P_TROPOPAUSE_PA: O.P_TROPOPAUSE_HPA * 100,   // [Pa] tropopause de l'atmosphère de la table
+        P_TROPOPAUSE_PA: pTropPa,   // [Pa] tropopause sous laquelle la forme a été mesurée
         x: (P) => {
             if (P <= p[0]) return x[0];
             if (P >= p[p.length - 1]) return x[x.length - 1];
@@ -502,7 +503,10 @@ const OZONE_FORME = (function () {
             return I[i] + u * (I[i + 1] - I[i]);
         }
     };
-})();
+}
+/** FORME MESURÉE de l'ozone de chaque zone (data/ozone_zonal.js : McPeters & Labow 2012, JGR 117:D10303, sondes et Aura MLS ;
+ *  tropopause de référence de la réanalyse NCEP/NCAR 2008–2010), dans l'ordre d'EARTH.ZONES. */
+const OZONE_ZONES = window.EARTH.ZONES.map((zn) => formeOzone(window.OZONE_ZONAL.p_hPa, window.OZONE_ZONAL[zn.cle].x, window.OZONE_ZONAL[zn.cle].pTropRef_hPa * 100));
 
 /**
  * TEMPÉRATURE DE L'ENVIRONNEMENT DE LA COLONNE [K] en fonction de z [m] : moyenne, pondérée par l'aire (EARTH.ZONES), des
@@ -535,40 +539,43 @@ function stabiliteExtratropicale(gSec, sigmaI) {
     return Math.pow(sigmaI, kappa) * -dTdPhi * Math.tan(phi);
 }
 
-function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
+function temperatureEnvironnement(T_s, x_c0, P_s, TtZones, zMax) {
     const LOI = loiAdiabatique(), PHYS = window.PHYS, CONST = window.CONST;
     const dT = window.MERIDIEN.ecarts();
     const Tc = PHYS.EAU.T_C, PAS = 100;
-    const ascension = (T0) => {                                     // profil de parcelle par pas de 100 m : { z, T, p }
+    // Tropopause de chaque zone : là où son profil atteint la première couche de SA stratosphère (TtZones, equilibreStratosphere),
+    // ou sa surface si elle est déjà plus froide.
+    const tropopause = (cle, Ts) => Math.min(TtZones[cle], Ts);
+    const ascension = (T0, Tt) => {                                 // profil de parcelle par pas de 100 m : { z, T, p }
         const x0 = (T0 < Tc && T_s < Tc) ? Math.min(1, x_c0 * PHYS.pSatEau(T0) / PHYS.pSatEau(T_s)) : x_c0;
         const pts = [{ z: 0, T: T0, p: P_s }];
         let e = { T: T0, p: P_s, pc: x0 * P_s };
-        for (let z = PAS; e.T > T_strato && z <= zMax; z += PAS) {
+        for (let z = PAS; e.T > Tt && z <= zMax; z += PAS) {
             e = LOI.ascension(e.T, e.p, e.pc / e.p, PAS);
             pts.push({ z: z, T: e.T, p: e.p });
         }
         return pts;
     };
-    const aZ = (pts, z) => {                                        // T(z) d'un profil, la stratosphère au-dessus de son sommet
+    const aZ = (pts, z, Tt) => {                                    // T(z) d'un profil, la stratosphère au-dessus de son sommet
         const k = Math.floor(z / PAS);
-        if (k + 1 >= pts.length) return T_strato;
+        if (k + 1 >= pts.length) return Tt;
         const u = z / PAS - k;
-        return Math.max(T_strato, pts[k].T + u * (pts[k + 1].T - pts[k].T));
+        return Math.max(Tt, pts[k].T + u * (pts[k + 1].T - pts[k].T));
     };
-    // Altitude où un profil de parcelle atteint T_strato [m], interpolée entre ses deux derniers points (+∞ s'il ne l'atteint pas).
-    const zAtteint = (pts) => {
+    // Altitude où un profil de parcelle atteint Tt [m], interpolée entre ses deux derniers points (+∞ s'il ne l'atteint pas).
+    const zAtteint = (pts, Tt) => {
         const n = pts.length;
-        if (pts[n - 1].T > T_strato) return Infinity;
+        if (pts[n - 1].T > Tt) return Infinity;
         if (n < 2) return 0;
-        return pts[n - 2].z + PAS * (pts[n - 2].T - T_strato) / (pts[n - 2].T - pts[n - 1].T);
+        return pts[n - 2].z + PAS * (pts[n - 2].T - Tt) / (pts[n - 2].T - pts[n - 1].T);
     };
     // Gradient de la troposphère d'une zone à la stabilité globale Δ [K] (Held 1982 §4 : Δθ vertical = Δθ horizontal) :
     // H_T = (T_s − T_strato + Δ)/Γ_d, Γ = Γ_d − Δ/H_T ; la parcelle reste la borne chaude ; au-dessus de H_T : T_strato.
-    const zoneHeld = (zn, Ts, pts, delta, gSec) => {
-        const HT = (Ts - T_strato + delta) / gSec;                                 // [m] hauteur de la tropopause de Held
+    const zoneHeld = (zn, Ts, pts, delta, gSec, Tt) => {
+        const HT = (Ts - Tt + delta) / gSec;                                 // [m] hauteur de la tropopause de Held
         const gammaHeld = gSec - delta / HT;                                       // [K/m]
-        return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => Math.max(aZ(pts, z), T_strato, z < HT ? Ts - gammaHeld * z : T_strato),
-            gammaHeld: gammaHeld, HT: HT, delta: delta, zStrato: Math.max(zAtteint(pts), HT) };
+        return { cle: zn.cle, Ts: Ts, Tt: Tt, f: zn.f, T: (z) => Math.max(aZ(pts, z, Tt), Tt, z < HT ? Ts - gammaHeld * z : Tt),
+            gammaHeld: gammaHeld, HT: HT, delta: delta, zStrato: Math.max(zAtteint(pts, Tt), HT) };
     };
     const pI = 0.6 * P_s;
     // Γ_d à l'interface p_I, la température de la parcelle interpolée en ln p entre les deux points de 100 m qui l'encadrent. Prise
@@ -580,18 +587,18 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
         const a = pts[iI - 1], b = pts[iI], f = Math.log(a.p / pI) / Math.log(a.p / b.p);
         return LOI.gammaSec(a.T + f * (b.T - a.T), 0);
     };
-    const TsMid = T_s - dT.mid, ptsMid = ascension(TsMid);
+    const TsMid = T_s - dT.mid, TtMid = tropopause('mid', TsMid), ptsMid = ascension(TsMid, TtMid);
     const gSecMid = gSecI(ptsMid);
     const deltaExtra = stabiliteExtratropicale(gSecMid, pI / P_s);   // [K] stabilité globale des extratropiques
     const zones = window.EARTH.ZONES.map((zn) => {
-        const Ts = T_s - dT[zn.cle], pts = zn.cle === 'mid' ? ptsMid : ascension(Ts);
-        if (zn.cle === 'trop') return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => aZ(pts, z), zStrato: zAtteint(pts) };
+        const Ts = T_s - dT[zn.cle], Tt = tropopause(zn.cle, Ts), pts = zn.cle === 'mid' ? ptsMid : ascension(Ts, Tt);
+        if (zn.cle === 'trop') return { cle: zn.cle, Ts: Ts, Tt: Tt, f: zn.f, T: (z) => aZ(pts, z, Tt), zStrato: zAtteint(pts, Tt) };
         // PÔLES : la stabilité globale Δ_v de la zone barocline extratropicale (Schneider & Walker 2006, J. Atmos. Sci. 63:1569,
         // éq. 3–4 : Δ_v ≈ θ_t − θ_s, S_c = −(f/β) ∂_y θ̄_s / Δ_v ~ 1, moyennes sur la zone barocline, f et β à la latitude du
         // flux de chaleur des tourbillons maximal ; Schneider 2004, J. Atmos. Sci. 61:1317) : UNE stabilité pour toute la zone
         // barocline, celle de mid (latitude centrale 45°), appliquée au T_s polaire. Le critère local (a·tan φ au-delà de 65–70°)
         // n'a pas de sens au pôle (ECHECS 2026-12-01) ; ❔ déclaré : 60–90° n'est barocline que dans sa partie équatoriale.
-        if (zn.cle === 'pol') return zoneHeld(zn, Ts, pts, deltaExtra, gSecI(pts));
+        if (zn.cle === 'pol') return zoneHeld(zn, Ts, pts, deltaExtra, gSecI(pts), Tt);
         // Held 1982 (J. Atmos. Sci. 39:412), deux contraintes JOINTES, par zone :
         //   · DYNAMIQUE (le GRADIENT) : la stabilité de l'ajustement barocline de Stone 1978 (éq. 4), dθ/dz = −(∂T/∂φ) tan φ / h,
         //     où h est la profondeur que pénètrent les tourbillons baroclines instables, h = (f/β)(−∂θ/∂y)/(∂θ/∂z) (Held 1978,
@@ -603,22 +610,24 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
         // Δ = (p_I/p_s)^κ (−∂T/∂φ) tan φ [K] (la différence de θ horizontale de la zone, ramenée en T) : Γ·H_T = Γ_d·H_T − Δ, d'où
         //     H_T = (T_s − T_strato + Δ)/Γ_d,   Γ = Γ_d − Δ/H_T   (Δθ vertical de la troposphère = Δθ horizontal : Held 1982 §4).
         // La parcelle reste la borne chaude (la contrainte la plus stable l'emporte, Held 1982 §4) ; au-dessus de H_T : T_strato.
-        return zoneHeld(zn, Ts, pts, deltaExtra, gSecMid);
+        return zoneHeld(zn, Ts, pts, deltaExtra, gSecMid, Tt);
     });
-    // Toutes les zones dans la stratosphère : la moyenne EST T_strato. Σ f·T_strato ne vaut T_strato qu'à un arrondi près (Σ f = 1 ± 1 ulp) ;
-    // un cheveu au-dessus, le test « Te ≤ T_strato » de profilAtmosphere ne passait jamais : pas de stratosphère, humidité de troposphère
-    // jusqu'au sommet, équilibre de la stratosphère figé (3,6 W/m² d'OLR selon l'arrondi, doc/CONSTATS.md C29).
+    // Toutes les zones à leur tropopause : la moyenne EST Te.Tt (Σ f_z T_t,z, la tropopause de la colonne), calculée une fois. Recalculée
+    // à chaque z, elle ne lui serait égale qu'à un arrondi près ; un cheveu au-dessus, le test « Te ≤ Te.Tt » de profilAtmosphere ne
+    // passait jamais : pas de stratosphère, humidité de troposphère jusqu'au sommet (3,6 W/m² d'OLR selon l'arrondi, doc/CONSTATS.md C29).
+    const TtColonne = zones.reduce((s, zn) => s + zn.f * zn.Tt, 0);
     const Te = (z) => {
         const t = zones.map((zn) => zn.T(z));
-        return t.every((x) => x === T_strato) ? T_strato : zones.reduce((s, zn, i) => s + zn.f * t[i], 0);
+        return t.every((x, i) => x === zones[i].Tt) ? TtColonne : zones.reduce((s, zn, i) => s + zn.f * t[i], 0);
     };
+    Te.Tt = TtColonne;
     // Tropopause de l'environnement [m] : la dernière zone à atteindre T_strato — continue en T̄ (le pas de 100 m de profilAtmosphere
     // ne la voit qu'au pas près : la moyenne y vaut exactement T_strato, écrêtée).
     Te.zStrato = Math.max(...zones.map((zn) => zn.zStrato));
     // Sans tropopause dans la grille (une zone qui n'atteint pas l'équilibre radiatif de la stratosphère sous zMax) : pas de branche
     // « sans stratosphère », l'état est faux — crash avec ce qui le décrit.
     if (!(Te.zStrato <= zMax)) throw new Error('[temperatureEnvironnement] pas de tropopause sous ' + (zMax / 1000).toFixed(1) + ' km : T_s = '
-        + T_s.toFixed(2) + ' K, T_strato = ' + T_strato.toFixed(2) + ' K, zones ' + zones.map((zn) => zn.cle + ' T_s ' + zn.Ts.toFixed(2) + ' K → '
+        + T_s.toFixed(2) + ' K, zones ' + zones.map((zn) => zn.cle + ' T_s ' + zn.Ts.toFixed(2) + ' K, T_t ' + zn.Tt.toFixed(2) + ' K → '
         + (zn.zStrato / 1000).toFixed(2) + ' km' + (zn.gammaHeld === undefined ? '' : ' (Γ ' + (zn.gammaHeld * 1000).toFixed(2) + ' K/km, Δ ' + zn.delta.toFixed(2) + ' K)')).join(', '));
     Te.zones = zones;   // diagnostic (sondes) : tropopause et gradient de chaque zone
     return Te;
@@ -664,7 +673,10 @@ function profilAtmosphere(z_range) {
     const T_s = DATA['🧮']['🧮🌡️'];
     const P_s = DATA['🫧']['🎈'] * CONV.STANDARD_ATMOSPHERE_PA;
     if (!(P_s > 0)) {   // sans atmosphère (⚫) : le vide, rien n'absorbe
-        return { couches: z_range.map((z, i) => coucheWorker(T_s, 0, 0, 0, 0, 0, 0, 0, 0, (i + 1 < z_range.length) ? z_range[i + 1] - z : 1, 0)), iTrop: z_range.length,
+        const couchesVide = z_range.map((z, i) => coucheWorker(T_s, 0, 0, 0, 0, 0, 0, 0, 0, (i + 1 < z_range.length) ? z_range[i + 1] - z : 1, 0));
+        couchesVide.forEach((c) => { c.Tz = window.EARTH.ZONES.map(() => T_s); });
+        return { couches: couchesVide, iTrop: z_range.length, pTrop: NaN,
+            zones: window.EARTH.ZONES.map((zn) => ({ cle: zn.cle, f: zn.f, Ts: T_s, Tt: T_s, pTrop: NaN, iTrop: 0, fStrato: 1 })),
             nuage: { W: 0, tauSW: 0, tauIR: 0, base: 0, sommet: 0, lwcPluie: 0,
                 populations: [{ nom: 'aucun', marin: false, poids: 1, tranches: { profondeur: [0], tauSW: [0], tauIR: [0], wMoyen: [0], wSature: [0], tauLiq: [0], tauRLiq: [0] }, tauSW: 0, W: 0, sommet: 0 }],
                 wTotal: 0, wSousBase: 0, wSousMoyen: 0,
@@ -676,23 +688,38 @@ function profilAtmosphere(z_range) {
     const x_N2O = DATA['🫧']['🍰🧪🍳'];                               // N₂O : rapport molaire d'air sec, déclaré par l'époque
     if (!(x_N2O >= 0)) throw new Error('[profilAtmosphere] 🍰🧪🍳 (N₂O) absent de l\'époque ' + DATA['📅']['📅'] + ' : ' + x_N2O);   // fractions molaires PARMI les non condensables (CO₂, CH₄)
     const g = LOI.g;
-    const TS = DATA['🫧']['🌡️🫧🛩'];                          // [K] × N_STRATES : équilibre radiatif (equilibreStratosphere)
-    const T_strato = Math.min(TS[0], T_s);                       // la tropopause : là où la parcelle atteint la 1ʳᵉ couche
+    // STRATOSPHÈRE PAR ZONE : DATA['🫧']['🌡️🫧🛩'] porte une pile de N_STRATES couches par zone (EARTH.ZONES, à la suite), chacune
+    // en équilibre radiatif et dynamique (equilibreStratosphere). La tropopause de chaque zone est la première couche de SA pile ;
+    // la colonne du transfert prend, couche par couche, la moyenne d'aire des piles (comme la troposphère, moyenne des zones).
+    const TS = DATA['🫧']['🌡️🫧🛩'];
+    const ZN = window.EARTH.ZONES;
+    if (TS.length !== ZN.length * N_STRATES) throw new Error('[profilAtmosphere] 🌡️🫧🛩 : ' + TS.length + ' couches, ' + ZN.length * N_STRATES + ' attendues (une pile par zone)');
+    const TtZones = Object.fromEntries(ZN.map((zn, iz) => [zn.cle, TS[iz * N_STRATES]]));
     // Surface : pression partielle de vapeur depuis la fraction massique 🍰🫧💧 (humidité de surface du modèle).
     const x_c0 = fractionVapeurSurface(LOI);
     let T = T_s, p_c = x_c0 * P_s, p_a = P_s - p_c;
     // T : la PARCELLE (saturation, condensat et sommet des nuages bas) ; Te : l'ENVIRONNEMENT de la colonne (couches du transfert,
     // hydrostatique, vapeur, tropopause, enclumes) — temperatureEnvironnement, la moyenne des zones.
-    const TeDe = temperatureEnvironnement(T_s, x_c0, P_s, T_strato, z_range[z_range.length - 1]);
+    const TeDe = temperatureEnvironnement(T_s, x_c0, P_s, TtZones, z_range[z_range.length - 1]);
+    const T_strato = TeDe.Tt;                                    // tropopause de la colonne : Σ f_z T_t,z
+    // CHAQUE ZONE A SA STRATOSPHÈRE AU-DESSUS DE SA TROPOPAUSE : pression de sa tropopause pTz (posée quand le profil la franchit,
+    // interpolée dans le pas), couches de sa pile en parts égales de ln p de pTz à 1 hPa (coordStrate(p, pTz)) ; la tranche de grille
+    // qui porte sa tropopause (iTropZ, fStratoZ : sa part au-dessus) lui donne son flux montant (worker) et sa première couche.
+    const K = N_STRATES;
+    const pTz = TeDe.zones.map((zn) => (zn.zStrato <= 0 ? P_s : NaN)), iTropZ = TeDe.zones.map(() => 0), fStratoZ = TeDe.zones.map(() => 1);
+    /** Température de la pile de la zone iz à la pression p (couche 0 : la tropopause de la zone). */
+    const pileT = (iz, p) => { const k = strateDe(p, pTz[iz]); return k === 0 ? TeDe.zones[iz].Tt : TS[iz * K + k]; };
+    /** Température de l'environnement au niveau (z, p) : moyenne d'aire des zones, chacune sur sa troposphère ou sa pile. */
+    const colT = (zz, p) => TeDe.zones.reduce((acc, zn, iz) => acc + zn.f * (pTz[iz] >= p ? pileT(iz, p) : zn.T(zz)), 0);
     let Te = T_s;
-    // OZONE : toute la colonne de l'époque (DATA['🫧']['🛡'], cm STP — la même que le transfert solaire), de la SURFACE au
-    // sommet, avec la FORME verticale mesurée (OZONE_FORME) rapportée à la tropopause (la couche d'ozone suit la tropopause,
-    // Cooke et al. 2022) : x_O₃(p) = f·x_forme(p·r), r = p_t,AFGL/p_t, f tel que la colonne au-dessus de la surface soit N_O₃ —
-    // N(au-dessus de p_s) = f·I(p_s·r)/r·N_A/(M̄ g). La troposphère en porte sa part mesurée (AFGL : 8 % sous sa tropopause ;
-    // charge troposphérique mesurée par satellite ~300–350 Tg ≈ 28–32 DU, TOAR, Gaudel et al. 2018, Elementa 6:39), l'ozone le
-    // plus efficace par DU (Stevenson et al. 2013, Atmos. Chem. Phys. 13:3063 : 42 mW/m²/DU).
-    const N_O3 = DATA['🫧']['🛡'] * 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS);   // [molécules/m²]
-    let strato = Te <= T_strato, x_c_strato = p_c / (p_a + p_c);
+    // OZONE de CHAQUE ZONE : sa colonne (DATA['🫧']['🛡🫧🛩'], cm STP — la même que son transfert solaire), de la SURFACE au
+    // sommet, avec sa FORME verticale mesurée (OZONE_ZONES) rapportée à SA tropopause (la couche d'ozone suit la tropopause,
+    // Cooke et al. 2022) : x_O₃(p) = f·x_forme(p·r), r = p_t,réf/p_t, f tel que la colonne au-dessus de la surface soit N_O₃ —
+    // N(au-dessus de p_s) = f·I(p_s·r)/r·N_A/(M̄ g). La troposphère en porte sa part mesurée (sondes), l'ozone le plus efficace
+    // par DU (Stevenson et al. 2013, Atmos. Chem. Phys. 13:3063 : 42 mW/m²/DU). Le rapport de mélange de la colonne du transfert
+    // est la moyenne d'aire des zones.
+    const cmSTP = 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS);   // [molécules/m²] par cm STP
+    let strato = TeDe.zStrato <= 0, x_c_strato = p_c / (p_a + p_c);
     let pTrop = strato ? P_s : NaN;                                 // [Pa] pression de la tropopause (posée en y entrant)
     const couches = [];
     let iTrop = z_range.length;
@@ -708,31 +735,45 @@ function profilAtmosphere(z_range) {
     // (hydrostatique de l'environnement, air sec, par pas de 100 m)
     // Jusqu'à la tropopause de l'environnement (TeDe.zStrato, la dernière zone à l'atteindre), le dernier pas raccourci : σ_t continu.
     let pTropo = P_s, Tbas = T_s;
+    const pTropZ = TeDe.zones.map((zn) => (zn.zStrato <= 0 ? P_s : NaN));   // tropopause de chaque zone, sur le même pas (ozone)
     for (let zt = 0; zt < TeDe.zStrato; zt += 100) {
-        const h = Math.min(100, TeDe.zStrato - zt), Tn = TeDe(zt + h);
+        const h = Math.min(100, TeDe.zStrato - zt), Tn = TeDe(zt + h), pAv = pTropo;
         pTropo *= Math.exp(-g * M_a / (CONST.R_GAS * 0.5 * (Tbas + Tn)) * h);
         Tbas = Tn;
+        TeDe.zones.forEach((zn, iz) => { if (!(pTropZ[iz] > 0) && zt + h >= zn.zStrato) pTropZ[iz] = pAv * Math.pow(pTropo / pAv, (zn.zStrato - zt) / h); });
     }
     const sigmaTrop = pTropo / P_s;
     // La loi de Manabe & Wetherald a été mesurée sous une tropopause à σ_t,réf (EARTH.NUAGES.MW_SIGMA_TROPOPAUSE) ; elle se
     // déplace avec la troposphère, étirée entre la surface et σ_t : σ* = 1 − (1 − σ)·(1 − σ_t,réf)/(1 − σ_t). Humidité de
     // surface et de tropopause invariantes (Sherwood et al. 2010 ; Singh & O'Gorman 2012).
     const etirement = (1 - N.MW_SIGMA_TROPOPAUSE) / (1 - sigmaTrop);
-    // Ozone (ci-dessus) : sans troposphère (surface déjà à la température de la stratosphère), la tropopause est la surface.
-    const rO3 = OZONE_FORME.P_TROPOPAUSE_PA / (strato ? P_s : sigmaTrop * P_s);
-    const f_O3 = N_O3 * rO3 / (OZONE_FORME.I(P_s * rO3) * (CONST.R_GAS / CONST.BOLTZMANN_KB) / ((p_a * M_a + p_c * M_c) / P_s * g));
+    // Ozone (ci-dessus), zone par zone, sur la tropopause prévue de la zone. Sans troposphère, la tropopause est la surface.
+    const molO3 = (CONST.R_GAS / CONST.BOLTZMANN_KB) / ((p_a * M_a + p_c * M_c) / P_s * g);
+    const o3Z = TeDe.zones.map((zn, iz) => {
+        const F = OZONE_ZONES[iz], r = F.P_TROPOPAUSE_PA / pTropZ[iz];
+        return { r: r, f: DATA['🫧']['🛡🫧🛩'][zn.cle] * cmSTP * r / (F.I(P_s * r) * molO3) };
+    });
+    /** Rapport de mélange de l'ozone de la zone iz à la pression p [mol/mol]. */
+    const xO3Z = (iz, p) => o3Z[iz].f * OZONE_ZONES[iz].x(p * o3Z[iz].r);
+    const xO3 = (p) => TeDe.zones.reduce((acc, zn, iz) => acc + zn.f * xO3Z(iz, p), 0);
     /** Vapeur MOYENNE au niveau courant (fraction molaire), à la température de l'environnement, bornée par la surface (l'air n'a
      *  pas plus d'eau que la surface qui l'alimente). */
     const vapeurMoyenne = () => vapeurMoyenneA(p_a + p_c);
     /** La même au niveau de pression p [Pa] (à Te) : la tropopause, interpolée dans son pas. */
-    const vapeurMoyenneA = (p) => {
-        if (Te >= PHYS.EAU.T_C || T_s >= PHYS.EAU.T_C) return p_c / (p_a + p_c);
+    const vapeurMoyenneA = (p) => vapeurA(p, Te);
+    /** Vapeur moyenne à la pression p sous un environnement à T [K]. */
+    const vapeurA = (p, TT) => {
+        if (TT >= PHYS.EAU.T_C || T_s >= PHYS.EAU.T_C) return p_c / (p_a + p_c);
         // Humidité relative de radiosonde : par rapport à l'eau LIQUIDE, même sous 0 °C (PHYS.pSatLiquide). Appliquée
         // par rapport à la glace (avant le 2026-10-13), elle privait la haute troposphère de 30–40 % de sa vapeur.
         const sigmaEtire = 1 - (1 - p / P_s) * etirement;
         const r = RH_s * (sigmaEtire - N.MW_P_RESIDU) / (1 - N.MW_P_RESIDU);
-        return Math.min(x_c0, r * PHYS.pSatLiquide(Te) / p);
+        return Math.min(x_c0, r * PHYS.pSatLiquide(TT) / p);
     };
+    // EAU DES PILES : l'air de toute la stratosphère est entré par la tropopause tropicale, son eau est figée par ce piège froid
+    // (Brewer 1949, Q. J. R. Meteorol. Soc. 75:351 ; Fueglistaler et al. 2009) — aussi dans la basse stratosphère des latitudes
+    // moyennes et des pôles, sous la tropopause de la colonne : la vapeur de la colonne à la tropopause prévue (σ_t), à T_strato.
+    const xvPiles = vapeurA(pTropo, T_strato);
     // NUAGE : la parcelle qui sature au niveau de condensation forme le nuage. Au-dessus, son eau en excès condense
     // (adiabatique : q_c = x_surface − x_sat) ; elle reste en gouttes tant que leur rayon effectif est sous le seuil de
     // pluie (R_EFF_PLUIE, 14 µm mesurés), puis précipite : c'est le SOMMET. Épaisseur, eau et τ en sortent, sans réglage :
@@ -832,18 +873,29 @@ function profilAtmosphere(z_range) {
         tranches.wMoyen.push(tranches.wMoyen[k] + wEff(vapeurMoyenne(), dz));
         tranches.wSature.push(tranches.wSature[k] + wEff(p_c / p, dz));
     };
-    const TSe = (k) => k === 0 ? T_strato : TS[k];
     const pousser = (i) => {
         const p = p_a + p_c;
         const dz = (i + 1 < z_range.length) ? (z_range[i + 1] - z_range[i]) : (z_range[i] - z_range[i - 1]);
-        // Stratosphère : la tranche [p, p·e^(−g ρ dz/p)] en parts des couches qu'elle couvre (partsStrates), à leur température moyenne.
-        const parts = strato ? partsStrates(coordStrate(p, pTrop), coordStrate(p * Math.exp(-g * (p_a * M_a + p_c * M_c) / (CONST.R_GAS * Te) / p * dz), pTrop)) : null;
-        const Tc = strato ? parts.k.reduce((acc, k, m) => acc + parts.w[m] * TSe(k), 0) : Te;
+        // Stratosphère de chaque zone dont la tropopause est sous la tranche : la tranche [p, p·e^(−g ρ dz/p)] en parts des couches de
+        // SA pile (partsStrates dans sa coordonnée), indices globaux iz·K + k, à leur température moyenne ; sinon la troposphère de la zone.
+        const pHaut = p * Math.exp(-g * (p_a * M_a + p_c * M_c) / (CONST.R_GAS * Te) / p * dz);
+        const strates = [], partsW = [];
+        const Tz = TeDe.zones.map((zn, iz) => {
+            if (!(pTz[iz] >= p)) return zn.T(z);
+            const pr = partsStrates(coordStrate(p, pTz[iz]), coordStrate(pHaut, pTz[iz]));
+            pr.k.forEach((k, m) => { strates.push(iz * K + k); partsW.push(pr.w[m]); });
+            return pr.k.reduce((acc, k, m) => acc + pr.w[m] * (k === 0 ? zn.Tt : TS[iz * K + k]), 0);
+        });
+        const Tc = TeDe.zones.reduce((acc, zn, iz) => acc + zn.f * Tz[iz], 0);
         const n = p / (CONST.BOLTZMANN_KB * Tc);
         const x_v = strato ? x_v_strato : vapeurMoyenne();
-        const c = coucheWorker(Tc, p, n, xa[0] * (1 - x_v) * n, x_v * n, xa[1] * (1 - x_v) * n, f_O3 * OZONE_FORME.x(p * rO3) * n, x_N2O * (1 - x_v) * n, x_v, dz, 0);
-        c.strates = strato ? parts.k : [];                       // couches de stratosphère (leur équilibre radiatif) et parts ; [] : troposphère
-        c.parts = strato ? parts.w : [];
+        const x3 = xO3(p);
+        const c = coucheWorker(Tc, p, n, xa[0] * (1 - x_v) * n, x_v * n, xa[1] * (1 - x_v) * n, x3 * n, x_N2O * (1 - x_v) * n, x_v, dz, 0);
+        c.strates = strates;                                     // couches des piles (leur équilibre) et parts ; [] : troposphère de toutes les zones
+        c.parts = partsW;
+        c.o3Strates = strates.map((ks) => xO3Z(Math.floor(ks / K), p) / x3);   // ozone de la zone de chaque part / ozone de la colonne
+        c.h2oStrates = strates.map(() => (strato ? 1 : xvPiles / x_v));         // eau des piles / eau de la colonne
+        c.Tz = Tz;                                               // température de chaque zone dans la tranche (flux montant de la zone, worker)
         couches.push(c);
     };
     let x_v_strato = x_c_strato;                        // surface déjà au plancher stratosphérique : la parcelle
@@ -860,8 +912,7 @@ function profilAtmosphere(z_range) {
             if (strato) {                                   // température de sa couche, composition figée
                 const pn = p * Math.exp(-g * rho / p * dz);
                 p_c = x_c_strato * pn; p_a = pn - p_c;
-                const k = strateDe(pn, pTrop);
-                Te = T = k === 0 ? T_strato : TS[k];
+                Te = T = colT(z, pn);
                 wTotal += wEff(x_v_strato, dz);
                 continue;
             }
@@ -907,13 +958,21 @@ function profilAtmosphere(z_range) {
                 T = e.T; p_a = e.p_a; p_c = e.p_c;
             }
             const pAvant = p, TeAvant = Te;
-            Te = TeDe(z);
-            if (Te <= T_strato) {
-                // Tropopause DANS le pas, à l'altitude où la dernière zone atteint T_strato (TeDe.zStrato), p log-linéaire : continue en T̄.
+            // Tropopause d'une zone DANS le pas : sa pression (log-linéaire), la tranche de grille qui la porte (i − 1) et sa part au-dessus.
+            TeDe.zones.forEach((zn, iz) => {
+                if (pTz[iz] >= 0 || z < zn.zStrato) return;
+                const f = Math.max(0, Math.min(1, (zn.zStrato - (z - pas)) / pas));
+                pTz[iz] = pAvant * Math.pow((p_a + p_c) / pAvant, f);
+                iTropZ[iz] = i;
+                fStratoZ[iz] = Math.max(0, Math.min(1, (z_range[i] - zn.zStrato) / (z_range[i] - z_range[i - 1])));
+            });
+            Te = colT(z, p_a + p_c);
+            if (z >= TeDe.zStrato) {
+                // Tropopause de la COLONNE : la dernière zone franchit la sienne, dans le pas (TeDe.zStrato), p log-linéaire : continue en T̄.
                 const f = Math.max(0, Math.min(1, (TeDe.zStrato - (z - pas)) / pas));
                 zTrop = z - pas + f * pas;
                 pTrop = pAvant * Math.pow((p_a + p_c) / pAvant, f);
-                Te = T = T_strato; x_c_strato = p_c / (p_a + p_c);
+                Te = T = colT(z, pTrop); x_c_strato = p_c / (p_a + p_c);
                 // Piège froid : la vapeur MOYENNE À la tropopause (pTrop, T_strato), figée. Prise en fin de pas, elle suivait la place
                 // de la tropopause dans son pas de grille (p du nœud du dessus) : la vapeur de toute la stratosphère sautait de
                 // Δp/p ≈ 0,4–0,9 % quand la tropopause franchit un nœud, une marche d'OLR à chaque pas de grille.
@@ -936,15 +995,14 @@ function profilAtmosphere(z_range) {
             if (sousBase) wSousBase += dw;
             if (dansNuage && z > zBase) for (const c of nuagesBas) if (!c.sommet) nuage(c, pas, i - 1);
         }
-        if (strato && iTrop === z_range.length) {
-            iTrop = i;
-            // La tranche de grille sous ce nœud porte la tropopause : sa part au-dessus va à la stratosphère (couches et parts).
-            if (i > 0 && couches[i - 1].strates.length === 0) {
-                const c = couches[i - 1], fS = Math.max(0, Math.min(1, (z_range[i] - zTrop) / (z_range[i] - z_range[i - 1])));
-                const pr = partsStrates(0, coordStrate(p_a + p_c, pTrop));
-                c.fStrato = fS; c.strates = pr.k; c.parts = pr.w.map((w) => w * fS);
-            }
-        }
+        if (strato && iTrop === z_range.length) iTrop = i;
+        // La tranche de grille sous ce nœud porte la tropopause d'une zone franchie dans ce pas : sa part au-dessus va à la pile de la zone.
+        TeDe.zones.forEach((zn, iz) => {
+            if (iTropZ[iz] !== i) return;
+            const pr = partsStrates(0, coordStrate(p_a + p_c, pTz[iz]));
+            const cb = couches[i - 1];
+            pr.k.forEach((k, m) => { cb.strates.push(iz * K + k); cb.parts.push(pr.w[m] * fStratoZ[iz]); cb.o3Strates.push(xO3Z(iz, cb.n_air * CONST.BOLTZMANN_KB * cb.T) / (cb.n_O3 / cb.n_air)); cb.h2oStrates.push(xvPiles / (cb.n_H2O / cb.n_air)); });
+        });
         pousser(i);
     }
     // POPULATIONS de nuages BAS (océan, continent) : chacun naît à la base et s'épaissit jusqu'à la pluie (sommet). Profondeurs des
@@ -1008,7 +1066,8 @@ function profilAtmosphere(z_range) {
     // nuage : colonne DANS le nuage (avant la fraction f) ; W, τ, sommet, seuil de pluie : moyennes pondérées des deux
     // nuages bas (diagnostic), le détail est dans populations.
     const moy = (cle) => nuagesBas.reduce((a, c) => a + c.poids * c[cle], 0);
-    return { couches: couches, iTrop: iTrop,
+    return { couches: couches, iTrop: iTrop, pTrop: pTrop,
+        zones: TeDe.zones.map((zn, iz) => ({ cle: zn.cle, f: zn.f, Ts: zn.Ts, Tt: zn.Tt, pTrop: pTz[iz], iTrop: iTropZ[iz], fStrato: fStratoZ[iz] })),
         nuage: { W: moy('W'), tauSW: moy('tauSW'), tauIR: tauIR, base: zBase, sommet: moy('zSommet'), lwcPluie: moy('lwcPluie'),
             populations: populations, wTotal: wTotal, wSousBase: wSousBase, wSousMoyen: wSousMoyen,
             fBas: fBas, fMoyen: fMoyen, fLiqMoyen: fLiqMoyen, fHaut: fHaut, tHaut: hautPossible ? tHaut : 0, fZones: fZones } };
@@ -1030,7 +1089,13 @@ window.RADIATIVE = {
     gradientSurface: gradientSurface,    // [K/m] gradient de la parcelle de surface de la colonne moyenne
     colonneNuageuse: colonneNuageuse,    // τ_SW du nuage pour l'albédo (calculations_albedo), même condensat que l'IR
     fLiquide: fLiquide,                  // part liquide du condensat (Hu et al. 2010), lue aussi par doc/js/donnees_nuages.js
-    N_STRATES: N_STRATES                 // couches de la stratosphère (graine : calculateT0)
+    N_STRATES: N_STRATES,                // couches de la pile de stratosphère de chaque zone (graine : calculateT0)
+    /** [K] Couche k de la pile de stratosphère de la zone cle (DATA['🫧']['🌡️🫧🛩'], une pile par zone d'EARTH.ZONES, à la suite). */
+    stratoZone: (cle, k) => {
+        const iz = window.EARTH.ZONES.findIndex((zn) => zn.cle === cle);
+        if (iz < 0 || !(k >= 0 && k < N_STRATES)) throw new Error('[RADIATIVE.stratoZone] zone ' + cle + ', couche ' + k);
+        return window.DATA['🫧']['🌡️🫧🛩'][iz * N_STRATES + k];
+    }
 };
 
 // ============================================================================
@@ -1079,54 +1144,83 @@ const RETRAIT_COUCHE = {
  * Réf : Fels, Mahlman, Schwarzkopf & Sinclair 1980, J. Atmos. Sci. 37:2265 ; Manabe & Wetherald 1967, J. Atmos. Sci. 24:241 ;
  *       Lacis & Hansen 1974, J. Atmos. Sci. 31:118 (ozone) — doc/equation.html#eq-stratosphere-temperature-peau
  */
-function equilibreStratosphere(resultBuf, tStrates, i_trop, earth_flux, lambda_range, lambda_weights, effective_delta_lambda, couches) {
+function equilibreStratosphere(spectra, lambda_range, lambda_weights, effective_delta_lambda, couches, zones) {
     const DATA = window.DATA, CONST = window.CONST;
-    const nL = lambda_range.length, K = N_STRATES;
-    const Qtot = DATA['☀️']['🧲☀️🎱'] * DATA['🫧']['🍰☀️🫧🛩'];   // posée par calculateAlbedo, avant chaque transfert
-    if (!(Qtot >= 0)) throw new Error('[equilibreStratosphere] chauffage solaire de l\'ozone non posé : ' + Qtot);
-    // Chauffage de chaque couche : la part du solaire de l'ozone qu'elle absorbe (Lacis & Hansen 1974 éq. 14, plus bas). R̄(μ₀) est
-    // l'albédo au sommet du mélange de la zone (SOLAIRE.albedoMu), pas l'albédo vu sous l'ozone de l'éq. 15 (❔ déclaré, hérité de absOzone).
-    const u = new Float64Array(K);
-    let uTropo = 0;
+    const nL = lambda_range.length, K = N_STRATES, NZ = zones.length;
+    // Ozone de chaque pile, couche par couche (la tranche de la colonne dans la coordonnée de la zone ; c.strates : indices iz·K + k).
+    const u = new Float64Array(NZ * K);
     const cmSTP = 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS);   // [molécules/m²] par cm STP
     for (const c of couches) {
         const col = c.n_O3 * c.delta_z_real / cmSTP;
-        let fS = 0;
-        c.strates.forEach((k, m) => { u[k] += c.parts[m] * col; fS += c.parts[m]; });
-        uTropo += (1 - fS) * col;
+        c.strates.forEach((ks, m) => { u[ks] += c.parts[m] * c.o3Strates[m] * col; });
     }
-    const dessus = new Float64Array(K + 1);                        // colonne au-dessus du haut de la couche k
-    for (let k = K - 1; k >= 0; k--) dessus[k] = dessus[k + 1] + u[k];
-    // Lacis & Hansen 1974 éq. 14 couche par couche, sur les μ₀ de Gauss (SOLAIRE.albedo) : faisceau direct a_oz(x_{l+1}) − a_oz(x_l),
-    // x = u M(μ₀) (11, 12), puis le réfléchi R̄(μ₀)[a_oz(x*_l) − a_oz(x*_{l+1})], x*_l = u_t M + M̄(u_t − u_l) (13) : la lumière
-    // renvoyée par le dessous retraverse l'ozone par le BAS. Rapporté à l'absorption de toute la colonne par la même loi (la part
-    // de l'ozone troposphérique chauffe la troposphère).
-    const aOz = window.SOLAIRE.aOz, Mb = window.SOLAIRE.M_DIFFUS_OZONE, uT = dessus[0] + uTropo, MU = DATA['🫧']['📐☀️🫧🛩'];
-    const eq14 = (haut, bas) => {   // haut, bas : colonne d'ozone au-dessus du haut et du bas de la couche
-        let s = 0;
-        for (const o of MU) {
-            const xs = (v) => uT * o.M + Mb * (uT - v);
-            s += o.P * (aOz(o.M * bas) - aOz(o.M * haut)) + o.PR * (aOz(xs(haut)) - aOz(xs(bas)));
+    const aOz = window.SOLAIRE.aOz, Mb = window.SOLAIRE.M_DIFFUS_OZONE;
+    const poids = new Float64Array(nL);
+    for (let j = 0; j < nL; j++) poids[j] = Math.PI * effective_delta_lambda * lambda_weights[j];
+    const LOI = loiAdiabatique(), g = DATA['📅']['🍎'];
+    const PT = DATA['🫧']['🎈🫧🛩'];                              // tropopause de chaque zone [Pa]
+    const T = [], diag = [];
+    zones.forEach((zn, iz) => {
+        const pT = PT[zn.cle], uT = DATA['🫧']['🛡🫧🛩'][zn.cle];   // colonne d'ozone de la zone [cm STP]
+        // Couches de la pile : parts égales de ln p de SA tropopause à la stratopause (coordStrate) ; milieu et masse de chaque couche.
+        const avecGrille = pT > P_STRATOPAUSE_PA;
+        const pDe = (sc) => pT * Math.pow(P_STRATOPAUSE_PA / pT, sc / (K - 1));
+        const pMil = Array.from({ length: K }, (_, k) => (avecGrille && k < K - 1 ? pDe(k + 0.5) : P_STRATOPAUSE_PA / 2));
+        const masse = Array.from({ length: K }, (_, k) => (avecGrille ? (k === 0 ? pT : pDe(k)) - (k < K - 1 ? pDe(k + 1) : 0) : P_STRATOPAUSE_PA) / g);
+        // Chauffage solaire de l'ozone de la pile : la part de l'insolation moyenne que l'ozone de la ZONE absorbe, par unité d'aire de la
+        // zone (calculateAlbedo), répartie par couche selon Lacis & Hansen 1974 éq. 14 sur les μ₀ de Gauss de la zone.
+        const dessus = new Float64Array(K + 1);
+        for (let k = K - 1; k >= 0; k--) dessus[k] = dessus[k + 1] + u[iz * K + k];
+        const Qtot = DATA['☀️']['🧲☀️🎱'] * DATA['🫧']['🍰☀️🫧🛩'][zn.cle];
+        if (!(Qtot >= 0)) throw new Error('[equilibreStratosphere] chauffage solaire de l\'ozone de la zone ' + zn.cle + ' non posé : ' + Qtot);
+        const MU = DATA['🫧']['📐☀️🫧🛩'][zn.cle];
+        const eq14 = (haut, bas) => {
+            let sa = 0;
+            for (const o of MU) {
+                const xs = (v) => uT * o.M + Mb * (uT - v);
+                sa += o.P * (aOz(o.M * bas) - aOz(o.M * haut)) + o.PR * (aOz(xs(haut)) - aOz(xs(bas)));
+            }
+            return sa;
+        };
+        const aTot = eq14(0, uT);
+        const Q = new Float64Array(K);
+        for (let k = 0; k < K; k++) Q[k] = aTot > 0 ? Qtot * eq14(dessus[k + 1], dessus[k]) / aTot : 0;
+        // Flux montant de la ZONE à SA tropopause (worker : opacités de la colonne, sources à la température de la zone), interpolé
+        // dans la tranche qui la porte (part fStrato au-dessus).
+        const Ftrop = new Float64Array(nL);
+        let Fhaut = 0;
+        for (let j = 0; j < nL; j++) {
+            const haut = spectra.fZhaut[iz * nL + j], bas = spectra.fZbas[iz * nL + j];
+            Ftrop[j] = zn.iTrop > 0 ? haut + zn.fStrato * (bas - haut) : haut;
+            Fhaut += Ftrop[j];
         }
-        return s;
-    };
-    const aTot = eq14(0, uT);
-    const Q = new Float64Array(K);
-    for (let k = 0; k < K; k++) Q[k] = aTot > 0 ? Qtot * eq14(dessus[k + 1], dessus[k]) / aTot : 0;
-    const Ftrop = new Float64Array(nL), poids = new Float64Array(nL);
-    let Fhaut = 0;
-    for (let j = 0; j < nL; j++) {
-        // Flux montant À la tropopause : dans la tranche qui la porte (part fStrato au-dessus), interpolé entre ses deux bords.
-        const haut = i_trop > 0 ? resultBuf[(i_trop - 1) * nL + j] : earth_flux[j];
-        const bas = i_trop > 1 ? resultBuf[(i_trop - 2) * nL + j] : earth_flux[j];
-        Ftrop[j] = i_trop > 0 ? haut + couches[i_trop - 1].fStrato * (bas - haut) : haut;
-        poids[j] = Math.PI * effective_delta_lambda * lambda_weights[j];
-        Fhaut += Ftrop[j];
-    }
-    // Graine grise, la même à chaque transfert : la température de peau d'une stratosphère grise mince sous le flux montant de la
-    // tropopause, (F↑/2σ)^¼ (Pierrehumbert 2010, §4.3.2) — aucune mémoire des évaluations précédentes.
-    const graine = Math.pow(Fhaut / (2 * CONST.STEFAN_BOLTZMANN), 0.25);
-    return marcheStrates(K, nL, tStrates, Ftrop, poids, lambda_range, Q, graine);
+        // CIRCULATION RÉSIDUELLE MESURÉE (EARTH.fluxMasseZones) : advection AMONT de l'énergie statique sèche, en équilibre stationnaire
+        // (équations TEM, Andrews, Holton & Leovy 1987 ; Fueglistaler, Haynes & Forster 2011, éq. 3–4) :
+        //   H_k = |m_k| [c_p (T_amont − T_k) − R_a T̄ ln(p_amont/p_k)]  [W/m²],
+        // amont = la couche du dessous si l'air monte (sous la couche 0 : l'air de la tropopause de la zone), celle du dessus s'il descend.
+        // ∂H_k/∂T_k = −c_p|m_k| < 0, ∂H_k/∂T_amont > 0 : le résidu reste une M-fonction (convergence de marcheStrates gardée).
+        const m = Array.from({ length: K }, (_, k) => (avecGrille && k < K - 1 ? window.EARTH.fluxMasseZones(pMil[k], PT.trop)[zn.cle] : 0));
+        const dyn = { m: m, pMil: pMil, pBas: pT, cp: LOI.cpa, Ra: LOI.R_a, Ts: zn.Ts };
+        const graine = Math.pow(Fhaut / (2 * CONST.STEFAN_BOLTZMANN), 0.25);
+        const Tz = marcheStrates(K, nL, spectra.tStrates.subarray(iz * K * nL, (iz + 1) * K * nL), Ftrop, poids, lambda_range, Q, graine, dyn);
+        diag.push({ cle: zn.cle, pTrop: pT, T: Tz, m: m, H_Kj: Tz.map((t, k) => advection(dyn, Tz, k) / (masse[k] * LOI.cpa(t)) * 86400) });
+        T.push(...Tz);
+    });
+    window._hystDiag.stratoZones = diag;
+    return T;
+}
+
+/** Chauffage de la couche k de la pile par la circulation résiduelle [W/m²] (equilibreStratosphere) : advection amont de l'énergie
+ *  statique sèche par le flux de masse m_k [kg m⁻² s⁻¹] ; la couche 0 qui monte reçoit l'air de la tropopause de la zone, min(T_0, T_s). */
+function advection(dyn, T, k) {
+    const mk = dyn.m[k];
+    if (mk === 0) return 0;
+    const K = T.length, monte = mk > 0;
+    const Ta = monte ? (k === 0 ? Math.min(T[0], dyn.Ts) : T[k - 1]) : T[k + 1];
+    // amont de la couche 0 qui monte : la cellule sous la tropopause, à la même distance en ln p que son milieu (maille amont régulière)
+    const pa = monte ? (k === 0 ? dyn.pBas * dyn.pBas / dyn.pMil[0] : dyn.pMil[k - 1]) : dyn.pMil[k + 1];
+    if (!monte && k === K - 1) throw new Error('[advection] descente dans la dernière couche de la pile');
+    return Math.abs(mk) * (dyn.cp(0.5 * (Ta + T[k])) * (Ta - T[k]) - dyn.Ra * 0.5 * (Ta + T[k]) * Math.log(pa / dyn.pMil[k]));
 }
 
 // Tolérance de l'équilibre de la stratosphère [K] : erreur de chaque couche à l'arrêt, |J⁻¹R|∞ (jacobienne complète).
@@ -1149,7 +1243,7 @@ const STRATO_PAS_MAX = 5000;
  *       Kelley & Keyes 1998, SIAM J. Numer. Anal. 35:508 (pseudo-temps vers l'état stationnaire) ;
  *       Ortega & Rheinboldt 1970, Iterative Solution of Nonlinear Equations in Several Variables, Academic Press.
  */
-function marcheStrates(K, nL, t, Ftrop, poids, lambda, Q, graine) {
+function marcheStrates(K, nL, t, Ftrop, poids, lambda, Q, graine, dyn) {
     const hck = CONST.PLANCK_H * CONST.SPEED_OF_LIGHT / CONST.BOLTZMANN_KB;
     const planck = window.PHYS.planckFunction;
     const eps = new Float64Array(K * nL), vide = new Uint8Array(K);
@@ -1178,6 +1272,8 @@ function marcheStrates(K, nL, t, Ftrop, poids, lambda, Q, graine) {
         for (let k = 0; k < K; k++) for (let j = 0; j < nL; j++) {
             const i = k * nL + j; R[k] += eps[i] * u[j]; u[j] = u[j] * t[i] + eps[i] * E[i];
         }
+        // Circulation résiduelle : son chauffage, et sa part dans la dérivée propre (−c_p |m_k|).
+        for (let k = 0; k < K; k++) if (dyn.m[k] !== 0) { R[k] += advection(dyn, T, k); J[k] -= dyn.cp(T[k]) * Math.abs(dyn.m[k]); }
     };
     // [K] |J⁻¹R|∞ : jacobienne complète par différences finies (pas de 0,01 K par couche), élimination de Gauss à pivot partiel.
     const Rp = new Float64Array(K), Jp = new Float64Array(K);
@@ -1586,7 +1682,8 @@ async function calculateFluxForT0(retrait, sonde) {
         const { resultBuf, sums, spectra } = await window.spectralWorkerPool.dispatch({
             lambda_range, lambda_weights,
             sigma_CO2: tab.CO2, sigma_H2O: tab.H2O, sigma_CH4: tab.CH4, sigma_O3: tab.O3, sigma_N2O: tab.N2O, nP: tab.nP, cia_CO2: tablesCIA(lambda_range), cont_self: continuum.self, cont_foreign: continuum.foreign,
-            earth_flux, layers: layers_w, i_trop, nStrates: N_STRATES,
+            earth_flux, layers: layers_w, i_trop, nStrates: N_STRATES * window.EARTH.ZONES.length,
+            fluxZones: !retrait && !sonde, TsZones: profil.zones.map((zn) => zn.Ts), iTropZones: profil.zones.map((zn) => zn.iTrop),   // flux montant de chaque zone
             melJ0, km_C: km.C, km_H: km.H, km_N: km.N,
             effective_delta_lambda,
             diffusivite: window.EARTH.DIFFUSIVITE,
@@ -1599,7 +1696,8 @@ async function calculateFluxForT0(retrait, sonde) {
         sum_blocked_cont = sums.continuum;   // continuum H₂O (déjà compté dans sums.H2O)
         // Stratosphère : son équilibre radiatif sous ce transfert, pour le profil de l'évaluation suivante (ni sous un retrait :
         // l'attribution garde le profil de l'état courant, ni pour une sonde hors du calcul de l'époque).
-        if (!retrait && !sonde) DATA['🫧']['🌡️🫧🛩'] = equilibreStratosphere(resultBuf, spectra.tStrates, i_trop, earth_flux, lambda_range, lambda_weights, effective_delta_lambda, layers_w);
+        if (!retrait && !sonde) DATA['🫧']['🎈🫧🛩'] = Object.fromEntries(profil.zones.map((zn) => [zn.cle, zn.pTrop]));
+        if (!retrait && !sonde) DATA['🫧']['🌡️🫧🛩'] = equilibreStratosphere(spectra, lambda_range, lambda_weights, effective_delta_lambda, layers_w, profil.zones);
         // Extraire flux_final (dernière ligne de resultBuf) + calculer Ychange — O(nZ × nL), pas de copie 2D
         let OLR_w = 0;
         for (let j = 0; j < nL; j++) {

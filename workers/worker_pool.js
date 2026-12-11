@@ -3,7 +3,8 @@
 //       Expose window.spectralWorkerPool.dispatch(params, nZ, nL) → Promise<{resultBuf, sums}>.
 //       Transferable objects : chaque worker alloue son Float32Array, transfère l'ownership au main thread
 //       (zero-copy, pas de duplication mémoire). Fonctionne sans headers COOP/COEP → compatible prod.
-// Version 1.5.0
+// Version 1.6.0
+// - v1.6.0 (2026-12-11): spectra.fZbas / fZhaut, flux montant de chaque zone autour de la tropopause (params.fluxZones).
 // - v1.5.0 (2026-11-06): spectra.tStrates, transmission de chaque couche de stratosphère par λ.
 // - v1.4.0 (2026-10-30): tables σ(λ, T, P) : nP transmis, lignes iT·nP + iP.
 // Copyright 2025 DNAvatar.org - Arnaud Maignan
@@ -79,7 +80,10 @@
             H2O:    new Float64Array(nL),
             CH4:    new Float64Array(nL),
             clouds: new Float64Array(nL),
-            tStrates: new Float64Array(params.nStrates * nL)   // transmission de chaque couche de stratosphère [k·nL + j] (son équilibre radiatif)
+            tStrates: new Float64Array(params.nStrates * nL),   // transmission de chaque couche de stratosphère [k·nL + j] (son équilibre radiatif)
+            // flux montant de chaque zone sous et sur la tranche de la tropopause [zone·nL + j] (params.fluxZones seulement)
+            fZbas: new Float64Array((params.fluxZones ? params.TsZones.length : 0) * nL),
+            fZhaut: new Float64Array((params.fluxZones ? params.TsZones.length : 0) * nL)
         };
 
         return new Promise(function (resolve, reject) {
@@ -107,6 +111,13 @@
                         var tStr = new Float64Array(msg.t_strato);
                         for (var ks = 0; ks < params.nStrates; ks++) {
                             for (var js = 0; js < sliceNL; js++) spectra.tStrates[ks * nL + msg.jStart + js] = tStr[ks * sliceNL + js];
+                        }
+                        var zB = new Float64Array(msg.fZbas), zH = new Float64Array(msg.fZhaut), nZo = params.fluxZones ? params.TsZones.length : 0;
+                        for (var kz = 0; kz < nZo; kz++) {
+                            for (var jz = 0; jz < sliceNL; jz++) {
+                                spectra.fZbas[kz * nL + msg.jStart + jz] = zB[kz * sliceNL + jz];
+                                spectra.fZhaut[kz * nL + msg.jStart + jz] = zH[kz * sliceNL + jz];
+                            }
                         }
                         for (var jj = 0; jj < sliceNL; jj++) {
                             var ja = msg.jStart + jj;
@@ -161,6 +172,9 @@
                     layers:              params.layers,
                     i_trop:              params.i_trop,
                     nStrates:            params.nStrates,
+                    fluxZones:           params.fluxZones,
+                    TsZones:             params.TsZones,
+                    iTropZones:          params.iTropZones,
                     effective_delta_lambda: params.effective_delta_lambda,
                     diffusivite:         params.diffusivite,
                     T_surf:              params.T_surf,

@@ -179,11 +179,30 @@ calotte nord emballée quand le gradient polaire change. Les juges directs exist
 LOT proposé (biais opposés, chacun justifié par une mesure directe) : stratosphère par zone à chauffage dynamique de moyenne
 nulle (infrarouge sortant +, refroidit) + nuages tropicaux moins réfléchissants (Rayleigh, part mince, épaisseur des hauts et
 des moyens : réchauffe). Critère : les douze écarts MSU sous 2 K, CERES par zone, HIRS ; puis 441 Ma et les calottes du nord.
-Premier essai du lot, côté infrarouge (r170, ECHECS) : la stratosphère par zone avec la circulation MESURÉE ne retourne pas le
-contraste — l'équilibre radiatif rend le pôle plus froid que les tropiques, la descente mesurée n'en compense que la moitié. Le
-code (trois piles sous un seul transfert, flux montant de chaque zone, ≈ +5 % de calcul) est gardé en correctif. Avant de le
-reprendre : une mesure vérifiée de la descente par latitude (le résultat bascule aux bornes hautes), et une loi pour la basse
-stratosphère des latitudes moyennes (mélange avec la troposphère), qu'aucune variante ne réchauffe.
+Côté infrarouge du lot, FAIT (r171–r177) : une pile de stratosphère par zone, posée sur SA tropopause, chauffée par la
+circulation résiduelle MESURÉE (TEM sur la réanalyse NCEP 2008–2010, `data/circulation_residuelle.js`, débits 1,3 fois les
+publications, dans l'écart entre réanalyses), avec l'ozone MESURÉ de la zone (McPeters & Labow 2012, `data/ozone_zonal.js`,
+forme rapportée à la tropopause de la zone, colonne 🛡🫧🛩) et l'eau du piège froid tropical (Brewer 1949). Ce qui manquait au
+r170 : les piles voyaient l'ozone et l'humidité de la haute troposphère tropicale sous la tropopause de la colonne. MSU, modèle −
+mesure (LT / MT / TP / LS) : tropiques −0,7 / −0,3 / +0,2 / −7,7 ; latitudes moyennes −1,6 / 0,0 / +3,1 / 0,0 (étaient −4 / −5 /
+−7 / −12) ; pôles −8,4 / −9,4 / −11,3 / −12,0 (inchangés) ; globe −2,2 / −1,5 / −0,3 / −5,4. Bilan d'énergie à peine touché
+(ciel clair −0,8 W/m² à 10 000 points, 📱 libre 14,33 → 14,74 °C), comme l'annonçait l'état des lieux. Restent : la basse
+stratosphère tropicale trop froide de 8 K (couche 0 à 192 K ; la montée NCEP est 1,3 fois les publications) ; la colonne
+polaire trop froide dès la basse troposphère (LT −8,4 : loi du gradient polaire, pas la stratosphère), qui rend le ciel clair
+polaire plus sombre de 3,5 W/m² sous l'ozone mesuré.
+Chaîne ⚫ → 2025 (M4, `_sondes/r180`, 143 points, jauges 23 / 45 / 60) contre la cyan figée : les VARIATIONS s'améliorent —
+Cénozoïque 2,13 → 0,15 (🐊 et 🦤 rentrent dans la bande), amplitude glaciaire −2,92 → −3,27 °C (cyan −5,15), réchauffement
+1875–2015 1,09 → 1,15 °C (1,13 ± 0,20), chaleur stockée 2000–2025 dans la fourchette ; le NIVEAU monte d'environ 0,7 K
+(2000 : 14,32 → 15,10 °C ; δ −0,10 → −0,71) : quatre points du Quaternaire au-dessus de la bande, porte 1 fermée, score 2,65 →
+6,69. Le niveau relève des barycentres : réévaluer FROID / CHAUD / SUBTIL sur la nouvelle chaîne, puis etats_chaine.py et la
+courbe frise. Premier passage cassé à 2,5 Ga (r178) : la circulation déplacée avec la tropopause gardait le flux de masse
+d'aujourd'hui dans un air plusieurs fois moins massif ; corrigé (même w* en log-pression, m ∝ p/p̃).
+Côté solaire, test direct (`sondes/nuages_vus_zones.js`, `_sondes/r179`), nuages vus d'en haut par zone, modèle / ISCCP-H
+(quantité a, τ) : tropiques bas 0,247 / 0,208, τ 7,0 / 3,8 ; moyens 0,109 / 0,136, τ 8,7 / 4,2 ; hauts 0,204 / 0,241, τ 5,5 /
+3,6 — latitudes moyennes τ 7,0 / 5,2, 10,0 / 7,7, 7,3 / 4,6 — pôles τ 7,0 / 13,9, 10,6 / 16,6, 8,5 / 2,4. Les quantités sont
+proches ; les ÉPAISSEURS sont celles d'une seule population pour la planète (τ des bas 6,96 dans les trois zones), alors que la
+mesure va de 3,8 aux tropiques à 13,9 aux pôles : c'est le rang 1 de NUAGES_FIGES (répartition en latitude), confirmé. Il faut
+une loi d'état de l'épaisseur des nuages par zone (la colonne de chaque zone, sa température et sa stabilité), pas une table.
 Reste à faire : la peau de surface AIRS/MODIS.
 
 

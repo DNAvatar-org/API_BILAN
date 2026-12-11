@@ -19,7 +19,7 @@ const KEYS = {
     // Masses
     '⚖️': ['⚖️💧', '⚖️🫧', '⚖️🏭', '⚖️🐄', '⚖️🫁', '⚖️✈', '⚖️💨'],
     // Composition atmosphérique
-    '🫧': ['🎈', '🧪', '📏🫧🧿', '📏🫧🛩', '🌡️🫧🛩', '🍰☀️🫧🛩', '📐☀️🫧🛩', '🍰🧪🍳', '🍰🫧🏭', '🍰🫧🐄', '🍰🫧🫁', '🍰🫧✈', '🍰🫧💨', '🍰🫧📿🌈', '🍰🫧🏭🌈', '🍰🫧💧🌈', '🍰🫧🐄🌈', '🛡'],   // 🍰💭 retirée le 2026-09-23 avec sa formule (pas de physique CCN dans la couverture nuageuse)
+    '🫧': ['🎈', '🧪', '📏🫧🧿', '📏🫧🛩', '🌡️🫧🛩', '🍰☀️🫧🛩', '📐☀️🫧🛩', '🍰🧪🍳', '🍰🫧🏭', '🍰🫧🐄', '🍰🫧🫁', '🍰🫧✈', '🍰🫧💨', '🍰🫧📿🌈', '🍰🫧🏭🌈', '🍰🫧💧🌈', '🍰🫧🐄🌈', '🛡', '🛡🫧🛩', '🎈🫧🛩'],   // 🍰💭 retirée le 2026-09-23 avec sa formule (pas de physique CCN dans la couverture nuageuse)
     // Cycle de l'eau
     '💧': ['🍰💧🧊', '🍰💧🌊', '🍰🧪🌧', '🍰🫧💧', '🍰🌧💧'],
     // Albédo
@@ -104,11 +104,13 @@ const DESC = {
         '🧪': '!Masse molaire (kg/mol)',
         '📏🫧🧿': 'Ligne de Kármán',
         '📏🫧🛩': 'Tropopause',
-        '🌡️🫧🛩': 'Stratosphère : température de chacune de ses couches [K] (équilibre radiatif)',
+        '🌡️🫧🛩': 'Stratosphère : température de chacune de ses couches [K], une pile par zone (équilibre radiatif et dynamique)',
         '🍰🧪🍳': 'N₂O : rapport MOLAIRE d\'air sec (mol/mol)',
         '🛡': 'Colonne d\'ozone (cm STP ; × 1000 = unités Dobson, DU)',
-        '🍰☀️🫧🛩': 'Stratosphère : part du flux solaire absorbée (ozone)',
-        '📐☀️🫧🛩': 'Ozone : par μ₀ de Gauss, M(μ₀), poids 2μ₀w et poids × R̄(μ₀) (répartition Lacis & Hansen 1974 éq. 14)',
+        '🛡🫧🛩': 'Colonne d\'ozone de chaque zone (cm STP, { trop, mid, pol })',
+        '🎈🫧🛩': 'Tropopause de chaque zone : sa pression [Pa] ({ trop, mid, pol })',
+        '🍰☀️🫧🛩': 'Stratosphère de chaque zone : part du flux solaire absorbée par son ozone ({ trop, mid, pol })',
+        '📐☀️🫧🛩': 'Ozone de chaque zone : par μ₀ de Gauss, M(μ₀), poids 2μ₀w et poids × R̄(μ₀) (répartition Lacis & Hansen 1974 éq. 14)',
         '🍰🫧❀': 'Prop.Rad.EDS<sub>❀∈{🏭, 🐄, 🫁, 💨}</sub>',
         '🍰🫧🏭': '!CO₂',
         '🍰🫧🐄': '!CH₄',
@@ -274,8 +276,10 @@ const FORM = {
         '📏🫧🧿': 'H × ln(P₀ / P_limit) où H = RT/(Mg) [von Kármán] - Ligne de Kármán (altitude où P = 0.01 Pa)',
         '📏🫧🛩': 'RT/(Mg) [équation hydrostatique] - Tropopause (échelle de hauteur atmosphérique)',
         '🛡': 'u = 0,30 cm × (pO₂ / 0,2095 atm)^k, pO₂ depuis les masses ⚖️ de l\'air sec et 🎈, k = 🎚️.OZONE.O3_O2_EXPONENT (Segura 2003, Cooke 2022) ; 0 sans atmosphère — posé par ATM.calculatePressureAtm (SOLAIRE.colonneOzone), lu par le solaire, l\'IR et le méridien',
+        '🛡🫧🛩': 'u_z = 🛡 × c_z / Σ f_z c_z, c_z la colonne mesurée de la zone (McPeters & Labow 2012 : 268 / 318 / 312 DU), Σ f_z u_z = 🛡 (SOLAIRE.colonnesOzoneZones)',
+        '🎈🫧🛩': 'pression où le profil de la zone atteint la température de la couche 0 de sa pile (profilAtmosphere) ; la pile de la zone est posée au-dessus, en parts égales de ln p jusqu\'à 1 hPa',
         '🍰🧪🍳': '📅 🍰🧪🍳 de l\'époque, constant dans l\'époque (calculateAtmosphereComposition) : 316e-9 en 2000 et 275e-9 en 1860 (Collins et al. 2006, table 1, RTMIP) ; 275e-9 pour les époques sans N₂O mesuré (❔) ; 0 pour ⚫ et 🔥 (sources biologiques). Trace hors des sommes de masse et de moles ; lu par le transfert IR (profilAtmosphere : n = 🍰🧪🍳·(1 − x_vapeur)·n_total)',
-        '🌡️🫧🛩': 'Tableau de RADIATIVE.N_STRATES températures [K] : couches de la stratosphère en parts égales de ln p de la tropopause à 1 hPa, la dernière au-dessus. Chacune est la racine en T_k de Σ_λ ε_k,λ (F↑_λ(bas de k) + F↓_λ(haut de k) − 2πB_λ(T_k)) + Q_k = 0 : émissivité ε = 1 − t (transfert), flux montant depuis la troposphère et descendant depuis les couches du dessus, Q_k = 🧲☀️🎱 × 🍰☀️🫧🛩 réparti selon Lacis & Hansen 1974 éq. 14 (faisceau direct à M(μ₀) puis réfléchi R̄(μ₀) qui remonte, sur les μ₀ de Gauss, 📐☀️🫧🛩) selon l\'ozone de la couche (forme verticale data/ozone_afgl.js, normalisée à la colonne de l\'époque) — résolues ensemble à 0,005 K par marche en temps implicite depuis la graine grise (F↑/2σ)^¼ du transfert (RADIATIVE.equilibreStratosphere), point fixe entre transferts à 0,05 K (transfertStratoStable) ; graine (🧲☀️🎱(1 − 🍰🪩📿)/2σ)^¼ au début du calcul',
+        '🌡️🫧🛩': 'Tableau de EARTH.ZONES.length × RADIATIVE.N_STRATES températures [K] : une pile par zone (à la suite : tropiques, latitudes moyennes, pôles ; RADIATIVE.stratoZone), couches en parts égales de ln p de la tropopause DE LA ZONE (🎈🫧🛩) à 1 hPa, la dernière au-dessus. Chacune est la racine en T_k de Σ_λ ε_k,λ (F↑_λ,zone(bas de k) + F↓_λ(haut de k) − 2πB_λ(T_k)) + Q_k,zone + H_k,zone = 0, H le chauffage de la circulation résiduelle mesurée (EARTH.fluxMasseZones), F↑ le flux montant propre à la zone (worker) : émissivité ε = 1 − t (transfert), flux montant depuis la troposphère et descendant depuis les couches du dessus, Q_k = 🧲☀️🎱 × 🍰☀️🫧🛩 réparti selon Lacis & Hansen 1974 éq. 14 (faisceau direct à M(μ₀) puis réfléchi R̄(μ₀) qui remonte, sur les μ₀ de Gauss, 📐☀️🫧🛩) selon l\'ozone de la couche (forme verticale data/ozone_afgl.js, normalisée à la colonne de l\'époque) — résolues ensemble à 0,005 K par marche en temps implicite depuis la graine grise (F↑/2σ)^¼ du transfert (RADIATIVE.equilibreStratosphere), point fixe entre transferts à 0,05 K (transfertStratoStable) ; graine (🧲☀️🎱(1 − 🍰🪩📿)/2σ)^¼ au début du calcul',
         '🍰☀️🫧🛩': 'Lacis & Hansen 1974 éq. 14, moyennée sur μ₀ : a_oz(M u) + A(μ₀)·[a_oz(M u + M̄ u) − a_oz(M u)] — faisceau direct, puis la lumière renvoyée vers le haut qui retraverse l\'ozone (SOLAIRE.albedo, absOzone)',
         '🍰🫧❀': 'Proportion radiative EDS - ∀ ❀ ∈ {🏭, 🐄, 🫁, 💨}',
         '🍰🫧❀🌈': 'Capacité radiative IR de ❀ - ∀ ❀ ∈ {🏭, 🐄, 💧}',

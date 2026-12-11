@@ -246,27 +246,54 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p class="code">physics.js → PHYS.pSatEau, pSatLiquide, dLnPSatEau</p>
     </div>
     <div class="eq P" id="eq-stratosphere-temperature-peau">
-        <div class="titre"><span class="cl P">P</span> Stratosphère : équilibre radiatif en couches</div>
-        <div class="f" data-tex="\sum_\lambda \varepsilon_{k,\lambda}\left[F^{\uparrow}_{k,\lambda} + F^{\downarrow}_{k,\lambda} - 2\pi B_\lambda(T_k)\right] + Q_k = 0,\qquad \varepsilon_{k,\lambda} = 1 - t_{k,\lambda},\qquad Q_k = \bar S\,f_{\text{O}_3}\,\frac{a_{\text{O}_3}(M u_{k}^{\text{bas}}) - a_{\text{O}_3}(M u_{k}^{\text{haut}})}{a_{\text{O}_3}(M u_{\text{tot}})}"></div>
-        <p>8 couches au-dessus de la tropopause (🔢 choix numérique) : 7 en parts égales de ln p jusqu'à la stratopause, 1 hPa (atmosphère
-            standard US 1976), la dernière prend tout ce qui est au-dessus. Chaque couche est en équilibre radiatif, sans chauffage
-            dynamique : son émissivité \(\varepsilon_{k,\lambda}\) est un moins sa transmission diffuse, calculée par le même transfert
-            spectral que la troposphère ; elle absorbe les flux montant et descendant qu'elle reçoit, émet \(\pi B_\lambda(T_k)\) vers le
-            haut et vers le bas, et reçoit sa part \(Q_k\) du solaire absorbé par l'ozone (\(f_{\text{O}_3}\) = 🍰☀️🫧🛩, sa part du flux solaire moyen \(\bar S\)) : \(a_{\text{O}_3}\) de Lacis &amp; Hansen 1974
-            entre la colonne d'ozone \(u\) au-dessus de son bas et celle au-dessus de son haut, ❔ M = 2 (angle solaire moyen de 60°).
-            Racine de chaque couche par dichotomie entre 1 et 3 000 K, quatre balayages de Gauss-Seidel ; ε est pris à la T du transfert,
-            l'équilibre est posé après chaque transfert pour l'évaluation suivante (ni sous un retrait d'attribution, ni pour une sonde).
-            À l'Init, le transfert est refait tant qu'une couche bouge de plus de 0,5 K (au plus 10 fois) ; en dichotomie, de plus de
-            0,02 K (au plus 4 fois). Vapeur figée à sa fraction moyenne de la tropopause (piège froid) ; la tropopause est là où la
-            parcelle atteint min(T de la première couche, T_s).</p>
+        <div class="titre"><span class="cl P">P</span> Stratosphère : une pile par zone, équilibre radiatif et circulation résiduelle</div>
+        <div class="f" data-tex="\sum_\lambda \varepsilon_{z,k,\lambda}\left[F^{\uparrow}_{z,k,\lambda} + F^{\downarrow}_{z,k,\lambda} - 2\pi B_\lambda(T_{z,k})\right] + Q_{z,k} + H_{z,k} = 0,\qquad H_{z,k} = |m_{z,k}|\left[c_p\,(T_{\text{amont}} - T_{z,k}) - R_a\,\bar T\ln\frac{p_{\text{amont}}}{p_k}\right]"></div>
+        <p>Chaque zone (tropiques, latitudes moyennes, pôles) a sa stratosphère : 8 couches au-dessus de SA tropopause (🎈🫧🛩,
+            🔢 choix numérique), 7 en parts égales de ln p jusqu'à la stratopause, 1 hPa (atmosphère standard US 1976), la dernière
+            prend tout ce qui est au-dessus. Les trois piles sont sous un seul transfert spectral : une tranche de la colonne au-dessus
+            de la tropopause d'une zone compte dans la pile de cette zone pour sa part d'aire ; l'émissivité
+            \(\varepsilon_{z,k,\lambda}\) d'une couche est un moins sa transmission diffuse, avec l'ozone et l'eau de SA zone. Le flux
+            montant à la tropopause de la zone part de la surface et de la troposphère de la zone (sources à leur température,
+            opacités de la colonne). La couche reçoit sa part \(Q_{z,k}\) du solaire absorbé par l'ozone de sa zone (🍰☀️🫧🛩,
+            répartition Lacis &amp; Hansen 1974 éq. 14 sur les angles de Gauss de la zone).</p>
+        <p><b>Circulation résiduelle (Brewer-Dobson)</b> : l'air monte dans la basse stratosphère tropicale et redescend aux
+            hautes latitudes ; la montée refroidit (détente), la descente réchauffe. \(H_{z,k}\) est l'advection, par le schéma amont,
+            de l'énergie statique sèche par le flux de masse vertical \(m_{z,k}\) (équations eulériennes transformées, Andrews,
+            Holton &amp; Leovy 1987 ; Fueglistaler, Haynes &amp; Forster 2011). 📡💻 \(m\) est MESURÉ par zone et par niveau : vitesse
+            verticale résiduelle calculée sur la réanalyse NCEP/NCAR 2008–2010 (vents et températures quotidiens, flux de chaleur
+            des tourbillons), lue dans le repère de la tropopause tropicale (150 hPa aujourd'hui). 🎯 Débit montant des tropiques :
+            1,38·10¹⁰ kg/s à 100 hPa (Seol &amp; Yamazaki 1999 : 1,02·10¹⁰), 7,6·10⁹ à 70 hPa (Seviour et al. 2012 : 5,9 à 6,2·10⁹),
+            dans l'écart entre réanalyses (±40 %, Abalos et al. 2015). ❔ La circulation d'un autre climat n'est pas mesurée : celle
+            d'aujourd'hui suit la tropopause.</p>
+        <p><b>Ozone</b> : la forme verticale MESURÉE de chaque zone (McPeters &amp; Labow 2012 : sondes sous 100–50 hPa, Aura MLS
+            au-dessus), rapportée à la tropopause de la zone (la couche d'ozone suit la tropopause, Cooke et al. 2022 ; tropopause
+            de référence : réanalyse NCEP, 106 / 202 / 264 hPa), normalisée à la colonne de la zone (🛡🫧🛩 : la colonne de l'époque
+            répartie comme la mesure, 268 / 318 / 312 DU). <b>Eau</b> : tout l'air de la stratosphère est entré par la tropopause
+            tropicale, son eau est figée par ce piège froid, aussi au-dessus des tropopauses plus basses des latitudes moyennes et
+            des pôles (Brewer 1949).</p>
+        <p>Racine de chaque couche par dichotomie, balayages de Gauss-Seidel ; ε est pris à la T du transfert, l'équilibre est posé
+            après chaque transfert pour l'évaluation suivante (ni sous un retrait d'attribution, ni pour une sonde). La tropopause
+            d'une zone est là où son profil atteint la température de la première couche de sa pile.</p>
+        <p>🎯 Contrôle satellite (micro-ondes MSU/AMSU, UAH 6.1, 1991–2020 ; surface à la température mesurée), écart du modèle
+            par zone, basse troposphère / moyenne troposphère / tropopause / basse stratosphère : tropiques −0,7 / −0,3 / +0,2 /
+            −7,7 K ; latitudes moyennes −1,6 / 0,0 / +3,1 / 0,0 K ; pôles −8,4 / −9,4 / −11,3 / −12,0 K (troposphère polaire trop
+            froide).</p>
         <p>Conséquence : quand le CO₂ croît, ε croît là où la stratosphère émet plus qu'elle ne reçoit (15 µm), elle se refroidit, et le
             forçage que le modèle équilibre est le forçage AJUSTÉ (Fels et al. 1980 ; Forster, Freckleton &amp; Shine 1997 ; Hansen, Sato
             &amp; Ruedy 1997). 🎯 Forçage ajusté publié du doublement : 3,71 W/m² (Myhre et al. 1998), 3,80 (Etminan et al. 2016) — valeur
             du modèle à remesurer (📱).</p>
         <p class="src">Manabe &amp; Wetherald 1967, J. Atmos. Sci. 24:241 ; Fels et al. 1980, J. Atmos. Sci. 37:2265 ; Lacis &amp; Hansen
-            1974, J. Atmos. Sci. 31:118 ; Forster, Freckleton &amp; Shine 1997, Clim. Dyn. 13:547 ; Hansen, Sato &amp; Ruedy 1997,
-            JGR 102:6831 ; contrôle : Myhre et al. 1998, GRL 25:2715 ; Etminan et al. 2016, GRL 43:12614</p>
-        <p class="code">calculations.js → equilibreStratosphere, strateDe, N_STRATES, P_STRATOPAUSE_PA ; calculations_flux.js → transfertStratoStable</p>
+            1974, J. Atmos. Sci. 31:118 ; Andrews, Holton &amp; Leovy 1987, Middle Atmosphere Dynamics ; Yulaeva, Holton &amp; Wallace
+            1994, J. Atmos. Sci. 51:169 ; Fueglistaler, Haynes &amp; Forster 2011, Atmos. Chem. Phys. 11:3701 ; Fueglistaler et al.
+            2009, Rev. Geophys. 47:RG1004 ; Kalnay et al. 1996, Bull. Amer. Meteor. Soc. 77:437 ; McPeters &amp; Labow 2012, JGR
+            117:D10303 ; Brewer 1949, Q. J. R. Meteorol. Soc. 75:351 ; Cooke et al. 2022, R. Soc. Open Sci. 9:211165 ; Forster,
+            Freckleton &amp; Shine 1997, Clim. Dyn. 13:547 ; Hansen, Sato &amp; Ruedy 1997, JGR 102:6831 ; contrôles : Seol &amp;
+            Yamazaki 1999 ; Seviour et al. 2012, Q. J. R. Meteorol. Soc. 138:878 ; Abalos et al. 2015, JGR 120:7534 ; Myhre et al.
+            1998, GRL 25:2715 ; Etminan et al. 2016, GRL 43:12614</p>
+        <p class="code">calculations.js → profilAtmosphere (piles par zone, OZONE_ZONES, eau des piles), equilibreStratosphere,
+            advection, marcheStrates, strateDe, N_STRATES, P_STRATOPAUSE_PA ; physics.js → EARTH.fluxMasseZones ;
+            data/circulation_residuelle.js, data/ozone_zonal.js ; solaire.js → colonnesOzoneZones ; calculations_flux.js →
+            transfertStratoStable</p>
     </div>
     <div class="eq M" id="eq-humidite-moyenne-altitude">
         <div class="titre"><span class="cl M">M</span> Humidité moyenne en altitude (Manabe &amp; Wetherald 1967)</div>
@@ -1617,7 +1644,8 @@ Licensed under Apache License 2.0 with Commons Clause.
 <script src="../albedo/calculations_albedo.js"></script>
 <script src="../physics/meridien.js"></script>
 <script src="../physics/calottes.js"></script>
-<script src="../data/ozone_afgl.js"></script>
+<script src="../data/circulation_residuelle.js"></script>
+<script src="../data/ozone_zonal.js"></script>
 <script src="../radiative/calculations.js"></script>
 <script src="../../CO2/static/astronomie_la04.js"></script>
 <script src="../data/hitran_tips.js"></script>

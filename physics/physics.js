@@ -1,7 +1,8 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
-// Version 2.25.0
+// Version 2.26.0
+// - v2.26.0 (2026-12-11): EARTH.fluxMasseZones lit la circulation résiduelle mesurée (data/circulation_residuelle.js), même w* en log-pression.
 // - v2.25.0 (2026-12-09): glace de mer concentrée à toute latitude gelée (EARTH.glaceConcentree), avec l'arc gelé par cellule de SAISONS.
 // - v2.24.0 (2026-12-06): manteau neigeux : part pérenne continue de la cellule de chaque latitude (bilan net aux bords).
 // - v2.23.1 (2026-12-06): dLnPSatGlace — pente de p_sat sur la glace, appelable au point triple (pas saturé coupé au gel).
@@ -175,6 +176,39 @@ EARTH.moyenneGlobe = function (v) {
     var s = 0;
     for (var i = 0; i < EARTH.ZONES.length; i++) s += EARTH.ZONES[i].f * v[EARTH.ZONES[i].cle];
     return s;
+};
+
+// ─── Circulation résiduelle de la stratosphère (Brewer-Dobson) : MESURÉE par zone ─────────────────────────────────
+// L'air monte dans la basse stratosphère tropicale et redescend aux hautes latitudes ; la montée refroidit (détente adiabatique),
+// la descente réchauffe : c'est ce qui rend la tropopause tropicale froide et la basse stratosphère extratropicale chaude, alors
+// que l'équilibre radiatif seul donne l'inverse (Yulaeva, Holton & Wallace 1994, J. Atmos. Sci. 51:169 ; Holton et al. 1995,
+// Rev. Geophys. 33:403). Flux de masse vertical par zone et par niveau : data/circulation_residuelle.js, vitesse résiduelle des
+// équations TEM (Andrews, Holton & Leovy 1987) calculée sur la réanalyse NCEP/NCAR 2008–2010 (CO2/scripts/mesures/
+// circulation_residuelle.py), contrôlée contre les débits publiés (Seol & Yamazaki 1999 ; Seviour et al. 2012).
+// Il est lu dans un repère lié à la base de la couche de transition tropicale, 150 hPa aujourd'hui (Fueglistaler et al. 2009,
+// Rev. Geophys. 47:RG1004) : p̃ = p × 150 hPa / p_t,tropiques — la circulation suit la tropopause d'une autre époque (❔ : la
+// circulation d'un autre climat n'est pas mesurée). Déplacée, elle garde sa vitesse verticale en log-pression, w* = −H ω*/p
+// (Andrews, Holton & Leovy 1987, éq. 3.5.1) : ω* ∝ p, le flux de masse lu à p̃ est ramené à p par m(p) = m_table(p̃) × p/p̃ —
+// sans quoi une tropopause haute ferait passer le flux d'aujourd'hui dans un air plusieurs fois moins massif, et le chauffage par
+// kilogramme croîtrait d'autant. Interpolé en ln p entre les niveaux de la table ; au-dessus du dernier niveau (10 hPa) : nul
+// (❔) ; sous le premier (300 hPa) : sa valeur.
+EARTH.P_TTL_REF_PA = 15000;   // [Pa] base de la couche de transition tropicale aujourd'hui (Fueglistaler et al. 2009)
+/** [kg m⁻² s⁻¹] Flux de masse vertical de la circulation résiduelle par zone à la pression p [Pa], sous une tropopause tropicale à
+ *  pTropTrop [Pa] : { trop, mid, pol }, positif vers le haut. */
+EARTH.fluxMasseZones = function (p, pTropTrop) {
+    var C = window.CIRCULATION_RESIDUELLE;
+    if (!(p > 0) || !(pTropTrop > 0)) throw new Error('[EARTH.fluxMasseZones] pression invalide : p ' + p + ', p_t ' + pTropTrop);
+    var pt = p * EARTH.P_TTL_REF_PA / pTropTrop / 100, P = C.p_hPa, n = P.length, r = {};   // [hPa], P décroissant
+    var ech = pTropTrop / EARTH.P_TTL_REF_PA;                                               // p/p̃ : même w* en log-pression
+    EARTH.ZONES.forEach(function (z) {
+        var t = C[z.cle];
+        if (pt >= P[0]) { r[z.cle] = ech * t[0]; return; }
+        if (pt < P[n - 1]) { r[z.cle] = 0; return; }
+        var k = 0; while (P[k + 1] > pt) k++;
+        var u = Math.log(P[k] / pt) / Math.log(P[k] / P[k + 1]);
+        r[z.cle] = ech * (t[k] + u * (t[k + 1] - t[k]));
+    });
+    return r;
 };
 
 // ─── Insolation par latitude (Berger 1978, géométrie orbitale) ─────────────────────────────────────────────────────

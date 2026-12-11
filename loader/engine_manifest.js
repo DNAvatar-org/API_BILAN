@@ -27,6 +27,7 @@ window.ENGINE_SCRIPTS = [
     'data/dico.js',
     'data/initDATA.js',
     'config/fine_tuning_bounds.js',
+    'data/circulation_residuelle.js',   // circulation résiduelle mesurée par zone (réanalyse, TEM), lue par EARTH.fluxMasseZones
     'physics/physics.js',
     'tuning.js',
     'geology/interieur.js',
@@ -42,7 +43,7 @@ window.ENGINE_SCRIPTS = [
     'data/hitran_tips.js',      // fonctions de partition TIPS 2021, lues par hitran.js
     'data/cia_CO2_CO2.js',
     'data/mtckd_h2o.js',        // continuum de la vapeur d'eau MT_CKD 4.3 (AER)
-    'data/ozone_afgl.js',       // forme verticale de l'ozone (AFGL 1986, atmosphère standard)
+    'data/ozone_zonal.js',      // ozone mesuré par zone (McPeters & Labow 2012) et tropopause de référence (NCEP) : profil et colonnes
     'spectroscopy/hitran.js',
     // Avant le pool : publie la source du worker pour le repli blob: (pages ouvertes en file://).
     'workers/spectral_slice_worker.js',

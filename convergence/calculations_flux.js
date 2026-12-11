@@ -245,7 +245,7 @@ function calculateT0() {
     // Stratosphère : graine grise de peau, (S̄(1 − A)/2σ)^¼ ; chaque transfert la remplace par son équilibre radiatif raie par
     // raie (RADIATIVE.equilibreStratosphere), qui suit l'itération du solveur.
     const peau = Math.pow(DATA['☀️']['🧲☀️🎱'] * (1 - DATA['🪩']['🍰🪩📿']) / (2 * CONST.STEFAN_BOLTZMANN), 0.25);
-    DATA['🫧']['🌡️🫧🛩'] = Array.from({ length: window.RADIATIVE.N_STRATES }, () => peau);   // une graine par couche
+    DATA['🫧']['🌡️🫧🛩'] = Array.from({ length: window.RADIATIVE.N_STRATES * window.EARTH.ZONES.length }, () => peau);   // une graine par couche de chaque pile (zone)
     DATA['🧮']['🧲🔬'] = computeToleranceWm2(penteDePlanck(window.CONST.STEFAN_BOLTZMANN * Math.pow(DATA['🧮']['🧮🌡️'], 4)), DATA['📜']['🧲🔬']);
 }
 

@@ -41,6 +41,7 @@
 //       transfert solaire d'une zone interpolé (cubique) entre six albédos de surface ; boîtes du cycle saisonnier forcées par les
 //       co-albédos de l'itération précédente (à la première : calottes de départ, en neige sèche, sans glace saisonnière, forêt du
 //       calcul précédent).
+// Version 1.21.0 — tableColonne lit l'ozone de chaque zone dans DATA['🫧']['🛡🫧🛩'].
 // Version 1.20.1 — F_POLAIRE_MER = couverture TOTALE de la mer polaire (bas complétés sous les moyens et les hauts).
 // Version 1.20.0 — encadrement vérifié à l'état courant (un bord relevé avant que les calottes relaxent est oublié).
 // Version 1.19.1 — colonne d'ozone lue dans DATA['🫧']['🛡'] ; profil par hémisphère, x ∈ [−1, 1].
@@ -467,10 +468,10 @@
         for (const z of ZONES) out[z.cle] = Object.assign({}, colonne, colonne.fZones[z.cle]);
         return out;
     }
-    function tableColonne(colonnes, Q, s, u) {
+    function tableColonne(colonnes, Q, s) {
         const T = {};
         for (const z of ZONES) {
-            const colonne = colonnes[z.cle];
+            const colonne = colonnes[z.cle], u = window.DATA['🫧']['🛡🫧🛩'][z.cle];   // l'ozone de la zone
             const v = RG_NOEUDS.map((r) => {
                 let A = 0, S = 0;
                 for (const q of Q[z.cle]) { const t = window.SOLAIRE.albedoMu(q.mu, r, colonne, s, u); A += q.poids * t.A; S += q.poids * t.S; }
@@ -640,7 +641,7 @@
         // Soleil de l'époque rapporté à celui des intégrales J (astronomie.SOLAR_CONSTANT) : la constante s'y simplifie.
         const echelle = DATA['☀️']['🧲☀️'] / window.astronomie.SOLAR_CONSTANT;
         const cz = colonnesZones(colonne);
-        const tab = tableColonne(cz, Q, window.SOLAIRE.facteurRayleigh(), window.DATA['🫧']['🛡']);
+        const tab = tableColonne(cz, Q, window.SOLAIRE.facteurRayleigh());
         const w = poidsInsolation(DATA['📜']['⚾']);
         const coAlbedo = {}, Rg = {};
         // Part de l'insolation absorbée au sol par une neige sèche (🪩🍰❄️ : seuil de sa fonte), une neige mouillée (🪩🍰🧊) et une glace
@@ -659,7 +660,7 @@
         if (fBasPol < 0) throw new Error('[MERIDIEN] ' + DATA['📅']['📅'] + ' : moyens ' + cz.pol.fMoyen + ' et hauts ' + cz.pol.fHaut
             + ' de la zone polaire couvrent déjà plus que F_POLAIRE_MER = ' + nPol + ' : nuages bas de la mer polaire négatifs');
         const cPol = Object.assign({}, cz.pol, { fBas: fBasPol });
-        const tabPol = tableColonne({ trop: cPol, mid: cPol, pol: cPol }, Q, window.SOLAIRE.facteurRayleigh(), window.DATA['🫧']['🛡']).pol;
+        const tabPol = tableColonne({ trop: cPol, mid: cPol, pol: cPol }, Q, window.SOLAIRE.facteurRayleigh()).pol;
         absorbe.mer = { pol: { couverture: nPol, sec: tabPol.S(M['🪩🍰❄️']), neige: tabPol.S(M['🪩🍰🧊']), glace: tabPol.S(M['🪩🍰🏊']) } };
         for (const z of ['mid', 'trop']) absorbe.mer[z] = absorbe[z];
         // Surfaces de la planète sans glace (ALBEDO.surfacesSansGlace, la seule) : lave l, part du bassin à sec, terres libres et leur

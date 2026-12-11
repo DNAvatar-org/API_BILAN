@@ -139,6 +139,7 @@ function calculatePressureAtm() {
 
     DATA['🫧']['🎈'] = pressure_pa / CONV.STANDARD_ATMOSPHERE_PA;
     DATA['🫧']['🛡'] = window.SOLAIRE.colonneOzone();   // colonne d'ozone [cm STP] : suit la pression et l'O₂ de l'air sec
+    DATA['🫧']['🛡🫧🛩'] = window.SOLAIRE.colonnesOzoneZones();   // { trop, mid, pol } [cm STP] : la colonne de chaque zone
 
     return true;
 }

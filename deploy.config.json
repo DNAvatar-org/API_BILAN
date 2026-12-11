@@ -93,6 +93,14 @@
       "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_N2O.js"
     },
     {
+      "src": "data/circulation_residuelle.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/circulation_residuelle.js"
+    },
+    {
+      "src": "data/ozone_zonal.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/ozone_zonal.js"
+    },
+    {
       "src": "data/k_melange.js",
       "dest": "pages/bilan_radiatif/API_BILAN/data/k_melange.js"
     },
@@ -103,10 +111,6 @@
     {
       "src": "data/mtckd_h2o.js",
       "dest": "pages/bilan_radiatif/API_BILAN/data/mtckd_h2o.js"
-    },
-    {
-      "src": "data/ozone_afgl.js",
-      "dest": "pages/bilan_radiatif/API_BILAN/data/ozone_afgl.js"
     },
     {
       "src": "data/initDATA.js",

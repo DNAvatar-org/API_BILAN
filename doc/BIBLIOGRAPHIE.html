@@ -2385,6 +2385,86 @@
     <div class="doi"><a href="https://doi.org/10.1098/rsos.211165">10.1098/rsos.211165</a></div>
     <div class="used-in">Colonne d’ozone à 1 % d’O₂ : 66 DU en 3D (WACCM6), contre les 124 DU posés de <a href="#segura2003">[segura2003]</a> — facteur 2 d’incertitude aux faibles O₂ (<code>radiative/solaire.js</code>).</div>
 </article>
+<article class="ref" id="brewer1949" data-tags="stratosphere water-vapour circulation">
+    <div class="cite-key">[brewer1949]</div>
+    <div class="authors">Brewer, A. W.</div>
+    <div class="title">Evidence for a world circulation provided by the measurements of helium and water vapour distribution in the stratosphere</div>
+    <div class="venue">Quarterly Journal of the Royal Meteorological Society, 75(326):351–363 (1949)</div>
+    <div class="doi"><a href="https://doi.org/10.1002/qj.49707532603">10.1002/qj.49707532603</a></div>
+    <div class="used-in">L'air de la stratosphère y entre par la tropopause tropicale, où son eau est figée par le piège froid : eau des piles de stratosphère de chaque zone, aussi au-dessus des tropopauses plus basses des latitudes moyennes et des pôles (<code>API_BILAN/radiative/calculations.js</code>, profilAtmosphere, xvPiles).</div>
+</article>
+<article class="ref" id="yulaeva1994" data-tags="stratosphere brewer-dobson msu temperature">
+    <div class="cite-key">[yulaeva1994]</div>
+    <div class="authors">Yulaeva, E., Holton, J. R. &amp; Wallace, J. M.</div>
+    <div class="title">On the cause of the annual cycle in tropical lower-stratospheric temperatures</div>
+    <div class="venue">Journal of the Atmospheric Sciences, 51(2):169–174 (1994)</div>
+    <div class="doi"><a href="https://doi.org/10.1175/1520-0469(1994)051<0169:OTCOTA>2.0.CO;2">10.1175/1520-0469(1994)051<0169:OTCOTA>2.0.CO;2</a></div>
+    <div class="used-in">Canal 4 de MSU : la circulation de Brewer-Dobson refroidit la basse stratosphère tropicale et réchauffe celle des hautes latitudes ; raison des piles de stratosphère par zone à chauffage dynamique (<code>API_BILAN/physics/physics.js</code>, EARTH.fluxMasseZones).</div>
+</article>
+<article class="ref" id="fueglistaler2009" data-tags="tropopause ttl stratosphere">
+    <div class="cite-key">[fueglistaler2009]</div>
+    <div class="authors">Fueglistaler, S., Dessler, A. E., Dunkerton, T. J., Folkins, I., Fu, Q. &amp; Mote, P. W.</div>
+    <div class="title">Tropical tropopause layer</div>
+    <div class="venue">Reviews of Geophysics, 47(1):RG1004 (2009)</div>
+    <div class="doi"><a href="https://doi.org/10.1029/2008RG000267">10.1029/2008RG000267</a></div>
+    <div class="used-in">Base de la couche de transition tropicale, 150 hPa : repère dans lequel la circulation résiduelle mesurée est lue à une autre tropopause (<code>API_BILAN/physics/physics.js</code>, EARTH.P_TTL_REF_PA).</div>
+</article>
+<article class="ref" id="fueglistaler2011" data-tags="stratosphere brewer-dobson heating">
+    <div class="cite-key">[fueglistaler2011]</div>
+    <div class="authors">Fueglistaler, S., Haynes, P. H. &amp; Forster, P. M.</div>
+    <div class="title">The annual cycle in lower stratospheric temperatures revisited</div>
+    <div class="venue">Atmospheric Chemistry and Physics, 11(8):3701–3711 (2011)</div>
+    <div class="doi"><a href="https://doi.org/10.5194/acp-11-3701-2011">10.5194/acp-11-3701-2011</a></div>
+    <div class="used-in">Chauffage dynamique de la basse stratosphère par la vitesse verticale résiduelle, en équilibre stationnaire avec le radiatif (éq. 3–4) : advection amont de l'énergie statique sèche dans chaque pile (<code>API_BILAN/radiative/calculations.js</code>, advection).</div>
+</article>
+<article class="ref" id="andrews1987" data-tags="stratosphere tem dynamics">
+    <div class="cite-key">[andrews1987]</div>
+    <div class="authors">Andrews, D. G., Holton, J. R. &amp; Leovy, C. B.</div>
+    <div class="title">Middle Atmosphere Dynamics</div>
+    <div class="venue">International Geophysics, vol. 40, Academic Press (1987)</div>
+    <div class="doi"><a href="https://doi.org/10.1016/B978-0-12-058575-5.50001-3">10.1016/B978-0-12-058575-5.50001-3</a></div>
+    <div class="used-in">Équations eulériennes transformées (éq. 3.5.1–3.5.2) : vitesse verticale résiduelle ω* = [ω] + (1/(a cos φ)) ∂/∂φ (cos φ [v'θ'] / ∂[θ]/∂p), calculée sur la réanalyse (<code>CO2/scripts/mesures/circulation_residuelle.py</code>).</div>
+</article>
+<article class="ref" id="kalnay1996" data-tags="reanalysis ncep wind temperature tropopause">
+    <div class="cite-key">[kalnay1996]</div>
+    <div class="authors">Kalnay, E. et al.</div>
+    <div class="title">The NCEP/NCAR 40-Year Reanalysis Project</div>
+    <div class="venue">Bulletin of the American Meteorological Society, 77(3):437–471 (1996)</div>
+    <div class="doi"><a href="https://doi.org/10.1175/1520-0477(1996)077<0437:TNYRP>2.0.CO;2">10.1175/1520-0477(1996)077<0437:TNYRP>2.0.CO;2</a></div>
+    <div class="used-in">Vents méridiens et températures quotidiens 2008–2010 (<code>_donnees_brutes/ncep_r1_dailyavgs/</code>) : circulation résiduelle par zone et par niveau, <code>API_BILAN/data/circulation_residuelle.js</code> ; pression de la tropopause (<code>_donnees_brutes/ncep_r1_tropopause/</code>) : tropopause de référence de l'ozone de chaque zone, <code>API_BILAN/data/ozone_zonal.js</code>. Réanalyse (💻 : mesures assimilées dans un modèle).</div>
+</article>
+<article class="ref" id="seolYamazaki1999" data-tags="stratosphere brewer-dobson mass-flux">
+    <div class="cite-key">[seolYamazaki1999]</div>
+    <div class="authors">Seol, D.-I. &amp; Yamazaki, K.</div>
+    <div class="title">Residual mean meridional circulation in the stratosphere and upper troposphere: climatological aspects</div>
+    <div class="venue">Journal of the Meteorological Society of Japan, 77(5):985–996 (1999)</div>
+    <div class="doi"><a href="https://doi.org/10.2151/jmsj1965.77.5_985">10.2151/jmsj1965.77.5_985</a></div>
+    <div class="used-in">🎯 Débit montant des tropiques à 100 hPa, 1,018·10¹⁰ kg/s : contrôle de la circulation résiduelle calculée (1,38·10¹⁰).</div>
+</article>
+<article class="ref" id="seviour2012" data-tags="stratosphere brewer-dobson era-interim">
+    <div class="cite-key">[seviour2012]</div>
+    <div class="authors">Seviour, W. J. M., Butchart, N. &amp; Hardiman, S. C.</div>
+    <div class="title">The Brewer–Dobson circulation inferred from ERA-Interim</div>
+    <div class="venue">Quarterly Journal of the Royal Meteorological Society, 138(665):878–888 (2012)</div>
+    <div class="doi"><a href="https://doi.org/10.1002/qj.966">10.1002/qj.966</a></div>
+    <div class="used-in">🎯 Débit montant des tropiques à 70 hPa, 5,9·10⁹ kg/s (ERA-Interim) : contrôle de la circulation résiduelle calculée (7,6·10⁹).</div>
+</article>
+<article class="ref" id="abalos2015" data-tags="stratosphere brewer-dobson reanalyses">
+    <div class="cite-key">[abalos2015]</div>
+    <div class="authors">Abalos, M., Legras, B., Ploeger, F. &amp; Randel, W. J.</div>
+    <div class="title">Evaluating the advective Brewer-Dobson circulation in three reanalyses for the period 1979–2012</div>
+    <div class="venue">Journal of Geophysical Research: Atmospheres, 120(15):7534–7554 (2015)</div>
+    <div class="doi"><a href="https://doi.org/10.1002/2015JD023182">10.1002/2015JD023182</a></div>
+    <div class="used-in">Écart entre réanalyses de la circulation résiduelle (±40 %) : NCEP au-dessus des débits publiés reste dans la dispersion des mesures.</div>
+</article>
+<article class="ref" id="mcpetersLabow2012" data-tags="ozone climatology sondes mls">
+    <div class="cite-key">[mcpetersLabow2012]</div>
+    <div class="authors">McPeters, R. D. &amp; Labow, G. J.</div>
+    <div class="title">Climatology 2011: An MLS and sonde derived ozone climatology for satellite retrieval algorithms</div>
+    <div class="venue">Journal of Geophysical Research: Atmospheres, 117(D10):D10303 (2012)</div>
+    <div class="doi"><a href="https://doi.org/10.1029/2011JD017006">10.1029/2011JD017006</a></div>
+    <div class="used-in">Ozone par bande de 10° et par niveau (sondes sous 100–50 hPa, Aura MLS au-dessus), moyenne annuelle par zone (<code>CO2/scripts/mesures/ozone_zonal_profils.py</code> → <code>API_BILAN/data/ozone_zonal.js</code>) : forme verticale de l'ozone de chaque zone et répartition de la colonne de l'époque entre les zones (268 / 318 / 312 DU ; <code>API_BILAN/radiative/solaire.js</code>, colonnesOzoneZones → 🛡🫧🛩).</div>
+</article>
 
 <article class="ref" id="alms1975" data-tags="rayleigh depolarization laboratory">
     <div class="cite-key">[alms1975]</div>

@@ -5,7 +5,8 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
-// Version 1.15.1
+// Version 1.16.0
+// - v1.16.0 (2026-12-11): colonne d'ozone de chaque zone (colonnesOzoneZones → DATA['🫧']['🛡🫧🛩']), lue par albedo(Rg, colonne, zone).
 // - v1.15.1 (2026-12-02): colonne d'ozone depuis les masses ⚖️, posée dans DATA['🫧']['🛡'] (référence unique).
 // - v1.15.0 (2026-12-01): part des nuages moyens opaques au lidar intégrée sur la loi continue (partMoyenAuDela), non plus sur 5 nœuds.
 // - v1.14.0 (2026-12-01): au-delà du seuil de coalescence, l'eau nuageuse en excès pleut (Kessler 1969) : gouttes au rayon du sommet.
@@ -382,6 +383,16 @@
         return OZONE.COLONNE_ACTUELLE_CM * Math.pow(pO2 / OZONE.P_O2_ACTUELLE_ATM, DATA['🎚️'].OZONE.O3_O2_EXPONENT);
     }
 
+    /** Colonne d'ozone de CHAQUE ZONE [cm STP] { trop, mid, pol } : celle de l'époque (DATA['🫧']['🛡']) répartie comme la mesure
+     *  (McPeters & Labow 2012, data/ozone_zonal.js : 268 / 318 / 312 DU — la circulation de Brewer-Dobson porte l'ozone des tropiques,
+     *  où il est produit, vers les latitudes moyennes et les pôles), moyenne d'aire = la colonne de l'époque. ❔ : la répartition
+     *  d'une autre époque n'est pas mesurée, celle d'aujourd'hui est déclarée. */
+    function colonnesOzoneZones() {
+        const O = window.OZONE_ZONAL, Z = window.EARTH.ZONES;
+        const moyenne = Z.reduce((acc, z) => acc + z.f * O[z.cle].colonne_DU, 0);
+        return Object.fromEntries(Z.map((z) => [z.cle, window.DATA['🫧']['🛡'] * O[z.cle].colonne_DU / moyenne]));
+    }
+
     /** Population MESURÉE des nuages hauts [{ tau, poids }], poids de somme 1 (physics.js, EARTH.NUAGES.HAUTS_GLACE) : une classe
      *  de τ de CloudSat + CALIPSO par nœud, ln τ uniforme dans la classe, nœud au milieu géométrique de ses bornes. */
     // Réf : Hong & Liu 2015, J. Climate 28:3880 (table 1)
@@ -616,9 +627,9 @@
      * Renvoie aussi les ciels pour le diagnostic.
      * Réf : Lacis & Hansen 1974, J. Atmos. Sci. 31:118 ; Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452 ; Chou & Suarez 1999, NASA TM-104606 vol. 15 — doc/equation.html#eq-schema
      */
-    function albedo(Rg, colonne) {
+    function albedo(Rg, colonne, zone) {
         const s = facteurRayleigh();
-        const u = window.DATA['🫧']['🛡'];
+        const u = window.DATA['🫧']['🛡🫧🛩'][zone];   // l'ozone de la zone
         let A = 0, Aclair = 0, Abas = 0, Ahaut = 0, S = 0, Sclair = 0, ozone = 0;
         // Par angle de Gauss : M(μ₀) (12), poids 2μ₀w et poids × R̄(μ₀) du mélange — de quoi répartir absOzone couche par couche
         // selon Lacis & Hansen 1974 éq. 14 (equilibreStratosphere).
@@ -646,6 +657,7 @@
         albedoMu: albedoMu,
         facteurRayleigh: facteurRayleigh,
         colonneOzone: colonneOzone,
+        colonnesOzoneZones: colonnesOzoneZones,
         moyennePopulation: moyennePopulation,
         etatMoyen: etatMoyen,  // nuage moyen tiré d'un état de nuage bas (calculations.js : son émissivité IR)
         moyenneHauts: moyenneHauts,
