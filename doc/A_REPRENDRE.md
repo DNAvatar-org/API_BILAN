@@ -164,6 +164,21 @@ rectangulaire : +0,5 K).
 Suspect désigné : la FORME verticale de l'humidité (Manabe & Wetherald 1967, transportée avec la tropopause, `MW_SIGMA_TROPOPAUSE`)
 aux tropiques. Pour chiffrer ce qu'elle coûte en W/m², il faut pouvoir changer l'humidité de la haute troposphère dans une sonde
 (aucun crochet aujourd'hui dans profilAtmosphere).
+Ce que ces mesures contredisent : aucune publication — elles recoupent CERES (Loeb 2018), CIRA-86 et le diagnostic de 2026-12-01
+(ECHECS : stratosphère au-dessus de 100 hPa 6–17 K trop froide, +2,65 W/m², premier poste ; haute troposphère tropicale trop
+humide). C'est le MOTEUR qui contredit la physique publiée sur un point : UNE température de stratosphère pour la planète, alors
+que la circulation de Brewer-Dobson refroidit la basse stratosphère tropicale (montée) et réchauffe celle des hautes latitudes
+(descente) — Yulaeva, Holton & Wallace 1994 (J. Atmos. Sci. 51:169, MSU canal 4) ; Fueglistaler, Haynes & Forster 2011 (ACP
+11:3701 : la compensation tropiques / extratropiques n'est pas exacte niveau par niveau ; la rétroaction de l'ozone et la
+stabilité par latitude comptent). Le moteur a les deux signes : tropopause tropicale trop chaude (TP +2,8 K), basse
+stratosphère extratropicale trop froide (LS −12 K), et cette dernière refroidit la troposphère extratropicale par la loi de
+Held (T_strato entre dans la hauteur de tropopause).
+Six essais d'une stratosphère par zone ont échoué le 2026-12-01 (ECHECS) — jugés sur CIRA-86 et sur la chaîne, sans juge direct
+par zone ; causes : couche 0 trop épaisse (151–74 hPa, la couche de transition tropicale non résolue), tropopauses mal placées,
+calotte nord emballée quand le gradient polaire change. Les juges directs existent maintenant (MSU, HIRS, CERES par zone).
+LOT proposé (biais opposés, chacun justifié par une mesure directe) : stratosphère par zone à chauffage dynamique de moyenne
+nulle (infrarouge sortant +, refroidit) + nuages tropicaux moins réfléchissants (Rayleigh, part mince, épaisseur des hauts et
+des moyens : réchauffe). Critère : les douze écarts MSU sous 2 K, CERES par zone, HIRS ; puis 441 Ma et les calottes du nord.
 Reste à faire : la peau de surface AIRS/MODIS.
 
 
