@@ -147,7 +147,8 @@ mesurent, au même niveau :
   « fonctions de poids » publiées des canaux (bas, milieu, haut de troposphère), on compare à peu près la même grandeur,
   surtout en variation. Réserves : les fonctions de poids dépendent aussi de la surface et de l'angle de visée, le canal
   du milieu reçoit une part de la stratosphère. Les deux équipes (UAH et RSS) divergent par la façon de corriger la
-  dérive des orbites et de raccorder les satellites entre eux ; leur écart sert d'incertitude.
+  dérive des orbites et de raccorder les satellites entre eux ; leur écart (mêmes radiances) n'est qu'une borne inférieure
+  de l'incertitude ; l'incertitude publiée porte sur les anomalies, la valeur absolue n'en a pas.
 - **AIRS (2002 →)** : la peau de la surface, à comparer à la peau du modèle, pas à l'air à 2 m.
   - Sincérité : deux versions du même instrument (v6 et v7) diffèrent de **0,10 °C par décennie** sur 2003–2017, et la
     validation publiée porte sur la v6, pas la v7. Le satellite Aqua dérive en fin de mission : la série diverge après

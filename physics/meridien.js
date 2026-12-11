@@ -445,6 +445,10 @@
     // _donnees_brutes/calipso_goccp_2010, moyennes annuelles cos φ des deux hémisphères), vues d'en haut : une couche est comptée
     // sauf sous un nuage OPAQUE au lidar (τ > jauge TAU_OPAQUE_LIDAR). Inversion avec le recouvrement ALÉATOIRE du moteur :
     // f_H = H ; f_M = M / (1 − p_H f_H) ; f_B = L / ((1 − p_H f_H)(1 − p_M f_M)), p = part opaque de la population de la couche.
+    // ⚠️ Cette inversion suppose les profils masqués AU dénominateur ; Chepfer et al. 2010 § 2b(ii) divise par les profils « not
+    // fully attenuated », et ni la page GOCCP ni le fichier ne définissent le dénominateur de MapLowMidHigh : s'il exclut les profils
+    // atténués, L est déjà une fraction conditionnelle et le masquage est compté deux fois (non établi). Les fractions réelles sont
+    // un produit du modèle (recouvrement aléatoire, parts opaques des populations du moteur, jauge TAU_OPAQUE_LIDAR), pas une mesure.
     // Mesurées au présent, transportées aux autres époques (⚠️ déclaré) ; la rétroaction de couverture des bas (K_MER) s'ajoute à
     // la fraction des bas de chaque zone (colonne.dBas). colonne.bas / moyen / haut : la couche existe (eau, niveau sous la tropopause).
     function fractionsZones(colonne) {

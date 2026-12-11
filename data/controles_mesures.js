@@ -14,13 +14,15 @@ window.CONTROLES_MESURES = {
     // Johnson et al. 2016). Incertitude régionale mensuelle 1σ : 2,5–3 W/m² tous ciels, 4,5–6 W/m² ciel clair (même article) ;
     // incertitude des moyennes globales elles-mêmes : non donnée dans cette table (❔).
     ceres: {
-        statut: '📡',
+        statut: '📡',               // surévalué : produit DÉRIVÉ de radiances (modèles angulaires empiriques, cycle diurne
+                                    // modélisé), puis ajusté par la contrainte de net — pas une mesure directe au sens de l'alphabet
         source: 'Loeb et al. 2018, J. Climate 31:895, table 5 (EBAF Ed4.0, with constraint)',
         periode: '2005-07 – 2015-06',
         solaire: 340.0,
         olr: 240.1,                 // LW tous ciels
         swReflechi: 99.1,           // SW tous ciels → albédo planétaire 99,1/340,0 = 0,291
-        net: 0.71,                  // ± 0,10 (95 %)
+        net: 0.71,                  // IMPOSÉ par la contrainte, pas mesuré par CERES : contenu de chaleur de l'océan (Johnson
+                                    // et al. 2016), ± 0,10 (95 %), incertitude jugée basse par la source (0,2–0,4 ailleurs)
         olrClair: 268.1,            // LW ciel clair : zones SANS nuages seulement (voir correction plus bas)
         swClair: 53.3,              // SW ciel clair → albédo du ciel clair 0,157
         creLW: 27.9,                // effet des nuages LW = olrClair − olr

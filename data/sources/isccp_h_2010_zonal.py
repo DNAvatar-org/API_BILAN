@@ -165,7 +165,8 @@ sortie = {'classes_tau': [3.55, 22.63], 'bandes': bandes, 'controle_global': glo
           'wp_sur_tau_diag': wp_tau, 'comptes_par_mois': comptes}
 
 entete = """// File: API_BILAN/data/isccp_h_""" + AN + """_zonal.js
-// Desc: Nuages VUS D'EN HAUT, Terre """ + AN + """, MESURÉS par ISCCP-H (moyennes mensuelles HGM « Basic » EA1, NOAA NCEI ; Young et al.
+// Desc: Nuages VUS D'EN HAUT, Terre """ + AN + """, ISCCP-H : quantité DÉTECTÉE par seuil de radiance, τ INVERSÉ (plan-parallèle,
+//       rayon supposé), pas mesuré (moyennes mensuelles HGM « Basic » EA1, NOAA NCEI ; Young et al.
 //       2018, ESSD 10:583), PAR BANDE DE 10° (bandes[0] = −90..−80 … bandes[17] = 80..90, cellules pondérées par cos(lat)) :
 //       par niveau de sommet L (> 680 hPa), M (440–680), H (< 440) et classe de τ visible (≤ 3,55 ; ≤ 22,63 ; > 22,63),
 //       quantité vue d'en haut `a` (moyenne annuelle) et τ moyen RADIATIF `tau` (liquide + glace) ; `mois` = quantité par niveau,
@@ -190,7 +191,8 @@ entete = """// File: API_BILAN/data/isccp_h_""" + AN + """_zonal.js
 //       mois puis moyenne des 12 mois, comme isccp_h_2010.js : l'écart entre les deux = l'échantillonnage de la nuit polaire.
 //       `moyenne_60S_60N` = domaine des tests par bande.
 //       Engendré par data/sources/isccp_h_2010_zonal.py — ne pas éditer.
-//       ⚠️ ISCCP : cirrus fins sur nuages bas parfois placés plus bas (« location adjusted ») ; τ passif biaisé aux grands angles.
+//       ⚠️ ISCCP : la correction de transmission (TAUCOR, ATBD éq. 17) REMONTE les nuages minces ; un cirrus mince sur un nuage
+//       plus épais reçoit le τ de toute la colonne et est placé trop bas (multicouche, ATBD p. 95) ; τ passif biaisé aux grands angles.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
 window.ISCCP_H_""" + AN + """_ZONAL = """

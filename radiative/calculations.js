@@ -1,8 +1,8 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
 // Version 1.27.0
-// - v1.27.0 (2026-12-11): une pile de stratosphère par zone sur SA tropopause, circulation résiduelle mesurée, ozone mesuré de la zone,
-//   eau du piège froid tropical dans les piles.
+// - v1.27.0 (2026-12-11): une pile de stratosphère par zone sur SA tropopause, circulation résiduelle calculée sur réanalyse, forme d'ozone mesurée de la zone,
+//   eau de Manabe & Wetherald à la tropopause tropicale dans les piles (pas le piège froid de Brewer).
 // - v1.26.4 (2026-12-06): vapeur de la stratosphère prise À la tropopause (pTrop), non au bout de son pas ; le pas de la tropopause compté à
 //   l'eau de la colonne ; Γ_d de Held à l'interface p_I interpolée ; pas saturé de la parcelle coupé au point triple (LOI.pasHumide).
 // - v1.26.3 (2026-12-06): niveau des nuages moyens et des enclumes au franchissement exact de leur seuil (interpolation dans le pas).
@@ -504,8 +504,11 @@ function formeOzone(pHPa, xs, pTropPa) {
         }
     };
 }
-/** FORME MESURÉE de l'ozone de chaque zone (data/ozone_zonal.js : McPeters & Labow 2012, JGR 117:D10303, sondes et Aura MLS ;
- *  tropopause de référence de la réanalyse NCEP/NCAR 2008–2010), dans l'ordre d'EARTH.ZONES. */
+/** FORME MESURÉE de l'ozone de chaque zone (data/ozone_zonal.js : McPeters & Labow 2012, JGR 117:D10303, sondes 1988–2010 et
+ *  Aura MLS 2004–2010, hémisphères repliés ; tropopause de référence de la réanalyse NCEP/NCAR 2008–2010 : période plus courte que
+ *  celle de l'ozone), dans l'ordre d'EARTH.ZONES. ❔ La tropopause de référence est la tropopause thermique de l'OMM (2 K/km) ; la
+ *  circulation résiduelle de la même zone tropicale est rapportée à un autre repère, EARTH.P_TTL_REF_PA = 150 hPa (physics.js) :
+ *  deux références différentes pour la même tropopause du moteur. */
 const OZONE_ZONES = window.EARTH.ZONES.map((zn) => formeOzone(window.OZONE_ZONAL.p_hPa, window.OZONE_ZONAL[zn.cle].x, window.OZONE_ZONAL[zn.cle].pTropRef_hPa * 100));
 
 /**
@@ -713,8 +716,10 @@ function profilAtmosphere(z_range) {
     const colT = (zz, p) => TeDe.zones.reduce((acc, zn, iz) => acc + zn.f * (pTz[iz] >= p ? pileT(iz, p) : zn.T(zz)), 0);
     let Te = T_s;
     // OZONE de CHAQUE ZONE : sa colonne (DATA['🫧']['🛡🫧🛩'], cm STP — la même que son transfert solaire), de la SURFACE au
-    // sommet, avec sa FORME verticale mesurée (OZONE_ZONES) rapportée à SA tropopause (la couche d'ozone suit la tropopause,
-    // Cooke et al. 2022) : x_O₃(p) = f·x_forme(p·r), r = p_t,réf/p_t, f tel que la colonne au-dessus de la surface soit N_O₃ —
+    // sommet, avec sa FORME verticale mesurée (OZONE_ZONES) translatée en ln p avec SA tropopause (❔ hypothèse DÉCLARÉE, sans loi
+    // publiée : Cooke et al. 2022 constate seulement, dans un modèle (WACCM6, 1 PAL), que l'O₃ épouse la tropopause en latitude,
+    // moins nettement à faible O₂ ; au-dessus d'environ 20 hPa l'ozone est en équilibre photochimique, la translation y est sans
+    // fondement) : x_O₃(p) = f·x_forme(p·r), r = p_t,réf/p_t, f tel que la colonne au-dessus de la surface soit N_O₃ —
     // N(au-dessus de p_s) = f·I(p_s·r)/r·N_A/(M̄ g). La troposphère en porte sa part mesurée (sondes), l'ozone le plus efficace
     // par DU (Stevenson et al. 2013, Atmos. Chem. Phys. 13:3063 : 42 mW/m²/DU). Le rapport de mélange de la colonne du transfert
     // est la moyenne d'aire des zones.
@@ -770,9 +775,12 @@ function profilAtmosphere(z_range) {
         const r = RH_s * (sigmaEtire - N.MW_P_RESIDU) / (1 - N.MW_P_RESIDU);
         return Math.min(x_c0, r * PHYS.pSatLiquide(TT) / p);
     };
-    // EAU DES PILES : l'air de toute la stratosphère est entré par la tropopause tropicale, son eau est figée par ce piège froid
-    // (Brewer 1949, Q. J. R. Meteorol. Soc. 75:351 ; Fueglistaler et al. 2009) — aussi dans la basse stratosphère des latitudes
-    // moyennes et des pôles, sous la tropopause de la colonne : la vapeur de la colonne à la tropopause prévue (σ_t), à T_strato.
+    // EAU DES PILES : humidité de Manabe & Wetherald (vapeurA) à pTropo, la pression de la tropopause de l'environnement
+    // (TeDe.zStrato = la plus haute des zones, donc la tropicale), mais à T_strato = TeDe.Tt, la T de tropopause MOYENNE d'aire
+    // (≈ 205 K, pas le point froid tropical) : ≈ 0,16 × p_sat sur l'eau LIQUIDE, uniforme dans les piles de toutes les zones.
+    // Ce n'est PAS le piège froid de Brewer 1949 (Q. J. R. Meteorol. Soc. 75:351 ; Fueglistaler et al. 2009 : saturation sur
+    // GLACE au point froid tropical, ≈ 190 K, humidité relative 1), inerte ou non codable sur les grandeurs de ce moteur
+    // (ECHECS r115). ❔ Valeur non sondée (aucune sonde n'imprime xvPiles).
     const xvPiles = vapeurA(pTropo, T_strato);
     // NUAGE : la parcelle qui sature au niveau de condensation forme le nuage. Au-dessus, son eau en excès condense
     // (adiabatique : q_c = x_surface − x_sat) ; elle reste en gouttes tant que leur rayon effectif est sous le seuil de
@@ -1168,7 +1176,8 @@ function equilibreStratosphere(spectra, lambda_range, lambda_weights, effective_
         const pMil = Array.from({ length: K }, (_, k) => (avecGrille && k < K - 1 ? pDe(k + 0.5) : P_STRATOPAUSE_PA / 2));
         const masse = Array.from({ length: K }, (_, k) => (avecGrille ? (k === 0 ? pT : pDe(k)) - (k < K - 1 ? pDe(k + 1) : 0) : P_STRATOPAUSE_PA) / g);
         // Chauffage solaire de l'ozone de la pile : la part de l'insolation moyenne que l'ozone de la ZONE absorbe, par unité d'aire de la
-        // zone (calculateAlbedo), répartie par couche selon Lacis & Hansen 1974 éq. 14 sur les μ₀ de Gauss de la zone.
+        // zone (calculateAlbedo), répartie par couche selon Lacis & Hansen 1974 éq. 14 sur les μ₀ de Gauss du GLOBE
+        // (même distribution de μ₀ dans chaque zone, R̄(μ₀) de la zone ; la géométrie solaire propre à la zone n'est pas prise).
         const dessus = new Float64Array(K + 1);
         for (let k = K - 1; k >= 0; k--) dessus[k] = dessus[k + 1] + u[iz * K + k];
         const Qtot = DATA['☀️']['🧲☀️🎱'] * DATA['🫧']['🍰☀️🫧🛩'][zn.cle];
@@ -1194,7 +1203,7 @@ function equilibreStratosphere(spectra, lambda_range, lambda_weights, effective_
             Ftrop[j] = zn.iTrop > 0 ? haut + zn.fStrato * (bas - haut) : haut;
             Fhaut += Ftrop[j];
         }
-        // CIRCULATION RÉSIDUELLE MESURÉE (EARTH.fluxMasseZones) : advection AMONT de l'énergie statique sèche, en équilibre stationnaire
+        // CIRCULATION RÉSIDUELLE CALCULÉE sur réanalyse, diagnostic TEM (EARTH.fluxMasseZones) : advection AMONT de l'énergie statique sèche, en équilibre stationnaire
         // (équations TEM, Andrews, Holton & Leovy 1987 ; Fueglistaler, Haynes & Forster 2011, éq. 3–4) :
         //   H_k = |m_k| [c_p (T_amont − T_k) − R_a T̄ ln(p_amont/p_k)]  [W/m²],
         // amont = la couche du dessous si l'air monte (sous la couche 0 : l'air de la tropopause de la zone), celle du dessus s'il descend.

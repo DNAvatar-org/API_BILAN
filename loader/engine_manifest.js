@@ -27,7 +27,7 @@ window.ENGINE_SCRIPTS = [
     'data/dico.js',
     'data/initDATA.js',
     'config/fine_tuning_bounds.js',
-    'data/circulation_residuelle.js',   // circulation résiduelle mesurée par zone (réanalyse, TEM), lue par EARTH.fluxMasseZones
+    'data/circulation_residuelle.js',   // circulation résiduelle calculée par zone sur réanalyse (diagnostic TEM), lue par EARTH.fluxMasseZones
     'physics/physics.js',
     'tuning.js',
     'geology/interieur.js',

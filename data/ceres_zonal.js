@@ -7,7 +7,7 @@
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.CERES_ZONAL = {
  "source": "CERES EBAF-TOA Edition 4.2.1 (NASA LaRC ; Loeb et al. 2018, J. Climate 31:895), moyennes mensuelles 1° × 1°",
- "statut": "📡",
+ "statut": "📡 flux *_all (tous ciels) ; *_clr_c : ciel clair des empreintes sans nuages (masque MODIS) ; 💻 *_clr_t et ztoa_cre_* : ciel clair de la région totale, ajustement ΔC calculé sur réanalyse (Loeb et al. 2020) ; inversé : cld* (algorithme nuageux CERES-MODIS)",
  "periode": "2005-07 – 2015-06",
  "zones": {
   "trop": "0–30°",

@@ -255,29 +255,47 @@ Licensed under Apache License 2.0 with Commons Clause.
             \(\varepsilon_{z,k,\lambda}\) d'une couche est un moins sa transmission diffuse, avec l'ozone et l'eau de SA zone. Le flux
             montant à la tropopause de la zone part de la surface et de la troposphère de la zone (sources à leur température,
             opacités de la colonne). La couche reçoit sa part \(Q_{z,k}\) du solaire absorbé par l'ozone de sa zone (🍰☀️🫧🛩,
-            répartition Lacis &amp; Hansen 1974 éq. 14 sur les angles de Gauss de la zone).</p>
+            répartition Lacis &amp; Hansen 1974 éq. 14 sur les angles de Gauss du GLOBE : même distribution de μ₀ dans chaque
+            zone, seul l'albédo R̄(μ₀) est celui de la zone ; ❔ la géométrie solaire propre à la zone n'est pas prise).</p>
         <p><b>Circulation résiduelle (Brewer-Dobson)</b> : l'air monte dans la basse stratosphère tropicale et redescend aux
             hautes latitudes ; la montée refroidit (détente), la descente réchauffe. \(H_{z,k}\) est l'advection, par le schéma amont,
             de l'énergie statique sèche par le flux de masse vertical \(m_{z,k}\) (équations eulériennes transformées, Andrews,
-            Holton &amp; Leovy 1987 ; Fueglistaler, Haynes &amp; Forster 2011). 📡💻 \(m\) est MESURÉ par zone et par niveau : vitesse
-            verticale résiduelle calculée sur la réanalyse NCEP/NCAR 2008–2010 (vents et températures quotidiens, flux de chaleur
+            Holton &amp; Leovy 1987 ; Fueglistaler, Haynes &amp; Forster 2011). 💻 \(m\) est CALCULÉ par zone et par niveau (diagnostic TEM de second ordre) sur une réanalyse, pas mesuré : vitesse
+            verticale résiduelle calculée sur la réanalyse NCEP/NCAR R1 2008–2010 (vents et températures quotidiens, flux de chaleur
             des tourbillons), lue dans le repère de la tropopause tropicale (150 hPa aujourd'hui). 🎯 Débit montant des tropiques :
-            1,38·10¹⁰ kg/s à 100 hPa (Seol &amp; Yamazaki 1999 : 1,02·10¹⁰), 7,6·10⁹ à 70 hPa (Seviour et al. 2012 : 5,9 à 6,2·10⁹),
-            dans l'écart entre réanalyses (±40 %, Abalos et al. 2015). ❔ La circulation d'un autre climat n'est pas mesurée : celle
+            1,38·10¹⁰ kg/s à 100 hPa (Seol &amp; Yamazaki 1999, analyses NMC et frottement paramétré : 1,02·10¹⁰, 0,93·10¹⁰ hors
+            Pinatubo), 7,6·10⁹ à 70 hPa (Seol &amp; Yamazaki 1999 : 6,33·10⁹ ; Seviour et al. 2012 : 5,9 à 6,2·10⁹), soit 1,2 à 1,5 fois
+            (au moins 1,23 à 1,29 fois contre Seviour et al. 2012), par des méthodes différentes : partie positive du champ annuel
+            calculé sur des moyennes quotidiennes, contre un retournement mensuel sur des données à 6 h. ❔ De 10 à 30 hPa, \(m\) porte l'artefact de la condition
+            ω = 0 posée à 10 hPa par le calcul ; de 300 à 200 hPa hors des tropiques, c'est la circulation troposphérique qui
+            est lue. ❔ La circulation d'un autre climat n'est pas mesurée : celle
             d'aujourd'hui suit la tropopause.</p>
-        <p><b>Ozone</b> : la forme verticale MESURÉE de chaque zone (McPeters &amp; Labow 2012 : sondes sous 100–50 hPa, Aura MLS
-            au-dessus), rapportée à la tropopause de la zone (la couche d'ozone suit la tropopause, Cooke et al. 2022 ; tropopause
-            de référence : réanalyse NCEP, 106 / 202 / 264 hPa), normalisée à la colonne de la zone (🛡🫧🛩 : la colonne de l'époque
-            répartie comme la mesure, 268 / 318 / 312 DU). <b>Eau</b> : tout l'air de la stratosphère est entré par la tropopause
-            tropicale, son eau est figée par ce piège froid, aussi au-dessus des tropopauses plus basses des latitudes moyennes et
-            des pôles (Brewer 1949).</p>
+        <p><b>Ozone</b> : la forme verticale mesurée de chaque zone (McPeters &amp; Labow 2012, ozone 1988–2010, hémisphères
+            repliés : ozonosondes seules sous 320 hPa au-delà de 40° de latitude et sous 156 hPa en deçà, Aura MLS seul au-dessus de
+            101 hPa, resp. 49 hPa, raccord linéaire entre les deux), déplacée avec la tropopause de la zone : à la pression p, le
+            moteur pose l'ozone que la mesure place à p·p<sub>t,réf</sub>/p<sub>t</sub>, ce n'est donc pas la mesure à sa pression
+            (❔ hypothèse déclarée, sans loi publiée : Cooke et al. 2022 constate seulement, dans un modèle (WACCM6, O₂ actuel),
+            que l'ozone épouse la tropopause d'une latitude à l'autre, moins nettement à faible O₂ ; au-dessus d'environ 20 hPa,
+            l'ozone est en équilibre photochimique et la translation y est sans fondement). Tropopause de référence : réanalyse NCEP 2008–2010,
+            106 / 202 / 264 hPa, tropopause thermique de l'OMM (gradient de 2 K/km), définition différente de celle du moteur ; aux
+            tropiques, pression trop forte de 2 à 6 hPa (Randel, Wu &amp; Gaffen 2000, contre les radiosondes de 1979–1997) ; en 30–60°, moyenne
+            linéaire des pressions qui mêle tropopauses subtropicale et polaire. Forme normalisée à la colonne de la zone (🛡🫧🛩 :
+            la colonne de l'époque répartie comme la mesure, 268 / 318 / 312 DU ; aujourd'hui la colonne du moteur est de 300 DU,
+            soit 275 / 327 / 320 DU, contre 292 DU de moyenne d'aire mesurée). <b>Eau</b> : la même dans les piles de toutes les zones, l'humidité
+            de Manabe &amp; Wetherald à la pression de la tropopause tropicale, une fraction (≈ 0,16) de la saturation sur l'eau
+            LIQUIDE à la température de tropopause moyenne d'aire (≈ 205 K). Ce n'est pas le piège froid de Brewer 1949
+            (saturation sur la glace au point froid tropical, ≈ 190 K, humidité relative 1) : ce principe n'est pas appliqué.
+            ❔ Valeur non sondée.</p>
         <p>Racine de chaque couche par dichotomie, balayages de Gauss-Seidel ; ε est pris à la T du transfert, l'équilibre est posé
             après chaque transfert pour l'évaluation suivante (ni sous un retrait d'attribution, ni pour une sonde). La tropopause
             d'une zone est là où son profil atteint la température de la première couche de sa pile.</p>
         <p>🎯 Contrôle satellite (micro-ondes MSU/AMSU, UAH 6.1, 1991–2020 ; surface à la température mesurée), écart du modèle
             par zone, basse troposphère / moyenne troposphère / tropopause / basse stratosphère : tropiques −0,7 / −0,3 / +0,2 /
             −7,7 K ; latitudes moyennes −1,6 / 0,0 / +3,1 / 0,0 K ; pôles −8,4 / −9,4 / −11,3 / −12,0 K (troposphère polaire trop
-            froide).</p>
+            froide ; basse stratosphère tropicale trop froide de 8 K). UAH 6.1 est un produit dérivé (radiances inter-étalonnées,
+            absolu sans exactitude publiée). Biais de la méthode, mêmes poids appliqués à CIRA-86 aux tropiques et en 30–60°
+            seulement : moyenne troposphère +0,9 à +1,5 K, tropopause +2,3 à +3,5 K ; aucun contrôle de méthode au pôle. La
+            stratosphère par zone et sa circulation sont retenues sur ce même contrôle : il n'est pas indépendant.</p>
         <p>Conséquence : quand le CO₂ croît, ε croît là où la stratosphère émet plus qu'elle ne reçoit (15 µm), elle se refroidit, et le
             forçage que le modèle équilibre est le forçage AJUSTÉ (Fels et al. 1980 ; Forster, Freckleton &amp; Shine 1997 ; Hansen, Sato
             &amp; Ruedy 1997). 🎯 Forçage ajusté publié du doublement : 3,71 W/m² (Myhre et al. 1998), 3,80 (Etminan et al. 2016) — valeur
@@ -286,7 +304,7 @@ Licensed under Apache License 2.0 with Commons Clause.
             1974, J. Atmos. Sci. 31:118 ; Andrews, Holton &amp; Leovy 1987, Middle Atmosphere Dynamics ; Yulaeva, Holton &amp; Wallace
             1994, J. Atmos. Sci. 51:169 ; Fueglistaler, Haynes &amp; Forster 2011, Atmos. Chem. Phys. 11:3701 ; Fueglistaler et al.
             2009, Rev. Geophys. 47:RG1004 ; Kalnay et al. 1996, Bull. Amer. Meteor. Soc. 77:437 ; McPeters &amp; Labow 2012, JGR
-            117:D10303 ; Brewer 1949, Q. J. R. Meteorol. Soc. 75:351 ; Cooke et al. 2022, R. Soc. Open Sci. 9:211165 ; Forster,
+            117:D10303 ; Brewer 1949, Q. J. R. Meteorol. Soc. 75:351 (circulation ; son piège froid : principe non appliqué) ; Cooke et al. 2022, R. Soc. Open Sci. 9:211165 ; Forster,
             Freckleton &amp; Shine 1997, Clim. Dyn. 13:547 ; Hansen, Sato &amp; Ruedy 1997, JGR 102:6831 ; contrôles : Seol &amp;
             Yamazaki 1999 ; Seviour et al. 2012, Q. J. R. Meteorol. Soc. 138:878 ; Abalos et al. 2015, JGR 120:7534 ; Myhre et al.
             1998, GRL 25:2715 ; Etminan et al. 2016, GRL 43:12614</p>

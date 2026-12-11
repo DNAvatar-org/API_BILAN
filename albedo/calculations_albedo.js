@@ -545,7 +545,8 @@ function calculateAlbedo() {
     const rZones = window.EARTH.ZONES.map((z) => window.SOLAIRE.albedo(meridien.Rg[z.cle], cz[z.cle], z.cle));
     // Chauffage solaire de la stratosphère de CHAQUE zone (sa pile, equilibreStratosphere) : la part de l'insolation MOYENNE du
     // globe que l'ozone de la zone absorbe, par unité d'aire de la zone, w_z·absOzone_z/f_z (Σ_z f_z × elle = l'absorption du
-    // globe), et ses angles de Gauss (répartition par couche, Lacis & Hansen 1974 éq. 14).
+    // globe), et les angles de Gauss du GLOBE (répartition par couche, Lacis & Hansen 1974 éq. 14) : même distribution de μ₀
+    // (∫ 2μ₀ dμ₀) dans chaque zone, seul R̄(μ₀) est celui de la zone ; la géométrie solaire propre à la zone n'est pas prise.
     const ozoneZone = {}, ozoneMuZone = {};
     for (const [iz, z] of window.EARTH.ZONES.entries()) {
         const r = rZones[iz], w = meridien.poids[z.cle];
