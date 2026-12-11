@@ -197,6 +197,11 @@ Cénozoïque 2,13 → 0,15 (🐊 et 🦤 rentrent dans la bande), amplitude glac
 6,69. Le niveau relève des barycentres : réévaluer FROID / CHAUD / SUBTIL sur la nouvelle chaîne, puis etats_chaine.py et la
 courbe frise. Premier passage cassé à 2,5 Ga (r178) : la circulation déplacée avec la tropopause gardait le flux de masse
 d'aujourd'hui dans un air plusieurs fois moins massif ; corrigé (même w* en log-pression, m ∝ p/p̃).
+Côté solaire du lot : aucune loi d'épaisseur des nuages par zone ne tient (neuf réfutées, ECHECS). La sonde
+`nuages_vus_zones.js` 1.1.0 localise l'excès : les hauts sont justes en a·R̄ (τ propre 2,94, l'excès de τ vu est hérité du
+dessous) ; les BAS tropicaux et des latitudes moyennes réfléchissent trop (a·R̄ 0,117 contre 0,069 ; 0,160 contre 0,109) par
+leur classe moyenne (τ 3,55–22,6 : 0,162 contre 0,093 aux tropiques), au détriment de la classe mince. Reste à trouver une loi de
+la FORME de la distribution des τ des bas marins (une population plus homogène réfléchit davantage, ECHECS).
 Côté solaire, test direct (`sondes/nuages_vus_zones.js`, `_sondes/r179`), nuages vus d'en haut par zone, modèle / ISCCP-H
 (quantité a, τ) : tropiques bas 0,247 / 0,208, τ 7,0 / 3,8 ; moyens 0,109 / 0,136, τ 8,7 / 4,2 ; hauts 0,204 / 0,241, τ 5,5 /
 3,6 — latitudes moyennes τ 7,0 / 5,2, 10,0 / 7,7, 7,3 / 4,6 — pôles τ 7,0 / 13,9, 10,6 / 16,6, 8,5 / 2,4. Les quantités sont
