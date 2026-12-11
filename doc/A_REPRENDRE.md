@@ -179,6 +179,11 @@ calotte nord emballée quand le gradient polaire change. Les juges directs exist
 LOT proposé (biais opposés, chacun justifié par une mesure directe) : stratosphère par zone à chauffage dynamique de moyenne
 nulle (infrarouge sortant +, refroidit) + nuages tropicaux moins réfléchissants (Rayleigh, part mince, épaisseur des hauts et
 des moyens : réchauffe). Critère : les douze écarts MSU sous 2 K, CERES par zone, HIRS ; puis 441 Ma et les calottes du nord.
+Premier essai du lot, côté infrarouge (r170, ECHECS) : la stratosphère par zone avec la circulation MESURÉE ne retourne pas le
+contraste — l'équilibre radiatif rend le pôle plus froid que les tropiques, la descente mesurée n'en compense que la moitié. Le
+code (trois piles sous un seul transfert, flux montant de chaque zone, ≈ +5 % de calcul) est gardé en correctif. Avant de le
+reprendre : une mesure vérifiée de la descente par latitude (le résultat bascule aux bornes hautes), et une loi pour la basse
+stratosphère des latitudes moyennes (mélange avec la troposphère), qu'aucune variante ne réchauffe.
 Reste à faire : la peau de surface AIRS/MODIS.
 
 
