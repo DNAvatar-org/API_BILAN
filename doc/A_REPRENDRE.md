@@ -24,7 +24,7 @@ erreurs s'annulent ; la sensibilité aux autres climats en devient douteuse, et 
 |---|---|---|---|
 | Nuages, solaire | excès tropical (+11,5 W/m² aux tropiques, +3,6 aux latitudes moyennes, −1,6 aux pôles), par les nuages bas : trop nombreux vus d'en haut (0,30 pour 0,23), tous les étages trop épais ; la diffusion de Rayleigh manque dans les colonnes nuageuses (+4,15 W/m²) : l'excès réel est d'environ 12 | Rayleigh seul (📱 10 °C, 482 Ma gèle) ; nuages minces seuls (17,7 °C) ; les deux ensemble ; six essais par zone ISCCP (une époque gèle à chaque fois) | une loi d'état de l'épaisseur des nuages bas tropicaux, ou une climatologie mesurée de leur eau (MAC-LWP, Elsaesser 2017 : non téléchargée) |
 | Ciel clair, infrarouge | le transfert est à ≈ 1 W/m² du raie par raie à profil imposé : ce n'est pas l'opacité, c'est le PROFIL de température (stratosphère trop froide : +2,0 à +3,4 W/m² ; basse troposphère hors tropiques trop froide de 3 à 6,6 K) | neuf essais sur la stratosphère ; infrarouge corrigé seul : 📱 en boule de neige | une loi du profil (un profil mesuré substitué serait un calage par table) |
-| Échantillonnage spectral (2 000 points) | accord fortuit à ±1 W/m² ; stratosphère haute 248 K contre 267 K à 6 000 points | hybride stratosphère 6 000 / reste 2 000 points : ciel clair +0,96 W/m², 📱 −1,3 K — seul correctif mesuré qui réduit les deux côtés | son coût : chaîne de 35 min → 1 h à 1 h 15 (accord de l'utilisateur) |
+| Échantillonnage spectral (2 000 points) | bruit, pas biais : à stratosphère figée le ciel clair va de 257,5 à 264,0 W/m² entre 2 000 et 2 400 points, et 10 000 points redonnent leur moyenne (261,3) ; le bruit naît dans la bande de l'ozone (8,7–12 µm : 4,65) puis du CO₂ (1,80) ; la bande en rangs (6,9–8,7 µm) ne bouge pas | grille fine (hybride 6 000 / 2 000) : deux grilles voisines diffèrent de 7 K en haute stratosphère, son gain de +0,96 W/m² est du bruit — rejetée (ECHECS) | étendre les rangs d'opacité à l'ozone puis au CO₂ : robustesse (≈ +15 % de points), pas un correctif de la compensation |
 
 Les deux côtés doivent entrer ensemble : chacun seul gèle ou surchauffe, et la jauge FROID n'a qu'environ 1,5 K de marge.
 Les jauges ne ferment pas la compensation (toute la plage de l'eau marine reprend ≈ 2,3 W/m² sur 8) ; chaque loi qui en retire
@@ -42,10 +42,9 @@ Tests directs avant tout changement : l'infrarouge sortant par bande spectrale c
 - deux références du ciel clair coexistent (265,9 et 266,85 W/m²) : 1 W/m² du déficit en dépend, à trancher d'abord ;
 - côté solaire, la diffusion de Rayleigh doit entrer dans tout lot (excès réel ≈ 12) ; seule correction mesurée : la part
   mince des nuages bas (−4,2) ; le reste demande une loi ;
-- AUCUN lot ne ferme la compensation aujourd'hui. Lot 1 (crédence 55 %) : Rayleigh + bas minces par zone (solaire, net ≈ 0)
-  avec la stratosphère à 6 000 points (infrarouge) : −1,8 W/m² d'erreur infrarouge, époque actuelle ≈ −1,5 K (jauge FROID en
-  butée), chaîne de 35 min → 1 h à 1 h 15 (accord de l'utilisateur) ; les correctifs r118 et r123 ne s'appliquent plus tels
-  quels au moteur, à reporter. Lot 2 (30 %) : stabilité humide hors tropiques + loi d'état de la part mince. Lot 3 (25 %) :
+- AUCUN lot ne ferme la compensation aujourd'hui. Lot 1 : son côté infrarouge (stratosphère à 6 000 points) est rejeté — bruit
+  d'échantillonnage (ECHECS, r164) ; reste son côté solaire (Rayleigh des colonnes nuageuses + bas minces par zone, net ≈ 0),
+  à reporter sur le moteur actuel (les correctifs r123 ne s'appliquent plus tels quels). Lot 2 (30 %) : stabilité humide hors tropiques + loi d'état de la part mince. Lot 3 (25 %) :
   effet infrarouge des nuages hauts et moyens, après CERES en moyennes zonales (téléchargement avec compte) ;
 - écartés : transfert infrarouge par zone (artefact de sonde), température de tropopause par zone (quatre formes), vapeur
   zonale, épaisseur ISCCP en entrée, fractions terre / mer, lois par la stabilité.
