@@ -215,8 +215,10 @@ Chaîne ⚫ → 2025 (M4, `_sondes/r180`, 143 points, jauges 23 / 45 / 60) contr
 Cénozoïque 2,13 → 0,15 (🐊 et 🦤 rentrent dans la bande), amplitude glaciaire −2,92 → −3,27 °C (cyan −5,15), réchauffement
 1875–2015 1,09 → 1,15 °C (1,13 ± 0,20), chaleur stockée 2000–2025 dans la fourchette ; le NIVEAU monte d'environ 0,7 K
 (2000 : 14,32 → 15,10 °C ; δ −0,10 → −0,71) : quatre points du Quaternaire au-dessus de la bande, porte 1 fermée, score 2,65 →
-6,69. Le niveau relève des barycentres : réévaluer FROID / CHAUD / SUBTIL sur la nouvelle chaîne, puis etats_chaine.py et la
-courbe frise. Premier passage cassé à 2,5 Ga (r178) : la circulation déplacée avec la tropopause gardait le flux de masse
+6,69. Jauges posées à 17 / 45 / 60 (FROID seul déplace le niveau) : chaîne r187, quatre portes passent, score 3,78, δ −0,46,
+1875 / 2000 / 2025 = 14,07 / 14,80 / 15,53, industriel 1,18 °C, amplitude glaciaire −3,42 °C ; reste hors bande : 🐊 et 🦤
+trop froids (cyan du Paléogène peu fiable), 874 ka et 1,66 Ma trop chauds. Calage fin de 2000 par CHAUD à la fin ; la
+magenta (etats_chaine.py, frise) seulement après l'orange validée. Premier passage cassé à 2,5 Ga (r178) : la circulation déplacée avec la tropopause gardait le flux de masse
 d'aujourd'hui dans un air plusieurs fois moins massif ; corrigé (même w* en log-pression, m ∝ p/p̃).
 Côté solaire du lot : aucune loi d'épaisseur des nuages par zone ne tient (neuf réfutées, ECHECS). La sonde
 `nuages_vus_zones.js` 1.1.0 : les hauts tiennent en a·R̄ (τ propre 2,94, l'excès de τ vu est hérité du dessous). Le seul
