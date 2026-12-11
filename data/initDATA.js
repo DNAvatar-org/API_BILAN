@@ -56,7 +56,7 @@
         // FROID 23 / CHAUD 45 / SUBTIL 60 : évaluation des jauges sur la chaîne ⚫ → 2025 contre la cyan figée (doc/REGLAGE_2026-12-06.md § 3) :
         // niveau sur la cyan (δ −0,06 °C ; 1875 / 2000 / 2025 à 13,70 / 14,31 / 14,87 °C). De FROID 20 à 22 le préindustriel reste sous
         // 13,4 °C et le réchauffement industriel compte 0,1 °C de plus, qui tient au niveau et non au forçage (§ 3.2).
-        baryByGroup: { FROID: 23, CHAUD: 45, SUBTIL: 60 },
+        baryByGroup: { FROID: 17, CHAUD: 45, SUBTIL: 60 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page
