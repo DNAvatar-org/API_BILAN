@@ -135,8 +135,27 @@ température de surface (`sondes/zones_transfert.js`, approché) : infrarouge �
 est juste (satellites) : le manque y vient des nuages ou de l'humidité, pas de la température.
 Ciel clair de la RÉGION TOTALE par zone (second fichier, produit EBAF) : infrarouge 287,4 / 257,7 / 209,1 (globe 266,0), solaire
 51,3 / 47,8 / 79,9 (53,9) ; effet des nuages : infrarouge +27,1 / +27,0 / +17,2 (+25,7), solaire −42,8 / −55,1 / −28,3 (−45,4).
-Reste à faire : un vrai transfert sur la colonne de chaque zone, tous ciels et ciel clair, à comparer à ces douze nombres (le mode « ciel clair » de `zones_transfert.js` n'agit plus : il met à zéro des fractions que le
-moteur ne lit plus) ; la peau de surface AIRS/MODIS.
+Bilan au sommet ZONE PAR ZONE (sonde `sondes/zones_ceres.js`, colonne de chaque zone seule, 10 000 points spectraux pour écarter
+le bruit ; `_sondes/r167_zones_ceres_10000.out`), modèle − CERES en W/m² :
+
+| Zone | Réfléchi | Réfléchi clair | Effet solaire des nuages | Infrarouge | Infrarouge clair | Effet infrarouge des nuages |
+|---|---|---|---|---|---|---|
+| tropiques | +11,8 | −0,4 | −12,2 | −4,4 | −3,4 | +1,1 |
+| 30–60° | +4,9 | −1,0 | −5,9 | −7,0 | −4,3 | +2,7 |
+| 60–90° | +0,7 | +6,8 | +6,1 | −7,1 | −4,8 | +2,3 |
+| globe | +7,8 | +0,3 | −7,5 | −5,7 | −3,9 | +1,8 |
+
+Lecture : (1) le plus gros poste est l'excès de réflexion des nuages TROPICAUX (−55,0 pour −42,8 : 6,1 des 7,8 W/m² du globe) ;
+(2) en ciel clair, l'infrarouge manque PARTOUT, y compris aux tropiques où la température de la colonne est juste (satellites
+micro-ondes) et où la colonne est plus sèche que mesuré (35 kg/m² d'eau précipitable, `_sondes/r166`) : ni la température ni la
+quantité d'eau n'expliquent les −3,4 tropicaux — suspects : la répartition verticale de l'humidité (forme de Manabe &
+Wetherald), la stratosphère ; hors des tropiques, la colonne trop froide s'y ajoute ; (3) aux pôles la surface est trop
+claire en ciel clair (+6,8 : banquise et neige), masquée par des nuages qui réfléchissent trop peu (+6,1) — une compensation de
+plus ; (4) l'effet infrarouge des nuages est trop fort partout de 1 à 3 W/m². À 2 000 points, les mêmes écarts d'infrarouge
+sont plus négatifs de 0,6 à 1,2 W/m² (bruit d'échantillonnage).
+Reste à faire : l'humidité de la haute troposphère tropicale contre une mesure (AIRS ou une réanalyse : pas sur le disque) ; la
+peau de surface AIRS/MODIS.
+
 
 ## 7. Numérique
 
