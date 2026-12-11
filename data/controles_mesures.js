@@ -2,8 +2,8 @@
 // Desc: CONTRÔLES 🎯 de la Terre actuelle : des mesures, jamais des entrées du calcul. La sonde « contrôles 📱 »
 //       (CO2/scripts/bench_headless/sondes/controles.js) imprime le modèle en face de chacune. Chaque valeur porte sa source,
 //       sa période, son statut (alphabet : 📡 mesure directe, 💻 simulation ou réanalyse) et ce qu'elle mesure EXACTEMENT.
-// Version 1.0.0
-// Date: [November 6, 2026]
+// Version 1.1.0 — ciel clair de la région totale : la valeur de CERES (Ed4.1, table 2-1) remplace celle de Kato et al. 2013.
+// Date: [December 11, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
 
@@ -28,14 +28,16 @@ window.CONTROLES_MESURES = {
         creNet: -17.9
     },
     // Un modèle calcule son ciel clair en retirant les nuages de TOUTES les colonnes, nuageuses comprises, plus humides que les
-    // zones claires que voit le satellite : son OLR clair est plus bas. Différence globale (Kato et al. 2013, J. Climate 26:2719,
-    // table 2, cité par Loeb et al. 2018 §2c) : −1,25 W/m² en LW, +0,24 W/m² en SW. À AJOUTER aux valeurs CERES avant de les
-    // comparer au ciel clair d'un modèle (olrClair 266,85, swClair 53,54 ; creLW 26,75, creSW −45,56).
+    // zones claires que voit le satellite : son OLR clair est plus bas. CERES publie depuis l'édition 4.1 ce ciel clair de la
+    // RÉGION TOTALE (ajustement ΔC, calculé par transfert radiatif sur les profils de la réanalyse) : 265,9 W/m² en LW pour
+    // 268,1 sans ajustement (−2,2), 53,8 pour 53,3 en SW (+0,5) — la même définition que le ciel clair du moteur. À AJOUTER aux
+    // valeurs CERES avant de les comparer au modèle (olrClair 265,9, swClair 53,8 ; creLW 25,7, creSW −45,3). Avant : Kato et
+    // al. 2013 (−1,25 et +0,24), une estimation antérieure au produit.
     cielClairModele: {
         statut: '💻',
-        source: 'Kato et al. 2013, J. Climate 26:2719, table 2 (via Loeb et al. 2018 §2c)',
-        dOlrClair: -1.25,
-        dSwClair: 0.24
+        source: 'CERES EBAF Ed4.1 Data Quality Summary V3 (2021), table 2-1, juillet 2005 – juin 2015 (_donnees_brutes/ceres_ebaf_dqs/)',
+        dOlrClair: -2.2,
+        dSwClair: 0.5
     },
 
     // ─── Eau précipitable, moyenne globale [kg/m²] ──────────────────────────────────────────────────────────────────────────

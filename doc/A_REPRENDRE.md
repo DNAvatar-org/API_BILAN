@@ -17,8 +17,10 @@ La courbe par époque suit la chaîne (`config/etats_chaine.js`). Presque tout l
 Priorité confirmée par l'utilisateur. Ce chantier peut tout déplacer : les défauts 2 à 5 sont à rejuger après lui, pas avant.
 
 À surface imposée à la température mesurée (14,26 °C), face à CERES : solaire réfléchi 107,0 pour 99,1 W/m² (+7,9, tout par
-les nuages : effet solaire −52,8 pour −45,6), infrarouge sortant 233,1 pour 240,1 (−7,0, dont ciel clair −5,7). Les deux
-erreurs s'annulent ; la sensibilité aux autres climats en devient douteuse, et les trois défauts suivants peuvent en venir.
+les nuages : effet solaire −52,8 pour −45,3), infrarouge sortant 233,1 pour 240,1 (−7,0 : ciel clair −4,7, effet infrarouge
+des nuages +2,4 de trop). Le ciel clair de référence est celui de la RÉGION TOTALE de CERES (265,9 W/m², édition 4.1, table
+2-1 : la définition d'un modèle). Les deux erreurs s'annulent ; la sensibilité aux autres climats en devient douteuse, et les
+trois défauts suivants peuvent en venir.
 
 | Côté | Établi | Essayé, sans succès | Manque |
 |---|---|---|---|
@@ -39,7 +41,6 @@ Tests directs avant tout changement : l'infrarouge sortant par bande spectrale c
 - les 7,0 W/m² d'infrarouge se rangent ainsi : haut de la stratosphère numérique ≈ 1,0 ; haute troposphère hors tropiques
   0,6 à 1,5 ; effet infrarouge des nuages trop fort 1,4 à 2,3 ; stratosphère 146–10 hPa ≈ 1,1 (close) ; reste 0,7 à 1,5 (forme
   de l'humidité, sans mesure). Aucun correctif infrarouge légitime ne vaut plus de ≈ 1 W/m² seul ;
-- deux références du ciel clair coexistent (265,9 et 266,85 W/m²) : 1 W/m² du déficit en dépend, à trancher d'abord ;
 - côté solaire, la diffusion de Rayleigh doit entrer dans tout lot (excès réel ≈ 12) ; seule correction mesurée : la part
   mince des nuages bas (−4,2) ; le reste demande une loi ;
 - AUCUN lot ne ferme la compensation aujourd'hui. Lot 1 : son côté infrarouge (stratosphère à 6 000 points) est rejeté — bruit
@@ -107,16 +108,27 @@ descente vers 720 Ma, moins au Marinoen, deux points voisins (même glace, même
 qui s'accumule sous la glace (4 238 → 96 122 ppm en six clics) ne réchauffe le Sturtien que de −34,8 à −30,6 °C
 (`_sondes/r159_essai_rampe_snowball.out`).
 
-## 6. Validations directes à ajouter (idée de l'utilisateur)
+## 6. Validation par satellite de la troposphère (critère direct du profil)
 
-Confirmé par l'utilisateur : même si elle ne donne pas la température à 2 m, c'est un critère solide à la troposphère. Elle
-sert aussi le § 1, dont le côté infrarouge est un défaut de PROFIL. Demande des données à télécharger (accord à obtenir).
+Fait : températures de brillance micro-ondes MSU/AMSU absolues par zone (UAH v6.1, 1991–2020 ; RSS v4.0 pour l'écart entre
+équipes, 0,2 à 0,6 K), fonctions de poids RSS appliquées au profil du moteur — `data/msu_amsu.js`,
+`CO2/scripts/mesures/msu_amsu_reference.py`, sonde `sondes/msu_amsu.js` (3 min). Précision de la méthode, mesurée sur les profils
+de CIRA-86 : ≈ 1,5 K (LT, MT, LS), 2,3 à 3,5 K (TP).
 
-Juger le profil et le bilan sur ce qu'un satellite mesure, sans la « température moyenne à 2 m » :
-- troposphère MSU/AMSU (UAH, RSS, NOAA STAR) : fonctions de poids TLT / TMT / TLS appliquées au profil du moteur ; l'écart
-  UAH–RSS est le σ ;
-- rayonnement sortant CERES EBAF : température d'émission (OLR/σ)^¼ ≈ 255 K ;
-- peau de surface AIRS/MODIS, ciel clair, contre la peau du moteur.
+Époque actuelle, surface imposée à 14,26 °C, modèle − satellite (`_sondes/r165_msu_amsu.out`) :
+
+| Zone | LT basse troposphère | MT moyenne troposphère | TP tropopause | LS basse stratosphère |
+|---|---|---|---|---|
+| tropiques | −0,8 | +0,5 | +2,8 | −1,2 |
+| 30–60° | −4,0 | −5,0 | −7,1 | −11,8 |
+| 60–82,5° | −8,3 | −9,3 | −11,3 | −12,7 |
+| globe | −3,1 | −2,9 | −2,7 | −6,6 |
+
+Les tropiques sont justes. Hors des tropiques TOUTE la colonne est trop froide : la troposphère de 4 à 9 K (500 hPa : 247,8 K
+pour 254,6 aux latitudes moyennes, 230,9 pour 241,1 au pôle), la basse stratosphère de 12 K (203 K partout, pour 215 à 218
+mesurés : une seule température de stratosphère pour la planète, celle des tropiques). C'est le défaut de profil du § 1,
+désormais jugé par une mesure directe. Critère pour tout changement du profil : ramener ces douze écarts sous 2 K.
+Reste à faire : CERES en moyennes zonales (commande par formulaire, e-mail de l'utilisateur), peau de surface AIRS/MODIS.
 
 ## 7. Numérique
 
