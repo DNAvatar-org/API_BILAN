@@ -14,6 +14,8 @@ La courbe par époque suit la chaîne (`config/etats_chaine.js`). Presque tout l
 
 ## 1. Aujourd'hui est juste par compensation (priorité)
 
+Priorité confirmée par l'utilisateur. Ce chantier peut tout déplacer : les défauts 2 à 5 sont à rejuger après lui, pas avant.
+
 À surface imposée à la température mesurée (14,26 °C), face à CERES : solaire réfléchi 107,0 pour 99,1 W/m² (+7,9, tout par
 les nuages : effet solaire −52,8 pour −45,6), infrarouge sortant 233,1 pour 240,1 (−7,0, dont ciel clair −5,7). Les deux
 erreurs s'annulent ; la sensibilité aux autres climats en devient douteuse, et les trois défauts suivants peuvent en venir.
@@ -31,6 +33,23 @@ L'eau précipitable (16,8 kg/m² pour 24,7) n'est PAS un défaut : c'est la colo
 moyenne d'un globe où T varie ; la somme des zones donne 21,3, avec les saisons ≈ 22,7.
 Tests directs avant tout changement : l'infrarouge sortant par bande spectrale contre le raie par raie (`sondes/rtmip_mls.js`).
 
+**État des lieux** (`_sondes/r163_compensation_etat_des_lieux.json`, trois lectures et un classement avec réfutation) :
+- l'ajustement barocline est déjà codé (Stone 1978, Held 1982, Schneider & Walker 2006) : le gradient hors tropiques n'est plus
+  le gros poste (+0,4 W/m² en moyenne d'aire avec la troposphère de CIRA) ;
+- les 7,0 W/m² d'infrarouge se rangent ainsi : haut de la stratosphère numérique ≈ 1,0 ; haute troposphère hors tropiques
+  0,6 à 1,5 ; effet infrarouge des nuages trop fort 1,4 à 2,3 ; stratosphère 146–10 hPa ≈ 1,1 (close) ; reste 0,7 à 1,5 (forme
+  de l'humidité, sans mesure). Aucun correctif infrarouge légitime ne vaut plus de ≈ 1 W/m² seul ;
+- deux références du ciel clair coexistent (265,9 et 266,85 W/m²) : 1 W/m² du déficit en dépend, à trancher d'abord ;
+- côté solaire, la diffusion de Rayleigh doit entrer dans tout lot (excès réel ≈ 12) ; seule correction mesurée : la part
+  mince des nuages bas (−4,2) ; le reste demande une loi ;
+- AUCUN lot ne ferme la compensation aujourd'hui. Lot 1 (crédence 55 %) : Rayleigh + bas minces par zone (solaire, net ≈ 0)
+  avec la stratosphère à 6 000 points (infrarouge) : −1,8 W/m² d'erreur infrarouge, époque actuelle ≈ −1,5 K (jauge FROID en
+  butée), chaîne de 35 min → 1 h à 1 h 15 (accord de l'utilisateur) ; les correctifs r118 et r123 ne s'appliquent plus tels
+  quels au moteur, à reporter. Lot 2 (30 %) : stabilité humide hors tropiques + loi d'état de la part mince. Lot 3 (25 %) :
+  effet infrarouge des nuages hauts et moyens, après CERES en moyennes zonales (téléchargement avec compte) ;
+- écartés : transfert infrarouge par zone (artefact de sonde), température de tropopause par zone (quatre formes), vapeur
+  zonale, épaisseur ISCCP en entrée, fractions terre / mer, lois par la stabilité.
+
 ## 2. Ère industrielle : le préindustriel bascule selon l'état transmis (pèse sur 1850 → 2300)
 
 Chaîne actuelle : 1750 / 1875 / 2000 / 2025 = 13,63 / 13,64 / 14,32 / 14,98 °C ; 2000 → 2025 +0,66 °C pour 0,70 à 0,90 sur la
@@ -45,6 +64,8 @@ Conditions encore absentes : 1875 garde la composition de 1750 (Law Dome à 1875
 (CH₄, N₂O et sulfate restent ceux de 2025 et de 2000).
 
 ## 3. Paléogène trop froid
+
+L'utilisateur a peu confiance dans la cyan à ces époques (surtout d'autres modèles) : ne pas régler le modèle pour ces points.
 
 Clics de 63,65 à 55,45 Ma sous la bande, de 0,6 à 2,1 °C (55,45 Ma : 21,7 °C pour 23,8 au bord). Le modèle réchauffe
 de 4,1 K par doublement de CO₂ où la cyan en demande 7,2. Aucun CO₂ sourcé ne ramène 55,45 Ma (il faudrait ≈ 2 000 ppm pour
@@ -73,6 +94,11 @@ config est la moitié de celle de Tierney et al. 2022.
 
 ## 5. Cryogénien entre les deux boules de neige
 
+But fixé par l'utilisateur : montrer l'hystérésis par DEUX POINTS VOISINS qui divergent — même CO₂, environ 1 % d'albédo
+d'écart au départ (aujourd'hui l'entrée du Sturtien affiche 32,3 % puis 55,2 % : le résultat de la bascule, pas sa cause) ;
+de même pour les sorties et les autres bascules. Le déclencheur actuel est le voile de 5 % posé à l'entrée ; son seuil est
+mesuré dans `_sondes/r162_voile_sturtien.out`.
+
 Réglé pour 652 et 645 Ma (11,8 et 11,9 °C, bande 11–17) : la retombée du CO₂ finit au premier clic (`🔀⏳` = 7 Ma ; Le Hir
 et al. 2009 : quelques Ma ; Higgins & Schrag 2003 : ~10 Ma ; Mills et al. 2011 : plus lent — le bout court, ❔).
 Restent 659 et 635,2 Ma : 36,5 °C pour 40–60 à la sortie des deux boules de neige (CO₂ déjà au plafond de sa fourchette).
@@ -83,6 +109,9 @@ qui s'accumule sous la glace (4 238 → 96 122 ppm en six clics) ne réchauffe l
 (`_sondes/r159_essai_rampe_snowball.out`).
 
 ## 6. Validations directes à ajouter (idée de l'utilisateur)
+
+Confirmé par l'utilisateur : même si elle ne donne pas la température à 2 m, c'est un critère solide à la troposphère. Elle
+sert aussi le § 1, dont le côté infrarouge est un défaut de PROFIL. Demande des données à télécharger (accord à obtenir).
 
 Juger le profil et le bilan sur ce qu'un satellite mesure, sans la « température moyenne à 2 m » :
 - troposphère MSU/AMSU (UAH, RSS, NOAA STAR) : fonctions de poids TLT / TMT / TLS appliquées au profil du moteur ; l'écart
@@ -113,6 +142,13 @@ Juger le profil et le bilan sur ce qu'un satellite mesure, sans la « températu
   n'existe pas ; les valeurs CERES, NSIDC et Bedmap2 sont recopiées d'articles, aucun fichier dans `_donnees_brutes/`.
 - La cyan gravée commence à 4,6 Ga : les clics ⚫ plus anciens n'ont pas de trait dessous (regraver : décision de l'utilisateur).
 - La fourchette `tC` du banc et la graine de ⚫ viennent de `litterature.js`, pas de la cyan figée.
+
+## 9. Interface
+
+- Organigramme : le logo du CO₂ peut passer derrière la liste des albédos (la déclarer comme obstacle effondre l'éventail).
+- `CO2/static/courbes/plot.js` : 3 300 lignes, à découper ; son échelle suppose un pas de grille tiré du nombre de points tracés,
+  pas celui du moteur.
+- Bulle d'Histoire : la surface gelée et les gaz ne sont enregistrés que depuis la chaîne du 10 décembre 2026.
 
 ## Laissé volontairement (moins de 0,2 K, ne plus s'en occuper)
 
