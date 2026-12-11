@@ -153,8 +153,18 @@ Wetherald), la stratosphère ; hors des tropiques, la colonne trop froide s'y aj
 claire en ciel clair (+6,8 : banquise et neige), masquée par des nuages qui réfléchissent trop peu (+6,1) — une compensation de
 plus ; (4) l'effet infrarouge des nuages est trop fort partout de 1 à 3 W/m². À 2 000 points, les mêmes écarts d'infrarouge
 sont plus négatifs de 0,6 à 1,2 W/m² (bruit d'échantillonnage).
-Reste à faire : l'humidité de la haute troposphère tropicale contre une mesure (AIRS ou une réanalyse : pas sur le disque) ; la
-peau de surface AIRS/MODIS.
+Humidité de la haute troposphère par satellite (canal 12 de HIRS, 6,7 µm, ciel clair, nadir ; `data/uth_hirs.js`, sonde
+`sondes/uth_hirs.js`, `_sondes/r168_uth_hirs.out`) — brillance du moteur − mesure : tropiques −2,6 K, 30–60° −3,8 K, 60–90°
+−1,3 K (globe −2,9). Plus froid = plus humide ou plus froid en altitude. Aux tropiques la température est juste (micro-ondes :
+MT +0,5, TP +2,8) : la haute troposphère tropicale du moteur est donc TROP HUMIDE, ce qui va dans le sens du manque
+d'infrarouge en ciel clair (−3,4 W/m²) ; une part (de l'ordre du kelvin, de mémoire) vient de ce que le satellite ne voit que
+les pixels clairs, plus secs. Aux latitudes moyennes, la colonne trop froide de 5 K suffit à l'expliquer. Méthode : brillance
+au nadir (diffusivité 1 ; au flux elle serait 3,5 K plus froide), réponse spectrale relevée sur une figure (fenêtre
+rectangulaire : +0,5 K).
+Suspect désigné : la FORME verticale de l'humidité (Manabe & Wetherald 1967, transportée avec la tropopause, `MW_SIGMA_TROPOPAUSE`)
+aux tropiques. Pour chiffrer ce qu'elle coûte en W/m², il faut pouvoir changer l'humidité de la haute troposphère dans une sonde
+(aucun crochet aujourd'hui dans profilAtmosphere).
+Reste à faire : la peau de surface AIRS/MODIS.
 
 
 ## 7. Numérique
