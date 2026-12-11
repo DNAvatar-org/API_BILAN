@@ -128,7 +128,14 @@ Les tropiques sont justes. Hors des tropiques TOUTE la colonne est trop froide :
 pour 254,6 aux latitudes moyennes, 230,9 pour 241,1 au pôle), la basse stratosphère de 12 K (203 K partout, pour 215 à 218
 mesurés : une seule température de stratosphère pour la planète, celle des tropiques). C'est le défaut de profil du § 1,
 désormais jugé par une mesure directe. Critère pour tout changement du profil : ramener ces douze écarts sous 2 K.
-Reste à faire : CERES en moyennes zonales (commande par formulaire, e-mail de l'utilisateur), peau de surface AIRS/MODIS.
+CERES par zone (fichier de l'utilisateur, `data/ceres_zonal.js`, `CO2/scripts/mesures/ceres_zonal.py`), 2005-07 – 2015-06 :
+infrarouge sortant 260,3 / 230,7 / 191,9 W/m² (tropiques / 30–60° / 60–90° ; globe 240,3), solaire réfléchi 94,1 / 103,0 / 108,1
+(99,2), nuages 62 / 73 / 73 % à 552 / 618 / 634 hPa, épaisseur 3,5 / 6,1 / 5,2. Moteur, chaque zone traitée comme un globe à sa
+température de surface (`sondes/zones_transfert.js`, approché) : infrarouge −6,6 / −4,7 / −7,6 W/m². Aux tropiques le profil
+est juste (satellites) : le manque y vient des nuages ou de l'humidité, pas de la température.
+Reste à faire : le ciel clair de la RÉGION TOTALE par zone (variables `toa_*_clr_t_mon`, absentes du fichier) ; un vrai transfert
+sur la colonne de chaque zone (le mode « ciel clair » de `zones_transfert.js` n'agit plus : il met à zéro des fractions que le
+moteur ne lit plus) ; la peau de surface AIRS/MODIS.
 
 ## 7. Numérique
 
