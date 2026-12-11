@@ -133,8 +133,9 @@ infrarouge sortant 260,3 / 230,7 / 191,9 W/m² (tropiques / 30–60° / 60–90�
 (99,2), nuages 62 / 73 / 73 % à 552 / 618 / 634 hPa, épaisseur 3,5 / 6,1 / 5,2. Moteur, chaque zone traitée comme un globe à sa
 température de surface (`sondes/zones_transfert.js`, approché) : infrarouge −6,6 / −4,7 / −7,6 W/m². Aux tropiques le profil
 est juste (satellites) : le manque y vient des nuages ou de l'humidité, pas de la température.
-Reste à faire : le ciel clair de la RÉGION TOTALE par zone (variables `toa_*_clr_t_mon`, absentes du fichier) ; un vrai transfert
-sur la colonne de chaque zone (le mode « ciel clair » de `zones_transfert.js` n'agit plus : il met à zéro des fractions que le
+Ciel clair de la RÉGION TOTALE par zone (second fichier, produit EBAF) : infrarouge 287,4 / 257,7 / 209,1 (globe 266,0), solaire
+51,3 / 47,8 / 79,9 (53,9) ; effet des nuages : infrarouge +27,1 / +27,0 / +17,2 (+25,7), solaire −42,8 / −55,1 / −28,3 (−45,4).
+Reste à faire : un vrai transfert sur la colonne de chaque zone, tous ciels et ciel clair, à comparer à ces douze nombres (le mode « ciel clair » de `zones_transfert.js` n'agit plus : il met à zéro des fractions que le
 moteur ne lit plus) ; la peau de surface AIRS/MODIS.
 
 ## 7. Numérique
