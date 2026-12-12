@@ -120,7 +120,7 @@
 // il n'a rien à faire dans une charge de fond moyennée sur une époque. Le voile sulfaté Franklin
 // qui bascule le Sturtien est porté séparément par ⛄.🔺🍰⚽ = 0,05.
 //
-// Détail, dérivations et ce qui reste non contraint : doc/MASSES_SULFATE_PAR_EPOQUE.md
+// Détail, dérivations et ce qui reste non contraint : doc/archive/MASSES_SULFATE_PAR_EPOQUE.md
 // ═══════════════════════════════════════════════════════════════════════════
 // EAU ACCRÉTÉE : l'eau avec laquelle la Terre sort de l'impact géant. Pour la pédagogie, le corps noir ⚫ part SANS eau,
 // et ce sont ses météorites qui l'apportent — un ☄️ à CHAQUE tic de ⚫, la même masse totale que 🔥 a au départ, une seule
@@ -237,7 +237,7 @@ const timeline = [
         '⚖️💧': 0, // h2o_kg (Quantité totale d'eau en kg)
         '⚖️🫁': 0, // o2_kg (Quantité de O2 en kg)
         // ⚖️✈ : 0 — pas d'atmosphère (⚖️🫧 = 0 sur cette fiche), donc pas d'aérosol. Ce n'est pas
-        //   une valeur de littérature, c'est la définition du cas. Cf. doc/MASSES_SULFATE_PAR_EPOQUE.md.
+        //   une valeur de littérature, c'est la définition du cas. Cf. doc/archive/MASSES_SULFATE_PAR_EPOQUE.md.
         '⚖️✈': 0,
         '⚖️💨': 0, // n2_kg
         // Note: Les % (co2_ppm, ch4_ppm, h2o_vapor_percent) seront calculés via calculations_atm.js
@@ -301,7 +301,7 @@ const timeline = [
         '⚖️🫁': 0, // o2_kg
         // ⚖️✈ : 0 — le modèle sort cette époque à ~2650 °C. L'acide sulfurique ne condense pas :
         //   il n'y a ni gouttelette d'eau ni aérosol sulfaté à cette température. Le soufre est
-        //   entièrement en phase gazeuse. Énoncé physique, pas une mesure. Cf. doc/MASSES_SULFATE_PAR_EPOQUE.md.
+        //   entièrement en phase gazeuse. Énoncé physique, pas une mesure. Cf. doc/archive/MASSES_SULFATE_PAR_EPOQUE.md.
         '⚖️✈': 0,
         '⚖️💨': 5.29495e20,
         // Note: Les % (co2_ppm, ch4_ppm, h2o_vapor_percent) seront calculés via calculations_atm.js
@@ -398,7 +398,7 @@ const timeline = [
         //   observé dans les sédiments (Farquhar et al. 2000 Science 289:756 ; Pavlov & Kasting 2002
         //   Astrobiology 2:27). Le fond préindustriel est donc un repère, pas une mesure.
         //   L'ancienne valeur, 5,0e14 kg, valait 500 000 × la charge moderne mesurée : elle ne venait
-        //   d'aucune source. Cf. doc/MASSES_SULFATE_PAR_EPOQUE.md.
+        //   d'aucune source. Cf. doc/archive/MASSES_SULFATE_PAR_EPOQUE.md.
         '⚖️✈': 4.0e8,
         // 🔒 Bornes hystérésis Archéen — cf. schéma commentaire global "🔒 SCHÉMA BORNES HYSTÉRÉSIS" + CSV « Archéen » [50k,150k]ppm CO₂, [1k,10k]ppm CH₄.
         //    Refs : Sleep & Zahnle 2001 (CO₂ 0.2–10 bar), Haqq-Misra 2008 (CH₄ ≤10k ppm ; haze si CH₄/CO₂ > 0.1), Som 2012/2016 (N₂ paléo 0.7–2.2 atm), Marty 2013 (N₂ Archéen ≈1–2× PAL).

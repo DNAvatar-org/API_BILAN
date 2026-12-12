@@ -1,6 +1,8 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
-// Version 1.27.0
+// Version 1.28.0
+// - v1.28.0 (2026-12-12): niveaux (p/p_s) de la base des nuages bas et des nuages hauts transmis au solaire (Rayleigh entre les nuages) ;
+//   fractions GOCCP par zone lues sans inversion du masquage.
 // - v1.27.0 (2026-12-11): une pile de stratosphère par zone sur SA tropopause, circulation résiduelle calculée sur réanalyse, forme d'ozone mesurée de la zone,
 //   eau de Manabe & Wetherald à la tropopause tropicale dans les piles (pas le piège froid de Brewer).
 // - v1.26.4 (2026-12-06): vapeur de la stratosphère prise À la tropopause (pTrop), non au bout de son pas ; le pas de la tropopause compté à
@@ -25,7 +27,7 @@
 //   forçage équilibré est le forçage ajusté ; pas saturé hydrostatique (la vapeur suit p_sat, pas le mélange).
 // - v1.16.0 (2026-10-30): sections efficaces à la pression de la couche (tables σ(λ, T, P), ln σ linéaire en ln P) au lieu de
 //   σ(1 atm)·√(P/P₀).
-// Date: [November 16, 2026]
+// Date: [December 12, 2026]
 // - v1.25.0 (2026-12-01): fractions de nuages par zone (CALIPSO-GOCCP) ; colonne IR aux fractions moyennes d'aire.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -682,7 +684,7 @@ function profilAtmosphere(z_range) {
             zones: window.EARTH.ZONES.map((zn) => ({ cle: zn.cle, f: zn.f, Ts: T_s, Tt: T_s, pTrop: NaN, iTrop: 0, fStrato: 1 })),
             nuage: { W: 0, tauSW: 0, tauIR: 0, base: 0, sommet: 0, lwcPluie: 0,
                 populations: [{ nom: 'aucun', marin: false, poids: 1, tranches: { profondeur: [0], tauSW: [0], tauIR: [0], wMoyen: [0], wSature: [0], tauLiq: [0], tauRLiq: [0] }, tauSW: 0, W: 0, sommet: 0 }],
-                wTotal: 0, wSousBase: 0, wSousMoyen: 0,
+                wTotal: 0, wSousBase: 0, wSousMoyen: 0, sigmaBase: 1, sigmaHaut: 0,
                 fBas: 0, fMoyen: 0, fLiqMoyen: 0, fHaut: 0, tHaut: 0,
                 fZones: Object.fromEntries(window.EARTH.ZONES.map((z) => [z.cle, { fBas: 0, fMoyen: 0, fHaut: 0 }])) } };
     }
@@ -820,8 +822,8 @@ function profilAtmosphere(z_range) {
         // plus jeune (moins profond) est le même nuage tronqué : solaire.js en tire la population.
         tranches: { profondeur: [0], tauSW: [0], tauIR: [0], wMoyen: [0], wSature: [0], tauLiq: [0], tauRLiq: [0] }
     }));
-    let dansNuage = false, zBase = 0, z = 0, zTrop = 0;
-    let iEnclume = -1;                                   // couche où la parcelle passe T_ENCLUME (nuages hauts)
+    let dansNuage = false, zBase = 0, z = 0, zTrop = 0, pBase = P_s;   // pBase : pression à la base des nuages bas (Rayleigh au-dessus, solaire.js)
+    let iEnclume = -1, pEnclume = 0;                     // couche (et pression, pas fin) où la parcelle passe T_ENCLUME (nuages hauts)
     let iMoyen = -1, wSousMoyen = 0, tMoyen = 0;         // couche où p/p_s passe SIGMA_MOYEN (nuages moyens), vapeur effective dessous,
                                                          // température de l'environnement à ce niveau (pas fin, interpolées au niveau)
     // Eau précipitable EFFECTIVE pour la vapeur du rayonnement solaire, à l'échelle des coefficients k de Chou & Suarez 1999
@@ -953,7 +955,7 @@ function profilAtmosphere(z_range) {
                     reste += dz - hi;
                     z -= dz - hi;
                     pas = hi;
-                    dansNuage = true; zBase = z;           // base du nuage
+                    dansNuage = true; zBase = z; pBase = e.pn;   // base du nuage
                     for (const c of nuagesBas) c.ecart = -fLiquide(e.T) * c.lwcPluie;   // sans condensat, sous le seuil
                 }
                 T = e.T;
@@ -990,7 +992,11 @@ function profilAtmosphere(z_range) {
                 strato = true;
                 continue;
             }
-            if (iEnclume < 0 && Te <= N.T_ENCLUME) iEnclume = i - 1;
+            if (iEnclume < 0 && Te <= N.T_ENCLUME) {
+                // Niveau T_ENCLUME DANS le pas, p log-linéaire en Te (comme la tropopause) ; colonne déjà sous T_ENCLUME au début du pas : son début.
+                iEnclume = i - 1;
+                pEnclume = pAvant * Math.pow((p_a + p_c) / pAvant, Math.max(0, Math.min(1, (TeAvant - N.T_ENCLUME) / (TeAvant - Te))));
+            }
             const dw = wEff(vapeurMoyenne(), pas);
             // Niveau σ = SIGMA_MOYEN DANS le pas : profil linéaire par morceaux entre le début et la fin du pas, à la part
             // f = (p_début − σ p_s)/(p_début − p_fin) de sa masse. Pris en fin de pas, tMoyen (donc fLiqMoyen) et wSousMoyen
@@ -1032,7 +1038,7 @@ function profilAtmosphere(z_range) {
     const hautPossible = (iEnclume >= 0 || strato) && iHaut >= 0 && tHaut < N.T_TOUT_GLACE;
     const avecMoyen = avecEau && iMoyen >= 0;
     const fLiqMoyen = avecMoyen ? fLiquide(tMoyen) : 0;   // au pas fin de l'intégration (les couches de l'appelant peuvent être 2)
-    const fZones = window.MERIDIEN.fractionsZones({ populations: populations, fLiqMoyen: fLiqMoyen, dBas: dBas, bas: avecEau, moyen: avecMoyen, haut: avecEau && hautPossible });
+    const fZones = window.MERIDIEN.fractionsZones({ dBas: dBas, bas: avecEau, moyen: avecMoyen, haut: avecEau && hautPossible });
     const moyZ = (cle) => window.EARTH.ZONES.reduce((a, z) => a + z.f * fZones[z.cle][cle], 0);
     const fBas = moyZ('fBas'), fHaut = moyZ('fHaut'), fMoyen = moyZ('fMoyen');
     const epsBas = window.SOLAIRE.moyennePopulation(populations, (c) => 1 - Math.exp(-D * c.tauIR));
@@ -1078,7 +1084,10 @@ function profilAtmosphere(z_range) {
         zones: TeDe.zones.map((zn, iz) => ({ cle: zn.cle, f: zn.f, Ts: zn.Ts, Tt: zn.Tt, pTrop: pTz[iz], iTrop: iTropZ[iz], fStrato: fStratoZ[iz] })),
         nuage: { W: moy('W'), tauSW: moy('tauSW'), tauIR: tauIR, base: zBase, sommet: moy('zSommet'), lwcPluie: moy('lwcPluie'),
             populations: populations, wTotal: wTotal, wSousBase: wSousBase, wSousMoyen: wSousMoyen,
-            fBas: fBas, fMoyen: fMoyen, fLiqMoyen: fLiqMoyen, fHaut: fHaut, tHaut: hautPossible ? tHaut : 0, fZones: fZones } };
+            fBas: fBas, fMoyen: fMoyen, fLiqMoyen: fLiqMoyen, fHaut: fHaut, tHaut: hautPossible ? tHaut : 0, fZones: fZones,
+            // p/p_s de la base des nuages bas et du niveau des nuages hauts (T_ENCLUME interpolé dans son pas, ou la tropopause) :
+            // la masse d'air au-dessus de chacun, celle de sa diffusion de Rayleigh (radiative/solaire.js, colonneNuageuse).
+            sigmaBase: pBase / P_s, sigmaHaut: hautPossible ? (iEnclume >= 0 ? pEnclume : pTrop) / P_s : 0 } };
 }
 
 /** Colonne nuageuse à l'état courant (T, composition) : le profil intégré jusqu'au sommet de l'atmosphère. */

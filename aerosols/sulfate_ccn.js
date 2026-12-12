@@ -47,7 +47,7 @@
  *
  * Les 19 masses ont été refaites sur des charges physiques, une source par époque
  * (configTimeline.js v1.4.89, encadré « MASSES DE SULFATE » ; détail dans
- * doc/MASSES_SULFATE_PAR_EPOQUE.md) :
+ * doc/archive/MASSES_SULFATE_PAR_EPOQUE.md) :
  *
  *     📱 Aujourd'hui      1,05e9 kg SO₄   Tsigaridis et al. 2006 ACP 6:5143, Table 5 (nss, an 2000)
  *     🚂 Industriel 1800  4,0e8  kg SO₄   même table, colonne préindustriel  →  rapport 2,6 ✅
@@ -72,7 +72,7 @@
  * Le modèle produisait −0,037 W/m² la veille. Masses de Tsigaridis 2006, exposant d'ici,
  * sensibilité de Twomey 1991 : trois sources indépendantes, aucun paramètre réglé sur le résultat.
  * Au banc 19 époques : hystérésis 1a (4,85 → 7,33) et 🦣 (9,35 → 13,63) reviennent dans leur
- * fourchette. Détail : doc/DIAGNOSTIC_SULFATES_CCN.md.
+ * fourchette. Détail : doc/archive/DIAGNOSTIC_SULFATES_CCN.md.
  */
 
 /**

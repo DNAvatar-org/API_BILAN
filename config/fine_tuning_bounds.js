@@ -1,8 +1,9 @@
 // File: API_BILAN/config/fine_tuning_bounds.js - Bornes de fine-tuning min/max
 // Desc: En français, dans l'architecture, je définis les bornes d'essais (min, moyenne, max) pour calibrer sans sortir des plages visées.
-// Version 1.9.0
+// Version 1.10.0
+// - v1.10.0 (2026-12-12): jauge CHAUD TAU_OPAQUE_LIDAR retirée (fractions GOCCP lues sans inversion du masquage).
 // - v1.8.1 (2026-11-29): source de LWP_MER : 4 scènes d'exemple de Wood & Hartmann 2006, aucune moyenne climatologique (❔).
-// Date: [November 29, 2026]
+// Date: [December 12, 2026]
 // - v1.9.0 (2026-12-01): F_BAS / F_HAUT retirés (fractions GOCCP par zone) ; jauge CHAUD TAU_OPAQUE_LIDAR.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -33,12 +34,12 @@ window.FINE_TUNING_BOUNDS = {
                 + '100 % = valeurs les plus CHAUDES (moins de gouttes, seuil 13 µm, 58 g/m² d\'eau marine, 37 g/m² aux alizés) : monter la jauge réchauffe.',
             mesure: 'Bilan net à la graine, borne basse → haute (W/m²) : CDNC −10 à −11 ; seuil de pluie −5 à −6 ; eau des alizés '
                 + '63 → 37 g/m² : +2,4 K à 📱. Jauge entière 0 → 100 % : +10 (🦠) à +21 (📱) W/m².' },
-        CHAUD: { logo: '🌥', titre: 'humidité et seuil d\'opacité du lidar',
-            explication: 'Humidité relative de surface (plus de vapeur) et seuil d\'opacité du lidar CALIPSO (plus haut : moins de '
-                + 'nuages cachés à restituer sous les opaques) : réchauffent TOUJOURS. 100 % = valeurs les plus CHAUDES (0,77 ; 5) : '
-                + 'monter la jauge réchauffe.',
-            mesure: 'Bilan net à la graine, borne basse → haute : humidité 0,70 → 0,77 : +1 à +1,8 W/m² ; seuil d\'opacité du lidar 3 → 5 : '
-                + 'moins de nuages restitués sous les opaques.' },
+        CHAUD: { logo: '🌥', titre: 'humidité de surface et vent sur les calottes',
+            explication: 'Humidité relative de surface (plus de vapeur), profondeur de la couche du vent catabatique et vent de fond '
+                + 'sur les calottes du nord (plus de vent, moins d\'inversion, glace plus chaude) : réchauffent TOUJOURS. 100 % = valeurs '
+                + 'les plus CHAUDES (0,77 ; 500 m ; 5 m/s) : monter la jauge réchauffe.',
+            mesure: 'Bilan net à la graine, borne basse → haute : humidité 0,70 → 0,77 : +1 à +1,8 W/m² ; couche catabatique et vent de '
+                + 'fond : sur les calottes seulement.' },
         SUBTIL: { logo: '🔀', titre: 'exposants d\'époque (sulfate, ozone) : effet incertain suivant le contexte',
             explication: 'Deux exposants rapportés à l\'état actuel, donc sans effet sur 📱 : a de la loi gouttes ∝ (masse de sulfate)^a, '
                 + 'qui réchauffe une époque moins chargée en sulfate qu\'aujourd\'hui et refroidirait une époque plus chargée ; k de la '
@@ -112,25 +113,7 @@ window.FINE_TUNING_BOUNDS = {
             biblio_ref: 'LWP_MER'
         },
         // F_BAS (0,41) et F_HAUT (0,33), Stubenrauch et al. 2024, RETIRÉS : les fractions de nuages sont MESURÉES par zone par le
-        // lidar CALIPSO-GOCCP 2010 (EARTH.NUAGES.GOCCP_2010, physics/meridien.js fractionsZones). Reste incertain : le seuil d'opacité.
-        {
-            group: 'CLOUD_SW',
-            key: 'TAU_OPAQUE_LIDAR',
-            baryGroup: 'CHAUD',
-            // Épaisseur optique visible au-delà de laquelle le lidar CALIPSO est éteint (nuage « opaque ») : il ne voit pas les nuages
-            // dessous ; l'inversion des fractions vues d'en haut en fractions réelles en dépend (physics/meridien.js, fractionsZones).
-            // Guzman et al. 2017, JGR 122:1066 (z_opaque) : τ ≈ 3 à 5 (atténuation aller-retour 2τ avec diffusion multiple).
-            // Seuil plus haut = moins de nuages opaques = moins de nuages cachés à restituer = moins de nuages bas et moyens = plus chaud :
-            // 100 % (le plus chaud) = 5.
-            min: 3,
-            max: 5,
-            default: 4,
-            unit: '-',
-            note: 'seuil d\'opacité du lidar CALIPSO (τ visible)',
-            source: 'Guzman et al. 2017 JGR 122:1066 : opacité du lidar CALIPSO à τ ≈ 3–5.',
-            effect: 'positive',
-            biblio_ref: 'TAU_OPAQUE_LIDAR'
-        },
+        // lidar CALIPSO-GOCCP 2010 (EARTH.NUAGES.GOCCP_2010, physics/meridien.js fractionsZones), sans inversion ni seuil d'opacité.
         {
             group: 'GLACE',
             key: 'H_CATABATIQUE_M',

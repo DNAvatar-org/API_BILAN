@@ -1,0 +1,190 @@
+# ÉTAT — point d'entrée de la reprise
+
+Copyright 2026 DNAvatar.org - Arnaud Maignan
+
+Ce fichier dit quel document fait foi, où se trouve chaque chantier et quel est le prochain geste. Il ne porte ni l'état chiffré
+détaillé (`A_REPRENDRE.md`) ni les essais (`ECHECS.md`) : il dit où les trouver. Chemins depuis `bilan_radiatif/`, qui n'est pas
+un dépôt git : `API_BILAN/` (moteur) et `CO2/` (interface, bancs) en sont deux (`GIT_REPOS.md`). `doc/` = `API_BILAN/doc/`.
+
+**La date d'un document fait sa crédibilité.** Tout ce qui date d'avant le 2026-11-29 est rangé dans `doc/archive/` (historique,
+ne fait pas autorité). Un document d'après cette date peut porter des chiffres d'un moteur antérieur : la table du § 2 le dit.
+
+## 0. Moteur en vigueur (vérifiable dans le code)
+
+- Jauges FROID 17 / CHAUD 45 / SUBTIL 60 : `API_BILAN/data/initDATA.js` (`baryByGroup`, f228000). Tout texte qui donne
+  23/45/60, 61/53/70 ou 50/50 est périmé sur ce point.
+- Physique : stratosphère par zone (73b363f, r171–r177) ; calottes SR 5261519 (r142), AC 786ae6c (r143), SM e2de681 (r147),
+  banquise continue PF fe294ec (r144), correctif b28fde6 ; nuages par zone CALIPSO-GOCCP (36486a8) **lus sans inversion du
+  masquage, et Rayleigh du visible dans les colonnes nuageuses (r190–r191, 2026-12-12)** ; eau des bas marins LWP_MER mesurée ;
+  vapeur solaire CS99 ; raies HITRAN, Voigt Humlíček W4.
+- Clics : `API_BILAN/config/clics_cyan.js`, engendré depuis la cyan figée (`CO2/scripts/cyan/`). Ordre des scripts :
+  `API_BILAN/loader/engine_manifest.js`. Page : `ETAT_VERSION` de `CO2/static/ui/embarque.js` (les états localStorage d'une
+  autre version sont ignorés).
+- Dernière chaîne jugée : r187, sur le moteur d'AVANT r191 (score 3,78, δ −0,46 °C, quatre portes passent ; 1875 / 2000 / 2025 =
+  14,07 / 14,80 / 15,53 °C ; amplitude glaciaire −3,42 °C pour −5,15). Scores : `CO2/static/histoire/critere_modele.js`
+  (CO2 aa47d16) ; courbe : `courbe_modele.js` et `_logs/courbe_clics.tsv` ; progression : `_sondes/r187_chaine_froid17.out`.
+- Relevé contre CERES par zone, à T mesurée, 10 000 points : `_sondes/r191_lot_goccp_rayleigh/zc_final.out` (moteur commité :
+  réfléchi +11,5 / +1,5 / −1,7 / +6,1 W/m², OLR −4,5 / −5,6 / −10,6 / −5,7) ; variantes seules : `_sondes/r190_zones_ceres.out`.
+- Le lot r191 réchauffe les époques de +0,1 à +1,4 K (📱 16,5 °C à l'équilibre) : niveau et jauges à reprendre en fin de chantier. Contrôles globaux r189 : 2 000 points, ±3 W/m² de bruit sur le
+  ciel clair.
+- État initial des époques (`API_BILAN/config/etats_chaine.js`) : engendré aux jauges 23 (r184). Régénération différée par règle
+  de l'utilisateur (seulement après l'orange validée, mémoire project_magenta_calee ; `r188_etats_chaine_f17.out` vide = arrêt
+  volontaire).
+
+## 1. Comment reprendre
+
+0. `git -C API_BILAN status ; git -C CO2 status` : du travail non commité existe peut-être (§ 5).
+1. ce fichier ;
+2. `doc/A_REPRENDRE.md` : ce qui reste ouvert, par chantier, avec pour chaque point « déjà fait » et « prochain geste » ;
+3. `doc/ECHECS.md` : tout ce qui a été essayé depuis le 29-11 (❌ rejet, ⚠️, ✅ intégré/vérifié, ⏸ en attente) ;
+4. `doc/FICHES_REFERENCES.md` : ce que chaque référence du lot du 11-12 peut juger et ne peut pas juger ;
+5. `CO2/scripts/bench_headless/README.md` : lancer une sonde, une chaîne, une reprise d'état (`run.py`, `--hote m4`).
+
+Selon le geste : `doc/CHI2.md` (juger une chaîne), `CO2/scripts/cyan/SOURCES.md` (la cyan, figée), `doc/equation.html` (la
+carte de la fonction touchée), `doc/AUDIT_2026-11-29.md` § 1.1 et § 5 (le validé, à ne rouvrir qu'avec un point hors fourchette).
+
+**Règle « déjà vu », avant de PROPOSER un travail (loi, sonde, réglage, téléchargement) :**
+1. Chercher le sujet (grandeur, auteur, clé, numéro de round) :
+   ```
+   cd /Users/dnavatar/Desktop/_dnavatar/site/bilan_radiatif
+   grep -n -i "MOT" API_BILAN/doc/*.md
+   grep -l -i "MOT" _sondes/*.json _sondes/*.md _sondes/*_fiches.txt _donnees_brutes/*/SOURCE.md CO2/scripts/bench_headless/_sondes/*.md
+   git -C API_BILAN log --oneline | grep -i "MOT" ; git -C CO2 log --oneline | grep -i "MOT"
+   git -C API_BILAN show 34ef5bb^:doc/A_REPRENDRE_2026-12-06.md | grep -n -i "MOT"   # ancien registre des lois (§ 2, § 9, § 10)
+   ```
+   `doc/archive/` ne se cite qu'en historique. Ne jamais chercher le moteur dans `_api_r*/` (copies de travail).
+2. CITER ce qui a été trouvé dans la proposition : « déjà vu : ECHECS l. N (rNNN, verdict) ; A_REPRENDRE § k ; rien dans X ».
+3. Une loi rejetée ne se rejoue que si le moteur a changé sous elle (verdict antérieur à une intégration, ou rendu contre un
+   « CERES zonal » cité de mémoire) : le dire, avec la ligne d'ECHECS.
+
+**Règle de clôture, à la fin de chaque travail :** ce qui est réglé sort d'A_REPRENDRE et entre dans la ligne FAIT de son chantier
+(§ 3) avec commit et round ; chaque round a sa ligne au § 4, même raté ; chaque rejet a sa ligne dans ECHECS ; un résultat qui
+n'existe qu'en `.out`/JSON est résumé ici ; un document qui cesse de faire foi part dans `doc/archive/`.
+
+## 2. Carte des documents
+
+Statuts : **A** fait autorité · **P** partiel (lire avec la réserve) · **H** historique utile · **X** périmé et trompeur.
+
+| Document | Rôle | Statut | Réserve |
+|---|---|---|---|
+| `doc/A_REPRENDRE.md` | ouvert, par chantier | A | rechiffrer chaque point après une intégration |
+| `doc/ECHECS.md` | essais : effet, verdict, « pour y revenir » | A | commence le 29-11 ; avant : `doc/archive/AUDIT_PHYSIQUE_2026-10-29.md`, `AVANCEMENT_AUDIT`, `CONSTATS` ; r116–r138 sortis dans `CO2/scripts/bench_headless/_sondes/` |
+| `doc/FICHES_REFERENCES.md` | 31 fiches du lot strato/nuages du 11-12 (CERES, MSU/AMSU, HIRS, ISCCP-H, GOCCP, ozone, NCEP), puis verdicts des réfutateurs (l. 442 et suiv.) | A | autres références : `AUDIT_REFERENCES_2026-12-02`, `_sondes/*_fiches.txt` |
+| `doc/CHI2.md` | critère orange/cyan : portes, score, δ | A | § 8 : décisions « À CONFIRMER » ; § 10 (r148) historique |
+| `doc/equation.html`, `doc/BIBLIOGRAPHIE.html` | équations telles que codées ; sources et usages | A | — |
+| `data/alphabet.js`, `data/dico.js`, `data/episteme.js` | clés et unités ; statut de chaque usage | A | `doc/ALPHABET_ET_DICO.txt` (publié) : 47 clés manquent |
+| `doc/NUAGES_FIGES.md` | spécification v4 des nuages (30-11) | X sauf § 2 | § 1.1 décrit F_BAS/F_HAUT retirés ; T_ENCLUME « gelé » contredit A_REPRENDRE |
+| `doc/AUDIT_2026-11-29.md` | validé / calage / faux | A § 1.1, § 5 ; H ailleurs | « jauges à 50 % » caduc |
+| `doc/AVANCEMENT_AUDIT.md`, `doc/CONSTATS.md` | journal r56–r147 ; constats C1–C53 | H | r126–r147 dans la cellule « G » |
+| `doc/REGLAGE_2026-12-06.md`, `doc/DECISION_2026-12-06.md`, `doc/COMPTE_RENDU_CYAN_CRITERE_2026-12-08.md` | réglage des jauges, magenta ; arrêt de l'exploration ; cyan | H | jauges 23 périmées ; TAU_OPAQUE_LIDAR n'existe plus |
+| `doc/AUDIT_REFERENCES_2026-12-02.md` | 43 références-critères | H | « TC01 introuvable » faux (ECHECS) |
+| `doc/HYSTERESIS_FRONTIERES.md` | procédure `seuils_hysteresis.js` | P | tableau périmé |
+| `doc/DIAGNOSTIC_ATTRIBUTION_EDS.md` | attribution par retrait | H | § 5 = méthode du code |
+| `doc/PLAN_CYCLE_CARBONE.md`, `doc/RECIT_TEMPERATURE_MOYENNE.md` | plan dormant ; récit | H ; P | — |
+| `doc/archive/` (21 fichiers + `README.md`) | docs de mars à novembre | H | ne fait pas autorité |
+| `API_BILAN/README.md` | intégration, graphe d'appels | P | jauges et ordre des scripts : `initDATA.js`, `engine_manifest.js` |
+| `CO2/scripts/bench_headless/README.md` | banc headless | A | jauges citées périmées |
+| `CO2/scripts/cyan/SOURCES.md`, `FORMAT.md` ; `CO2/scripts/params_doc/README.md` | la cyan, figée ; page Paramètres | A | — |
+| `CO2/doc/API/`, `CO2/projet/*.md`, `CO2/TIMELINE_PROPOSITION.md`, `CO2/README.md` | ancienne doc de mars–avril | X | homonymes divergents d'`API_BILAN/doc/` |
+| `README.md` (racine), `GIT_REPOS.md`, `DEPLOY.md` | conventions ; dépôts ; publication (humain seul) | A ; A ; P | — |
+| `_archive/` (racine) | `REPRISE.md`, `TODO.md`, `hysteresis_algo.txt` de septembre | H | — |
+| `_donnees_brutes/<jeu>/SOURCE.md` | provenance des mesures, parfois un résultat (`calipso_goccp_instant_2010` : dénominateur GOCCP) | A | isccp_h_hgm_2010 et ncep_r1_tropopause sans SOURCE.md |
+| `_sondes/` (r66–r191) et `CO2/scripts/bench_headless/_sondes/` (r2–r68, part de r116–r138) | sorties de rounds | — | index au § 4 |
+| `_sondes/r163_compensation_etat_des_lieux.json` | 3 lots de compensation (Fable) | P | chiffres de r158 ; lot 1 solaire fait en r190–r191 |
+| `_sondes/r186_jauges/`, `_sondes/r183_reglage_jauges.out` | choix de FROID 17 | A | seule trace |
+| `_logs/courbe_clics.tsv` | points de la dernière chaîne | A | réécrit à chaque chaîne |
+| `CO2/scripts/reglage/_journal/reglage.tsv` | journal du réglage auto (r183) | H | ignoré par git |
+| Mémoires `feedback_*` (règles), `reference_*` (banc M4, ports, swiftshader, Tailscale) | conduite ; lancer un banc | A | priorites_2026_12_11 « demander avant de télécharger » est remplacé par ne_plus_demander |
+| Mémoires `project_*` | genèse de chaque loi | H | chiffres d'état : ici ; « non commité » souvent faux ; voigt_hitran_faux donne un `git apply -R` à NE PAS jouer |
+
+## 3. Chantiers
+
+**Compensation nuages / infrarouge** (priorité de l'utilisateur)
+- FAIT : état des lieux en 3 lots (r163) ; CERES par zone r167, r176 ; dénominateur GOCCP tranché (r190 : conditionnel, une orbite
+  de nuit, `_donnees_brutes/calipso_goccp_instant_2010/SOURCE.md`) ; lot GOCCP sans inversion + Rayleigh en colonne nuageuse
+  intégré (r190–r191, jauge TAU_OPAQUE_LIDAR retirée).
+- REJETÉ : ECHECS r123 (lot 1 de Fable : minces + Rayleigh + proche IR, sur l'ancien moteur), r124–r125, r164 (grille fine),
+  r181 (neuf lois d'épaisseur par zone), r185.
+- PROCHAIN : nuages tropicaux trop épais (réfléchi +12 W/m² aux tropiques) ; juge des bas indépendant d'ISCCP : CERES FBCT Ed4A
+  (FICHES l. 106, l. 532) ou MAC-LWP (Elsaesser 2017). OLR de ciel clair −4 à −5 W/m² (strato, RH).
+
+**Stratosphère**
+- FAIT : une pile par zone sur sa tropopause, circulation résiduelle TEM sur NCEP R1, ozone McPeters & Labow (73b363f, r171–r177).
+- REJETÉ : ECHECS r170 (contraste de mauvais signe), r115 (Brewer), r116 (σ_t).
+- PROCHAIN : corrections des fiches (ozone 292 DU, repère de tropopause unique, ω nul à 10 hPa) : A_REPRENDRE, fin.
+
+**Profil hors tropiques**
+- FAIT : MSU/AMSU (r165), HIRS canal 12 (r168), colonne plus sèche (r166) ; après le lot, MSU mid −1,6 / 0 / +3,1 / 0 K.
+- REJETÉ : colonne et air polaires r105–r113, r80–r99.
+- PROCHAIN : remesurer HIRS canal 12 avec la SRF officielle.
+
+**Nuages**
+- FAIT : GOCCP par zone (36486a8) puis sans inversion (r191) ; C5 (r114) ; LWP_MER mesuré (C52) ; optique CS99 ; hauts Hong & Liu ;
+  nuages vus par zone (r179).
+- REJETÉ : ECHECS (62 lignes nuages), dont r70 L (SST + EIS), r181, r185 ; NUAGES_FIGES § 2.
+- PROCHAIN : rejuger sur `data/ceres_zonal.js` les lignes d'ECHECS citées par FICHES (CERES zonal « de mémoire »).
+
+**Calottes et banquise**
+- FAIT : dômes séparés (d118d5e) ; Dalton (r128) ; DC (r140) ; SR, AC, SM, PF (voir § 0) ; concentration NSIDC (C33) ; Antarctique (C49).
+- REJETÉ : ECHECS r100–r113, SCIE, OHT60, r139, SG, NA. Au registre (ancien A_REPRENDRE) : r145 NF, variante « un ».
+- PROCHAIN : transport océanique vers l'Arctique (nord trop froid) ; relire ECHECS r100 et r122 d'abord.
+
+**Quaternaire**
+- FAIT : clics de la cyan (0295968) ; chemins pas à pas et saut ; neige GPCP (C54) ; amplitude −3,42 °C (r187).
+- REJETÉ : ECHECS r132 LA, r133 PL, r134 AC/AD (Robin), r135 AL.
+- PROCHAIN : la calotte nord ne se construit pas (A_REPRENDRE § 4).
+
+**Paléogène** — FAIT : conditions d'époque (759e544, r157), biosphère marine 0,3 (9176777, r158). PROCHAIN : aucun réglage, cyan
+de ces époques peu fiable (feedback_priorites_2026_12_11).
+
+**Cryogénien et hystérésis** — FAIT : rampe de CO₂ 7 Ma, voile du Sturtien (r162). REJETÉ : r159 (CO₂ sous la glace, absent
+d'ECHECS). PROCHAIN : deux points voisins qui divergent, par `seuils_hysteresis.js`.
+
+**Ère industrielle** — FAIT : CH₄ et N₂O 2025 (759e544) ; réchauffement 1,18 °C pour 1,13 ± 0,20 (r187). OUVERT : bistabilité
+de la banquise S_mid au préindustriel (13,4–13,6 °C). PROCHAIN : S_mid contre NSIDC ; 1875 par Law Dome ; calage fin de 2000 par
+CHAUD en tout dernier.
+
+**Jauges** — FAIT : 17/45/60 (f228000, r186). PROCHAIN : après la compensation ; CHAUD a perdu TAU_OPAQUE_LIDAR (r191).
+
+**Spectral et numérique** — FAIT : HITRAN, Voigt W4, TIPS 2021, MT_CKD, KM (r135), SD 6e5f06c (r141) ; ±0,5 K = bruit (r164).
+REJETÉ : r104, r105, r133, r164 ; ⏸ correlated-k (+0,8 W/m², coût ×1,75), r70 X (point fixe à 441 Ma).
+
+**Cycle carbone** — dormant (`PLAN_CYCLE_CARBONE.md`).
+
+**Interface et Histoire** — FAIT : clic frise = arrivée de la chaîne (r155) ; orange r187 (CO2 aa47d16). PROCHAIN : découper
+`CO2/static/courbes/plot.js`.
+
+## 4. Rounds → où c'est relaté
+
+AV = AVANCEMENT_AUDIT ; AR = A_REPRENDRE ; AR06 = ancien A_REPRENDRE (git) ; EC = ECHECS. Sorties : r2–r68 dans
+`CO2/scripts/bench_headless/_sondes/`, à partir de r69 dans `_sondes/`.
+
+| Rounds | Sujet | Relaté dans |
+|---|---|---|
+| r1–r65 | solveur, albédo, ozone, calottes, spectral, strato, GOCCP par zone (r21), minces (r50) | AUDIT_2026-11-29, AV, EC |
+| r66–r113 | strates, bas SST+EIS (r70), point fixe 441 Ma, vapeur, air polaire, banquise ; une piste par round | EC, AV |
+| r114–r125 | C5 ; Brewer ; σ_t ; O₂ ; SCIE ; OHT60 ; lot 1 de Fable (r123) | AV, EC |
+| r126–r147 | Dalton, ST, GA, KM, DC, SD, SR/AC/PF/NF/SM ; chaînes χ²_ν | AV (cellule G), DECISION, EC |
+| r148–r155 | OL+MN ; score 11,71 ; chaînes r150–r152 ; jauges 23 ; magenta | CHI2 § 10, REGLAGE, AR06 |
+| r156–r162 | tri hors bande ; conditions d'époque ; biosphère 0,3 ; cyan regravée ; rampe ; voile | `_sondes/r156_*.json`, `r157/r158_critere.out`, AR |
+| r163–r168 | compensation (3 lots), grille fine, MSU, CERES zonal, HIRS | AR § 1 § 6, EC |
+| r169–r177 | strato par zone : conception, r170 rejeté, intégration | `r169_*.json`, EC, AR |
+| r178–r185 | chaîne 2,5 Ga corrigée ; nuages vus ; 9 lois rejetées ; contrôles ; réglage auto ; etats_chaine à 23 ; hauts au seuil | AR, EC, `.out` |
+| r186–r189 | FROID 17 ; chaîne 3,78 ; etats_chaine à 17 différé ; contrôles ; ETAT_VERSION 53 (CO2 19cede7) | AR, `critere_modele.js` |
+| r190 | lot 1 solaire (Rayleigh en colonne nuageuse) × dénominateur GOCCP, 4 variantes, et orbite instantanée GOCCP | `_sondes/r190_zones_ceres.out`, `_donnees_brutes/calipso_goccp_instant_2010/`, AR § 1, EC |
+| r191 | lot RG intégré : CERES par zone + dix époques avant/après | `_sondes/r191_lot_goccp_rayleigh/`, AR § 1, EC |
+
+## 5. Pièges connus de la reprise
+
+- **Copies du moteur** `_api_r*/` à la racine (aucune aujourd'hui) : un grep les ferait remonter au rang du moteur. Elles se suppriment après usage ; un essai à garder devient un `.patch` dans `_sondes/`.
+- **Deux dossiers `_sondes`**, sans index autre que le § 4.
+- **Métriques non comparables** : χ²_ν (r126–r146), score sur 109 clics (r148), score sur la cyan figée (2,53 → 3,78). Ne comparer
+  que des chaînes jugées sur les mêmes clics et le même moteur.
+- **Travail non versionné (CO2)** : `scripts/histoire/valider.js` (fichier de l'utilisateur, ne pas toucher), sondes non suivies
+  `ciel_clair_zonal.js`, `toa_zonal.js`, `mini_seuil.js`, `mesures/isccp_bas_zonal.py` : à commiter ou jeter, décision de l'utilisateur.
+- **Règles** : la mémoire feedback_pas_de_stash (ABSOLU) prime sur « git stash » du CLAUDE.md global ; commit de chaque modif
+  vérifiée (feedback_commit_toujours) ; jamais de publish ni de push par l'IA.
+- **Ouvert mais absent d'A_REPRENDRE** : branche chaude (bascule à −2/−3 % de Soleil contre −6 à −10 % publiés, jamais remesurée) ;
+  transport atmosphérique −20 à −25 % vs Trenberth & Caron ; réponse à la pression (−3,7 K vs −0,5 à −1,5) ; intérieur 30 TW vs 46 ;
+  raies coupées à ±5 cm⁻¹ ; T_WATER_CYCLE_FREEZE / HIGH_K_PER_ATM ; g = 9,81 en dur ; sulfate industriel non réparti ; époques de
+  Makganyene et fenêtre chaude archéenne ; découpage de `radiative/calculations.js`.

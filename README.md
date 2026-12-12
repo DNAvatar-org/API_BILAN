@@ -313,7 +313,7 @@ dessine.
 | **doc/** | Documentation détaillée : formules, algorithmes, bibliographie |
 | **demo/** | Pages exécutables : banc d'époques, vue scientifique, graphe d'appels, alphabet, dictionnaire — le dépôt se teste sans CO2 |
 
-Découpage détaillé par catégorie de calcul : **[STRUCTURE.md](STRUCTURE.md)**.
+Ordre des scripts : `loader/engine_manifest.js`. Reprise du travail : **[doc/ETAT.md](doc/ETAT.md)**.
 
 ---
 

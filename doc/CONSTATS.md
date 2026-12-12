@@ -538,7 +538,7 @@ hors de DATA n'ont pas de ligne de dico : c'est là que se font les contresens (
 - **vapeur vivante** : à +1 K l'eau libre, la vapeur monte de 6,4 % au sol à 20–25 % vers 250–190 hPa (Clausius-Clapeyron sous
   l'adiabatique humide, la haute troposphère +1,8 K) ; +10 % de vapeur partout à T fixe : OLR −1,11 W/m² (ciel clair −1,61), la
   moitié dans la haute troposphère. Le λ IR de 2,05 est celui des modèles radiatifs-convectifs à humidité relative fixe. La
-  « rétroaction morte » (DIAGNOSTIC_RETROACTION_VAPEUR.md, 2026-09) est périmée ; une sonde « humidité de surface figée » la
+  « rétroaction morte » (archive/DIAGNOSTIC_RETROACTION_VAPEUR.md, 2026-09) est périmée ; une sonde « humidité de surface figée » la
   retrouve à tort, car elle fige aussi l'adiabatique humide (+0,63 K en altitude au lieu de +1,8) et pas la vapeur d'altitude.
 - **forçage 1750 → 2000 à T fixe, par composante** (instantané) : CO₂ +1,03 ; CH₄ +0,65 ; N₂O +0,12 ; **sulfate ×2,6 : −1,93**
   (albédo +0,0062) ; relief −0,01 ; **total ≈ −0,15 W/m²** (AR6 : ≈ +1,8, dont aérosols ≈ −0,9). Le sulfate efface le forçage des

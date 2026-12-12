@@ -33,7 +33,7 @@ Licensed under Apache License 2.0 with Commons Clause.
     selon la règle du projet : de la physique d'abord, des mesures quand la physique ne sait pas, une fourchette de la
     littérature quand il n'y a ni l'une ni l'autre. Ce qui reste en <span class="cl C">C</span> ou
     <span class="cl X">⚠️</span> est à remplacer — la liste d'actions est dans
-    <code>doc/AUDIT_REGLAGES_HERITES.md</code>.
+    <code>doc/archive/AUDIT_REGLAGES_HERITES.md</code>.
     Sous chaque carte, ses liens 🧭 / 🛠 : d'où vient chaque nombre et ce que le modèle en fait. 🎯 marque une mesure qui ne
     sert qu'à vérifier : elle n'est un contrôle que si elle n'a fixé aucune entrée du calcul ; celle qui a servi à ajuster un
     paramètre ou à choisir une forme, ou qui est l'entrée elle-même, est 📖 ; la forme ainsi choisie est 🔧.
@@ -495,14 +495,20 @@ Licensed under Apache License 2.0 with Commons Clause.
         du nuage (base, épaisseur, eau, gouttes, τ) est calculé.</p>
 </div>
 <div class="grille">
-    <div class="eq F" id="eq-fractions-nuages-bas-hauts">
-        <div class="titre"><span class="cl F">F</span> Fractions de nuages bas et hauts</div>
-        <div class="f" data-tex="f_{\text{bas}} \in [0{,}36\ ;\ 0{,}46],\qquad f_{\text{moyen}} = 0{,}23,\qquad f_{\text{haut}} \in [0{,}29\ ;\ 0{,}37]"></div>
-        <p>CloudSat-CALIPSO + ISCCP corrigé. Jauges FROID (bas) et CHAUD (haut). Nuages moyens : 0,23 en colonne, nuages masqués
-            compris (CAMcol, ISCCP-CVL), au niveau σ = 560/1 013,25 (carte des nuages hauts), avec les épaisseurs optiques des nuages
-            bas (⚠️ pas de microphysique propre à leur phase mixte), en recouvrement aléatoire. Sans eau, pas de nuage.</p>
-        <p class="src">Stubenrauch et al. 2024, Surv. Geophys. 45:1999</p>
-        <p class="code">fine_tuning_bounds.js ; calculations.js → profilAtmosphere ; EARTH.NUAGES.F_MOYEN, SIGMA_MOYEN</p>
+    <div class="eq M" id="eq-fractions-nuages-bas-hauts">
+        <div class="titre"><span class="cl M">M</span> Fractions de nuages bas, moyens et hauts, par zone</div>
+        <div class="f" data-tex="f_{\text{bas},z} = L_z + \Delta f_{\text{bas}},\qquad f_{\text{moyen},z} = M_z,\qquad f_{\text{haut},z} = H_z,\qquad X_z = \frac{\sum \text{profils nuageux dans la couche}}{\sum \text{profils où la couche n'est pas éteinte}}"></div>
+        <p>Fractions du lidar CALIPSO-GOCCP v3.1.2 (2010), moyennes annuelles des deux hémisphères, par zone (tropiques 0,313 / 0,128 /
+            0,340 ; 30–60° 0,438 / 0,208 / 0,326 ; 60–90° 0,463 / 0,298 / 0,259). Chaque couche est comptée parmi les profils où le
+            faisceau n'y est pas éteint (fraction conditionnelle) : en recouvrement aléatoire, c'est la fraction réelle de la couche,
+            lue telle quelle. 🎯 Dénominateur vérifié sur une orbite instantanée de nuit (1er janvier 2010) et sa carte journalière
+            officielle : reproduite à 0,0000 près avec lui, à 0,017 (RMS) avec tous les profils ; c'est aussi celui du simulateur
+            lidar de COSP (Σ cldlay / Σ nsublay). Δf_bas : rétroaction de couverture des nuages bas marins (carte de K_MER). Le
+            transfert solaire lit les fractions de chaque zone ; la colonne infrarouge, leur moyenne d'aire. Mesurées au présent,
+            transportées aux autres époques (⚠️). Nuages moyens au niveau σ = 560/1 013,25. Sans eau, pas de nuage. ❔ Bas en
+            borne basse selon le seuil de détection (SR 5).</p>
+        <p class="src">Chepfer et al. 2010, J. Geophys. Res. 115:D00H16 (§ 2b(ii)) ; simulateur lidar de COSP (lidar_simulator.F90) ; Guzman et al. 2017</p>
+        <p class="code">physics.js → EARTH.NUAGES.GOCCP_2010, SIGMA_MOYEN ; meridien.js → fractionsZones ; calculations.js → profilAtmosphere</p>
     </div>
     <div class="eq P" id="eq-nuage-bas-adiabatique-eau">
         <div class="titre"><span class="cl P">P</span> Nuage bas adiabatique : eau condensée</div>
@@ -666,12 +672,17 @@ Licensed under Apache License 2.0 with Commons Clause.
             massiques \(w_i\) de l'air humide, vapeur comprise. \(g_0\) = 9,80665 m/s², \(M_0\) = 0,02897 kg/mol : état de référence de
             la paramétrisation (atmosphère standard). ❔ Une seule longueur d'onde pour les rapports (ils varient de quelques % dans
             le visible).</p>
+        <p>Sous nuages, la même loi en couches d'air entre les nuages : masse d'air (p/p_s) sous la base des nuages bas, jusqu'aux
+            moyens, aux hauts, puis au-dessus ; épaisseur \(s\,\Delta\sigma\), réflexion directe \(R_r(\mu_0)/V\), diffuse \(\int R_r(\mu)/V\,2\mu\,d\mu\) (0,127 pour s = 1 : le diffus qui remonte d'un nuage est du visible),
+            part directe \(e^{-\tau_{550} s \Delta\sigma/\mu_0}\) (\(\tau_{550}\) = 0,0971, Bodhaine et al. 1999, table 3), chaque
+            couche additionnée aux nuages dans le visible. ⚠️ La loi n'est pas exactement additive : une colonne découpée en 2 ou 4 couches
+            réfléchit ≈ 0,2 W/m² de plus ou de moins qu'en une. ❔ En ciel clair, R̄* = 0,0685 (part du flux total) reste appliqué au visible.</p>
         <p>🎯 Sections mesurées à 532 nm en cavité optique (He et al. 2021, table 2) : CO₂ 13,3, O₂ 4,55, CH₄ 11,3·10⁻²⁷ cm² ;
             le modèle 13,34, 4,64, 11,36 (à 2 %).</p>
         <p class="src">Lacis &amp; Hansen 1974 (éq. 41) ; Sagan &amp; Pollack 1967 ; indices et dépolarisations : Peck &amp; Khanna 1966, Bates 1984,
             Bideau-Mehu et al. 1973, Alms et al. 1975, Sneep &amp; Ubachs 2005, Ciddor 1996, Murphy 1977, Peck &amp; Reeder 1972,
             Bodhaine et al. 1999 (formules réunies par He et al. 2021, table 1)</p>
-        <p class="code">solaire.js → RAYLEIGH, SIGMA_RELATIVE, facteurRayleigh, rayleigh, CS99.PART_VISIBLE ; physics.js → CONV.RAYLEIGH_G_REF,
+        <p class="code">solaire.js → RAYLEIGH, SIGMA_RELATIVE, facteurRayleigh, rayleigh, colonneNuageuse, CS99.PART_VISIBLE ; physics.js → CONV.RAYLEIGH_G_REF,
             CONV.RAYLEIGH_M_AIR_REF</p>
     </div>
     <div class="eq M" id="eq-eau-precipitable-effective">

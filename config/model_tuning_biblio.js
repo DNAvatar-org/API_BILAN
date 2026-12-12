@@ -1,8 +1,9 @@
 // File: API_BILAN/config/model_tuning_biblio.js - Bibliographie et impact des reglages
 // Desc: En francais, dans l'architecture, je documente les coefficients de tuning, leurs sources et leur effet thermique signe.
-// Version 1.0.6
+// Version 1.0.7
+// - v1.0.7 (2026-12-12): TAU_OPAQUE_LIDAR retiré (fractions GOCCP lues sans inversion).
 // - v1.0.6 (2026-11-29): LWP_MER sans mesure climatologique (table 2 de Wood & Hartmann 2006 = 4 scènes d'exemple).
-// Date: [November 29, 2026]
+// Date: [December 12, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -39,11 +40,6 @@ window.TUNING_BIBLIO = {
             source: "Vent moyen annuel au sommet du Groenland (Summit, 72,6 N, 3216 m ; pente nulle) : Steffen & Box 2001 JGR 106:33951 (GC-Net) ; van den Broeke et al. 2008 : 4-5 m/s.",
             effect_on_warming_when_increased: "positive"
         },
-        TAU_OPAQUE_LIDAR: {
-            value: 4,
-            source: "Guzman et al. 2017 JGR 122:1066 — altitude d'opacite du lidar CALIPSO (z_opaque) : extinction a tau visible 3 a 5. Inversion des fractions de nuages vues d'en haut par CALIPSO-GOCCP 2010 (Chepfer et al. 2010) en fractions reelles par zone.",
-            effect_on_warming_when_increased: "positive"
-        },
         SULFATE_CCN_EXPONENT: {
             value: 0.22,
             source: "McCoy et al. 2018 ACP 18:2035 Table 1 — exposant a de CDNC proportionnel a (masse SO4)^a, mesure sur 19 regions : mediane 0.22, quartiles [0.11 , 0.29]. Forme : Boucher & Lohmann 1995 Tellus B 47:281.",
@@ -56,7 +52,7 @@ window.TUNING_BIBLIO = {
         }
         // SULFATE_BOOST_SCALE (500, « proxy sulfate interne ») et SULFATE_BOOST_MAX (0.35, « borne
         // numerique de securite ») retires 2026-09-22 : deux nombres inventes, mesures sans aucun
-        // effet au banc, remplaces par la loi de puissance ci-dessus. Voir doc/DIAGNOSTIC_SULFATES_CCN.md.
+        // effet au banc, remplaces par la loi de puissance ci-dessus. Voir doc/archive/DIAGNOSTIC_SULFATES_CCN.md.
         // TEMP_FACTOR_REF_K (et MIN/MAX) retirés v1.0.2 : partition de phase Hu & Stamnes (1993) ; depuis
         // 2026-10-12 elle porte sur chaque couche du profil nuageux (radiative/calculations.js).
     },

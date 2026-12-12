@@ -2,21 +2,51 @@
 
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 
-Journal tenu à jour : il ne porte que ce qui est OUVERT. Ce qui est réglé en sort (l'historique est dans git, les mesures
-dans `REGLAGE_2026-12-06.md` et `_sondes/`). Lois essayées et rejetées : `ECHECS.md`. Tri des clics hors bande, piste par
-piste avec sa réfutation : `_sondes/r156_tri_hors_bande.json`.
+Journal tenu à jour : il ne porte que ce qui est OUVERT. Ce qui est réglé en sort et entre dans la ligne FAIT de son chantier
+dans `ETAT.md` (point d'entrée de la reprise). Lois essayées et rejetées : `ECHECS.md`. Chaque point dit ce qui est **déjà fait
+(ne pas refaire)** et le **prochain geste**. Tri des clics hors bande : `_sondes/r156_tri_hors_bande.json`.
 
 ## État
 
-Chaîne ⚫ → 2025 aux jauges FROID 23 / CHAUD 45 / SUBTIL 60, jugée par le critère (`CHI2.md`) sur la cyan figée : score 2,65,
-niveau δ −0,10 °C, 11 clics hors bande sur 138, les quatre portes évaluables passent (chaleur stockée 0,62 pour 0,56 à 1,25 W/m²).
-La courbe par époque suit la chaîne (`config/etats_chaine.js`). Presque tout le score tient au Paléogène (55,45 et 58,3 Ma).
+Dernière chaîne jugée : r187, aux jauges FROID 17 / CHAUD 45 / SUBTIL 60, sur le moteur d'AVANT r191 (score 3,78, δ −0,46 °C,
+quatre portes passent ; 1875 / 2000 / 2025 = 14,07 / 14,80 / 15,53 °C). Le lot r191 (§ 1) réchauffe les époques de +0,1 à
++1,4 K : niveau et jauges sont à reprendre après le § 1, chaîne complète une seule fois pour valider. La courbe par époque
+(magenta, `config/etats_chaine.js`) suit encore la chaîne r184 aux jauges 23.
 
 ## 1. Aujourd'hui est juste par compensation (priorité)
 
 Priorité confirmée par l'utilisateur. Ce chantier peut tout déplacer : les défauts 2 à 5 sont à rejuger après lui, pas avant.
 
-À surface imposée à la température mesurée (14,26 °C), face à CERES : solaire réfléchi 107,0 pour 99,1 W/m² (+7,9, par les
+**Déjà fait (ne pas refaire)** :
+- état des lieux en trois lots (r163) ; grille spectrale fine rejetée (r164) ; CERES par zone (r167, r176) ;
+- **dénominateur GOCCP tranché** (r190) : fraction conditionnelle à la couche visible (simulateur COSP, Chepfer 2010 § 2b(ii),
+  orbite instantanée reproduite à 0,0000 ; `_donnees_brutes/calipso_goccp_instant_2010/`) ; l'inversion du masquage le
+  comptait deux fois (bas ET moyens) ;
+- **lot r191 intégré** : fractions GOCCP lues telles quelles + diffusion de Rayleigh du visible dans les colonnes nuageuses (côté
+  solaire du lot 1 de Fable, r123), jauge TAU_OPAQUE_LIDAR retirée. Modèle − CERES à T mesurée, 10 000 points, tropiques / 30–60° /
+  pôles / globe (`_sondes/r191_lot_goccp_rayleigh/zc_final.out` ; r190 pour les variantes seules) :
+
+  | | Réfléchi | Effet solaire des nuages | OLR | Effet IR des nuages | f_B |
+  |---|---|---|---|---|---|
+  | avant (r190 00) | +12,7 / +5,9 / +0,7 / +8,6 | −13,0 / −5,8 / +6,0 / −7,8 | −4,8 / −7,1 / −11,5 / −6,5 | +1,1 / +1,7 / +2,5 / +1,5 | 0,363 / 0,558 / 0,538 |
+  | Rayleigh seul (R0) | +17,6 / +9,9 / +2,4 / +12,7 | | | | |
+  | GOCCP seul (0G) | +7,3 / −1,9 / −2,5 / +2,6 | | −4,1 / −5,6 / −11,3 / −5,6 | +0,4 / +0,4 / +1,4 / +0,5 | 0,306 / 0,445 / 0,470 |
+  | lot r190 RG (diffus de l'air à 0,0685) | +12,0 / +2,0 / −1,1 / +6,6 | −12,3 / −1,7 / +7,5 / −5,8 | −4,4 / −5,6 / −10,6 / −5,7 | +0,4 / +0,4 / +1,7 / +0,6 | 0,306 / 0,445 / 0,470 |
+  | **r191 intégré** (diffus de l'air intégré sur la loi directe, enclume interpolée) | **+11,5 / +1,5 / −1,7 / +6,1** | −11,8 / −1,2 / +7,9 / −5,3 | −4,5 / −5,6 / −10,6 / −5,7 | **+0,4 / +0,4 / +1,8 / +0,6** | 0,306 / 0,445 / 0,470 |
+
+  Latitudes moyennes et pôles à ±2 W/m² en solaire, effet infrarouge des nuages presque juste partout ; bilan net au sommet à
+  T mesurée −0,64 → +0,46 W/m² (CERES +0,82). Époques à l'équilibre, lot r190 RG (`scenarios.js`, jauges 17/45/60, moteur d'avant sur M4, nouveau sur M1 ;
+  `_sondes/r191_lot_goccp_rayleigh/scen_*.out`) : 📱 14,76 → 16,00, 🚂 13,71 → 14,80, 🛖 13,07 → 14,30, 🦣 14,56 → 15,59,
+  🏔 19,22 → 19,59, 🐊 23,67 → 23,98, 🦕 17,31 → 17,38, 🍄 17,76 → 18,10, 🪼 15,66 → 17,09, 🪸 18,87 → 19,44 °C ; aucune
+  bascule ; après les deux corrections de la relecture (r191 intégré) : 📱 16,48, 🪼 17,47 (`scen_final.out`). Variations : industriel (📱 − 🚂) 1,05 → 1,20 ; Cénozoïque (🐊 − 📱) 8,91 → 7,98 (le réchauffement est plus fort
+  là où il y a de la glace et des nuages bas).
+
+**Prochain geste** : l'excès qui reste est TROPICAL et nuageux (réfléchi +12 W/m², effet solaire −12,3 pour −42,8 mesuré) :
+nuages tropicaux trop épais. Ouvert : la convention du diffus de Rayleigh en CIEL CLAIR (R̄* = 0,0685 de Lacis & Hansen, part
+du flux total, appliqué au visible ; la couche nuageuse prend ∫R(μ)2μ dμ = 0,127 du visible) : à trancher sur la source, ≈ 0,5 W/m². Juge des bas indépendant d'ISCCP d'abord : CERES FBCT Ed4A (FICHES) ou MAC-LWP (Elsaesser 2017).
+Puis l'infrarouge de ciel clair (−4 à −5 W/m² ; pôle −10,6 en tout ciel). Les jauges en tout dernier.
+
+Avant r191, à surface imposée à la température mesurée (14,26 °C), face à CERES : solaire réfléchi 107,0 pour 99,1 W/m² (+7,9, par les
 nuages à 1–2 W/m² près, car le ciel clair solaire porte 4 W/m² d'incertitude régionale due au masque de nuages, Loeb et
 al. 2018 § 4c ; effet solaire −52,8 pour −45,3), infrarouge sortant 233,1 pour 240,1 (−7,0 : ciel clair −4,7, effet infrarouge
 des nuages +2,4 de trop). Le ciel clair de référence est celui de la région totale (265,9 W/m², EBAF édition 4.1, table 2-1 :
@@ -26,7 +56,7 @@ trois défauts suivants peuvent en venir.
 
 | Côté | Établi | Essayé, sans succès | Manque |
 |---|---|---|---|
-| Nuages, solaire | excès tropical (+11,8 W/m² aux tropiques, +4,9 aux latitudes moyennes, +0,7 aux pôles, r167), dans l'effet solaire des nuages tel que le moteur le calcule (son attribution aux nuages bas, trop nombreux vus d'en haut, 0,30 pour 0,23, est une hypothèse NON établie : τ d'ISCCP reconstruits, voir § 6), tous les étages trop épais ; la diffusion de Rayleigh manque dans les colonnes nuageuses (+4,15 W/m²) : l'excès réel est d'environ 12 | Rayleigh seul (📱 10 °C, 482 Ma gèle) ; nuages minces seuls (17,7 °C) ; les deux ensemble ; six essais par zone ISCCP (une époque gèle à chaque fois) | une loi d'état de l'épaisseur des nuages bas tropicaux, ou une climatologie mesurée de leur eau (MAC-LWP, Elsaesser 2017 : non téléchargée) |
+| Nuages, solaire | excès tropical (+11,8 W/m² aux tropiques, +4,9 aux latitudes moyennes, +0,7 aux pôles, r167), dans l'effet solaire des nuages tel que le moteur le calcule (son attribution aux nuages bas, trop nombreux vus d'en haut, 0,30 pour 0,23, est une hypothèse NON établie : τ d'ISCCP reconstruits, voir § 6), tous les étages trop épais ; Rayleigh dans les colonnes nuageuses et fractions GOCCP sans double masquage intégrés (r191) : reste +12,0 aux tropiques, +2,0 / −1,1 ailleurs | Rayleigh seul (📱 10 °C, 482 Ma gèle) ; nuages minces seuls (17,7 °C) ; les deux ensemble ; six essais par zone ISCCP (une époque gèle à chaque fois) | une loi d'état de l'épaisseur des nuages bas tropicaux, ou une climatologie mesurée de leur eau (MAC-LWP, Elsaesser 2017 : non téléchargée) |
 | Ciel clair, infrarouge | le transfert est à ≈ 1 W/m² du raie par raie à profil imposé : ce n'est pas l'opacité, c'est le PROFIL de température (stratosphère trop froide : +2,0 à +3,4 W/m² ; basse troposphère hors tropiques trop froide de 3 à 6,6 K) | neuf essais sur la stratosphère ; infrarouge corrigé seul : 📱 en boule de neige | une loi du profil (un profil mesuré substitué serait un calage par table) |
 | Échantillonnage spectral (2 000 points) | bruit, pas biais : à stratosphère figée le ciel clair va de 257,5 à 264,0 W/m² entre 2 000 et 2 400 points, et 10 000 points redonnent leur moyenne (261,3) ; le bruit naît dans la bande de l'ozone (8,7–12 µm : 4,65) puis du CO₂ (1,80) ; la bande en rangs (6,9–8,7 µm) ne bouge pas | grille fine (hybride 6 000 / 2 000) : deux grilles voisines diffèrent de 7 K en haute stratosphère, son gain de +0,96 W/m² est du bruit — rejetée (ECHECS) | étendre les rangs d'opacité à l'ozone puis au CO₂ : robustesse (≈ +15 % de points), pas un correctif de la compensation |
 
@@ -46,13 +76,16 @@ Tests directs avant tout changement : l'infrarouge sortant par bande spectrale c
 - côté solaire, la diffusion de Rayleigh doit entrer dans tout lot (excès réel ≈ 12) ; seule correction mesurée : la part
   mince des nuages bas (−4,2) ; le reste demande une loi ;
 - AUCUN lot ne ferme la compensation aujourd'hui. Lot 1 : son côté infrarouge (stratosphère à 6 000 points) est rejeté — bruit
-  d'échantillonnage (ECHECS, r164) ; reste son côté solaire (Rayleigh des colonnes nuageuses + bas minces par zone, net ≈ 0),
-  à reporter sur le moteur actuel (les correctifs r123 ne s'appliquent plus tels quels). Lot 2 (30 %) : stabilité humide hors tropiques + loi d'état de la part mince. Lot 3 (25 %) :
-  effet infrarouge des nuages hauts et moyens, après CERES en moyennes zonales (téléchargement avec compte) ;
+  d'échantillonnage (ECHECS, r164) ; son côté solaire est fait en r191 sous une autre forme (Rayleigh des colonnes nuageuses + fractions
+  GOCCP conditionnelles, au lieu des bas minces OPAQ). Lot 2 (30 %) : stabilité humide hors tropiques + loi d'état de la part mince. Lot 3 (25 %) :
+  effet infrarouge des nuages hauts et moyens : presque juste depuis r191 (+0,4 / +0,4 / +1,7 W/m²) ;
 - écartés : transfert infrarouge par zone (artefact de sonde), température de tropopause par zone (quatre formes), vapeur
   zonale, épaisseur ISCCP en entrée, fractions terre / mer, lois par la stabilité.
 
 ## 2. Ère industrielle : le préindustriel bascule selon l'état transmis (pèse sur 1850 → 2300)
+
+**Déjà fait (ne pas refaire)** : CH₄ et N₂O mesurés en 2025 (759e544) ; réglage des jauges et bistabilité S_mid décrite
+(`REGLAGE_2026-12-06.md`). **Prochain geste** : la banquise S_mid contre NSIDC ; 1875 par Law Dome ; à rejuger après le § 1.
 
 Chaîne actuelle : 1750 / 1875 / 2000 / 2025 = 13,63 / 13,64 / 14,32 / 14,98 °C ; 2000 → 2025 +0,66 °C pour 0,70 à 0,90 sur la
 cyan ; 1875 → 2015 +1,09 pour 1,13 ± 0,20 ; chaleur stockée 0,62 W/m² pour 0,56 à 1,25. Le clic 2000 → 2025 porte le CH₄ et le
@@ -67,6 +100,9 @@ Conditions encore absentes : 1875 garde la composition de 1750 (Law Dome à 1875
 
 ## 3. Paléogène trop froid
 
+**Déjà fait** : conditions d'époque (r157), biosphère marine 0,3 (r158) ; aucun CO₂ sourcé ne ramène 55,45 Ma (r156).
+**Prochain geste** : aucun réglage (cyan peu fiable) ; fiche de Kump & Pollard 2008.
+
 L'utilisateur a peu confiance dans la cyan à ces époques (surtout d'autres modèles) : ne pas régler le modèle pour ces points.
 
 Clics de 63,65 à 55,45 Ma sous la bande, de 0,6 à 2,1 °C (55,45 Ma : 21,7 °C pour 23,8 au bord). Le modèle réchauffe
@@ -80,6 +116,9 @@ d'une crise d'extinction) ce serait du calage. Crétacé : la cyan monte à 29 �
 config est la moitié de celle de Tierney et al. 2022.
 
 ## 4. Glaciations trop plates, nord trop froid
+
+**Déjà fait** : neige GPCP (C54), dômes séparés, Robin et air libre polaire essayés (ECHECS r134, r135), NF au registre.
+**Prochain geste** : transport océanique vers l'Arctique (relire ECHECS r100 et r122 avant), puis la calotte nord.
 
 - Amplitude glaciaire −2,9 °C pour −5,15 (bande −7,7 à −2,4 : dedans, de justesse) ; quatre creux du Quaternaire trop chauds
   de 0,1 à 1,0 °C.
@@ -96,6 +135,9 @@ config est la moitié de celle de Tierney et al. 2022.
 
 ## 5. Cryogénien entre les deux boules de neige
 
+**Déjà fait** : rampe de CO₂ 7 Ma (652 et 645 Ma dans la bande), seuil du voile (r162), CO₂ sous la glace (r159, sans gain).
+**Prochain geste** : deux points voisins qui divergent, par `seuils_hysteresis.js` (procédure : `HYSTERESIS_FRONTIERES.md`).
+
 But fixé par l'utilisateur : montrer l'hystérésis par DEUX POINTS VOISINS qui divergent — même CO₂, environ 1 % d'albédo
 d'écart au départ (aujourd'hui l'entrée du Sturtien affiche 32,3 % puis 55,2 % : le résultat de la bascule, pas sa cause) ;
 de même pour les sorties et les autres bascules. Le déclencheur actuel est le voile de 5 % posé à l'entrée ; son seuil est
@@ -111,6 +153,10 @@ qui s'accumule sous la glace (4 238 → 96 122 ppm en six clics) ne réchauffe l
 (`_sondes/r159_essai_rampe_snowball.out`).
 
 ## 6. Validation par satellite de la troposphère (critère direct du profil)
+
+**Déjà fait** : MSU/AMSU (r165), CERES par zone (r167, r176, r190, r191), HIRS (r168), stratosphère par zone (r171–r177), nuages
+vus par zone (r179), neuf lois d'épaisseur réfutées (r181). **Prochain geste** : juge des bas indépendant d'ISCCP (CERES FBCT,
+MAC-LWP) ; HIRS remesuré ; corrections des fiches (fin du document).
 
 Fait : températures de brillance micro-ondes MSU/AMSU absolues par zone (UAH v6.1, 1991–2020 ; RSS v4.0 TMT pour l'écart entre
 équipes, RSS − UAH = +0,64 / +0,21 / −0,31 K aux tropiques / 30–60° / pôles, valeurs non recalculées : borne inférieure de
@@ -137,7 +183,7 @@ désormais jugé par un produit satellite DÉRIVÉ (radiances inter-étalonnées
 d'exactitude publiée et dépend d'une constante choisie, Tw0 = 280 K). Critère pour tout changement du profil : ramener sous 2 K
 les NEUF écarts indépendants (MT, TP, LS par zone ; LT est une combinaison des trois autres), après retrait du biais de méthode
 (MT +0,9 à +1,5 K, TP +2,3 à +3,5 K) ; au pôle, aucun contrôle de méthode.
-CERES par zone (fichier de l'utilisateur, `data/ceres_zonal.js`, `CO2/scripts/mesures/ceres_zonal.py`), 2005-07 – 2015-06 :
+CERES par zone (`_donnees_brutes/ceres_ebaf_ed421_zonal`, `data/ceres_zonal.js`, `CO2/scripts/mesures/ceres_zonal.py`), 2005-07 – 2015-06 :
 infrarouge sortant 260,3 / 230,7 / 191,9 W/m² (tropiques / 30–60° / 60–90° ; globe 240,3), solaire réfléchi 94,1 / 103,0 / 108,1
 (99,2) ; nuages (produit INVERSÉ CERES-MODIS, plan-parallèle, tous étages, pas une mesure) 62 / 73 / 73 % à 552 / 618 / 634
 hPa, τ 3,5 / 6,1 / 5,2 (de jour) — pression et τ agrégés par moyenne arithmétique NON pondérée par la fraction nuageuse, τ non
@@ -242,6 +288,8 @@ Reste à faire : la peau de surface AIRS/MODIS.
 
 ## 7. Numérique
 
+**Déjà fait** : bruit spectral ±0,5 K mesuré (r164, grille fine rejetée). **Prochain geste** : où naît le premier écart d'un bit (3,2 Ga).
+
 - Un bit d'arrondi sur une jauge déplace la chaîne de 0,02 °C en moyenne quadratique (0,16 au plus) : sensibilité à seuil
   (tolérance du solveur ou cliquets de l'état porté), qui borne ce que le réglage distingue. À mesurer : où le premier écart
   naît (3,2 Ga) et ce qu'une tolérance deux fois plus fine en retire.
@@ -252,15 +300,16 @@ Reste à faire : la peau de surface AIRS/MODIS.
 - `geleCellule` / `froidCellule` (`physics/saisons.js`) : mal conditionnées quand l'écart de la cellule tombe sous ~1e-9 K ;
   forme bien conditionnée connue, non intégrée (change les bits pour rien de mesurable).
 - Plateau de tolérance de la stratosphère : marche de 3e-3 W/m² à ±0,03 K de l'équilibre (≈ 0,002 K).
-- L'état initial des époques vaut pour les jauges 23 / 45 / 60 : le fichier les porte en commentaire, sans contrôle à l'exécution.
+- L'état initial des époques vaut pour les jauges 23 / 45 / 60 et le moteur d'avant r191 ; régénération différée jusqu'à l'orange
+  validée (règle de l'utilisateur ; `r188_etats_chaine_f17.out` vide = arrêt volontaire).
 
 ## 8. Documentation
 
 - Contrôles publiés des calottes (`doc/equation.html`, `data/episteme.js`) : mesurés sur les calottes de la config, à remesurer
   sur l'état initial des époques ; valeurs 📱 des cartes de la glace non remesurées.
 - Sans carte ni fiche : manteau neigeux des terres, Roesch et al. 2001, MAC-LWP, Mlawer 1997, Burnet & Brenguier 2007,
-  Dong 2005, Leahy 2012, Shonk 2010 ; l'ancre `doc/equation.html#eq-calottes-ligne-echouage` citée par `physics/calottes.js`
-  n'existe pas ; les valeurs CERES, NSIDC et Bedmap2 sont recopiées d'articles, aucun fichier dans `_donnees_brutes/`.
+  Dong 2005, Leahy 2012, Shonk 2010 ; les valeurs NSIDC et Bedmap2 sont recopiées d'articles, aucun fichier dans
+  `_donnees_brutes/` (CERES y est).
 - La cyan gravée commence à 4,6 Ga : les clics ⚫ plus anciens n'ont pas de trait dessous (regraver : décision de l'utilisateur).
 - La fourchette `tC` du banc et la graine de ⚫ viennent de `litterature.js`, pas de la cyan figée.
 
@@ -274,30 +323,39 @@ Reste à faire : la peau de surface AIRS/MODIS.
 ## Laissé volontairement (moins de 0,2 K, ne plus s'en occuper)
 
 Configs frontière du Sturtien, obliquité de l'Archéen, glace sale, pas du solveur, première eau, effusivité du sol,
-température d'enclume, vent de fond, couche catabatique, exposant de l'ozone. Paramètres à fort levier posés à une valeur
+vent de fond, couche catabatique, exposant de l'ozone. Paramètres à fort levier posés à une valeur
 (f_ad 0,3 ; gouttes continentales 200 cm⁻³ ; glace des nuages 30 µm ; océan profond ; transport océanique de Trenberth & Caron) :
 ne pas en faire des jauges. Variante `un` de la banquise continue (📱 −0,38 K) : au registre.
 
-## Corrections de physique demandées par les fiches des références (FICHES_REFERENCES.md), à mesurer avant d'entrer
+## Corrections demandées par les fiches (FICHES_REFERENCES.md), avec crédence après réfutation
 
-- **Colonne d'ozone actuelle : 300 DU (valeur ronde non sourcée) → 292,1 DU (moyenne d'aire de McPeters & Labow, 1988–2010)** — −2,7 % d'ozone dans les trois zones (275/327/320 → 268/318/312 DU). Chauffage solaire de la stratosphère un peu plus faible : basse stratosphère plus froide de quelques dixièmes de K, MSU LS déjà trop froid. Effet faible sur l'OLR et sur T de surface (≤ 0,1 K attendu). À mesurer sur 📱 et msu_amsu.js (API_BILAN/radiative/solaire.js:150, OZONE.COLONNE_ACTUELLE_CM 0,30 → 0,292).
-- **Un seul repère de tropopause tropicale : la forme de l'ozone est étirée par r = 105,8 hPa / p_t (tropopause OMM de NCEP, biais de +2 à 6 hPa selon Randel 2000), alors que la circulation résiduelle est lue avec p̃ = p·150 hPa/p_t (EARTH.P_TTL_REF_PA)** — Si la tropopause tropicale du moteur est vers 150 hPa, l'ozone tropical est descendu d'un facteur ≈ 1,4 en pression (≈ 2,4 km). Rapporter l'ozone au même repère que la circulation (ou recalculer pTropRef selon la définition de tropopause du moteur) remonterait l'ozone. Moins d'ozone près de la tropopause → basse stratosphère tropicale encore plus froide (déjà −7,7 K en LS). À mesurer avec _hystDiag.stratoZones[].pTrop puis MSU LS par zone (API_BILAN/radiative/calculations.js:~757 (r = F.P_TROPOPAUSE_PA / pTropZ[iz]) et physics/physics.js:195 (P_TTL_REF_PA = 15000)).
-- **pTropRef de la zone 30–60° : la moyenne linéaire des pressions (202 hPa) mêle les tropopauses subtropicale et polaire. Une moyenne en log-pression donnerait ≈ 165 hPa en 30–45°** — Une référence plus haute changerait r pour la zone mid et déplacerait la forme de l'ozone des latitudes moyennes. Effet sur MSU LS mid à mesurer, signe incertain (CO2/scripts/mesures/ozone_zonal_profils.py (moyenne de pres.tropp), puis data/ozone_zonal.js pTropRef_hPa mid).
-- **Dénominateur des fractions GOCCP MapLowMidHigh (profils « not fully attenuated » exclus ou non) et, selon la réponse, retirer l'inversion du masquage des bas dans fractionsZones (f_B = L au lieu de L/((1−p_H f_H)(1−p_M f_M)))** — Si L est déjà conditionnelle, la fraction réelle des bas tropicaux redescend d'environ 0,37 vers 0,313 : moins de bas, donc moins de solaire réfléchi aux tropiques. Cela réduit l'excès CERES de +11,8 W/m² et réchauffe 📱. Quantité à mesurer par la sonde zones_ceres.js (API_BILAN/physics/meridien.js fractionsZones (l. ~444-465), EARTH.NUAGES.GOCCP_2010).
-- **Incertitude du seuil de détection lidar sur la fraction des bas (SR 5 contre SR 3) : la borne doit être vérifiée sur le tableau 3 relu proprement, puis déclarée comme fourchette des GOCCP_2010.L** — Bas tropicaux de +0,05 à +0,10 au seuil SR 3, ce qui augmente l'albédo des nuages. Le signe est opposé au point précédent (API_BILAN/physics/physics.js GOCCP_2010).
-- **Ne plus translater la forme d'ozone avec la tropopause au-dessus d'environ 20 hPa : garder la forme mesurée à sa pression, là où l'ozone est photochimique** — Aux tropiques (r ≈ 0,78), le pic d'ozone de 10 hPa ne glisse plus. Le chauffage solaire de la haute stratosphère et la température des piles de zone changent. L'effet sur le ciel clair infrarouge est faible et reste à mesurer, à l'écart MSU LS près (API_BILAN/radiative/calculations.js profilAtmosphere (x_O₃(p) = f·x_forme(p·r))).
-- **Rejuger, sur data/ceres_zonal.js (climatZonal, ciel clair de la région totale), les lois rejetées ou jugées contre un « CERES zonal » cité de mémoire** — Certains verdicts ❌ peuvent basculer. Exemple l. 149 : rejet sur « mid −6,8, pôle −16,9 », valeurs qui ne viennent pas du fichier mesuré (API_BILAN/doc/ECHECS.md l. 23, 88, 90, 121, 132, 149, 150, 165, 168 (par reprise d'état et sonde zones_ceres.js)).
-- **Remesurer l'écart HIRS canal 12 (sonde uth_hirs.js) après le lot stratosphère r171-r177. Calculer la couverture comme part de mois valides et pondérer la climatologie polaire contre le biais de saison** — L'écart tropical −2,6 K est périmé ; les biais de ciel clair et de colonne moyenne (≈ 2 à 3 K chacun, non vérifiés) peuvent l'expliquer en entier. Changer MW_SIGMA_TROPOPAUSE sur cette seule base n'est pas justifié (CO2/scripts/bench_headless/sondes/uth_hirs.js ; CO2/scripts/mesures/uth_hirs_reference.py (calcul de couverture et de clim)).
-- **Imprimer xvPiles (vapeur des piles de stratosphère, ppmv) dans une sonde, puis tester la loi de Brewer dans la pile TROPICALE : saturation sur glace au point froid de la pile tropicale (stratoZone('trop', k) minimal), RH = 1, à la place de vapeurA(pTropo, T_strato)** — Aujourd'hui ≈ 0,16 × p_sat liquide à ≈ 205 K (≈ 5–9 ppmv selon les versions, juste par compensation). Brewer donnerait 3–4 ppmv seulement si le point froid tropical atteint 190–192 K (la couche 0 tropicale est à 192 K, donc plausible maintenant) ; ECHECS r115 : 4 ppmv imposés = +0,04 W/m² d'OLR clair, effet climatique faible, mais la caution physique deviendrait vraie (API_BILAN/radiative/calculations.js (xvPiles, ~l. 783) ; sonde msu_amsu.js ou zones_ceres.js).
-- **Remplacer la réponse spectrale HIRS/2 NOAA-12 canal 12 relevée sur figure (SRF_N12) par la table numérique officielle** — Lecture du flanc 1 445–1 465 cm⁻¹ peut-être trop haute de 0,1 à 0,15 (0,97/0,95/0,88 contre ≈ 0,85/0,75 lus par le réfutateur, non tranché) : brillance du moteur décalée de quelques dixièmes de K, à mesurer ; la fenêtre rectangulaire (+0,5 K) n'en est pas une borne (CO2/scripts/mesures/uth_hirs_reference.py (SRF_N12) → API_BILAN/data/uth_hirs.js ; sonde sondes/uth_hirs.js).
-- **Contrôle de méthode MSU/AMSU au pôle et sur une climatologie postérieure à l'appauvrissement de l'ozone (ex. ERA5 1991–2020 au lieu de CIRA-86), et appariement des visées (AMSU5 à 38,31° de 1999 à 2020)** — Chiffrer le biais de méthode au pôle (inconnu aujourd'hui) et corriger celui de LS ; MT/TP polaires restent jugeables (poids de surface ≈ 0 pour LS et TP) ; le critère « 9 écarts sous 2 K » pourrait alors être appliqué après retrait du biais (CO2/scripts/mesures/msu_amsu_reference.py (controleCira86) ; sonde msu_amsu.js).
-- **Débit montant tropical à 70 hPa recalculé à la méthode de Seviour et al. 2012 (retournement mensuel, données à 6 h) sur NCEP R1** — Dire si le rapport ≥ 1,23–1,29 vient de la méthode (champ annuel, moyennes quotidiennes : covariance infra-journalière perdue) ou de la réanalyse ; si la méthode le réduit, la circulation de la stratosphère par zone change (basse stratosphère tropicale −7,7 K aujourd'hui) (data/circulation_residuelle.js (générateur TEM)).
-- **Quadrature μ₀ propre à chaque zone (moyenne annuelle et diurne de la distribution de μ₀ sur la bande de latitude) pour M(μ₀), le poids et la répartition par couche de Lacis & Hansen éq. 12-14, au lieu des 4 nœuds de Gauss globaux (∫ 2μ₀ dμ₀) appliqués à toutes les zones** — Pile polaire (60-90°) : soleil plus rasant, M plus grand → chauffage de l'ozone placé plus haut et fraction absorbée plus grande ; devrait réchauffer la basse stratosphère polaire (MSU LS pôle −12 K) et réduire l'écart TP/LS polaire ; inverse modéré aux tropiques. Chemins x > 1 cm plus fréquents aux pôles (extrapolation de l'éq. 9 hors ajustement, à suivre) (API_BILAN/radiative/solaire.js albedo() (ozoneMu, l. 637-648) → calculations_albedo.js (ozoneMuZone) → calculations.js equilibreStratosphere (eq14)).
-- **Conversion en K du canal 12 de HIRS du biais de ciel clair −9 %HR (John et al. 2011, série tropicale quotidienne), avec le tri des nuages réel du CDR mensuel** — Si le terme vaut plusieurs K (plausible), l'écart −2,6 K tropical s'explique par l'échantillonnage seul et ne désigne pas une haute troposphère trop humide ; s'il est de l'ordre du kelvin, l'hypothèse « forme verticale de l'humidité trop humide » reste ouverte (CO2/scripts/bench_headless/sondes/uth_hirs.js (sonde) ; à confronter à l'écart tropical −2,6 K (r168, à remesurer après r171-r177)).
-- **Position de NCEP R1 face à l'ensemble ERA-Interim / JRA-55 / MERRA d'Abalos 2015 à 70 hPa et à 100 hPa (débit de la circulation résiduelle utilisée comme entrée, 1,2 à 1,5 fois les publications)** — Si R1 est hors de l'ensemble, la montée tropicale trop forte refroidit trop la basse stratosphère tropicale (LS tropiques −7,7 K) : ramener le débit vers l'ensemble la réchaufferait. Aucune valeur changée ici (API_BILAN/data/circulation_residuelle.js (EARTH.fluxMasseZones), carte eq-stratosphere-temperature-peau).
-- **Agréger cldtau (de jour) et cldpress de CERES EBAF en les pondérant par cldarea, et moyenner τ en log (exp de la moyenne pondérée des ln τ), comme le fait EBAF** — τ et pression des nuages par zone redeviennent des grandeurs EBAF (pas le cas des 3,47 / 6,07 / 5,21 et 552 / 618 / 634 hPa actuels). Contrôle seulement : moteur inchangé. Seuls les écarts nuageux de A_REPRENDRE se déplacent (CO2/scripts/mesures/ceres_zonal.py:64–73 (moyennes) et :52 (nanmean en longitude) → API_BILAN/data/ceres_zonal.js).
-- **Opérateur MSU au pôle : part de surface réelle (banquise, neige, terre, plateau antarctique en altitude) au lieu de la mer fixe 0,71 à vent de 8 m/s, plus un contrôle de méthode au pôle** — Les écarts MT et LT au pôle (−9,3 et −8,3 K) changent d'une quantité aujourd'hui inconnue. Le critère « neuf écarts sous 2 K » n'a pas de base au pôle tant que ce n'est pas fait (CO2/scripts/bench_headless/sondes/msu_amsu.js:66–70 (M.fractionMer) ; contrôle CIRA-86 dans msu_amsu_reference.py (trop et mid seulement)).
-- **Condition au sommet du calcul TEM (ω = 0 posé à 10 hPa) : retirer ou corriger les niveaux 10–30 hPa, et refaire le même script sur ERA-Interim/ERA5 pour savoir si l'excès ×1,23–1,5 vient de R1 ou du calcul. Calculer aussi v'θ' sur des données à 6 h** — m tropical plus fort à 10–30 hPa (aujourd'hui 2,3e-7 à 10 hPa, ≥ 20 fois trop faible), m des latitudes moyennes négatif au lieu de positif à 10–30 hPa, descente polaire à 10 hPa sans l'amplification de bord. Le chauffage dynamique des couches hautes des trois piles de stratosphère change, donc LS et le profil stratosphérique aussi (CO2/scripts/mesures/circulation_residuelle.py:78–83 → API_BILAN/data/circulation_residuelle.js → EARTH.fluxMasseZones (physics.js)).
-- **Lecture de m sous la tropopause des zones extratropicales : de 300 à 200 hPa en mid et pol, fluxMasseZones lit la circulation TEM troposphérique (−1,8 à −2,4e-4 en mid, 4 à 5 fois la valeur à 100 hPa)** — Chauffage par descente trop fort à la base des piles extratropicales. Le limiter à la stratosphère réchaufferait moins la basse stratosphère extratropicale (LS déjà −12 K) : à mesurer, ne pas caler (API_BILAN/physics/physics.js:195 (EARTH.fluxMasseZones), bas des piles mid (≈ 202 hPa) et pol (≈ 264 hPa)).
-- **Seuil de détection du simulateur ISCCP du moteur (τ ≥ 0,3) contre le seuil réel d'ISCCP (τ ≈ 0,15 sur mer, 0,25 sur terre pour un pixel plein ; fraction de pixel détectable ≈ 0,1 sur mer)** — La quantité vue d'en haut des nuages minces (hauts surtout) augmente un peu côté moteur. La comparaison par étage avec ISCCP-H se déplace (nuages_isccp.js l. 24 (seuil du simulateur)).
-- **T_ENCLUME 226,3 K : c'est une moyenne globale ISCCP-H de tous les nuages hauts (TAUCOR, nnHIRS, cirrus frontaux compris), pas le niveau de détraînement des enclumes. Il faut une mesure propre aux enclumes tropicales (FAT, CloudSat/CALIPSO)** — Sommets des enclumes probablement plus froids que 226,3 K : effet infrarouge des nuages hauts plus fort, OLR plus bas. À mesurer (Constante T_ENCLUME (eq-nuages-hauts-altitude-epaisseurs ; episteme young2018)).
+Dossier complet de chaque ligne (problème, qui mesure, ce qui a déjà été fait, test direct, coût) : workflow de crédence du
+2026-12-12, résumé ici. Crédence = probabilité que la correction soit juste ; « poids » = ce qu'elle pèse sur la compensation (§ 1).
+Faite et sortie de la liste : dénominateur GOCCP (fraction conditionnelle, intégrée r191, § 1).
+
+| Correction | Crédence | Poids § 1 | Déjà fait | Prochain geste |
+|---|---|---|---|---|
+| **Stratosphère, ozone** | | | | |
+| Colonne d'ozone 300 → 292,1 DU (McPeters & Labow 1988–2010) | 50 % | aucun | chiffre vérifié deux fois | choisir : 292 pour 📱 seul, ou une colonne d'avant les CFC (0,30 cm ancre aussi la loi colonne(O₂) de toutes les époques) ; puis une mesure 📱 + msu_amsu.js |
+| Un seul repère de tropopause (ozone r = 105,8/p_t, circulation p̃ = p·150/p_t) | 45 % | faible | défaut estimé r ≈ 0,72 en latitudes moyennes | imprimer `_hystDiag.stratoZones[].pTrop` par zone à 📱 (msu_amsu.js ne l'imprime pas), choisir le repère |
+| pTropRef 30–60° en log-pression | 30 % | aucun | recalculé : 192,0 hPa sur 30–60° (165 ne vaut que pour 30–45°) | rien de mesurable ; suit la ligne précédente |
+| Ozone fixe en pression au-dessus de 20 hPa | 60 % | faible | — | seulement si le repère ne pose pas la mesure à sa pression à 📱 |
+| Angles solaires de la zone pour l'ozone (au lieu de 4 nœuds globaux) | 80 % | aucun | `MERIDIEN.quadratureMu(eps)` existe déjà | essai : quadrature de la zone dans l'ozone de `SOLAIRE.albedo`, mesurer LS au pôle (change surtout la QUANTITÉ absorbée) |
+| Eau des piles : loi de Brewer au point froid de la pile tropicale | 25 % | aucun | r115 (4 ppmv imposés : +0,04 W/m²) | imprimer xvPiles en ppmv ; un essai, la couche 0 tropicale étant à 191,9 K |
+| **Circulation résiduelle** | | | | |
+| ω = 0 posé à 10 hPa : artefact 10–30 hPa | 75 % | faible | chiffré contre une référence publiée | corriger sans compte : intégrer la continuité depuis la surface, ou couper à 30 hPa avec une forme publiée (table déclarée) ; ERA5 = compte (utilisateur) |
+| m troposphérique lu à la base des piles extratropicales | 50 % | faible | cause probable : table lue dans le repère de la tropopause TROPICALE pour toutes les zones | corriger le repère, mesurer TP et LS mid/pol |
+| NCEP R1 face à Abalos 2015 | 30 % | aucun | lu (fig. 6) : R1 DANS l'ensemble à 100/70/50 hPa, sous l'ensemble à 30–20, ≈ 25× trop faible à 10 hPa | corriger « 1,2 à 1,5 fois les publications » (§ 6, equation.html) après une seconde lecture de la figure |
+| Débit à 70 hPa à la méthode de Seviour | 20 % | aucun | la moitié « retournement mensuel » ne peut qu'augmenter le débit ; Abalos utilise la même méthode que le moteur | priorité basse, sans effet sur le moteur |
+| **Satellites (juges)** | | | | |
+| Remesurer HIRS canal 12 après la stratosphère par zone | 75 % | aucun | couverture et biais de saison réglés (sans effet) | un lancement de uth_hirs.js à 10 000 points ; libellé « couverture » de data/uth_hirs.js |
+| Réponse spectrale HIRS/2 officielle | 85 % | aucun | tranché pour le réfutateur (flanc trop haut) | table officielle dans uth_hirs_reference.py, choisir pré-lancement ou décalée (+4,1 cm⁻¹), remesurer |
+| Biais de ciel clair John 2011 en K | 65 % | aucun | ≈ 2 K avec une pente publiée vérifiée | texte intégral bloqué (403) ; tri des nuages du CDR non documenté |
+| Contrôle de méthode MSU post-ozone et polaire | 70 % | faible | fait sur NCEP R1 2008–2010 | seconde réanalyse (compte), appariement des visées AMSU5, inscrire dans msu_amsu_reference.py |
+| Opérateur MSU polaire à surface réelle | 75 % | aucun | ordre de grandeur : ≈ 1 K MT, 1–2 K LT | inutile tant que l'écart est de −10 K |
+| Seuil SR 3 du lidar (fourchette des bas) | 50 % | aucun | tableau 3 relu : moyennes globale / terre / mer, pas tropicales | retirer « à vérifier » de physics.js (GOCCP_2010) ; ne pas changer f_B |
+| Agréger τ et pression CERES comme EBAF | 15 % | aucun | — | pondérer par cldarea dans ceres_zonal.py (cldarea de jour absent du sous-ensemble) ; contrôle seulement |
+| Seuil τ du simulateur ISCCP (0,3 contre 0,15/0,25) | 35 % | aucun | chiffré : ne change rien avec la discrétisation actuelle | rien |
+| Rejuger les ❌ d'ECHECS contre CERES zonal | 5 % | faible | aucune des 9 lignes ne bascule | déplacer le drapeau « de mémoire » des lignes 23, 88, 90, 121, 132, 149, 150, 165, 168 vers 153 et 158 |
+| **Nuages hauts** | | | | |
+| T_ENCLUME 226,3 K : bonne grandeur ? | 20 % | faible | — | calculer la température d'ÉMISSION (pondérée a·ε) des hauts tropicaux sur ISCCP-H HGM 2010 (déjà sur le disque), par zone |

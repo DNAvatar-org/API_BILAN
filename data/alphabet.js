@@ -159,7 +159,7 @@ const CHARS = {
 // pour la masse et 🪩 et 🗻 pour la surface : le 2ᵉ caractère nomme le TOUT dont on prend la part.
 //
 // ⚠️ v-2026-09-23 : deux clés violaient la règle, et ce sont exactement les deux qui ont produit
-// des bugs répétés (voir doc/DIAGNOSTIC_RETROACTION_VAPEUR.md) :
+// des bugs répétés (voir doc/archive/DIAGNOSTIC_RETROACTION_VAPEUR.md) :
 //   • 🍰🧪🌧 était une fraction MOLAIRE rangée sous 🧮 (« Calculs »), au milieu de voisines
 //     massiques → renommée 🍰🧪🌧. La confusion massique/molaire a frappé trois fois
 //     (ln_H2O, computePWV, calculateMolarMassAir) faute que le symbole le dise.

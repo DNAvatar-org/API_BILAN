@@ -1,12 +1,13 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
-// Version 2.26.0
+// Version 2.27.0
+// - v2.27.0 (2026-12-12): GOCCP_2010 lue sans inversion ; seuil d'opacité du lidar retiré.
 // - v2.26.0 (2026-12-11): EARTH.fluxMasseZones lit la circulation résiduelle calculée sur réanalyse (data/circulation_residuelle.js), même w* en log-pression.
 // - v2.25.0 (2026-12-09): glace de mer concentrée à toute latitude gelée (EARTH.glaceConcentree), avec l'arc gelé par cellule de SAISONS.
 // - v2.24.0 (2026-12-06): manteau neigeux : part pérenne continue de la cellule de chaque latitude (bilan net aux bords).
 // - v2.23.1 (2026-12-06): dLnPSatGlace — pente de p_sat sur la glace, appelable au point triple (pas saturé coupé au gel).
-// Date: [December 9, 2026]
+// Date: [December 12, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause. 
 // See https://commonsclause.com/ for full terms.
@@ -126,7 +127,7 @@ CONV.RAYLEIGH_M_AIR_REF = 0.02897;  // [kg/mol] air sec de l'atmosphère standar
 //   source que EPOCH['📱']['⚖️✈'], pour que le rapport vaille 1,00 sur l'époque moderne.
 //   ⚠️ L'ancienne valeur, 1,0e14, accompagnait le « proxy CCN » de configTimeline (📱 = 8,0e13) ;
 //   elle n'avait pas de source et 📱 y donnait 0,80 au lieu de 1,00. Voir configTimeline.js v1.4.89,
-//   encadré « MASSES DE SULFATE », et doc/MASSES_SULFATE_PAR_EPOQUE.md.
+//   encadré « MASSES DE SULFATE », et doc/archive/MASSES_SULFATE_PAR_EPOQUE.md.
 CONV.CCN_SULFATE_REF_KG = 1.05e9;  // [kg (de SO₄)]
 // SULFATE_FOND_NATUREL_KG : fond naturel de nss-sulfate (volcans + DMS), réparti sur tout le globe : 0,40 Tg, colonne
 //   préindustrielle de Tsigaridis et al. 2006 (Table 5) — la même charge que ⚖️✈ de 🚂 et des époques sans industrie.
@@ -492,7 +493,7 @@ EARTH.EVAPORATION_T_SCALE = 20;  // [K]
 // produite à la température ET à la pression de SURFACE ; ce rapport est donc une humidité
 // relative de surface, pas un rapport de colonne. L'erreur de nom avait produit une erreur
 // d'analyse (comparaison à 0,232, un rapport de colonne) — voir
-// doc/DIAGNOSTIC_RETROACTION_VAPEUR.md § « la deuxième erreur, trouvée sur commande ».
+// doc/archive/DIAGNOSTIC_RETROACTION_VAPEUR.md § « la deuxième erreur, trouvée sur commande ».
 // v-2026-10-13 : 0,623 n'avait pas de source (0,0065/q_sat(288 K), le 0,0065 venait de nulle part). Remplacé par la
 // MESURE : humidité relative de surface moyenne globale 0,70–0,75 (ERA5, repère déjà noté ici) ; 0,77 dans le profil
 // observé de Manabe & Wetherald (1967). ⚠️ FOURCHETTE 0,70–0,77 → milieu 0,735. Elle ancre aussi le profil
@@ -615,7 +616,7 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     //     R = √3(1−g)τ / (2 + √3(1−g)τ) = 0,13 τ / (1 + 0,13 τ) pour g = 0,85.
     G_ASYMETRIE: 0.85,         // [-]
     // ─── FRACTIONS — MESURÉES, pas prévisibles en 1D (Windsor et al. 2022 §3.2) : par zone, lidar CALIPSO-GOCCP (GOCCP_2010
-    //     ci-dessous, inversées en fractions réelles par physics/meridien.js fractionsZones).
+    //     ci-dessous, lues telles quelles, fractions conditionnelles à la couche visible : physics/meridien.js fractionsZones).
     // ─── Nuages MOYENS (altocumulus, altostratus, nimbostratus : sommet entre 440 et 680 hPa, ISCCP). Fraction en colonne,
     //     fraction par zone (GOCCP_2010) ; contrôle global CAMcol = 0,23 ± 0,03 (Stubenrauch et al. 2024, Surv. Geophys.
     //     45:1999, ISCCP-CVL ; CloudSat-CALIPSO 0,26–0,31). Niveau : milieu de 440–680 hPa rapporté à la surface actuelle,
@@ -642,12 +643,12 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     T_ENCLUME: 226.3,          // [K]
     // Classes de τ des nuages de glace (Hong & Liu 2015) : bornes [-] et parts [-] (somme 1).
     HAUTS_GLACE: { BORNES: [0.01, 0.03, 0.3, 3, 20, 100], PARTS: [0.09, 0.31, 0.39, 0.16, 0.05] },
-    // Fractions VUES D'EN HAUT par le lidar CALIPSO-GOCCP v3.1.2, 2010 (Chepfer et al. 2010), moyennes annuelles cos φ des deux
-    // hémisphères ; inversées en fractions réelles par zone dans physics/meridien.js (fractionsZones) pour le transfert SOLAIRE.
+    // Fractions du lidar CALIPSO-GOCCP v3.1.2, 2010 (Chepfer et al. 2010), moyennes annuelles cos φ des deux hémisphères ; chaque
+    // couche comptée parmi les profils où elle n'est pas éteinte (fraction conditionnelle) : lues telles quelles par zone
+    // (physics/meridien.js, fractionsZones) pour le transfert SOLAIRE et la colonne IR.
     // Borne basse qui dépend du seuil de détection (SR 5) : au seuil SR 3, les bas montent d'environ +0,05 la nuit à +0,10 le jour,
     // surtout dans les cumulus tropicaux (Chepfer et al. 2010, tableau 3, lu sur une extraction mal alignée : à vérifier).
     GOCCP_2010: { trop: { L: 0.313, M: 0.128, H: 0.340 }, mid: { L: 0.438, M: 0.208, H: 0.326 }, pol: { L: 0.463, M: 0.298, H: 0.259 } },
-    // Seuil d'opacité du lidar (τ 3–5, Guzman et al. 2017) : jauge TAU_OPAQUE_LIDAR (config/fine_tuning_bounds.js).
     // ─── Rétroaction de COUVERTURE des nuages bas, MESURÉE par satellite : dans les régions océaniques de subsidence
     //     (stratocumulus, cumulus d'alizé), la couverture baisse quand la surface se réchauffe, à facteurs de contrôle constants,
     //     ~1 point de % par K (Zhai et al. 2015 : −1,28 %/K de SST, saisons). Méta-analyse des cinq études satellite (Qu 2015,

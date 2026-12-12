@@ -111,10 +111,10 @@ C'est maintenant un constat propre, sur la bonne méthode. Deux lectures possibl
 
 - **τ_LW des nuages trop fort.** `CLOUD_LW_TAU_REF = 2,6 × 🍰💭` dans `radiative/calculations.js`.
   Or `🍰💭` vaut **1,000 sur 18 époques sur 19** (son clamp sature, cf.
-  `AUDIT_CONSTANTES_SANS_SOURCE.md`) : le facteur ne module rien, τ vaut 2,6 × ☁️ partout. Et 2,6
+  `archive/AUDIT_CONSTANTES_SANS_SOURCE.md`) : le facteur ne module rien, τ vaut 2,6 × ☁️ partout. Et 2,6
   lui-même est une calibration interne, pas une mesure. Le CRE_LW de CERES est de ~26–30 W/m² ;
   le modèle en met 54,9.
-- **Absorption H₂O trop faible.** C'est déjà le sujet de `DIAGNOSTIC_RETROACTION_VAPEUR.md` —
+- **Absorption H₂O trop faible.** C'est déjà le sujet de `archive/DIAGNOSTIC_RETROACTION_VAPEUR.md` —
   rétroaction vapeur à −0,28 W/m²/K contre −1,8 mesurés (Dessler 2013). Deux symptômes, peut-être
   une seule cause.
 
