@@ -11,21 +11,24 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 ## 0. Moteur en vigueur (vérifiable dans le code)
 
-- **Moteur de Fable remis (r195, 2026-12-13)** : physique de 9176777 (10-12), jauges FROID 23 / CHAUD 45 / SUBTIL 60
-  (`API_BILAN/data/initDATA.js`, `baryByGroup`). Les ajouts des 11–13 déc. (stratosphère par zone, r191, jauges 0/7/90) sont
-  défaits : rétrospective `_sondes/r195_retro/synthese.md`, ECHECS r195. Tout texte qui donne 17/45/60 ou 0/7/90 est périmé.
+- **Moteur r195 (2026-12-13)** : moteur de Fable (9176777) + trois ajouts jugés seuls sur satellites (État d'A_REPRENDRE) :
+  Rayleigh du visible entre les couches nuageuses (1c26bca, froid), fractions GOCCP lues sans inversion du masquage (cfe50ea,
+  chaud), réparations numériques de l'Hadéen (277dd41), stabilité humide de la zone barocline, O'Gorman 2011 (c55b193, froid),
+  troposphère extratropicale plafonnée par la tropicale (b9eb422). Jauges FROID 30 / CHAUD 45 / SUBTIL 80 (434479d,
+  `data/initDATA.js`). Les ajouts des 11–13 déc. (stratosphère par zone, lot r191 d'un bloc, jauges 0/7/90) sont défaits :
+  `_sondes/r195_retro/synthese.md`, ECHECS r195. Tout texte qui donne 23/45/60, 17/45/60 ou 0/7/90 est périmé.
 - Physique : une stratosphère globale ; calottes SR 5261519 (r142), AC 786ae6c (r143), SM e2de681 (r147), banquise continue PF
-  fe294ec (r144), correctif b28fde6 ; nuages par zone CALIPSO-GOCCP (36486a8, fractions inversées du masquage) ; eau des bas
-  marins LWP_MER mesurée ; vapeur solaire CS99 ; raies HITRAN, Voigt Humlíček W4. Juges ajoutés depuis (sans effet sur le
-  moteur) : CERES par zone (`data/ceres_zonal.js`), MSU/AMSU (`data/msu_amsu.js`), HIRS 6,7 µm (`data/uth_hirs.js`).
+  fe294ec (r144), correctif b28fde6 ; nuages par zone CALIPSO-GOCCP (fractions telles quelles) ; eau des bas marins LWP_MER
+  mesurée ; vapeur solaire CS99 ; raies HITRAN, Voigt Humlíček W4. Juges (sans effet sur le moteur) : CERES par zone
+  (`data/ceres_zonal.js`), MSU/AMSU (`data/msu_amsu.js`), HIRS 6,7 µm (`data/uth_hirs.js`).
 - Clics : `API_BILAN/config/clics_cyan.js`, engendré depuis la cyan figée (`CO2/scripts/cyan/`). Ordre des scripts :
-  `API_BILAN/loader/engine_manifest.js`. Page : `ETAT_VERSION` 56 de `CO2/static/ui/embarque.js`.
-- Dernière chaîne jugée valable : celle de Fable (jauges 23/45/60, score 2,65 ; `CO2/static/histoire/critere_modele.js`,
-  `courbe_modele.js`, magenta `courbe_modele_frise.js`, états `config/etats_chaine.js`). `_logs/courbe_clics.tsv` est encore
-  celui de la chaîne r193 (périmé).
-- Socle remesuré (`_sondes/r195_fable/`) : 📱 14,60 °C ; à T mesurée OLR −7,0, réfléchi +7,9 W/m² (compensation du § 1 d'AR) ;
-  MSU : tropiques justes, latitudes moyennes et pôles trop froids de 5 à 13 K au-dessus de la surface.
-- Prochain geste : plan de reprise de l'État d'A_REPRENDRE (un ajout froid, puis un chaud, chacun jugé seul).
+  `API_BILAN/loader/engine_manifest.js`. Page : `ETAT_VERSION` 57 de `CO2/static/ui/embarque.js`.
+- Orange (CO2 853628d, critère 650a36a) : jauges 30/45/80, score 4,43, quatre portes évaluables passent ; 1875 / 2000 / 2025 à
+  13,2 / 14,07 / 14,76 °C, industriel 1,28 °C (1,13 ± 0,20). Magenta `courbe_modele_frise.js` et états `config/etats_chaine.js` :
+  encore ceux de Fable, à refaire (etats_chaine.py puis frise) quand l'utilisateur valide l'orange.
+- Contrôles CERES de 📱 à T mesurée (`_sondes/r195_chaines3/controles.out`) : OLR −4,1, réfléchi +5,1 W/m² (Fable −7,0 / +7,9),
+  ciel clair réfléchi +0,2 ; MSU mid MT −1,2, pol −5,7 K (Fable −5,0 / −9,3) ; excès solaire TROPICAL +11 W/m² (nuages liquides).
+- Prochain geste : A_REPRENDRE État, « Suite ».
 
 ## 1. Comment reprendre
 
@@ -174,6 +177,7 @@ AV = AVANCEMENT_AUDIT ; AR = A_REPRENDRE ; AR06 = ancien A_REPRENDRE (git) ; EC 
 | r193 | jauges sur le moteur r191, Hadéen réparé (grille, stratosphère, Anderson), chaînes SUBTIL 60–100, orange 0/7/90 | `_sondes/r193_jauges/`, AR État, EC |
 | r194 | bissection du biais chaud (7 commits), eau des couches mixtes (rejetée), MSU et HIRS remesurés : la troposphère est trop froide en altitude | `_sondes/r194_bissection/`, AR § 1, EC |
 | r195 | rétrospective (bissection + revues) ; retour au moteur de Fable ; socle remesuré (CERES, MSU, HIRS) | `_sondes/r195_retro/`, `_sondes/r195_fable/`, AR État, EC |
+| r195 | étapes 1–3 (Rayleigh entre nuages, GOCCP sans inversion, stabilité humide O'Gorman), plafond tropical (Hadéen), étape 4 rejetée (vapeur solaire par zone ; GOCCP de jour) ; jauges 30/45/80, orange score 4,43 | `_sondes/r195_e1..e4/`, `r195_hadeen/`, `r195_chaines*/`, AR État, EC |
 
 ## 5. Pièges connus de la reprise
 

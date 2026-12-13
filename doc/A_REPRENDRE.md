@@ -8,14 +8,11 @@ dans `ETAT.md` (point d'entrée de la reprise). Lois essayées et rejetées : `E
 
 ## État
 
-**Moteur de Fable remis (r195, 2026-12-13)** : physique de 9176777, jauges FROID 23 / CHAUD 45 / SUBTIL 60, une stratosphère
-globale, fractions GOCCP inversées. La dérive chaude des 11–13 déc. venait de deux ajouts chauds d'affilée (stratosphère par zone
-73b363f : +0,95 K à jauges 50 ; r191 : +0,5 K à jauges 50, +3,5 K à FROID 0), cachés ensuite par les jauges jusqu'à leur borne
-(0 / 7 / 90) : rétrospective dans `_sondes/r195_retro/` (synthese.md, revues.json), lignes r195 d'`ECHECS.md`.
-Socle remesuré (`_sondes/r195_fable/`) : 📱 à l'équilibre 14,60 °C (17,02 aux jauges 50) ; à T mesurée OLR 233,1 (clair 261,2,
-effet IR des nuages 28,1), réfléchi 107,0, net +0,25 W/m². MSU modèle − UAH (trop / mid / pol) : MT +0,5 / −5,0 / −9,3 K,
-TP +2,8 / −7,1 / −11,3, LS −1,2 / −11,8 / −12,7 ; HIRS 6,7 µm −2,6 / −3,8 / −1,3 K. Orange, magenta et états d'époque : ceux de
-Fable (chaîne 23/45/60, score 2,65) ; `_logs/courbe_clics.tsv` porte encore la chaîne r193 (périmée).
+**Moteur r195 (2026-12-13)** : moteur de Fable (9176777) + étapes 1–3 ci-dessous, jauges FROID 30 / CHAUD 45 / SUBTIL 80. La
+dérive chaude des 11–13 déc. venait de deux ajouts chauds d'affilée (stratosphère par zone 73b363f, lot r191 d'un bloc), cachés
+par les jauges jusqu'à leur borne (0 / 7 / 90) : `_sondes/r195_retro/`, lignes r195 d'`ECHECS.md`. Orange (30/45/80) : score
+4,43, quatre portes évaluables passent, 2000 / 2025 à 14,07 / 14,76 °C, industriel 1,28 °C ; le segment Cénozoïque (🐊 55 Ma,
+🦤 58 Ma trop froids de 1–2 °C) fait 3,85 des 4,43. Magenta et états d'époque : ceux de Fable, à refaire après validation.
 
 **Méthode imposée par l'utilisateur** (mémoire « méthode après la dérive chaude ») : un ajout FROID puis un ajout CHAUD, chacun
 mesuré seul à jauges fixes 23/45/60 (composantes CERES à T mesurée, MSU, 📱) ; aucun surcoût de calcul notable ; crédences
@@ -44,8 +41,20 @@ réchauffe de +1,0 K le socle à 23/45/60 et réduit la plage de FROID (23 → 5
    réfléchi par zone ±0,3. 📱 23/45/60 : 15,64 → 14,04 °C (50 : 17,29 → 15,99). Calottes à l'équilibre d'époque (`ep_e*.out`) :
    🏔 19,11 → 18,02 °C, 🦣 14,96 → 13,08, aire antarctique inchangée (0,449 / 0,452) ; la naissance EOT se juge sur la chaîne.
    Note : relever la seule T de tropopause FAIT baisser Γ (∂Γ/∂T_t < 0, Held) ; ce qui manquait, c'est Δ (≈ 49 K requis pour 33,8).
-4. CHAUD : excès solaire tropical (+11 W/m², le seul certifié) — régimes tropicaux ; puis jauges sur 2000 et 2025.
-Chaînes de contrôle de la paire 1+2 : `_sondes/r195_chaines/` (23/45/60 et 10/45/60 ; Hadéen à surveiller).
+4. CHAUD, sans loi trouvée. Diagnostic (`_sondes/r195_e4/`, workflow r195) : l'excès solaire tropical (+11 W/m²) est porté par
+   l'albédo des nuages LIQUIDES (bas ≈ 7–8, moyens ≈ 3–4 W/m²) : couverture juste (0,600 contre GOCCP 0,619), contraste nuageux
+   − clair par unité de couverture 0,227 contre 0,174 CERES ; ciel clair juste (−0,5) ; hauts ≤ 1. Les jauges FROID agissent
+   pareil aux tropiques et aux latitudes moyennes (colonne commune) : elles ne peuvent pas le retirer. Rejetés : vapeur du solaire
+   par zone (pôles +8 W/m²), fractions GOCCP de jour (identiques). Gestes suivants : sonde GOCCP-OPAQ (altitude d'opacité du
+   modèle 3,8–4,4 km contre 5,4 mesurés : trop de bas opaques exposés) + CR(CC) de Konsta 2022 (moyenne, pas médiane) ; puis
+   rejouer la colonne nuageuse par zone (r181) sur CERES par zone.
+5. Chaînes (`_sondes/r195_chaines/`, `r195_chaines3/`) : la paire 1+2 à 10/45/60 score 2,97 ; 1–3 à 23/45/60 trop froide (δ
+   +0,53), à 30/45/60 industriel 1,37 °C (porte 3), SUBTIL 75 / 80 / 85 : 1,31 / 1,28 / 1,23 °C, toutes portes passent. Hadéen :
+   l'étape 3 cassait 🔥 → 🦠 (droite de Held 31 K au-dessus de la parcelle tropicale dans l'atmosphère de vapeur,
+   `_sondes/r195_hadeen/diag.out`) : plafond par la troposphère tropicale (b9eb422), sans effet sur le présent.
+
+**Suite** : (a) l'utilisateur valide l'orange → etats_chaine.py puis frise (magenta) ; (b) excès tropical (sonde OPAQ) ;
+(c) Cénozoïque trop froid (🐊, 🦤 : 1–2 °C sous la bande) ; (d) amplitude glaciaire −2,5 °C contre −5,2 (cyan).
 
 ## 1. Aujourd'hui est juste par compensation (priorité)
 
