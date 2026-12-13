@@ -178,6 +178,7 @@ AV = AVANCEMENT_AUDIT ; AR = A_REPRENDRE ; AR06 = ancien A_REPRENDRE (git) ; EC 
 | r191 | lot RG intégré : CERES par zone + dix époques avant/après | `_sondes/r191_lot_goccp_rayleigh/`, AR § 1, EC |
 | r192 | eau liquide des nuages marins contre AMSR-E (RSS v7 2010) : le modèle en a MOINS | `_donnees_brutes/amsre_rss_v7_2010/`, EC |
 | r193 | jauges sur le moteur r191, Hadéen réparé (grille, stratosphère, Anderson), chaînes SUBTIL 60–100, orange 0/7/90 | `_sondes/r193_jauges/`, AR État, EC |
+| r194 | bissection du biais chaud (7 commits), eau des couches mixtes (rejetée), MSU et HIRS remesurés : la troposphère est trop froide en altitude | `_sondes/r194_bissection/`, AR § 1, EC |
 
 ## 5. Pièges connus de la reprise
 

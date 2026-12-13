@@ -47,7 +47,14 @@ Priorité confirmée par l'utilisateur. Ce chantier peut tout déplacer : les d�
 **Prochain geste** : l'excès qui reste est TROPICAL et nuageux (réfléchi +12 W/m², effet solaire −12,3 pour −42,8 mesuré) :
 nuages tropicaux trop épais. Ouvert : la convention du diffus de Rayleigh en CIEL CLAIR (R̄* = 0,0685 de Lacis & Hansen, part
 du flux total, appliqué au visible ; la couche nuageuse prend ∫R(μ)2μ dμ = 0,127 du visible) : à trancher sur la source, ≈ 0,5 W/m². Eau des nuages jugée par les micro-ondes (r192, AMSR-E 2010, sans compte) : le moteur a 2 à 3 fois MOINS d'eau liquide que la mesure (tropiques 30 / 83 g/m², 30–60° 45 / 87, pôles 52 / 74) ; l'excès tropical n'est donc pas une quantité d'eau mais sa répartition (tous les nuages bas à τ ≈ 10, forme exponentielle des stratocumulus de Wood & Hartmann appliquée aux alizés). La forme de la distribution n'est pas la sortie non plus : la forme gamma publiée des alizés (Barker 1996, ν 1,7–3) est PLUS homogène que celle du moteur (ν 1,43) et réfléchit plus (ECHECS l. 136) ; il faudrait ν ≈ 0,3 aux tropiques pour effacer l'excès. Toutes les pistes de quantité, de gouttes, de forme et de 3D sont fermées (ECHECS l. 117, 132, 136, 142, 201, 339, r192) ; restent : la séparation des régimes tropicaux (convection profonde, dont l'eau porte la mesure micro-ondes, contre cumulus d'alizé) et l'attribution par étage, à faire avec un juge des étages indépendant d'ISCCP. MAC-LWP (compte NASA) ne ferait que séparer la pluie.
-Puis l'infrarouge de ciel clair (−4 à −5 W/m² ; pôle −10,6 en tout ciel). Les jauges en tout dernier.
+**Ordre révisé (r194)** : le moteur est trop chaud de ≈ 3 W/m² à jauges moyennes (bissection r194 : déjà +1,8 le 10-12,
++1,0 par la stratosphère par zone, +0,8 par r191 ; FROID à sa borne le cache). Tout correctif des nuages tropicaux (moins de
+réflexion) RÉCHAUFFE encore : il passe après l'infrarouge. L'infrarouge manque parce que la troposphère est trop froide en
+altitude à surface juste (MSU r194 : MT/TP −2 à −3 K aux tropiques et 30–60° après biais de méthode, −9 à −12 K au pôle ;
+HIRS −2,9 / −4,2 / −1,2 K). Prochain geste : (1) troposphère libre tropicale WTG (essai du 30-11 : T200 +3,5 K, 📱 −1,5 K,
+441 Ma oscillait, coût ×1,68, « à reprendre après la stratosphère », qui est faite) ; (2) air libre polaire depuis le bord de
+zone (r84 IB : 500/400 hPa à −2,5/−1,9 K de CIRA, 📱 −1,74 K ; rejeté sur la force d'inversion seule, à séparer). Juges
+directs : MSU par zone (neuf écarts sous 2 K), HIRS, OLR de ciel clair par zone. Les jauges en tout dernier.
 
 Avant r191, à surface imposée à la température mesurée (14,26 °C), face à CERES : solaire réfléchi 107,0 pour 99,1 W/m² (+7,9, par les
 nuages à 1–2 W/m² près, car le ciel clair solaire porte 4 W/m² d'incertitude régionale due au masque de nuages, Loeb et
@@ -305,6 +312,8 @@ Reste à faire : la peau de surface AIRS/MODIS.
 - `geleCellule` / `froidCellule` (`physics/saisons.js`) : mal conditionnées quand l'écart de la cellule tombe sous ~1e-9 K ;
   forme bien conditionnée connue, non intégrée (change les bits pour rien de mesurable).
 - Plateau de tolérance de la stratosphère : marche de 3e-3 W/m² à ±0,03 K de l'équilibre (≈ 0,002 K).
+- Contrôles à jauges 50/50/50 sur le moteur r193 : « pas d'équilibre (bistable) » à 17,07 °C, marche de Δ de 0,09 W/m² (r194) ;
+  le moteur r191 passait. Numérique, à corriger avant tout balayage des jauges.
 - L'Hadéen (🔥 ☄️ 3) est fragile : le moindre changement du solaire change sa trajectoire (r193 : stratosphère en ~45 transferts,
   pas d'Anderson extrapolé jusqu'au NaN, tropopause au-dessus du sommet de grille). Corrigé, mais aucune marge mesurée.
 
