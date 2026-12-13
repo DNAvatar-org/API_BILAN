@@ -1,9 +1,10 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
-// Version 1.21.0 — calcul sans animation : l'océan profond ne joue que s'il est celui de l'état initial de l'époque (EPOCH.🚩, 📱).
+// Version 1.21.1 — stratosphère : 80 transferts au plus (relaxation lente de 🔥), pas d'Anderson borné à deux fois le pas simple ; grille posée après la vapeur.
+// - v1.21.0 : calcul sans animation : l'océan profond ne joue que s'il est celui de l'état initial de l'époque (EPOCH.🚩, 📱).
 // - v1.20.1 (2026-12-05): intérieur fondu : l'Init ferme son flux sur l'OLR de l'opérateur des évaluations (evaluerBilan).
-// Date: [December 10, 2026]
+// Date: [December 12, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -315,9 +316,11 @@ let dernierPointRecherche = null;
 // (RADIATIVE.equilibreStratosphere, à sa tolérance) ; la tropopause, la masse et les transmissions des couches dépendent du profil, d'où
 // un point fixe entre transferts (transfertStratoStable) : atteint quand plus aucune couche ne bouge de STRATO_EVAL_TOL_K (~0,01 W/m²
 // d'OLR) ; sans contraction en STRATO_EVAL_MAX transferts : erreur. Dans toutes les phases, chaque évaluation repart de la stratosphère
-// de l'Init (figerEtatEval) : Δ est une fonction de T̄.
+// de l'Init (figerEtatEval) : Δ est une fonction de T̄. 80 transferts : à 🔥 (1 099 °C), la stratosphère d'une atmosphère de vapeur
+// relaxe de 656 à 494 K zone après zone (tropopause de 13 à 3,9 bars) en ~45 transferts au pas plein ; les autres époques convergent
+// en moins de 10.
 const STRATO_EVAL_TOL_K = 0.05;
-const STRATO_EVAL_MAX = 40;
+const STRATO_EVAL_MAX = 80;
 // ─── OCÉAN PROFOND (EARTH.OCEAN_PROFOND, modèle à deux couches) ───
 // Tictime d'un monde à océan : la surface (couche de mélange à l'équilibre) cède γ_eff (T − T₀) à l'océan profond, T₀ celle de la
 // fin du clic précédent, γ_eff = γ C₀/(C₀ + γ Δt) — l'océan profond avancé en Euler implicite sur la durée Δt du clic
@@ -424,7 +427,9 @@ async function transfertStratoStable() {
                 // Région de confiance de la sécante (Dennis & Schnabel 1983, ch. 6) : son pas est ramené à la distance entre ses
                 // deux points plus le pas simple. Quand r ne change presque pas d'un point à l'autre (tropopause qui traverse des
                 // dizaines de mailles, 🔥 à ~1660 K : pente −0,04), la sécante annonçait un équilibre 1000 K plus bas, sous 0 K.
-                const pasA = Math.max(...sA.map((t, i) => Math.abs(t - x[i]))), rayon = Math.max(...dx.map(Math.abs)) + omega * e;
+                // Et au plus deux fois le pas simple : dans une atmosphère de vapeur (🔥 vers 🦠, 376 °C), la sécante menait la stratosphère
+                // de 483 à 316 puis à 99 K (pas simples de −76 et −49 K) : tropopause au sommet, profil NaN. Le point fixe ne change pas.
+                const pasA = Math.max(...sA.map((t, i) => Math.abs(t - x[i]))), rayon = Math.min(Math.max(...dx.map(Math.abs)) + omega * e, 2 * omega * e);
                 const f = Math.min(1, rayon / pasA), sT = sA.map((t, i) => x[i] + f * (t - x[i]));
                 // Le pas accéléré garde le SENS de la relaxation (projection positive sur r) : quand r ne change presque pas d'un point
                 // à l'autre, la sécante peut renvoyer le profil À CONTRE-SENS de r (🔥 à 897,6 K, r ≈ −17 K sur toutes les couches,
@@ -612,12 +617,13 @@ async function evaluerBilan(callback) {
     restaurerEtatEval();   // l'état d'entrée du clic (figerEtatEval) : Δ ne dépend que de T̄
     // Résolution spectrale fixe : tirée du Δ de l'évaluation précédente, elle déplaçait l'OLR de ±1 W/m² (±0,5 K sur 📱) selon le chemin.
     DATA['🧮']['🔬🌈'] = CONFIG_COMPUTE.maxSpectralBinsConvergence;
-    // Mettre à jour hauteur atmosphère (📏🫧🧿, 📏🫧🛩) depuis T courante : même grille verticale à 15,8°C en cold/warm start
-    window.ATM.updateAtmosphereHeightFromCurrentT();
     // Eau puis albédo, une fois : calculateAlbedo est la SEULE résolution méridienne de l'évaluation (MERIDIEN.resoudre) ; le solaire
     // absorbé, l'OLR (écarts de zone, MERIDIEN.ecarts) et les calottes du pas lisent tous cet état (B3a). Plusieurs cycles eau/albédo
     // par évaluation en faisaient autant de résolutions, d'entrées différentes : Δ(T̄) dépendait du nombre de cycles.
     window.H2O.calculateH2OParameters();
+    // Hauteur de l'atmosphère (📏🫧🧿, 📏🫧🛩) depuis T courante, APRÈS la vapeur : le sommet de la grille suit la colonne totale
+    // (ATM.calculateAtmosphereProperties) ; même grille verticale à même T en cold/warm start.
+    window.ATM.updateAtmosphereHeightFromCurrentT();
     window.ALBEDO.calculateAlbedo();
     await respirer(callback, DATA['🧮']['🧮⚧'], 'albédo');
     if (CONFIG_COMPUTE.logEdsDiagnostic) logDiag('logEdsDiagnostic', '[cycle] radiatif @' + (DATA['🧮']['🧮🌡️'] - CONST.KELVIN_TO_CELSIUS).toFixed(1) + '°C CO₂=' + DATA['⚖️']['⚖️🏭'].toExponential(2) + 'kg');
@@ -750,12 +756,12 @@ async function computeRadiativeTransfer(callback) {
 
     // Même grille verticale qu’aux pas Search (v1.2.47) ; vapeur C–C à T courante sans branche Init
     // (les cycles ci‑dessus peuvent laisser 🍰🫧💧≈0 : itération Init/précip ou précip feedback × 🔺⏳ long).
-    window.ATM.updateAtmosphereHeightFromCurrentT();
     window.CALOTTES.predire();   // calottes du clic : prédicteur au climat du départ, figé dès cet état résolu (physics/calottes.js)
     const phaseBeforeFirstFlux = DATA['🧮']['🧮⚧'];
     DATA['🧮']['🧮⚧'] = 'Search';
     H2O._lastH2OParamsCache = null;
     H2O.calculateH2OParameters();
+    window.ATM.updateAtmosphereHeightFromCurrentT();   // après la vapeur (sommet de la grille sur la colonne totale)
     window.ALBEDO.calculateAlbedo();
     DATA['🧮']['🧮⚧'] = phaseBeforeFirstFlux;
     await respirer(callback, 'Init', 'albédo');
@@ -1379,9 +1385,9 @@ async function olrNetA(T_K) {
     const pin = (T) => { DATA['🧮']['🧮🌡️'] = T; DATA['🧮']['🧮🌡️⏮'] = T; DATA['🧮']['🧮🌡️🚩'] = T; };
     const preparer = () => {
         window.ATM.calculateAtmosphereComposition();
-        window.ATM.updateAtmosphereHeightFromCurrentT();
         window.H2O._lastH2OParamsCache = null;
         window.H2O.calculateH2OParameters();
+        window.ATM.updateAtmosphereHeightFromCurrentT();
         window.ALBEDO.calculateAlbedo();
     };
     try {
@@ -1469,10 +1475,10 @@ async function probeOLRvsCO2AtFixedT(T_C, co2Grid) {
             window.COMPUTE.getMasses();
             window.ATM.calculateAtmosphereComposition();
             pinT();
-            window.ATM.updateAtmosphereHeightFromCurrentT();
-            pinT();
             window.H2O._lastH2OParamsCache = null;
             window.H2O.calculateH2OParameters();
+            window.ATM.updateAtmosphereHeightFromCurrentT();
+            pinT();
             window.ALBEDO.calculateAlbedo();
             pinT();
             await window.calculateFluxForT0();
@@ -1503,9 +1509,9 @@ async function probeOLRvsCO2AtFixedT(T_C, co2Grid) {
         window.COMPUTE.getMasses();
         DATA['🧮']['🧮🌡️'] = save.T; DATA['🧮']['🧮🌡️⏮'] = save.Tp; DATA['🧮']['🧮🌡️🚩'] = save.Tf; DATA['🧮']['🌡️🎱'] = save.T2; DATA['🧮']['🌡️🎱〰️'] = save.r;
         window.ATM.calculateAtmosphereComposition();
-        window.ATM.updateAtmosphereHeightFromCurrentT();
         window.H2O._lastH2OParamsCache = null;
         window.H2O.calculateH2OParameters();
+        window.ATM.updateAtmosphereHeightFromCurrentT();
         window.ALBEDO.calculateAlbedo();
         console.log('🔭[probe] état restauré (CO₂ timeline=' + epCo2_0.toExponential(3) + ' kg, T=' + (save.T - K).toFixed(2) + '°C)');
     }

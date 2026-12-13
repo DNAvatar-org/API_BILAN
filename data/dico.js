@@ -271,7 +271,7 @@ const FORM = {
     '🫧': {
         '🎈': 'P = ((⚖️🫧 + m_vapeur) × 🍎) / (4π×(📐×1000)²) / CONV.STANDARD_ATMOSPHERE_PA, avec m_vapeur = ⚖️🫧×🍰🫧💧/(1-🍰🫧💧) - Pression atmosphérique (air sec + vapeur)',
         '🧪': '!Masse molaire (kg/mol)',
-        '📏🫧🧿': 'H × ln(P₀ / P_limit) où H = RT/(Mg) [von Kármán] - Ligne de Kármán (altitude où P = 0.01 Pa)',
+        '📏🫧🧿': 'Sommet de la grille : H × ln(P₀ / P_limit), H = RT/(Mg), P₀ = pression de la colonne totale (air sec + vapeur), P_limit = 1e-4 Pa (au-dessus de la tropopause d\'une atmosphère saturée de vapeur)',
         '📏🫧🛩': 'RT/(Mg) [équation hydrostatique] - Tropopause (échelle de hauteur atmosphérique)',
         '🛡': 'u = 0,30 cm × (pO₂ / 0,2095 atm)^k, pO₂ depuis les masses ⚖️ de l\'air sec et 🎈, k = 🎚️.OZONE.O3_O2_EXPONENT (Segura 2003, Cooke 2022) ; 0 sans atmosphère — posé par ATM.calculatePressureAtm (SOLAIRE.colonneOzone), lu par le solaire, l\'IR et le méridien',
         '🍰🧪🍳': '📅 🍰🧪🍳 de l\'époque, constant dans l\'époque (calculateAtmosphereComposition) : 316e-9 en 2000 et 275e-9 en 1860 (Collins et al. 2006, table 1, RTMIP) ; 275e-9 pour les époques sans N₂O mesuré (❔) ; 0 pour ⚫ et 🔥 (sources biologiques). Trace hors des sommes de masse et de moles ; lu par le transfert IR (profilAtmosphere : n = 🍰🧪🍳·(1 − x_vapeur)·n_total)',
