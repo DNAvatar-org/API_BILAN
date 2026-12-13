@@ -971,7 +971,7 @@ function profilAtmosphere(z_range) {
     const hautPossible = (iEnclume >= 0 || strato) && iHaut >= 0 && tHaut < N.T_TOUT_GLACE;
     const avecMoyen = avecEau && iMoyen >= 0;
     const fLiqMoyen = avecMoyen ? fLiquide(tMoyen) : 0;   // au pas fin de l'intégration (les couches de l'appelant peuvent être 2)
-    const fZones = window.MERIDIEN.fractionsZones({ populations: populations, fLiqMoyen: fLiqMoyen, dBas: dBas, bas: avecEau, moyen: avecMoyen, haut: avecEau && hautPossible });
+    const fZones = window.MERIDIEN.fractionsZones({ dBas: dBas, bas: avecEau, moyen: avecMoyen, haut: avecEau && hautPossible });
     const moyZ = (cle) => window.EARTH.ZONES.reduce((a, z) => a + z.f * fZones[z.cle][cle], 0);
     const fBas = moyZ('fBas'), fHaut = moyZ('fHaut'), fMoyen = moyZ('fMoyen');
     const epsBas = window.SOLAIRE.moyennePopulation(populations, (c) => 1 - Math.exp(-D * c.tauIR));

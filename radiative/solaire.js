@@ -5,6 +5,7 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
+// Version 1.16.1 — partMoyenAuDela retiré (fractions GOCCP sans inversion).
 // Version 1.16.0 — diffusion de Rayleigh du visible dans les colonnes nuageuses (couches d'air entre les nuages).
 // - v1.15.1 (2026-12-02): colonne d'ozone depuis les masses ⚖️, posée dans DATA['🫧']['🛡'] (référence unique).
 // - v1.15.0 (2026-12-01): part des nuages moyens opaques au lidar intégrée sur la loi continue (partMoyenAuDela), non plus sur 5 nœuds.
@@ -294,17 +295,6 @@
         if (!pop.marin) return q;
         const w = -Math.log(1 - q) * eauMer(pop);                    // W/W_s du quantile
         return w <= 1 ? Math.sqrt(w) : (1 + w) / 2;
-    }
-    /** Part [0, 1] d'une population de nuages bas dont le nuage MOYEN tiré d'elle (etatMoyen, part liquide fLiq) est plus épais que
-     *  tauSeuil. τ croît avec la profondeur u, donc avec le quantile q : la part est 1 − q*, τ(q*) = tauSeuil, résolu par dichotomie
-     *  en q jusqu'à la précision du double (plus de milieu représentable). La part d'une loi CONTINUE au-delà d'un seuil est une
-     *  intégrale de fonction en escalier : les n nœuds de profondeurs la rendent par paliers de 1/n (r36 : pli de la jauge CHAUD). */
-    function partMoyenAuDela(pop, fLiq, tauSeuil) {
-        let a = 0, b = 1;
-        for (let m = 0.5; m > a && m < b; m = (a + b) / 2) {
-            if (etatMoyen(etatNuage(pop.tranches, profondeur(pop, m)), fLiq).tauSW > tauSeuil) b = m; else a = m;
-        }
-        return 1 - b;
     }
     /** W̄/W_s d'une population marine : eau moyenne de la jauge LWP_MER (part liquide) rapportée à l'eau du nuage adiabatique au seuil de pluie.
      *  Sans gouttes (pas de tranche, ou condensat sans noyau de condensation : τ nul au sommet) : 0, etatNuage rend une épaisseur
@@ -684,7 +674,6 @@
         nuageVisible: nuageVisible,
         etatNuage: etatNuage,
         profondeurs: profondeurs,
-        partMoyenAuDela: partMoyenAuDela,
         // Tables et constantes du schéma, lues aussi par les graphiques de doc/equation.html (doc/js/donnees_solaire.js) :
         // la même référence, aucune copie.
         deltaEddington: deltaEddington,

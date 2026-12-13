@@ -4,9 +4,10 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
-// Version 1.11.0
+// Version 1.12.0
+// - v1.12.0 (2026-12-12): TAU_OPAQUE_LIDAR retiré des CLOUD_SW (fractions GOCCP lues sans inversion).
 // - v1.11.0 (2026-12-09): jauges FROID 23 / CHAUD 45 / SUBTIL 60 (évaluation sur la chaîne, doc/REGLAGE_2026-12-06.md § 3).
-// Date: [December 09, 2026]
+// Date: [December 12, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -78,9 +79,7 @@
             R_EFF_PLUIE: 14e-6,              // [m] valeur d'amorce, réinterpolée par tuning.js au chargement
             // Eau liquide moyenne des nuages bas marins — jauge 58–72 g/m² sans mesure climatologique (❔) : la table 2 de Wood &
             // Hartmann 2006 ne donne que 4 scènes d'exemple MODIS, 59–92 g/m² (config/fine_tuning_bounds.js).
-            LWP_MER: 65e-3,                  // [kg/m²] valeur d'amorce, réinterpolée par tuning.js au chargement
-            // Seuil d'opacité du lidar CALIPSO (Guzman et al. 2017, τ 3–5) : inversion des fractions GOCCP par zone ; interpolé par tuning.js.
-            TAU_OPAQUE_LIDAR: 4              // [sans dimension (épaisseur optique visible)]
+            LWP_MER: 65e-3                   // [kg/m²] valeur d'amorce, réinterpolée par tuning.js au chargement
         },
 
         // Note : paramètres SOLVER (tolérance, caps, FIRST_SEARCH_STEP_CAP_K, DELTA_T_ACCELERATION_DAYS) →

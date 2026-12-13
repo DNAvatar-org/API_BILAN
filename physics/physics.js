@@ -1,6 +1,7 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
+// Version 2.26.0 — GOCCP_2010 lue sans inversion ; seuil d'opacité du lidar retiré.
 // Version 2.25.0
 // - v2.25.0 (2026-12-09): glace de mer concentrée à toute latitude gelée (EARTH.glaceConcentree), avec l'arc gelé par cellule de SAISONS.
 // - v2.24.0 (2026-12-06): manteau neigeux : part pérenne continue de la cellule de chaque latitude (bilan net aux bords).
@@ -578,7 +579,7 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     //     R = √3(1−g)τ / (2 + √3(1−g)τ) = 0,13 τ / (1 + 0,13 τ) pour g = 0,85.
     G_ASYMETRIE: 0.85,         // [-]
     // ─── FRACTIONS — MESURÉES, pas prévisibles en 1D (Windsor et al. 2022 §3.2) : par zone, lidar CALIPSO-GOCCP (GOCCP_2010
-    //     ci-dessous, inversées en fractions réelles par physics/meridien.js fractionsZones).
+    //     ci-dessous, lues telles quelles, fractions conditionnelles à la couche visible : physics/meridien.js fractionsZones).
     // ─── Nuages MOYENS (altocumulus, altostratus, nimbostratus : sommet entre 440 et 680 hPa, ISCCP). Fraction en colonne,
     //     fraction par zone (GOCCP_2010) ; contrôle global CAMcol = 0,23 ± 0,03 (Stubenrauch et al. 2024, Surv. Geophys.
     //     45:1999, ISCCP-CVL ; CloudSat-CALIPSO 0,26–0,31). Niveau : milieu de 440–680 hPa rapporté à la surface actuelle,
@@ -605,10 +606,10 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     T_ENCLUME: 226.3,          // [K]
     // Classes de τ des nuages de glace (Hong & Liu 2015) : bornes [-] et parts [-] (somme 1).
     HAUTS_GLACE: { BORNES: [0.01, 0.03, 0.3, 3, 20, 100], PARTS: [0.09, 0.31, 0.39, 0.16, 0.05] },
-    // Fractions VUES D'EN HAUT par le lidar CALIPSO-GOCCP v3.1.2, 2010 (Chepfer et al. 2010), moyennes annuelles cos φ des deux
-    // hémisphères ; inversées en fractions réelles par zone dans physics/meridien.js (fractionsZones) pour le transfert SOLAIRE.
+    // Fractions du lidar CALIPSO-GOCCP v3.1.2, 2010 (Chepfer et al. 2010), moyennes annuelles cos φ des deux hémisphères ; chaque
+    // couche comptée parmi les profils où elle n'est pas éteinte (fraction conditionnelle) : lues telles quelles par zone
+    // (physics/meridien.js, fractionsZones) pour le transfert SOLAIRE et la colonne IR.
     GOCCP_2010: { trop: { L: 0.313, M: 0.128, H: 0.340 }, mid: { L: 0.438, M: 0.208, H: 0.326 }, pol: { L: 0.463, M: 0.298, H: 0.259 } },
-    // Seuil d'opacité du lidar (τ 3–5, Guzman et al. 2017) : jauge TAU_OPAQUE_LIDAR (config/fine_tuning_bounds.js).
     // ─── Rétroaction de COUVERTURE des nuages bas, MESURÉE par satellite : dans les régions océaniques de subsidence
     //     (stratocumulus, cumulus d'alizé), la couverture baisse quand la surface se réchauffe, à facteurs de contrôle constants,
     //     ~1 point de % par K (Zhai et al. 2015 : −1,28 %/K de SST, saisons). Méta-analyse des cinq études satellite (Qu 2015,

@@ -41,6 +41,7 @@
 //       transfert solaire d'une zone interpolé (cubique) entre six albédos de surface ; boîtes du cycle saisonnier forcées par les
 //       co-albédos de l'itération précédente (à la première : calottes de départ, en neige sèche, sans glace saisonnière, forêt du
 //       calcul précédent).
+// Version 1.21.0 — fractions GOCCP par zone sans inversion du masquage : elles sont conditionnelles à la couche visible.
 // Version 1.20.1 — F_POLAIRE_MER = couverture TOTALE de la mer polaire (bas complétés sous les moyens et les hauts).
 // Version 1.20.0 — encadrement vérifié à l'état courant (un bord relevé avant que les calottes relaxent est oublié).
 // Version 1.19.1 — colonne d'ozone lue dans DATA['🫧']['🛡'] ; profil par hémisphère, x ∈ [−1, 1].
@@ -441,22 +442,19 @@
      * au sol (SOLAIRE.albedoMu, moyennés sur la distribution annuelle de μ₀ de la zone), calculés aux RG_NOEUDS et interpolés.
      */
     // Fractions RÉELLES de chaque zone (r30) : CALIPSO-GOCCP 2010 (Chepfer et al. 2010, JGR 115:D00H16 ; lidar, mesure ACTIVE ;
-    // _donnees_brutes/calipso_goccp_2010, moyennes annuelles cos φ des deux hémisphères), vues d'en haut : une couche est comptée
-    // sauf sous un nuage OPAQUE au lidar (τ > jauge TAU_OPAQUE_LIDAR). Inversion avec le recouvrement ALÉATOIRE du moteur :
-    // f_H = H ; f_M = M / (1 − p_H f_H) ; f_B = L / ((1 − p_H f_H)(1 − p_M f_M)), p = part opaque de la population de la couche.
+    // _donnees_brutes/calipso_goccp_2010, moyennes annuelles cos φ des deux hémisphères). Chaque fraction de couche est
+    // CONDITIONNELLE : nuageux parmi les profils où la couche n'est pas entièrement éteinte (Chepfer et al. 2010 § 2b(ii), « not
+    // fully attenuated » ; simulateur lidar de COSP, cldlayer = Σ cldlay / Σ nsublay par couche ; vérifié sur une orbite instantanée
+    // et sa carte journalière officielle : reproduite à 0,0000 près avec ce dénominateur, RMS 0,017 avec tous les profils —
+    // _donnees_brutes/calipso_goccp_instant_2010). En recouvrement ALÉATOIRE, la fraction d'une couche parmi les profils où elle est
+    // visible est sa fraction réelle : f_H = H, f_M = M, f_B = L, sans inversion du masquage (qui le comptait deux fois).
     // Mesurées au présent, transportées aux autres époques (⚠️ déclaré) ; la rétroaction de couverture des bas (K_MER) s'ajoute à
     // la fraction des bas de chaque zone (colonne.dBas). colonne.bas / moyen / haut : la couche existe (eau, niveau sous la tropopause).
     function fractionsZones(colonne) {
-        const S = window.SOLAIRE, N = window.EARTH.NUAGES, top = window.DATA['🎚️'].CLOUD_SW.TAU_OPAQUE_LIDAR;
-        // Part opaque des moyens : la loi continue de chaque population au-delà du seuil (SOLAIRE.partMoyenAuDela), pas ses nœuds.
-        const pM = colonne.populations.reduce((a, pop) => a + pop.poids * S.partMoyenAuDela(pop, colonne.fLiqMoyen, top), 0);
-        // Hauts : ln τ uniforme dans chaque classe de Hong & Liu (EARTH.NUAGES.HAUTS_GLACE) ; part de la classe [τ₀, τ₁] au-delà du seuil.
-        const G = N.HAUTS_GLACE;
-        const pH = G.PARTS.reduce((a, p, i) => a + p * Math.min(1, Math.max(0, Math.log(G.BORNES[i + 1] / top) / Math.log(G.BORNES[i + 1] / G.BORNES[i]))), 0);
-        const out = {};
+        const N = window.EARTH.NUAGES, out = {};
         for (const z of ZONES) {
-            const g = N.GOCCP_2010[z.cle], fH = colonne.haut ? g.H : 0, fM = colonne.moyen ? g.M / (1 - pH * fH) : 0;
-            out[z.cle] = { fHaut: fH, fMoyen: fM, fBas: colonne.bas ? Math.min(1, Math.max(0, g.L / ((1 - pH * fH) * (1 - pM * fM)) + colonne.dBas)) : 0 };
+            const g = N.GOCCP_2010[z.cle];
+            out[z.cle] = { fHaut: colonne.haut ? g.H : 0, fMoyen: colonne.moyen ? g.M : 0, fBas: colonne.bas ? Math.min(1, Math.max(0, g.L + colonne.dBas)) : 0 };
         }
         return out;
     }

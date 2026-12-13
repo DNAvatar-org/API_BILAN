@@ -39,11 +39,6 @@ window.TUNING_BIBLIO = {
             source: "Vent moyen annuel au sommet du Groenland (Summit, 72,6 N, 3216 m ; pente nulle) : Steffen & Box 2001 JGR 106:33951 (GC-Net) ; van den Broeke et al. 2008 : 4-5 m/s.",
             effect_on_warming_when_increased: "positive"
         },
-        TAU_OPAQUE_LIDAR: {
-            value: 4,
-            source: "Guzman et al. 2017 JGR 122:1066 — altitude d'opacite du lidar CALIPSO (z_opaque) : extinction a tau visible 3 a 5. Inversion des fractions de nuages vues d'en haut par CALIPSO-GOCCP 2010 (Chepfer et al. 2010) en fractions reelles par zone.",
-            effect_on_warming_when_increased: "positive"
-        },
         SULFATE_CCN_EXPONENT: {
             value: 0.22,
             source: "McCoy et al. 2018 ACP 18:2035 Table 1 — exposant a de CDNC proportionnel a (masse SO4)^a, mesure sur 19 regions : mediane 0.22, quartiles [0.11 , 0.29]. Forme : Boucher & Lohmann 1995 Tellus B 47:281.",
