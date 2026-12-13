@@ -54,10 +54,10 @@
         // FROID 60 (2026-11-18, après C39–C45) : chemin 1750 → 2025 à FROID 61 : 14,01 / 14,88 / 15,46 °C, forme juste (+1,45 K),
         // hauteur +0,55 K ; −0,47 K par point de FROID (balayage 61 → 50 : −5,2 K ; plus bas = plus de nuages bas = plus froid).
         // ⚠️ les commentaires ci-dessus datent d'une autre physique : leur sens n'est plus celui-ci.
-        // FROID 23 / CHAUD 45 / SUBTIL 60 : évaluation des jauges sur la chaîne ⚫ → 2025 contre la cyan figée (doc/REGLAGE_2026-12-06.md § 3) :
-        // niveau sur la cyan (δ −0,06 °C ; 1875 / 2000 / 2025 à 13,70 / 14,31 / 14,87 °C). De FROID 20 à 22 le préindustriel reste sous
-        // 13,4 °C et le réchauffement industriel compte 0,1 °C de plus, qui tient au niveau et non au forçage (§ 3.2).
-        baryByGroup: { FROID: 23, CHAUD: 45, SUBTIL: 60 },
+        // FROID 30 / CHAUD 45 / SUBTIL 80 : chaînes ⚫ → 2025 contre la cyan figée (_sondes/r195_chaines3/) : FROID règle le niveau
+        // (23 : δ +0,53 °C, trop froid ; 30 : δ +0,14), SUBTIL la pente industrielle 1875 → 2015 (60 / 75 / 80 / 85 : 1,37 / 1,31 / 1,28 /
+        // 1,23 °C pour 1,13 ± 0,20). À 30/45/80 : 2000 / 2025 à 14,07 / 14,76 °C, quatre portes évaluables passent, score 4,43.
+        baryByGroup: { FROID: 30, CHAUD: 45, SUBTIL: 80 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page
