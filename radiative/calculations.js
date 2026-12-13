@@ -1,5 +1,6 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
+// Version 1.28.1 — troposphère extratropicale plafonnée par la tropicale au même niveau (Hadéen : vapeur).
 // Version 1.28.0 — stabilité humide de la zone barocline (O'Gorman 2011, λ = 1) : Δ = Δ_h + Δ_ma.
 // Version 1.27.0 — base des nuages bas et niveau des hauts (p/p_s) transmis au solaire (Rayleigh entre les nuages).
 // Version 1.26.4
@@ -603,12 +604,16 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
     };
     const zAtteint = (pts) => zAtteintParcelle(pts, T_strato);
     // Gradient de la troposphère d'une zone à la stabilité globale Δ [K] (Held 1982 §4 : Δθ vertical = Δθ horizontal) :
-    // H_T = (T_s − T_strato + Δ)/Γ_d, Γ = Γ_d − Δ/H_T ; la parcelle reste la borne chaude ; au-dessus de H_T : T_strato.
-    const zoneHeld = (zn, Ts, pts, delta, gSec) => {
+    // H_T = (T_s − T_strato + Δ)/Γ_d, Γ = Γ_d − Δ/H_T ; la parcelle de la zone est le plancher ; au-dessus de H_T : T_strato.
+    // PLAFOND : la troposphère TROPICALE au même niveau (ptsTrop). La chaleur va des tropiques vers les pôles en descendant le
+    // gradient : aucune zone extratropicale n'est plus chaude en altitude que les tropiques (vent thermique d'ouest, Held 1982 ;
+    // observé à tout niveau de la troposphère). Sur la Terre actuelle il ne mord pas ; dans une atmosphère de vapeur, où la
+    // courbe de saturation est convexe en z, la droite de Held passerait au-dessus de la parcelle tropicale (r195 : +31 K à 10 km).
+    const zoneHeld = (zn, Ts, pts, delta, gSec, ptsTrop) => {
         const HT = (Ts - T_strato + delta) / gSec;                                 // [m] hauteur de la tropopause de Held
         const gammaHeld = gSec - delta / HT;                                       // [K/m]
-        return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => Math.max(aZ(pts, z), T_strato, z < HT ? Ts - gammaHeld * z : T_strato),
-            gammaHeld: gammaHeld, HT: HT, delta: delta, zStrato: Math.max(zAtteint(pts), HT) };
+        return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => Math.max(aZ(pts, z), T_strato, Math.min(z < HT ? Ts - gammaHeld * z : T_strato, aZ(ptsTrop, z))),
+            gammaHeld: gammaHeld, HT: HT, delta: delta, zStrato: Math.max(zAtteint(pts), Math.min(HT, zAtteint(ptsTrop))) };
     };
     const pI = 0.6 * P_s;
     // Γ_d à l'interface p_I, la température de la parcelle interpolée en ln p entre les deux points de 100 m qui l'encadrent. Prise
@@ -625,15 +630,16 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
     // [K] stabilité globale des extratropiques : part sèche (gradient horizontal, Held) + part humide (branche ascendante saturée)
     const deltaMa = stabiliteHumideMid(T_s, x_c0, P_s, T_strato, zMax, gSecMid).delta;
     const deltaExtra = stabiliteExtratropicale(gSecMid, pI / P_s) + deltaMa;
+    const ptsTrop = ascension(T_s - dT.trop);
     const zones = window.EARTH.ZONES.map((zn) => {
-        const Ts = T_s - dT[zn.cle], pts = zn.cle === 'mid' ? ptsMid : ascension(Ts);
+        const Ts = T_s - dT[zn.cle], pts = zn.cle === 'mid' ? ptsMid : zn.cle === 'trop' ? ptsTrop : ascension(Ts);
         if (zn.cle === 'trop') return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => aZ(pts, z), zStrato: zAtteint(pts) };
         // PÔLES : la stabilité globale Δ_v de la zone barocline extratropicale (Schneider & Walker 2006, J. Atmos. Sci. 63:1569,
         // éq. 3–4 : Δ_v ≈ θ_t − θ_s, S_c = −(f/β) ∂_y θ̄_s / Δ_v ~ 1, moyennes sur la zone barocline, f et β à la latitude du
         // flux de chaleur des tourbillons maximal ; Schneider 2004, J. Atmos. Sci. 61:1317) : UNE stabilité pour toute la zone
         // barocline, celle de mid (latitude centrale 45°), appliquée au T_s polaire. Le critère local (a·tan φ au-delà de 65–70°)
         // n'a pas de sens au pôle (ECHECS 2026-12-01) ; ❔ déclaré : 60–90° n'est barocline que dans sa partie équatoriale.
-        if (zn.cle === 'pol') return zoneHeld(zn, Ts, pts, deltaExtra, gSecI(pts));
+        if (zn.cle === 'pol') return zoneHeld(zn, Ts, pts, deltaExtra, gSecI(pts), ptsTrop);
         // Held 1982 (J. Atmos. Sci. 39:412), deux contraintes JOINTES, par zone :
         //   · DYNAMIQUE (le GRADIENT) : la stabilité de l'ajustement barocline de Stone 1978 (éq. 4), dθ/dz = −(∂T/∂φ) tan φ / h,
         //     où h est la profondeur que pénètrent les tourbillons baroclines instables, h = (f/β)(−∂θ/∂y)/(∂θ/∂z) (Held 1978,
@@ -645,7 +651,7 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
         // Δ = (p_I/p_s)^κ (−∂T/∂φ) tan φ [K] (la différence de θ horizontale de la zone, ramenée en T) : Γ·H_T = Γ_d·H_T − Δ, d'où
         //     H_T = (T_s − T_strato + Δ)/Γ_d,   Γ = Γ_d − Δ/H_T   (Δθ vertical de la troposphère = Δθ horizontal : Held 1982 §4).
         // La parcelle reste la borne chaude (la contrainte la plus stable l'emporte, Held 1982 §4) ; au-dessus de H_T : T_strato.
-        return zoneHeld(zn, Ts, pts, deltaExtra, gSecMid);
+        return zoneHeld(zn, Ts, pts, deltaExtra, gSecMid, ptsTrop);
     });
     // Toutes les zones dans la stratosphère : la moyenne EST T_strato. Σ f·T_strato ne vaut T_strato qu'à un arrondi près (Σ f = 1 ± 1 ulp) ;
     // un cheveu au-dessus, le test « Te ≤ T_strato » de profilAtmosphere ne passait jamais : pas de stratosphère, humidité de troposphère
