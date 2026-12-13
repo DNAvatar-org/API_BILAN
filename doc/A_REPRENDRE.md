@@ -8,10 +8,13 @@ dans `ETAT.md` (point d'entrée de la reprise). Lois essayées et rejetées : `E
 
 ## État
 
-Dernière chaîne jugée : r187, aux jauges FROID 17 / CHAUD 45 / SUBTIL 60, sur le moteur d'AVANT r191 (score 3,78, δ −0,46 °C,
-quatre portes passent ; 1875 / 2000 / 2025 = 14,07 / 14,80 / 15,53 °C). Le lot r191 (§ 1) réchauffe les époques de +0,1 à
-+1,4 K : niveau et jauges sont à reprendre après le § 1, chaîne complète une seule fois pour valider. La courbe par époque
-(magenta, `config/etats_chaine.js`) suit encore la chaîne r184 aux jauges 23.
+Dernière chaîne jugée : r193, moteur r191 (GOCCP sans inversion, Rayleigh entre les nuages), jauges FROID 0 / CHAUD 7 /
+SUBTIL 90 : score 3,85, δ −0,42 °C, les quatre portes évaluables passent (boules de neige non évaluables : Makganyene sans clic) ;
+1875 / 2000 / 2025 = 13,97 / 14,75 / 15,42 °C ; réchauffement 1875 → 2015 1,20 °C pour 1,13 ± 0,20 ; chaleur stockée 0,66 W/m² ;
+amplitude glaciaire −3,44 °C pour −5,15. FROID est à sa borne basse : le moteur n'a plus de marge vers le froid par les nuages
+bas, la compensation du § 1 est entière (contrôles CERES à C7 : OLR −6,2, réfléchi +7,4, effet solaire des nuages −6,9 W/m²,
+`_sondes/r193_jauges/controles_F0C7.out`). La courbe par époque (magenta, `config/etats_chaine.js`) est à régénérer sur cette
+chaîne (§ 7).
 
 ## 1. Aujourd'hui est juste par compensation (priorité)
 
@@ -43,7 +46,7 @@ Priorité confirmée par l'utilisateur. Ce chantier peut tout déplacer : les d�
 
 **Prochain geste** : l'excès qui reste est TROPICAL et nuageux (réfléchi +12 W/m², effet solaire −12,3 pour −42,8 mesuré) :
 nuages tropicaux trop épais. Ouvert : la convention du diffus de Rayleigh en CIEL CLAIR (R̄* = 0,0685 de Lacis & Hansen, part
-du flux total, appliqué au visible ; la couche nuageuse prend ∫R(μ)2μ dμ = 0,127 du visible) : à trancher sur la source, ≈ 0,5 W/m². Eau des nuages jugée par les micro-ondes (r192, AMSR-E 2010, sans compte) : le moteur a 2 à 3 fois MOINS d'eau liquide que la mesure (tropiques 30 / 83 g/m², 30–60° 45 / 87, pôles 52 / 74) ; l'excès tropical n'est donc pas une quantité d'eau mais sa répartition (tous les nuages bas à τ ≈ 10, forme exponentielle des stratocumulus de Wood & Hartmann appliquée aux alizés). Prochaine loi : la forme de la distribution de l'eau par régime (paramètre ν de la loi gamma mesuré par MODIS, Oreopoulos & Cahalan 2005, à relier à une grandeur d'état), à fiche préalable. MAC-LWP (compte NASA) ne ferait que séparer la pluie.
+du flux total, appliqué au visible ; la couche nuageuse prend ∫R(μ)2μ dμ = 0,127 du visible) : à trancher sur la source, ≈ 0,5 W/m². Eau des nuages jugée par les micro-ondes (r192, AMSR-E 2010, sans compte) : le moteur a 2 à 3 fois MOINS d'eau liquide que la mesure (tropiques 30 / 83 g/m², 30–60° 45 / 87, pôles 52 / 74) ; l'excès tropical n'est donc pas une quantité d'eau mais sa répartition (tous les nuages bas à τ ≈ 10, forme exponentielle des stratocumulus de Wood & Hartmann appliquée aux alizés). La forme de la distribution n'est pas la sortie non plus : la forme gamma publiée des alizés (Barker 1996, ν 1,7–3) est PLUS homogène que celle du moteur (ν 1,43) et réfléchit plus (ECHECS l. 136) ; il faudrait ν ≈ 0,3 aux tropiques pour effacer l'excès. Toutes les pistes de quantité, de gouttes, de forme et de 3D sont fermées (ECHECS l. 117, 132, 136, 142, 201, 339, r192) ; restent : la séparation des régimes tropicaux (convection profonde, dont l'eau porte la mesure micro-ondes, contre cumulus d'alizé) et l'attribution par étage, à faire avec un juge des étages indépendant d'ISCCP. MAC-LWP (compte NASA) ne ferait que séparer la pluie.
 Puis l'infrarouge de ciel clair (−4 à −5 W/m² ; pôle −10,6 en tout ciel). Les jauges en tout dernier.
 
 Avant r191, à surface imposée à la température mesurée (14,26 °C), face à CERES : solaire réfléchi 107,0 pour 99,1 W/m² (+7,9, par les
@@ -60,7 +63,7 @@ trois défauts suivants peuvent en venir.
 | Ciel clair, infrarouge | le transfert est à ≈ 1 W/m² du raie par raie à profil imposé : ce n'est pas l'opacité, c'est le PROFIL de température (stratosphère trop froide : +2,0 à +3,4 W/m² ; basse troposphère hors tropiques trop froide de 3 à 6,6 K) | neuf essais sur la stratosphère ; infrarouge corrigé seul : 📱 en boule de neige | une loi du profil (un profil mesuré substitué serait un calage par table) |
 | Échantillonnage spectral (2 000 points) | bruit, pas biais : à stratosphère figée le ciel clair va de 257,5 à 264,0 W/m² entre 2 000 et 2 400 points, et 10 000 points redonnent leur moyenne (261,3) ; le bruit naît dans la bande de l'ozone (8,7–12 µm : 4,65) puis du CO₂ (1,80) ; la bande en rangs (6,9–8,7 µm) ne bouge pas | grille fine (hybride 6 000 / 2 000) : deux grilles voisines diffèrent de 7 K en haute stratosphère, son gain de +0,96 W/m² est du bruit — rejetée (ECHECS) | étendre les rangs d'opacité à l'ozone puis au CO₂ : robustesse (≈ +15 % de points), pas un correctif de la compensation |
 
-Les deux côtés doivent entrer ensemble : chacun seul gèle ou surchauffe, et la jauge FROID n'a qu'environ 1,5 K de marge.
+Les deux côtés doivent entrer ensemble : chacun seul gèle ou surchauffe, et la jauge FROID est à sa borne basse (r193) : plus aucune marge vers le froid.
 Les jauges ne ferment pas la compensation (toute la plage de l'eau marine reprend ≈ 2,3 W/m² sur 8) ; chaque loi qui en retire
 une part est rattrapée par FROID : suivre sa position dans sa plage.
 L'eau précipitable (16,8 kg/m² pour 24,7) n'est PAS un défaut : c'est la colonne à la température moyenne comparée à la
@@ -87,8 +90,10 @@ Tests directs avant tout changement : l'infrarouge sortant par bande spectrale c
 **Déjà fait (ne pas refaire)** : CH₄ et N₂O mesurés en 2025 (759e544) ; réglage des jauges et bistabilité S_mid décrite
 (`REGLAGE_2026-12-06.md`). **Prochain geste** : la banquise S_mid contre NSIDC ; 1875 par Law Dome ; à rejuger après le § 1.
 
-Chaîne actuelle : 1750 / 1875 / 2000 / 2025 = 13,63 / 13,64 / 14,32 / 14,98 °C ; 2000 → 2025 +0,66 °C pour 0,70 à 0,90 sur la
-cyan ; 1875 → 2015 +1,09 pour 1,13 ± 0,20 ; chaleur stockée 0,62 W/m² pour 0,56 à 1,25. Le clic 2000 → 2025 porte le CH₄ et le
+Chaîne actuelle (r193) : 1750 / 1875 / 2000 / 2025 = 13,95 / 13,97 / 14,75 / 15,42 °C ; 2000 → 2025 +0,67 °C pour 0,70 à 0,90
+sur la cyan ; 1875 → 2015 +1,20 pour 1,13 ± 0,20 ; chaleur stockée 0,66 W/m² pour 0,56 à 1,25. Le réchauffement industriel
+dépend de l'exposant sulfate (SUBTIL, quartiles de McCoy 2018) : 1,33 / 1,27 / 1,20 / 1,04 °C à SUBTIL 60 / 80 / 90 / 100,
+📱 inchangé. Le clic 2000 → 2025 porte le CH₄ et le
 N₂O mesurés (+0,09 °C).
 Le préindustriel se trouve là où la banquise saisonnière des latitudes moyennes sud recule (13,4–13,6 °C) : la pente du bilan
 y tombe à −0,5 W/m²/K, et il bascule d'un côté ou de l'autre sans que sa config change — 13,72 °C, puis 13,38 après le
@@ -263,8 +268,8 @@ Cénozoïque 2,13 → 0,15 (🐊 et 🦤 rentrent dans la bande), amplitude glac
 (2000 : 14,32 → 15,10 °C ; δ −0,10 → −0,71) : quatre points du Quaternaire au-dessus de la bande, porte 1 fermée, score 2,65 →
 6,69. Jauges posées à 17 / 45 / 60 (FROID seul déplace le niveau) : chaîne r187, quatre portes passent, score 3,78, δ −0,46,
 1875 / 2000 / 2025 = 14,07 / 14,80 / 15,53, industriel 1,18 °C, amplitude glaciaire −3,42 °C ; reste hors bande : 🐊 et 🦤
-trop froids (cyan du Paléogène peu fiable), 874 ka et 1,66 Ma trop chauds. Calage fin de 2000 par CHAUD à la fin ; la
-magenta (etats_chaine.py, frise) seulement après l'orange validée. Premier passage cassé à 2,5 Ga (r178) : la circulation déplacée avec la tropopause gardait le flux de masse
+trop froids (cyan du Paléogène peu fiable), 874 ka et 1,66 Ma trop chauds. Sur le moteur r191 :
+jauges 0 / 7 / 90, chaîne r193 (État, en tête). Premier passage cassé à 2,5 Ga (r178) : la circulation déplacée avec la tropopause gardait le flux de masse
 d'aujourd'hui dans un air plusieurs fois moins massif ; corrigé (même w* en log-pression, m ∝ p/p̃).
 Côté solaire du lot : aucune loi d'épaisseur des nuages par zone ne tient (neuf réfutées, ECHECS). La sonde
 `nuages_vus_zones.js` 1.1.0 : les hauts tiennent en a·R̄ (τ propre 2,94, l'excès de τ vu est hérité du dessous). Le seul
@@ -300,8 +305,10 @@ Reste à faire : la peau de surface AIRS/MODIS.
 - `geleCellule` / `froidCellule` (`physics/saisons.js`) : mal conditionnées quand l'écart de la cellule tombe sous ~1e-9 K ;
   forme bien conditionnée connue, non intégrée (change les bits pour rien de mesurable).
 - Plateau de tolérance de la stratosphère : marche de 3e-3 W/m² à ±0,03 K de l'équilibre (≈ 0,002 K).
-- L'état initial des époques vaut pour les jauges 23 / 45 / 60 et le moteur d'avant r191 ; régénération différée jusqu'à l'orange
-  validée (règle de l'utilisateur ; `r188_etats_chaine_f17.out` vide = arrêt volontaire).
+- L'état initial des époques vaut pour les jauges 23 / 45 / 60 et le moteur d'avant r191 ; l'orange r193 est validée : à
+  régénérer (`etats_chaine.py`, puis `courbe_modele.py frise`).
+- L'Hadéen (🔥 ☄️ 3) est fragile : le moindre changement du solaire change sa trajectoire (r193 : stratosphère en ~45 transferts,
+  pas d'Anderson extrapolé jusqu'au NaN, tropopause au-dessus du sommet de grille). Corrigé, mais aucune marge mesurée.
 
 ## 8. Documentation
 

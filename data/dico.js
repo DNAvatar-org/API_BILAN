@@ -3,8 +3,9 @@
 //       quelles clés dedans (KEYS, lu par initDATA.js pour construire DATA), ce que chacune veut dire (DESC)
 //       et par quelle formule elle est obtenue (FORM). Que des définitions : je documente le calcul, donc je
 //       pars avec lui — au même titre que la bibliographie. Le lexique HTML vit dans CO2/static/compute/dico_render.js.
+// Version 2.11.4 — 📏🫧🧿 : sommet de la grille sur la colonne totale, 1e-4 Pa.
 // Version 2.11.3 — graine du clic et océan profond : l'état initial de l'époque (EPOCH.🚩, l'arrivée de la chaîne de clics).
-// Date: [December 10, 2026]
+// Date: [December 12, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -273,7 +274,7 @@ const FORM = {
     '🫧': {
         '🎈': 'P = ((⚖️🫧 + m_vapeur) × 🍎) / (4π×(📐×1000)²) / CONV.STANDARD_ATMOSPHERE_PA, avec m_vapeur = ⚖️🫧×🍰🫧💧/(1-🍰🫧💧) - Pression atmosphérique (air sec + vapeur)',
         '🧪': '!Masse molaire (kg/mol)',
-        '📏🫧🧿': 'H × ln(P₀ / P_limit) où H = RT/(Mg) [von Kármán] - Ligne de Kármán (altitude où P = 0.01 Pa)',
+        '📏🫧🧿': 'Sommet de la grille : H × ln(P₀ / P_limit), H = RT/(Mg), P₀ = pression de la colonne totale (air sec + vapeur), P_limit = 1e-4 Pa (au-dessus de la tropopause d\'une atmosphère saturée de vapeur)',
         '📏🫧🛩': 'RT/(Mg) [équation hydrostatique] - Tropopause (échelle de hauteur atmosphérique)',
         '🛡': 'u = 0,30 cm × (pO₂ / 0,2095 atm)^k, pO₂ depuis les masses ⚖️ de l\'air sec et 🎈, k = 🎚️.OZONE.O3_O2_EXPONENT (Segura 2003, Cooke 2022) ; 0 sans atmosphère — posé par ATM.calculatePressureAtm (SOLAIRE.colonneOzone), lu par le solaire, l\'IR et le méridien',
         '🛡🫧🛩': 'u_z = 🛡 × c_z / Σ f_z c_z, c_z la colonne mesurée de la zone (McPeters & Labow 2012 : 268 / 318 / 312 DU), Σ f_z u_z = 🛡 (SOLAIRE.colonnesOzoneZones)',

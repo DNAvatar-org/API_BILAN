@@ -4,7 +4,9 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
-// Version 1.12.0
+// Version 1.13.1
+// - v1.13.1 (2026-12-13): jauges FROID 0 / CHAUD 7 / SUBTIL 90 (chaînes r193).
+// - v1.13.0 (2026-12-12): jauges FROID 0 / CHAUD 15 / SUBTIL 60 pour le moteur r191.
 // - v1.12.0 (2026-12-12): TAU_OPAQUE_LIDAR retiré des CLOUD_SW (fractions GOCCP lues sans inversion).
 // - v1.11.0 (2026-12-09): jauges FROID 23 / CHAUD 45 / SUBTIL 60 (évaluation sur la chaîne, doc/REGLAGE_2026-12-06.md § 3).
 // Date: [December 12, 2026]
@@ -53,11 +55,13 @@
         // FROID 61 / CHAUD 53 : réglage de hauteur du propriétaire (interface, 2025 à 14,9 °C par le clic depuis 2000).
         // FROID 60 (2026-11-18, après C39–C45) : chemin 1750 → 2025 à FROID 61 : 14,01 / 14,88 / 15,46 °C, forme juste (+1,45 K),
         // hauteur +0,55 K ; −0,47 K par point de FROID (balayage 61 → 50 : −5,2 K ; plus bas = plus de nuages bas = plus froid).
-        // ⚠️ les commentaires ci-dessus datent d'une autre physique : leur sens n'est plus celui-ci.
-        // FROID 23 / CHAUD 45 / SUBTIL 60 : évaluation des jauges sur la chaîne ⚫ → 2025 contre la cyan figée (doc/REGLAGE_2026-12-06.md § 3) :
-        // niveau sur la cyan (δ −0,06 °C ; 1875 / 2000 / 2025 à 13,70 / 14,31 / 14,87 °C). De FROID 20 à 22 le préindustriel reste sous
-        // 13,4 °C et le réchauffement industriel compte 0,1 °C de plus, qui tient au niveau et non au forçage (§ 3.2).
-        baryByGroup: { FROID: 17, CHAUD: 45, SUBTIL: 60 },
+        // Jauges posées pour le moteur r191 (fractions GOCCP sans inversion, Rayleigh entre les nuages, +1,7 K à 📱 aux jauges
+        // 17 / 45 / 60) : FROID 0 ramène l'équilibre de 📱 à 14,8 °C, le niveau de la chaîne r187 (sonde r193 : 📱 16,48 → 14,8).
+        // FROID est à sa borne : le moteur n'a plus de marge vers le froid par les nuages bas. SUBTIL 90 (exposant sulfate 0,272,
+        // dans les quartiles de McCoy 2018) et CHAUD 7 : chaînes complètes r193 à SUBTIL 60 / 80 / 90 / 100, réchauffement
+        // 1875 → 2015 de 1,33 / 1,27 / 1,20 / 1,04 °C pour 1,13 ± 0,20 (l'exposant, rapporté à aujourd'hui, réchauffe 1875 sans
+        // toucher 📱) ; 90 : score 3,85, quatre portes évaluables passent, chaleur stockée 0,66 W/m².
+        baryByGroup: { FROID: 0, CHAUD: 7, SUBTIL: 90 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page

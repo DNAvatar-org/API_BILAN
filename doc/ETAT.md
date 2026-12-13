@@ -11,8 +11,8 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 ## 0. Moteur en vigueur (vérifiable dans le code)
 
-- Jauges FROID 17 / CHAUD 45 / SUBTIL 60 : `API_BILAN/data/initDATA.js` (`baryByGroup`, f228000). Tout texte qui donne
-  23/45/60, 61/53/70 ou 50/50 est périmé sur ce point.
+- Jauges FROID 0 / CHAUD 7 / SUBTIL 90 : `API_BILAN/data/initDATA.js` (`baryByGroup`, r193). Tout texte qui donne 17/45/60,
+  23/45/60, 61/53/70 ou 50/50 est périmé sur ce point. FROID est à sa borne basse.
 - Physique : stratosphère par zone (73b363f, r171–r177) ; calottes SR 5261519 (r142), AC 786ae6c (r143), SM e2de681 (r147),
   banquise continue PF fe294ec (r144), correctif b28fde6 ; nuages par zone CALIPSO-GOCCP (36486a8) **lus sans inversion du
   masquage, et Rayleigh du visible dans les colonnes nuageuses (r190–r191, 2026-12-12)** ; eau des bas marins LWP_MER mesurée ;
@@ -20,16 +20,18 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 - Clics : `API_BILAN/config/clics_cyan.js`, engendré depuis la cyan figée (`CO2/scripts/cyan/`). Ordre des scripts :
   `API_BILAN/loader/engine_manifest.js`. Page : `ETAT_VERSION` de `CO2/static/ui/embarque.js` (les états localStorage d'une
   autre version sont ignorés).
-- Dernière chaîne jugée : r187, sur le moteur d'AVANT r191 (score 3,78, δ −0,46 °C, quatre portes passent ; 1875 / 2000 / 2025 =
-  14,07 / 14,80 / 15,53 °C ; amplitude glaciaire −3,42 °C pour −5,15). Scores : `CO2/static/histoire/critere_modele.js`
-  (CO2 aa47d16) ; courbe : `courbe_modele.js` et `_logs/courbe_clics.tsv` ; progression : `_sondes/r187_chaine_froid17.out`.
+- Dernière chaîne jugée : r193, moteur r191, jauges 0 / 7 / 90 (score 3,85, δ −0,42 °C, quatre portes évaluables passent ;
+  1875 / 2000 / 2025 = 13,97 / 14,75 / 15,42 °C ; réchauffement 1875 → 2015 1,20 °C ; amplitude glaciaire −3,44 °C pour −5,15).
+  Scores : `CO2/static/histoire/critere_modele.js` ; courbe : `courbe_modele.js` et `_logs/courbe_clics.tsv` ; chaînes et
+  variantes (SUBTIL 60 / 80 / 90 / 100) : `_sondes/r193_jauges/`. Chaîne précédente r187 (moteur d'avant r191) : 3,78.
 - Relevé contre CERES par zone, à T mesurée, 10 000 points : `_sondes/r191_lot_goccp_rayleigh/zc_final.out` (moteur commité :
   réfléchi +11,5 / +1,5 / −1,7 / +6,1 W/m², OLR −4,5 / −5,6 / −10,6 / −5,7) ; variantes seules : `_sondes/r190_zones_ceres.out`.
-- Le lot r191 réchauffe les époques de +0,1 à +1,4 K (📱 16,5 °C à l'équilibre) : niveau et jauges à reprendre en fin de chantier. Contrôles globaux r189 : 2 000 points, ±3 W/m² de bruit sur le
+- Le lot r191 réchauffait les époques de +0,1 à +1,4 K (📱 16,5 °C à l'équilibre aux jauges 17) : niveau repris par FROID 0
+  (r193). Hadéen : grille jusqu'à 1e-4 Pa sur la colonne totale (air sec + vapeur), stratosphère 80 transferts, pas d'Anderson
+  borné (r193, EC). Contrôles globaux r189 : 2 000 points, ±3 W/m² de bruit sur le
   ciel clair.
-- État initial des époques (`API_BILAN/config/etats_chaine.js`) : engendré aux jauges 23 (r184). Régénération différée par règle
-  de l'utilisateur (seulement après l'orange validée, mémoire project_magenta_calee ; `r188_etats_chaine_f17.out` vide = arrêt
-  volontaire).
+- État initial des époques (`API_BILAN/config/etats_chaine.js`) : engendré aux jauges 23 (r184). L'orange r193 est validée : à
+  régénérer sur elle (`etats_chaine.py`, puis la frise magenta).
 
 ## 1. Comment reprendre
 
@@ -144,7 +146,8 @@ d'ECHECS). PROCHAIN : deux points voisins qui divergent, par `seuils_hysteresis.
 de la banquise S_mid au préindustriel (13,4–13,6 °C). PROCHAIN : S_mid contre NSIDC ; 1875 par Law Dome ; calage fin de 2000 par
 CHAUD en tout dernier.
 
-**Jauges** — FAIT : 17/45/60 (f228000, r186). PROCHAIN : après la compensation ; CHAUD a perdu TAU_OPAQUE_LIDAR (r191).
+**Jauges** — FAIT : 0/7/90 (r193 : FROID à sa borne, SUBTIL réglé sur le réchauffement industriel par chaînes complètes).
+PROCHAIN : rien tant que la compensation (§ 1) n'a pas bougé ; FROID n'a plus de marge.
 
 **Spectral et numérique** — FAIT : HITRAN, Voigt W4, TIPS 2021, MT_CKD, KM (r135), SD 6e5f06c (r141) ; ±0,5 K = bruit (r164).
 REJETÉ : r104, r105, r133, r164 ; ⏸ correlated-k (+0,8 W/m², coût ×1,75), r70 X (point fixe à 441 Ma).
@@ -173,6 +176,8 @@ AV = AVANCEMENT_AUDIT ; AR = A_REPRENDRE ; AR06 = ancien A_REPRENDRE (git) ; EC 
 | r186–r189 | FROID 17 ; chaîne 3,78 ; etats_chaine à 17 différé ; contrôles ; ETAT_VERSION 53 (CO2 19cede7) | AR, `critere_modele.js` |
 | r190 | lot 1 solaire (Rayleigh en colonne nuageuse) × dénominateur GOCCP, 4 variantes, et orbite instantanée GOCCP | `_sondes/r190_zones_ceres.out`, `_donnees_brutes/calipso_goccp_instant_2010/`, AR § 1, EC |
 | r191 | lot RG intégré : CERES par zone + dix époques avant/après | `_sondes/r191_lot_goccp_rayleigh/`, AR § 1, EC |
+| r192 | eau liquide des nuages marins contre AMSR-E (RSS v7 2010) : le modèle en a MOINS | `_donnees_brutes/amsre_rss_v7_2010/`, EC |
+| r193 | jauges sur le moteur r191, Hadéen réparé (grille, stratosphère, Anderson), chaînes SUBTIL 60–100, orange 0/7/90 | `_sondes/r193_jauges/`, AR État, EC |
 
 ## 5. Pièges connus de la reprise
 
