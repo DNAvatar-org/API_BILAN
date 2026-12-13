@@ -706,7 +706,7 @@
         // les zones du transfert), H_T = (T0 − T_strato + Δ)/Γ_d, Γ = Γ_d − Δ/H_T, la parcelle restant la borne chaude et
         // l'équilibre radiatif de la stratosphère (🌡️🫧🛩[0]) le plancher. Γ_d est celui de la parcelle du point à p_I = 0,6 p0
         // (❔ celle de mid dans le transfert : écart de c_p(T) ≲ 0,3 %). Pression hydrostatique sur ce profil.
-        const Tstrato = window.RADIATIVE.stratoZone(bande.zone, 0), held = bande.zone !== 'trop';   // la tropopause de SA zone
+        const Tstrato = D['🫧']['🌡️🫧🛩'][0], held = bande.zone !== 'trop';
         /** Montée de l'air libre depuis T0 au niveau de la mer : (z) → { T, p } interpolés dans la table. */
         const montee = (T0) => {
             const e0 = HR * PHYS.pSatLiquide(T0), p0 = pA + e0;

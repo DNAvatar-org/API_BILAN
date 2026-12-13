@@ -8,13 +8,30 @@ dans `ETAT.md` (point d'entrée de la reprise). Lois essayées et rejetées : `E
 
 ## État
 
-Dernière chaîne jugée : r193, moteur r191 (GOCCP sans inversion, Rayleigh entre les nuages), jauges FROID 0 / CHAUD 7 /
-SUBTIL 90 : score 3,85, δ −0,42 °C, les quatre portes évaluables passent (boules de neige non évaluables : Makganyene sans clic) ;
-1875 / 2000 / 2025 = 13,97 / 14,75 / 15,42 °C ; réchauffement 1875 → 2015 1,20 °C pour 1,13 ± 0,20 ; chaleur stockée 0,66 W/m² ;
-amplitude glaciaire −3,44 °C pour −5,15. FROID est à sa borne basse : le moteur n'a plus de marge vers le froid par les nuages
-bas, la compensation du § 1 est entière (contrôles CERES à C7 : OLR −6,2, réfléchi +7,4, effet solaire des nuages −6,9 W/m²,
-`_sondes/r193_jauges/controles_F0C7.out`). La courbe par époque (magenta) est engendrée sur cette chaîne : elle la suit à
-0,3 °C près (sorties de boule de neige +0,13 à +0,29 °C, 🦣 +0,12, 🍄 −0,12).
+**Moteur de Fable remis (r195, 2026-12-13)** : physique de 9176777, jauges FROID 23 / CHAUD 45 / SUBTIL 60, une stratosphère
+globale, fractions GOCCP inversées. La dérive chaude des 11–13 déc. venait de deux ajouts chauds d'affilée (stratosphère par zone
+73b363f : +0,95 K à jauges 50 ; r191 : +0,5 K à jauges 50, +3,5 K à FROID 0), cachés ensuite par les jauges jusqu'à leur borne
+(0 / 7 / 90) : rétrospective dans `_sondes/r195_retro/` (synthese.md, revues.json), lignes r195 d'`ECHECS.md`.
+Socle remesuré (`_sondes/r195_fable/`) : 📱 à l'équilibre 14,60 °C (17,02 aux jauges 50) ; à T mesurée OLR 233,1 (clair 261,2,
+effet IR des nuages 28,1), réfléchi 107,0, net +0,25 W/m². MSU modèle − UAH (trop / mid / pol) : MT +0,5 / −5,0 / −9,3 K,
+TP +2,8 / −7,1 / −11,3, LS −1,2 / −11,8 / −12,7 ; HIRS 6,7 µm −2,6 / −3,8 / −1,3 K. Orange, magenta et états d'époque : ceux de
+Fable (chaîne 23/45/60, score 2,65) ; `_logs/courbe_clics.tsv` porte encore la chaîne r193 (périmée).
+
+**Méthode imposée par l'utilisateur** (mémoire « méthode après la dérive chaude ») : un ajout FROID puis un ajout CHAUD, chacun
+mesuré seul à jauges fixes 23/45/60 (composantes CERES à T mesurée, MSU, 📱) ; aucun surcoût de calcul notable ; crédences
+(satellites ≈ 100 %, réanalyses et produits de modèles ≤ 40 %, GIEC exclu) ; jauges à la fin, sur 2000 et 2025, loin de leurs
+bornes (une jauge en borne = physique fausse) ; le niveau se recale par les jauges, les hystérésis (paramètres initiaux flous)
+se réajustent.
+
+**Plan de reprise** (chaque étape = un commit et un test direct) :
+1. FROID : Rayleigh du visible dans les colonnes nuageuses (r190 R0, physique 70 %), diffus de l'air à la convention du ciel
+   clair (0,0685) et part directe tirée de la même loi (pas τ₅₅₀) ;
+2. CHAUD : fractions GOCCP lues sans inversion du masquage (satellite 85 % ; enlève aussi l'excès d'effet IR des nuages) ;
+3. FROID : troposphère libre HORS TROPIQUES (MSU mid/pol −5 à −13 K, le défaut le mieux mesuré ; r58 : +0,6 à +1,5 W/m²
+   d'OLR) : la coupure de mid et pol à la T_strato globale (Held, calculations.js `temperatureEnvironnement`) — loi à trouver sans
+   circulation tabulée ni coût ;
+4. CHAUD : à choisir sur les composantes restantes ; puis jauges sur 2000 et 2025.
+Écarté (déjà essayé, inerte) : vapeur stratosphérique au point froid et ozone McPeters seul (ECHECS l. 28, 101, 125, 208).
 
 ## 1. Aujourd'hui est juste par compensation (priorité)
 
@@ -25,7 +42,7 @@ Priorité confirmée par l'utilisateur. Ce chantier peut tout déplacer : les d�
 - **dénominateur GOCCP tranché** (r190) : fraction conditionnelle à la couche visible (simulateur COSP, Chepfer 2010 § 2b(ii),
   orbite instantanée reproduite à 0,0000 ; `_donnees_brutes/calipso_goccp_instant_2010/`) ; l'inversion du masquage le
   comptait deux fois (bas ET moyens) ;
-- **lot r191 intégré** : fractions GOCCP lues telles quelles + diffusion de Rayleigh du visible dans les colonnes nuageuses (côté
+- **lot r191 mesuré** (sur le moteur à stratosphère par zone, défait en r195 ; à rejouer pièce par pièce, plan de l'État) : fractions GOCCP lues telles quelles + diffusion de Rayleigh du visible dans les colonnes nuageuses (côté
   solaire du lot 1 de Fable, r123), jauge TAU_OPAQUE_LIDAR retirée. Modèle − CERES à T mesurée, 10 000 points, tropiques / 30–60° /
   pôles / globe (`_sondes/r191_lot_goccp_rayleigh/zc_final.out` ; r190 pour les variantes seules) :
 
@@ -47,15 +64,6 @@ Priorité confirmée par l'utilisateur. Ce chantier peut tout déplacer : les d�
 **Prochain geste** : l'excès qui reste est TROPICAL et nuageux (réfléchi +12 W/m², effet solaire −12,3 pour −42,8 mesuré) :
 nuages tropicaux trop épais. Ouvert : la convention du diffus de Rayleigh en CIEL CLAIR (R̄* = 0,0685 de Lacis & Hansen, part
 du flux total, appliqué au visible ; la couche nuageuse prend ∫R(μ)2μ dμ = 0,127 du visible) : à trancher sur la source, ≈ 0,5 W/m². Eau des nuages jugée par les micro-ondes (r192, AMSR-E 2010, sans compte) : le moteur a 2 à 3 fois MOINS d'eau liquide que la mesure (tropiques 30 / 83 g/m², 30–60° 45 / 87, pôles 52 / 74) ; l'excès tropical n'est donc pas une quantité d'eau mais sa répartition (tous les nuages bas à τ ≈ 10, forme exponentielle des stratocumulus de Wood & Hartmann appliquée aux alizés). La forme de la distribution n'est pas la sortie non plus : la forme gamma publiée des alizés (Barker 1996, ν 1,7–3) est PLUS homogène que celle du moteur (ν 1,43) et réfléchit plus (ECHECS l. 136) ; il faudrait ν ≈ 0,3 aux tropiques pour effacer l'excès. Toutes les pistes de quantité, de gouttes, de forme et de 3D sont fermées (ECHECS l. 117, 132, 136, 142, 201, 339, r192) ; restent : la séparation des régimes tropicaux (convection profonde, dont l'eau porte la mesure micro-ondes, contre cumulus d'alizé) et l'attribution par étage, à faire avec un juge des étages indépendant d'ISCCP. MAC-LWP (compte NASA) ne ferait que séparer la pluie.
-**Ordre révisé (r194)** : le moteur est trop chaud de ≈ 3 W/m² à jauges moyennes (bissection r194 : déjà +1,8 le 10-12,
-+1,0 par la stratosphère par zone, +0,8 par r191 ; FROID à sa borne le cache). Tout correctif des nuages tropicaux (moins de
-réflexion) RÉCHAUFFE encore : il passe après l'infrarouge. L'infrarouge manque parce que la troposphère est trop froide en
-altitude à surface juste (MSU r194 : MT/TP −2 à −3 K aux tropiques et 30–60° après biais de méthode, −9 à −12 K au pôle ;
-HIRS −2,9 / −4,2 / −1,2 K). Prochain geste : (1) troposphère libre tropicale WTG (essai du 30-11 : T200 +3,5 K, 📱 −1,5 K,
-441 Ma oscillait, coût ×1,68, « à reprendre après la stratosphère », qui est faite) ; (2) air libre polaire depuis le bord de
-zone (r84 IB : 500/400 hPa à −2,5/−1,9 K de CIRA, 📱 −1,74 K ; rejeté sur la force d'inversion seule, à séparer). Juges
-directs : MSU par zone (neuf écarts sous 2 K), HIRS, OLR de ciel clair par zone. Les jauges en tout dernier.
-
 Avant r191, à surface imposée à la température mesurée (14,26 °C), face à CERES : solaire réfléchi 107,0 pour 99,1 W/m² (+7,9, par les
 nuages à 1–2 W/m² près, car le ciel clair solaire porte 4 W/m² d'incertitude régionale due au masque de nuages, Loeb et
 al. 2018 § 4c ; effet solaire −52,8 pour −45,3), infrarouge sortant 233,1 pour 240,1 (−7,0 : ciel clair −4,7, effet infrarouge
@@ -70,7 +78,7 @@ trois défauts suivants peuvent en venir.
 | Ciel clair, infrarouge | le transfert est à ≈ 1 W/m² du raie par raie à profil imposé : ce n'est pas l'opacité, c'est le PROFIL de température (stratosphère trop froide : +2,0 à +3,4 W/m² ; basse troposphère hors tropiques trop froide de 3 à 6,6 K) | neuf essais sur la stratosphère ; infrarouge corrigé seul : 📱 en boule de neige | une loi du profil (un profil mesuré substitué serait un calage par table) |
 | Échantillonnage spectral (2 000 points) | bruit, pas biais : à stratosphère figée le ciel clair va de 257,5 à 264,0 W/m² entre 2 000 et 2 400 points, et 10 000 points redonnent leur moyenne (261,3) ; le bruit naît dans la bande de l'ozone (8,7–12 µm : 4,65) puis du CO₂ (1,80) ; la bande en rangs (6,9–8,7 µm) ne bouge pas | grille fine (hybride 6 000 / 2 000) : deux grilles voisines diffèrent de 7 K en haute stratosphère, son gain de +0,96 W/m² est du bruit — rejetée (ECHECS) | étendre les rangs d'opacité à l'ozone puis au CO₂ : robustesse (≈ +15 % de points), pas un correctif de la compensation |
 
-Les deux côtés doivent entrer ensemble : chacun seul gèle ou surchauffe, et la jauge FROID est à sa borne basse (r193) : plus aucune marge vers le froid.
+Les deux côtés doivent entrer ensemble : chacun seul gèle ou surchauffe, et la jauge FROID n'a qu'environ 1,5 K de marge (r195).
 Les jauges ne ferment pas la compensation (toute la plage de l'eau marine reprend ≈ 2,3 W/m² sur 8) ; chaque loi qui en retire
 une part est rattrapée par FROID : suivre sa position dans sa plage.
 L'eau précipitable (16,8 kg/m² pour 24,7) n'est PAS un défaut : c'est la colonne à la température moyenne comparée à la
@@ -312,10 +320,10 @@ Reste à faire : la peau de surface AIRS/MODIS.
 - `geleCellule` / `froidCellule` (`physics/saisons.js`) : mal conditionnées quand l'écart de la cellule tombe sous ~1e-9 K ;
   forme bien conditionnée connue, non intégrée (change les bits pour rien de mesurable).
 - Plateau de tolérance de la stratosphère : marche de 3e-3 W/m² à ±0,03 K de l'équilibre (≈ 0,002 K).
-- Contrôles à jauges 50/50/50 sur le moteur r193 : « pas d'équilibre (bistable) » à 17,07 °C, marche de Δ de 0,09 W/m² (r194) ;
-  le moteur r191 passait. Numérique, à corriger avant tout balayage des jauges.
-- L'Hadéen (🔥 ☄️ 3) est fragile : le moindre changement du solaire change sa trajectoire (r193 : stratosphère en ~45 transferts,
-  pas d'Anderson extrapolé jusqu'au NaN, tropopause au-dessus du sommet de grille). Corrigé, mais aucune marge mesurée.
+- L'Hadéen (🔥 ☄️ 3) est fragile : le Rayleigh entre les nuages avait changé sa trajectoire (r193 : stratosphère en ~45
+  transferts, pas d'Anderson extrapolé jusqu'au NaN, tropopause au-dessus du sommet de grille). Les réparations r193 (7446f17)
+  sont défaites avec le reste ; à reprendre si l'étape 1 du plan casse 🔥 (grille posée après la vapeur sur la colonne totale :
+  physique ; pas d'Anderson borné et 80 transferts : numérique ; sommet 1e-4 Pa : provoquait un saut « bistable » à jauges 50).
 
 ## 8. Documentation
 

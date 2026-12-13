@@ -1,13 +1,11 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
-// Version 2.27.0
-// - v2.27.0 (2026-12-12): GOCCP_2010 lue sans inversion ; seuil d'opacité du lidar retiré.
-// - v2.26.0 (2026-12-11): EARTH.fluxMasseZones lit la circulation résiduelle calculée sur réanalyse (data/circulation_residuelle.js), même w* en log-pression.
+// Version 2.25.0
 // - v2.25.0 (2026-12-09): glace de mer concentrée à toute latitude gelée (EARTH.glaceConcentree), avec l'arc gelé par cellule de SAISONS.
 // - v2.24.0 (2026-12-06): manteau neigeux : part pérenne continue de la cellule de chaque latitude (bilan net aux bords).
 // - v2.23.1 (2026-12-06): dLnPSatGlace — pente de p_sat sur la glace, appelable au point triple (pas saturé coupé au gel).
-// Date: [December 12, 2026]
+// Date: [December 9, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause. 
 // See https://commonsclause.com/ for full terms.
@@ -127,7 +125,7 @@ CONV.RAYLEIGH_M_AIR_REF = 0.02897;  // [kg/mol] air sec de l'atmosphère standar
 //   source que EPOCH['📱']['⚖️✈'], pour que le rapport vaille 1,00 sur l'époque moderne.
 //   ⚠️ L'ancienne valeur, 1,0e14, accompagnait le « proxy CCN » de configTimeline (📱 = 8,0e13) ;
 //   elle n'avait pas de source et 📱 y donnait 0,80 au lieu de 1,00. Voir configTimeline.js v1.4.89,
-//   encadré « MASSES DE SULFATE », et doc/archive/MASSES_SULFATE_PAR_EPOQUE.md.
+//   encadré « MASSES DE SULFATE », et doc/MASSES_SULFATE_PAR_EPOQUE.md.
 CONV.CCN_SULFATE_REF_KG = 1.05e9;  // [kg (de SO₄)]
 // SULFATE_FOND_NATUREL_KG : fond naturel de nss-sulfate (volcans + DMS), réparti sur tout le globe : 0,40 Tg, colonne
 //   préindustrielle de Tsigaridis et al. 2006 (Table 5) — la même charge que ⚖️✈ de 🚂 et des époques sans industrie.
@@ -177,42 +175,6 @@ EARTH.moyenneGlobe = function (v) {
     var s = 0;
     for (var i = 0; i < EARTH.ZONES.length; i++) s += EARTH.ZONES[i].f * v[EARTH.ZONES[i].cle];
     return s;
-};
-
-// ─── Circulation résiduelle de la stratosphère (Brewer-Dobson) : CALCULÉE par zone sur réanalyse (diagnostic TEM, 💻) ─────
-// L'air monte dans la basse stratosphère tropicale et redescend aux hautes latitudes ; la montée refroidit (détente adiabatique),
-// la descente réchauffe : c'est ce qui rend la tropopause tropicale froide et la basse stratosphère extratropicale chaude, alors
-// que l'équilibre radiatif seul donne l'inverse (Holton et al. 1995, Rev. Geophys. 33:403). Yulaeva, Holton & Wallace 1994
-// (J. Atmos. Sci. 51:169, article non relu) porte sur le CYCLE ANNUEL des anomalies MSU-4, pas sur cet état moyen. Flux de masse vertical par zone et par niveau : data/circulation_residuelle.js, vitesse résiduelle des
-// équations TEM (Andrews, Holton & Leovy 1987) calculée sur la réanalyse NCEP/NCAR 2008–2010 (CO2/scripts/mesures/
-// circulation_residuelle.py), contrôlée contre les débits publiés (Seol & Yamazaki 1999 ; Seviour et al. 2012).
-// Il est lu dans un repère lié à la base de la couche de transition tropicale, 150 hPa aujourd'hui (Fueglistaler et al. 2009,
-// Rev. Geophys. 47:RG1004) : p̃ = p × 150 hPa / p_t,tropiques — la circulation suit la tropopause d'une autre époque (❔ : la
-// circulation d'un autre climat n'est pas mesurée). ❔ Hypothèse du moteur : déplacée, elle garde sa vitesse verticale en
-// log-pression. Andrews, Holton & Leovy 1987 ne donnent que la conversion w* = −H ω*/p entre log-pression et pression (numéro
-// d'équation non vérifié), rien sur le transport de w* vers un autre climat : ω* ∝ p, le flux de masse lu à p̃ est ramené à p par m(p) = m_table(p̃) × p/p̃ —
-// sans quoi une tropopause haute ferait passer le flux d'aujourd'hui dans un air plusieurs fois moins massif, et le chauffage par
-// kilogramme croîtrait d'autant. Interpolé en ln p entre les niveaux de la table ; au-dessus du dernier niveau (10 hPa) : nul
-// (❔) ; sous le premier (300 hPa) : sa valeur. ⚠️ Les niveaux de 10 à 30 hPa portent l'artefact de bord du calcul (ω = 0 posé
-// à 10 hPa : aux latitudes moyennes m y devient positif, la masse s'y ferme entre latitudes moyennes et pôles) ; de 300 à
-// 200 hPa hors des tropiques, c'est la circulation TEM TROPOSPHÉRIQUE qui est lue.
-EARTH.P_TTL_REF_PA = 15000;   // [Pa] base de la couche de transition tropicale aujourd'hui (Fueglistaler et al. 2009)
-/** [kg m⁻² s⁻¹] Flux de masse vertical de la circulation résiduelle par zone à la pression p [Pa], sous une tropopause tropicale à
- *  pTropTrop [Pa] : { trop, mid, pol }, positif vers le haut. */
-EARTH.fluxMasseZones = function (p, pTropTrop) {
-    var C = window.CIRCULATION_RESIDUELLE;
-    if (!(p > 0) || !(pTropTrop > 0)) throw new Error('[EARTH.fluxMasseZones] pression invalide : p ' + p + ', p_t ' + pTropTrop);
-    var pt = p * EARTH.P_TTL_REF_PA / pTropTrop / 100, P = C.p_hPa, n = P.length, r = {};   // [hPa], P décroissant
-    var ech = pTropTrop / EARTH.P_TTL_REF_PA;                                               // p/p̃ : même w* en log-pression
-    EARTH.ZONES.forEach(function (z) {
-        var t = C[z.cle];
-        if (pt >= P[0]) { r[z.cle] = ech * t[0]; return; }
-        if (pt < P[n - 1]) { r[z.cle] = 0; return; }
-        var k = 0; while (P[k + 1] > pt) k++;
-        var u = Math.log(P[k] / pt) / Math.log(P[k] / P[k + 1]);
-        r[z.cle] = ech * (t[k] + u * (t[k + 1] - t[k]));
-    });
-    return r;
 };
 
 // ─── Insolation par latitude (Berger 1978, géométrie orbitale) ─────────────────────────────────────────────────────
@@ -493,7 +455,7 @@ EARTH.EVAPORATION_T_SCALE = 20;  // [K]
 // produite à la température ET à la pression de SURFACE ; ce rapport est donc une humidité
 // relative de surface, pas un rapport de colonne. L'erreur de nom avait produit une erreur
 // d'analyse (comparaison à 0,232, un rapport de colonne) — voir
-// doc/archive/DIAGNOSTIC_RETROACTION_VAPEUR.md § « la deuxième erreur, trouvée sur commande ».
+// doc/DIAGNOSTIC_RETROACTION_VAPEUR.md § « la deuxième erreur, trouvée sur commande ».
 // v-2026-10-13 : 0,623 n'avait pas de source (0,0065/q_sat(288 K), le 0,0065 venait de nulle part). Remplacé par la
 // MESURE : humidité relative de surface moyenne globale 0,70–0,75 (ERA5, repère déjà noté ici) ; 0,77 dans le profil
 // observé de Manabe & Wetherald (1967). ⚠️ FOURCHETTE 0,70–0,77 → milieu 0,735. Elle ancre aussi le profil
@@ -616,7 +578,7 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     //     R = √3(1−g)τ / (2 + √3(1−g)τ) = 0,13 τ / (1 + 0,13 τ) pour g = 0,85.
     G_ASYMETRIE: 0.85,         // [-]
     // ─── FRACTIONS — MESURÉES, pas prévisibles en 1D (Windsor et al. 2022 §3.2) : par zone, lidar CALIPSO-GOCCP (GOCCP_2010
-    //     ci-dessous, lues telles quelles, fractions conditionnelles à la couche visible : physics/meridien.js fractionsZones).
+    //     ci-dessous, inversées en fractions réelles par physics/meridien.js fractionsZones).
     // ─── Nuages MOYENS (altocumulus, altostratus, nimbostratus : sommet entre 440 et 680 hPa, ISCCP). Fraction en colonne,
     //     fraction par zone (GOCCP_2010) ; contrôle global CAMcol = 0,23 ± 0,03 (Stubenrauch et al. 2024, Surv. Geophys.
     //     45:1999, ISCCP-CVL ; CloudSat-CALIPSO 0,26–0,31). Niveau : milieu de 440–680 hPa rapporté à la surface actuelle,
@@ -643,12 +605,10 @@ EARTH.NUAGES = {   // [objet — unité de chaque champ sur sa ligne]
     T_ENCLUME: 226.3,          // [K]
     // Classes de τ des nuages de glace (Hong & Liu 2015) : bornes [-] et parts [-] (somme 1).
     HAUTS_GLACE: { BORNES: [0.01, 0.03, 0.3, 3, 20, 100], PARTS: [0.09, 0.31, 0.39, 0.16, 0.05] },
-    // Fractions du lidar CALIPSO-GOCCP v3.1.2, 2010 (Chepfer et al. 2010), moyennes annuelles cos φ des deux hémisphères ; chaque
-    // couche comptée parmi les profils où elle n'est pas éteinte (fraction conditionnelle) : lues telles quelles par zone
-    // (physics/meridien.js, fractionsZones) pour le transfert SOLAIRE et la colonne IR.
-    // Borne basse qui dépend du seuil de détection (SR 5) : au seuil SR 3, les bas montent d'environ +0,05 la nuit à +0,10 le jour,
-    // surtout dans les cumulus tropicaux (Chepfer et al. 2010, tableau 3, lu sur une extraction mal alignée : à vérifier).
+    // Fractions VUES D'EN HAUT par le lidar CALIPSO-GOCCP v3.1.2, 2010 (Chepfer et al. 2010), moyennes annuelles cos φ des deux
+    // hémisphères ; inversées en fractions réelles par zone dans physics/meridien.js (fractionsZones) pour le transfert SOLAIRE.
     GOCCP_2010: { trop: { L: 0.313, M: 0.128, H: 0.340 }, mid: { L: 0.438, M: 0.208, H: 0.326 }, pol: { L: 0.463, M: 0.298, H: 0.259 } },
+    // Seuil d'opacité du lidar (τ 3–5, Guzman et al. 2017) : jauge TAU_OPAQUE_LIDAR (config/fine_tuning_bounds.js).
     // ─── Rétroaction de COUVERTURE des nuages bas, MESURÉE par satellite : dans les régions océaniques de subsidence
     //     (stratocumulus, cumulus d'alizé), la couverture baisse quand la surface se réchauffe, à facteurs de contrôle constants,
     //     ~1 point de % par K (Zhai et al. 2015 : −1,28 %/K de SST, saisons). Méta-analyse des cinq études satellite (Qu 2015,

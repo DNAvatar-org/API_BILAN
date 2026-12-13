@@ -2,8 +2,8 @@
 // Desc: Figures des cartes des nuages (doc/equation.html) : fractions des jauges contre ISCCP-H 2010, rayon effectif de Martin
 //       et al., nombre de gouttes, loi du sulfate (AEROSOL.sulfateCcnRatioPanache du moteur), seuil de pluie, population
 //       exponentielle de Wood & Hartmann, population des nuages hauts de Hong & Liu contre ISCCP-H.
-// Version 1.0.1 — légende GOCCP : fractions conditionnelles lues telles quelles.
-// Date: [December 12, 2026]
+// Version 1.0.0
+// Date: [November 28, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 
@@ -30,9 +30,8 @@
                         { y: 1, x: I.niveaux.M.a, t: 'moyens (440–680 hPa) ' + fr(I.niveaux.M.a, 3) },
                         { y: 2, x: I.niveaux.H.a, t: 'hauts (< 440 hPa) ' + fr(I.niveaux.H.a, 3) }] }])
             }],
-            legende: 'ISCCP-H ne voit que le nuage le plus haut. Le lidar CALIPSO-GOCCP (Chepfer et al. 2010) compte chaque couche parmi '
-                + 'les profils où elle n’est pas éteinte : en recouvrement aléatoire c’est sa fraction réelle, que le moteur lit telle quelle '
-                + 'par zone (physics/meridien.js, fractionsZones). Globe GOCCP : bas ' + fr(glob('L'), 3)
+            legende: 'Les deux capteurs ne voient que le nuage le plus haut. Le moteur prend le lidar CALIPSO-GOCCP (Chepfer et al. 2010) '
+                + 'par zone et l’inverse en fractions réelles (physics/meridien.js, fractionsZones). Globe GOCCP : bas ' + fr(glob('L'), 3)
                 + ', moyens ' + fr(glob('M'), 3) + ', hauts ' + fr(glob('H'), 3) + ' ; couverture totale ISCCP-H : ' + fr(I.total.a, 3) + '.'
         };
     });

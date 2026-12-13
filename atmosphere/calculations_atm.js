@@ -1,12 +1,11 @@
 // File: API_BILAN/atmosphere/calculations_atm.js - Calculs composition atmosphérique
 // Desc: En français, dans l'architecture, je suis le module de calculs atmosphériques
-// Version 1.4.0
-// - v1.4.0 (2026-12-12): sommet de la grille sur la colonne totale (vapeur comprise) et à 1e-4 Pa.
+// Version 1.3.4
 // - v1.3.4 (2026-12-02): pose la colonne d'ozone DATA['🫧']['🛡'] avec la pression.
 // - v1.3.3 (2026-10-29): gravité lue par un seul chemin, DATA['📅']['🍎'] (l'époque courante) ; rayon courant 📜📐.
 // - v1.3.2 (2026-10-13): calculateTropopauseHeight = RT/Mg (limite de la grille fine) ; facteur 1,0261 [CALIB] retiré.
 // - v1.3.1 (2026-10-12): facteur de tropopause = CONFIG_COMPUTE.factorTropopause (constante ; plus de drapeau ni de cible fixe).
-// Date: [December 12, 2026]
+// Date: [October 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause. 
 // See https://commonsclause.com/ for full terms.
@@ -42,17 +41,9 @@ function calculateAtmosphereProperties() {
     // Calcul de z_max basé sur la pression au sol P0
     const planet_radius_m = DATA['📜']['📐'] * 1000;
     const surface_area = 4 * Math.PI * Math.pow(planet_radius_m, 2);
-    // Sommet de la grille : là où la colonne TOTALE (air sec + vapeur, comme calculatePressureAtm) tombe à P_limit. Sur l'air sec
-    // seul, une atmosphère de vapeur (🔥, des centaines de bars d'eau sur quelques bars d'air sec) avait une grille de 220 km quand sa
-    // troposphère humide en demande ~270 (477 K au sol, tropopause à 186 K : ~20 hauteurs d'échelle) — « pas de tropopause ».
-    // La vapeur est celle du pas : les appelants posent la grille APRÈS calculateH2OParameters (calculations_flux.js).
-    const frac_vapor = DATA['💧']['🍰🫧💧'];
-    const atm_mass = DATA['⚖️']['⚖️🫧'] + (frac_vapor > 0 && frac_vapor < 1 ? DATA['⚖️']['⚖️🫧'] * frac_vapor / (1 - frac_vapor) : 0);
+    const atm_mass = DATA['⚖️']['⚖️🫧'];
     const P0 = atm_mass * DATA['📅']['🍎'] / surface_area;
-    // [Pa] sommet de la grille. 1e-4 et non 0,01 : une atmosphère saturée de vapeur (🔥 vers 🦠, 477 K au sol) suit la courbe de
-    // saturation et n'atteint la tropopause (186 K) que vers p_sat(186 K) ≈ 0,03 Pa. Sur 📱 et 🪸 rien ne change (8 couches de 5 km
-    // presque vides au-dessus de 140 km), 🦠 −0,06 °C (sonde r193).
-    const P_limit = 1e-4;
+    const P_limit = 0.01;
 
     // Tout à 0 (pas d'atmosphère) → une seule couche très fine, calcul en une passe (corps noir, 🧲🌈🔼 = σT⁴)
     if (atm_mass <= 0 || P0 <= 0) {
@@ -148,7 +139,6 @@ function calculatePressureAtm() {
 
     DATA['🫧']['🎈'] = pressure_pa / CONV.STANDARD_ATMOSPHERE_PA;
     DATA['🫧']['🛡'] = window.SOLAIRE.colonneOzone();   // colonne d'ozone [cm STP] : suit la pression et l'O₂ de l'air sec
-    DATA['🫧']['🛡🫧🛩'] = window.SOLAIRE.colonnesOzoneZones();   // { trop, mid, pol } [cm STP] : la colonne de chaque zone
 
     return true;
 }

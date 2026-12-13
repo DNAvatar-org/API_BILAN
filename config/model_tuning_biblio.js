@@ -1,9 +1,8 @@
 // File: API_BILAN/config/model_tuning_biblio.js - Bibliographie et impact des reglages
 // Desc: En francais, dans l'architecture, je documente les coefficients de tuning, leurs sources et leur effet thermique signe.
-// Version 1.0.7
-// - v1.0.7 (2026-12-12): TAU_OPAQUE_LIDAR retiré (fractions GOCCP lues sans inversion).
+// Version 1.0.6
 // - v1.0.6 (2026-11-29): LWP_MER sans mesure climatologique (table 2 de Wood & Hartmann 2006 = 4 scènes d'exemple).
-// Date: [December 12, 2026]
+// Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -38,6 +37,11 @@ window.TUNING_BIBLIO = {
         VENT_FOND_N_M_S: {
             value: 4.5,
             source: "Vent moyen annuel au sommet du Groenland (Summit, 72,6 N, 3216 m ; pente nulle) : Steffen & Box 2001 JGR 106:33951 (GC-Net) ; van den Broeke et al. 2008 : 4-5 m/s.",
+            effect_on_warming_when_increased: "positive"
+        },
+        TAU_OPAQUE_LIDAR: {
+            value: 4,
+            source: "Guzman et al. 2017 JGR 122:1066 — altitude d'opacite du lidar CALIPSO (z_opaque) : extinction a tau visible 3 a 5. Inversion des fractions de nuages vues d'en haut par CALIPSO-GOCCP 2010 (Chepfer et al. 2010) en fractions reelles par zone.",
             effect_on_warming_when_increased: "positive"
         },
         SULFATE_CCN_EXPONENT: {

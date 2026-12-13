@@ -5,10 +5,12 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
-// Version 1.17.0
-// - v1.17.0 (2026-12-12): diffusion de Rayleigh du visible dans les colonnes nuageuses, en couches d'air entre les nuages.
-// - v1.16.0 (2026-12-11): colonne d'ozone de chaque zone, lue par albedo(Rg, colonne, zone).
-// Date: [December 12, 2026]
+// Version 1.15.1
+// - v1.15.1 (2026-12-02): colonne d'ozone depuis les masses ⚖️, posée dans DATA['🫧']['🛡'] (référence unique).
+// - v1.15.0 (2026-12-01): part des nuages moyens opaques au lidar intégrée sur la loi continue (partMoyenAuDela), non plus sur 5 nœuds.
+// - v1.14.0 (2026-12-01): au-delà du seuil de coalescence, l'eau nuageuse en excès pleut (Kessler 1969) : gouttes au rayon du sommet.
+// - v1.13.0 (2026-12-01): nuages moyens : le condensat se partage en masse entre gouttes et cristaux (etatMoyen) ; la glace reste.
+// Date: [December 01, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -33,7 +35,7 @@
 //     1967, la loi des nuages conservatifs de Lacis & Hansen), τ × s. R̄_r est une part du flux TOTAL (retranchée de la part
 //     visible V en 40) : rapporté à V, il en sature ; R̄*_r, R̄_a et R̄*_a sont des rapports au flux qui les éclaire, saturés à 1.
 //     ⚠️ DÉCLARÉ : une seule épaisseur pour tout le visible (σ ∝ ν⁴ y varie d’un facteur 256 de 0,70 à 0,175 µm) ;
-//   · surface : partie visible (40) en ciel clair, (42) sous nuage ; sous nuages, Rayleigh en couches d'air entre les nuages.
+//   · surface : partie visible (40) en ciel clair, (42) sous nuage.
 // Nuages : chaque couche (τ, ω, g) en δ-Eddington, pour le faisceau direct de cosinus μ₀ (réfléchi R(μ₀), transmis diffus,
 //   transmis direct e^(−τ'/μ₀)) et pour le diffus, R̄ = ∫ R(μ) 2μ dμ et T̄ = ∫ T(μ) 2μ dμ du même schéma ; couches additionnées
 //   de bas en haut, le direct et le diffus séparément (33 étendue au faisceau direct) ; gouttes et cristaux : co-albédo et
@@ -136,9 +138,8 @@
     // × F_net nuageux / F_net clair (leur éq. 6.18) ; sur un sol lambertien F_net = (1 − Rg) F↓, le rapport est celui des flux
     // DESCENDANTS au sol, défini pour tout Rg, 1 compris (neige propre).
     const O2 = { PART_SPECTRE: 0.0633, K: 0.000145, P_REF_PA: 30000, M: 0.8 };   // [-], [(cm-atm)^(−1/2)], [Pa], [-]
-    // Ozone : colonne actuelle et dépendance à l'O₂. ⚠️ VALEUR RONDE NON SOURCÉE + LOI DÉCLARÉE : colonne moyenne actuelle
-    // 300 DU (0,30 cm STP) ; la climatologie mesurée (McPeters & Labow 2012, sondes 1988–2010 et Aura MLS, data/ozone_zonal.js)
-    // donne 292 DU en moyenne d'aire ; loi de puissance (pO₂/PAL)^k, k une jauge (SUBTIL, 0,07–0,23). Exposants des modèles entre 1 et
+    // Ozone : colonne actuelle et dépendance à l'O₂. ⚠️ MESURE + LOI DÉCLARÉE : colonne moyenne actuelle ~300 DU
+    // (0,30 cm STP) ; loi de puissance (pO₂/PAL)^k, k une jauge (SUBTIL, 0,07–0,23). Exposants des modèles entre 1 et
     // 0,1 PAL, l'O₂ du Paléozoïque (Ji et al. 2023, table 1) : 1D 0,080, Segura et al. 2003 0,068, ROCKE-3D 0,082, WACCM6 0,218 ;
     // 0,19 n'est que la corde de Segura de 1 à 0,01 PAL (311 → 124 DU), hors de ce domaine. Elle ne suit aucun modèle publié mais reste dans
     // leur enveloppe (Ji et al. 2023, R. Soc. Open Sci. 10:230056, table 1 : colonne rapportée à celle de 1 PAL, à 0,1 PAL
@@ -169,11 +170,7 @@
     // molaire M₀ de l'air (CONV.RAYLEIGH_G_REF, CONV.RAYLEIGH_M_AIR_REF), d'où sa colonne de N₀ = (1 atm)/(g₀ M₀) moles par m².
     const RAYLEIGH = {
         N_MOINS_1: { N2: 2.8385e-4, O2: 2.5788e-4, CO2: 4.2780e-4, CH4: 4.2243e-4, H2O: 2.4053e-4, AIR: 2.7819e-4 },   // [-]
-        F_KING: { N2: 1.0351, O2: 1.0967, CO2: 1.1453, CH4: 1.0000, H2O: 1.0005, AIR: 1.0477 },                      // [-]
-        // Épaisseur optique de Rayleigh de l'atmosphère standard (1013,25 hPa) à 550 nm, au niveau de la mer, 360 ppm de CO₂
-        // (Bodhaine et al. 1999, J. Atmos. Ocean. Tech. 16:1854, table 3) : la part DIRECTE du faisceau à travers une couche d'air
-        // entre deux nuages, e^(−τ s Δσ/μ₀).
-        TAU_550: 0.097069                                                                                              // [-]
+        F_KING: { N2: 1.0351, O2: 1.0967, CO2: 1.1453, CH4: 1.0000, H2O: 1.0005, AIR: 1.0477 }                       // [-]
     };
     /** Section efficace de Rayleigh du gaz, au facteur 24π³ν⁴/N² près. */
     // Réf : He et al. 2021, Atmos. Chem. Phys. 21:14927 (table 1) — doc/equation.html#eq-diffusion-rayleigh
@@ -298,6 +295,17 @@
         const w = -Math.log(1 - q) * eauMer(pop);                    // W/W_s du quantile
         return w <= 1 ? Math.sqrt(w) : (1 + w) / 2;
     }
+    /** Part [0, 1] d'une population de nuages bas dont le nuage MOYEN tiré d'elle (etatMoyen, part liquide fLiq) est plus épais que
+     *  tauSeuil. τ croît avec la profondeur u, donc avec le quantile q : la part est 1 − q*, τ(q*) = tauSeuil, résolu par dichotomie
+     *  en q jusqu'à la précision du double (plus de milieu représentable). La part d'une loi CONTINUE au-delà d'un seuil est une
+     *  intégrale de fonction en escalier : les n nœuds de profondeurs la rendent par paliers de 1/n (r36 : pli de la jauge CHAUD). */
+    function partMoyenAuDela(pop, fLiq, tauSeuil) {
+        let a = 0, b = 1;
+        for (let m = 0.5; m > a && m < b; m = (a + b) / 2) {
+            if (etatMoyen(etatNuage(pop.tranches, profondeur(pop, m)), fLiq).tauSW > tauSeuil) b = m; else a = m;
+        }
+        return 1 - b;
+    }
     /** W̄/W_s d'une population marine : eau moyenne de la jauge LWP_MER (part liquide) rapportée à l'eau du nuage adiabatique au seuil de pluie.
      *  Sans gouttes (pas de tranche, ou condensat sans noyau de condensation : τ nul au sommet) : 0, etatNuage rend une épaisseur
      *  nulle. */
@@ -372,16 +380,6 @@
         const n = m['⚖️🏭'] / CONST.M_CO2 + m['⚖️🐄'] / CONST.M_CH4 + m['⚖️🫁'] / CONST.M_O2 + m['⚖️💨'] / CONST.M_N2;
         const pO2 = (m['⚖️🫁'] / CONST.M_O2) / n * DATA['🫧']['🎈'];
         return OZONE.COLONNE_ACTUELLE_CM * Math.pow(pO2 / OZONE.P_O2_ACTUELLE_ATM, DATA['🎚️'].OZONE.O3_O2_EXPONENT);
-    }
-
-    /** Colonne d'ozone de CHAQUE ZONE [cm STP] { trop, mid, pol } : celle de l'époque (DATA['🫧']['🛡']) répartie comme la mesure
-     *  (McPeters & Labow 2012, data/ozone_zonal.js : 268 / 318 / 312 DU — la circulation de Brewer-Dobson porte l'ozone des tropiques,
-     *  où il est produit, vers les latitudes moyennes et les pôles), moyenne d'aire = la colonne de l'époque. ❔ : la répartition
-     *  d'une autre époque n'est pas mesurée, celle d'aujourd'hui est déclarée. */
-    function colonnesOzoneZones() {
-        const O = window.OZONE_ZONAL, Z = window.EARTH.ZONES;
-        const moyenne = Z.reduce((acc, z) => acc + z.f * O[z.cle].colonne_DU, 0);
-        return Object.fromEntries(Z.map((z) => [z.cle, window.DATA['🫧']['🛡'] * O[z.cle].colonne_DU / moyenne]));
     }
 
     /** Population MESURÉE des nuages hauts [{ tau, poids }], poids de somme 1 (physics.js, EARTH.NUAGES.HAUTS_GLACE) : une classe
@@ -490,33 +488,8 @@
      * (1 − Rg) : il est lambertien).
      * Réf : Lacis & Hansen 1974, J. Atmos. Sci. 31:118 (éq. 33) ; Chou & Suarez 1999, NASA TM-104606 vol. 15 — doc/equation.html#eq-addition-couches-moyenne-sur ; doc/equation.html#eq-vapeur-chou-suarez
      */
-    function colonneNuageuse(M, ozDescente, ozRemontee, Rg, SA, colonne, H, B, Mo, mu, s) {
+    function colonneNuageuse(M, ozDescente, ozRemontee, Rg, SA, colonne, H, B, Mo) {
         const W = colonne.wTotal;
-        // Diffusion de Rayleigh du visible DANS les colonnes nuageuses, en couches d'air entre les nuages (la loi du ciel clair,
-        // Lacis & Hansen 1974 éq. 40–41, épaisseur ∝ masse d'air) : masse d'air (p/p_s) sous la base des bas (sigmaBase), jusqu'aux
-        // moyens (SIGMA_MOYEN), aux hauts (sigmaHaut), puis au-dessus. Épaisseur s·Δσ ; couche conservative : réflexion directe
-        // R(μ₀) (éq. 40 rapportée au visible), part directe e^(−τ₅₅₀ s Δσ/μ₀), diffuse transmise 1 − R − e ; réflexion du DIFFUS
-        // R̄ = ∫ R(μ) 2μ dμ de la même loi (8 nœuds de Gauss, comme les nuages), et non R̄* = 0,0685 (part du flux total) : le diffus
-        // qui remonte d'un nuage est du visible. ⚠️ DÉCLARÉ : la loi de Lacis & Hansen n'est pas exactement additive ; une colonne
-        // découpée en 2 ou 4 couches réfléchit ≈ 0,2 W/m² de plus ou de moins qu'en une (écart surtout au soleil rasant).
-        // Couches prises dans l'ordre des pressions (si la base des bas passe au-dessus des moyens, l'empilement des nuages reste
-        // celui de la colonne ; la masse d'air totale s est la même).
-        // Réf : Lacis & Hansen 1974, J. Atmos. Sci. 31:118 (éq. 40, 41) ; Bodhaine et al. 1999, J. Atmos. Ocean. Tech. 16:1854 — doc/equation.html#eq-diffusion-rayleigh
-        const sigmas = [];
-        if (B) sigmas.push(colonne.sigmaBase);
-        if (Mo) sigmas.push(window.EARTH.NUAGES.SIGMA_MOYEN);
-        if (H) sigmas.push(colonne.sigmaHaut);
-        sigmas.push(0);
-        sigmas.sort((a, b) => b - a);
-        const rDirect = 0.28 / (1 + 6.43 * mu) / CS99.PART_VISIBLE;
-        const couchesRayleigh = [];
-        let sigma = 1;
-        for (const sg of sigmas) {
-            const x = s * (sigma - sg), R = rayleigh(rDirect, x), e = Math.exp(-RAYLEIGH.TAU_550 * x / mu);
-            const Rb = GL8_X.reduce((a, m, i) => a + GL8_W[i] * 2 * m * rayleigh(0.28 / (1 + 6.43 * m) / CS99.PART_VISIBLE, x), 0);
-            couchesRayleigh.push([R, 1 - R - e, e, Rb, 1 - Rb]);
-            sigma = sg;
-        }
         const c = B ? B.c : null, cM = Mo ? Mo.c : null;
         // Vapeur effective : sous la base du nuage bas (wSousBase), sous le niveau des nuages moyens (wSousMoyen), colonne
         // entière (W) ; dans les nuages (air saturé), elle est dans leur extinction (nuagesColonne).
@@ -530,25 +503,20 @@
                 const tm = Math.exp(-M * k * w), td = Math.exp(-LH.M_DIFFUS * k * w);
                 Rm *= tm * td; Dm *= tm; Rd *= td * td; Dd *= td;
             };
-            // Une couche (r, t_diffus, e_direct ; R̄, T̄ diffus) posée sur ce qui est dessous (addition de Lacis & Hansen éq. 33).
-            const poser = (r, td, e, Rb, Tb) => {
+            const nuage = (n) => {
+                const r = n.dir[3 * q], td = n.dir[3 * q + 1], e = n.dir[3 * q + 2], Rb = n.dif[2 * q], Tb = n.dif[2 * q + 1];
                 const d = 1 - Rb * Rd, U = e * Rm + td * Rd;
                 Rm = r + U * Tb / d;
                 Dm = e * Dm + (td + U * Rb / d) * Dd;
                 Rd = Rb + Tb * Tb * Rd / d;
                 Dd = Tb * Dd / d;
             };
-            const nuage = (n) => poser(n.dir[3 * q], n.dir[3 * q + 1], n.dir[3 * q + 2], n.dif[2 * q], n.dif[2 * q + 1]);
-            // Couche d'air de Rayleigh suivante : visible seulement (bandes 1–8 : COMBOS de b = 0).
-            let iR = 0;
-            const air = () => { const c = couchesRayleigh[iR++]; if (COMBOS[q].b === 0) poser(c[0], c[1], c[2], c[3], c[4]); };
             vapeur(wSous);
-            if (B) { air(); nuage(B); }
+            if (B) nuage(B);
             if (B && Mo) vapeur(wBasMoyen);
-            if (Mo) { air(); nuage(Mo); }
+            if (Mo) nuage(Mo);
             vapeur(wDessus);
-            if (H) { air(); nuage(H); }
-            air();
+            if (H) nuage(H);
             return [Rm, Dm];
         };
         // ── Visible (bandes 1–8) : nuages conservatifs sur l'aérosol de fond et le sol, ozone à l'aller et au retour (14, 15).
@@ -614,7 +582,7 @@
         //    Chaque colonne rend [albédo, flux descendant au sol] ; moyennes vectorielles sur les populations.
         const N = nuagesColonne(colonne);
         for (const n of N.tous) eclairer(n, mu);
-        const col = (H, B, Mo) => colonneNuageuse(M, ozDescente, ozRemontee, Rg, SA, colonne, H, B, Mo, mu, s);
+        const col = (H, B, Mo) => colonneNuageuse(M, ozDescente, ozRemontee, Rg, SA, colonne, H, B, Mo);
         const ajoute = (r, v, w) => { r[0] += w * v[0]; r[1] += w * v[1]; return r; };
         const sur = (liste, fn) => liste.reduce((r, n) => ajoute(r, fn(n), n.poids), [0, 0]);
         const aBas = sur(N.bas, (B) => col(null, B, null));
@@ -648,9 +616,9 @@
      * Renvoie aussi les ciels pour le diagnostic.
      * Réf : Lacis & Hansen 1974, J. Atmos. Sci. 31:118 ; Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452 ; Chou & Suarez 1999, NASA TM-104606 vol. 15 — doc/equation.html#eq-schema
      */
-    function albedo(Rg, colonne, zone) {
+    function albedo(Rg, colonne) {
         const s = facteurRayleigh();
-        const u = window.DATA['🫧']['🛡🫧🛩'][zone];   // l'ozone de la zone
+        const u = window.DATA['🫧']['🛡'];
         let A = 0, Aclair = 0, Abas = 0, Ahaut = 0, S = 0, Sclair = 0, ozone = 0;
         // Par angle de Gauss : M(μ₀) (12), poids 2μ₀w et poids × R̄(μ₀) du mélange — de quoi répartir absOzone couche par couche
         // selon Lacis & Hansen 1974 éq. 14 (equilibreStratosphere).
@@ -678,7 +646,6 @@
         albedoMu: albedoMu,
         facteurRayleigh: facteurRayleigh,
         colonneOzone: colonneOzone,
-        colonnesOzoneZones: colonnesOzoneZones,
         moyennePopulation: moyennePopulation,
         etatMoyen: etatMoyen,  // nuage moyen tiré d'un état de nuage bas (calculations.js : son émissivité IR)
         moyenneHauts: moyenneHauts,
@@ -686,6 +653,7 @@
         nuageVisible: nuageVisible,
         etatNuage: etatNuage,
         profondeurs: profondeurs,
+        partMoyenAuDela: partMoyenAuDela,
         // Tables et constantes du schéma, lues aussi par les graphiques de doc/equation.html (doc/js/donnees_solaire.js) :
         // la même référence, aucune copie.
         deltaEddington: deltaEddington,

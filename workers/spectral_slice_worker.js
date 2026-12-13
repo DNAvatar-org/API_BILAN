@@ -1,9 +1,6 @@
 // File: API_BILAN/workers/spectral_slice_worker.js - Tranche spectrale pour parallélisation (découpage bande λ)
 // Desc: Tranche (lambda_range, layers) → transfert radiatif → Float32Array transféré au main (Transferable, zero-copy).
-// Version 0.20.0
-// - v0.20.0 (2026-12-11): tropopause de chaque zone (p.iTropZones) ; ozone et eau de la zone dans la transmission de sa pile.
-// - v0.19.0 (2026-12-11): flux montant PROPRE à chaque zone jusqu'à la tropopause (opacités de la colonne, sources à la température de la
-//   zone), pour l'équilibre de la stratosphère de chaque zone.
+// Version 0.18.0
 // - v0.18.0 (2026-12-06): bande 1150–1450 cm⁻¹ : κ du mélange CH₄ + H₂O + N₂O par couche (km_C, km_H, km_N, calculations.js kappaMelange).
 // - v0.17.0 (2026-12-01): une tranche à cheval sur deux couches de stratosphère compte dans chacune pour sa part (L.strates, L.parts).
 // - v0.16.0 (2026-11-16): CO₂ et CH₄ lus à la pression de leur auto-élargissement (iPCO2, iPCH4), comme H₂O.
@@ -88,17 +85,6 @@ function spectralSliceWorkerMain() {
         // radiatif (equilibreStratosphere, calculations.js). L.strates / L.parts : les couches de la stratosphère que la tranche couvre et ses parts ([] dans la troposphère).
         var nS = p.nStrates;
         var t_strato = new Float64Array(nS * nL).fill(1);
-        // FLUX MONTANT DE CHAQUE ZONE (p.fluxZones : seulement pour l'équilibre de la stratosphère) : les mêmes opacités que la colonne
-        // (F↑ est linéaire dans ses sources), mais l'émission de la surface et de chaque couche de la troposphère à la température de
-        // LA ZONE (p.TsZones, L.Tz) — B(T_z) développé à l'ordre 2 autour de B(T) de la couche, B(T + d) ≈ B + B'd + B''d²/2. Relevé
-        // sous la tranche de la tropopause DE LA ZONE (fZbas) et sur elle (fZhaut, p.iTropZones), lus par equilibreStratosphere.
-        var nZo = p.fluxZones ? p.TsZones.length : 0;
-        var fZ = new Float64Array(nZo * nL), fZbas = new Float64Array(nZo * nL), fZhaut = new Float64Array(nZo * nL);
-        var hcK = cstUse.PLANCK_H * cstUse.SPEED_OF_LIGHT / cstUse.BOLTZMANN_KB;
-        for (var zo = 0; zo < nZo; zo++) for (var j0 = 0; j0 < nL; j0++) {
-            fZ[zo * nL + j0] = Math.PI * planck(lambda_range[j0], p.TsZones[zo], cstUse) * effective_delta_lambda * lambda_weights[j0];
-        }
-        fZbas.set(fZ); fZhaut.set(fZ);
 
         for (var i = 0; i < nZ; i++) {
             var L = layers[i];
@@ -152,34 +138,10 @@ function spectralSliceWorkerMain() {
                     sum_blocked_cont += flux_in[j] * (1 - Math.exp(-Math.max(0, D * kappa_cont * delta_z_real)));
                     blk_CH4[j] += flux_in[j] * (1 - Math.exp(-Math.max(0, D * kappa_CH4 * delta_z_real)));
                     blk_cld[j] += flux_in[j] * (1 - Math.exp(-D * tau_cloud_layer));
-                    // part de la tranche dans la pile d'une zone : son ozone et son eau à elle (L.o3Strates, L.h2oStrates : zone / colonne ;
-                    // continuum : self ∝ e², étranger ∝ e)
-                    for (var m = 0; m < L.strates.length; m++) {
-                        var rh = L.h2oStrates[m];
-                        var dK = (L.o3Strates[m] - 1) * kappa_O3 + (rh - 1) * kappa_H2O
-                            + (rh * rh - 1) * enPression(cS0[j], cS1[j], q) * cs + (rh - 1) * enPression(cF0[j], cF1[j], q) * cf;
-                        var tauZ = Math.min(Math.max(tau + D * dK * delta_z_real, TAU_EFF_MIN), TAU_EFF_MAX);
-                        t_strato[L.strates[m] * nL + j] *= Math.exp(-L.parts[m] * tauZ);
-                    }
-                    if (nZo > 0) {
-                        var poidsE = emissivity * Math.PI * effective_delta_lambda * lambda_weights[j];
-                        var B0 = poidsE > 0 ? em_flux / poidsE : 0;             // B(T) de la couche, celui de em_flux (couche transparente : 0)
-                        var x = hcK / (lambda * T), ex = Math.exp(x);
-                        var g1 = B0 > 0 ? x * ex / (T * (ex - 1)) : 0;          // B'/B
-                        var g2 = B0 > 0 ? g1 * g1 + g1 * (-2 / T + x / (T * (ex - 1))) : 0;   // B''/B
-                        for (var zz = 0; zz < nZo; zz++) {
-                            if (i >= p.iTropZones[zz]) continue;                 // au-dessus de la tranche de la tropopause de la zone
-                            var d = L.Tz[zz] - T, iz = zz * nL + j;
-                            fZ[iz] = fZ[iz] * transmission + poidsE * B0 * (1 + g1 * d + 0.5 * g2 * d * d);
-                        }
-                    }
+                    for (var m = 0; m < L.strates.length; m++) t_strato[L.strates[m] * nL + j] *= L.parts[m] === 1 ? transmission : Math.exp(-L.parts[m] * tau);
                 }
                 resultBuf[i * nL + j] = upval;
                 flux_in[j] = upval;
-            }
-            for (var zs = 0; zs < nZo; zs++) {
-                if (i === p.iTropZones[zs] - 2) fZbas.set(fZ.subarray(zs * nL, (zs + 1) * nL), zs * nL);
-                if (i === p.iTropZones[zs] - 1) fZhaut.set(fZ.subarray(zs * nL, (zs + 1) * nL), zs * nL);
             }
         }
         // Transférer l'ownership des buffers (zero-copy : le worker perd l'accès après postMessage)
@@ -195,10 +157,8 @@ function spectralSliceWorkerMain() {
             blk_CH4: blk_CH4.buffer,
             blk_cld: blk_cld.buffer,
             t_strato: t_strato.buffer,
-            fZbas: fZbas.buffer,
-            fZhaut: fZhaut.buffer,
             sum_blocked_cont: sum_blocked_cont
-        }, [resultBuf.buffer, blk_CO2.buffer, blk_H2O.buffer, blk_CH4.buffer, blk_cld.buffer, t_strato.buffer, fZbas.buffer, fZhaut.buffer]);
+        }, [resultBuf.buffer, blk_CO2.buffer, blk_H2O.buffer, blk_CH4.buffer, blk_cld.buffer, t_strato.buffer]);
     }
 
     self.onmessage = function (e) {

@@ -542,24 +542,19 @@ function calculateAlbedo() {
     // surface de chaque zone, À SES FRACTIONS DE NUAGES (MERIDIEN.colonnesZones, CALIPSO-GOCCP), pondérés par l'insolation que la
     // zone reçoit (meridien.poids) — dont l'ozone traversé par la lumière que la zone renvoie (absOzone) ; couverture : moyenne d'aire.
     const cz = window.MERIDIEN.colonnesZones(colonne), sol = { A: 0, Aclair: 0, Abas: 0, Ahaut: 0, S: 0, Sclair: 0, absOzone: 0, couverture: 0 };
-    const rZones = window.EARTH.ZONES.map((z) => window.SOLAIRE.albedo(meridien.Rg[z.cle], cz[z.cle], z.cle));
-    // Chauffage solaire de la stratosphère de CHAQUE zone (sa pile, equilibreStratosphere) : la part de l'insolation MOYENNE du
-    // globe que l'ozone de la zone absorbe, par unité d'aire de la zone, w_z·absOzone_z/f_z (Σ_z f_z × elle = l'absorption du
-    // globe), et les angles de Gauss du GLOBE (répartition par couche, Lacis & Hansen 1974 éq. 14) : même distribution de μ₀
-    // (∫ 2μ₀ dμ₀) dans chaque zone, seul R̄(μ₀) est celui de la zone ; la géométrie solaire propre à la zone n'est pas prise.
-    const ozoneZone = {}, ozoneMuZone = {};
+    const rZones = window.EARTH.ZONES.map((z) => window.SOLAIRE.albedo(meridien.Rg[z.cle], cz[z.cle]));
+    sol.ozoneMu = rZones[0].ozoneMu.map((o) => ({ M: o.M, P: 0, PR: 0 }));   // mêmes angles de Gauss pour toutes les zones
     for (const [iz, z] of window.EARTH.ZONES.entries()) {
         const r = rZones[iz], w = meridien.poids[z.cle];
         for (const k of ['A', 'Aclair', 'Abas', 'Ahaut', 'S', 'Sclair', 'absOzone']) sol[k] += w * r[k];
-        ozoneZone[z.cle] = w * r.absOzone / z.f;
-        ozoneMuZone[z.cle] = r.ozoneMu;
+        r.ozoneMu.forEach((o, q) => { sol.ozoneMu[q].P += w * o.P; sol.ozoneMu[q].PR += w * o.PR; });
         sol.couverture += z.f * r.couverture;
         sol.ozone = r.ozone;
     }
     const cloud_fraction = sol.couverture;
     DATA['🪩']['🍰🪩⛅'] = cloud_fraction;
-    DATA['🫧']['🍰☀️🫧🛩'] = ozoneZone;     // { trop, mid, pol } : chauffage solaire de la stratosphère de chaque zone (equilibreStratosphere)
-    DATA['🫧']['📐☀️🫧🛩'] = ozoneMuZone;   // { trop, mid, pol } : par μ₀ de Gauss, M, poids, poids × R̄ (répartition éq. 14)
+    DATA['🫧']['🍰☀️🫧🛩'] = sol.absOzone;   // chauffage solaire de la stratosphère (profilAtmosphere : son équilibre radiatif)
+    DATA['🫧']['📐☀️🫧🛩'] = sol.ozoneMu;    // par μ₀ de Gauss : M, poids, poids × R̄ (répartition éq. 14, equilibreStratosphere)
     window._hystDiag.preCloudAlbedo = albedo;            // albédo de SURFACE (moyenne par la surface)
     window._hystDiag.albedoSurfaceSoleil = meridien.RgSoleil;   // albédo de surface pondéré par l'insolation
     window._hystDiag.albedoCielClair = sol.Aclair;       // au sommet, ciel clair

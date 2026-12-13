@@ -11,27 +11,21 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 ## 0. Moteur en vigueur (vérifiable dans le code)
 
-- Jauges FROID 0 / CHAUD 7 / SUBTIL 90 : `API_BILAN/data/initDATA.js` (`baryByGroup`, r193). Tout texte qui donne 17/45/60,
-  23/45/60, 61/53/70 ou 50/50 est périmé sur ce point. FROID est à sa borne basse.
-- Physique : stratosphère par zone (73b363f, r171–r177) ; calottes SR 5261519 (r142), AC 786ae6c (r143), SM e2de681 (r147),
-  banquise continue PF fe294ec (r144), correctif b28fde6 ; nuages par zone CALIPSO-GOCCP (36486a8) **lus sans inversion du
-  masquage, et Rayleigh du visible dans les colonnes nuageuses (r190–r191, 2026-12-12)** ; eau des bas marins LWP_MER mesurée ;
-  vapeur solaire CS99 ; raies HITRAN, Voigt Humlíček W4.
+- **Moteur de Fable remis (r195, 2026-12-13)** : physique de 9176777 (10-12), jauges FROID 23 / CHAUD 45 / SUBTIL 60
+  (`API_BILAN/data/initDATA.js`, `baryByGroup`). Les ajouts des 11–13 déc. (stratosphère par zone, r191, jauges 0/7/90) sont
+  défaits : rétrospective `_sondes/r195_retro/synthese.md`, ECHECS r195. Tout texte qui donne 17/45/60 ou 0/7/90 est périmé.
+- Physique : une stratosphère globale ; calottes SR 5261519 (r142), AC 786ae6c (r143), SM e2de681 (r147), banquise continue PF
+  fe294ec (r144), correctif b28fde6 ; nuages par zone CALIPSO-GOCCP (36486a8, fractions inversées du masquage) ; eau des bas
+  marins LWP_MER mesurée ; vapeur solaire CS99 ; raies HITRAN, Voigt Humlíček W4. Juges ajoutés depuis (sans effet sur le
+  moteur) : CERES par zone (`data/ceres_zonal.js`), MSU/AMSU (`data/msu_amsu.js`), HIRS 6,7 µm (`data/uth_hirs.js`).
 - Clics : `API_BILAN/config/clics_cyan.js`, engendré depuis la cyan figée (`CO2/scripts/cyan/`). Ordre des scripts :
-  `API_BILAN/loader/engine_manifest.js`. Page : `ETAT_VERSION` de `CO2/static/ui/embarque.js` (les états localStorage d'une
-  autre version sont ignorés).
-- Dernière chaîne jugée : r193, moteur r191, jauges 0 / 7 / 90 (score 3,85, δ −0,42 °C, quatre portes évaluables passent ;
-  1875 / 2000 / 2025 = 13,97 / 14,75 / 15,42 °C ; réchauffement 1875 → 2015 1,20 °C ; amplitude glaciaire −3,44 °C pour −5,15).
-  Scores : `CO2/static/histoire/critere_modele.js` ; courbe : `courbe_modele.js` et `_logs/courbe_clics.tsv` ; chaînes et
-  variantes (SUBTIL 60 / 80 / 90 / 100) : `_sondes/r193_jauges/`. Chaîne précédente r187 (moteur d'avant r191) : 3,78.
-- Relevé contre CERES par zone, à T mesurée, 10 000 points : `_sondes/r191_lot_goccp_rayleigh/zc_final.out` (moteur commité :
-  réfléchi +11,5 / +1,5 / −1,7 / +6,1 W/m², OLR −4,5 / −5,6 / −10,6 / −5,7) ; variantes seules : `_sondes/r190_zones_ceres.out`.
-- Le lot r191 réchauffait les époques de +0,1 à +1,4 K (📱 16,5 °C à l'équilibre aux jauges 17) : niveau repris par FROID 0
-  (r193). Hadéen : grille jusqu'à 1e-4 Pa sur la colonne totale (air sec + vapeur), stratosphère 80 transferts, pas d'Anderson
-  borné (r193, EC). Contrôles globaux r189 : 2 000 points, ±3 W/m² de bruit sur le
-  ciel clair.
-- État initial des époques (`API_BILAN/config/etats_chaine.js`) et frise magenta (`CO2/static/histoire/courbe_modele_frise.js`) :
-  engendrés sur la chaîne r193 (jauges 0 / 7 / 90) ; la magenta suit l'orange à 0,3 °C près (au plus aux sorties de boule de neige).
+  `API_BILAN/loader/engine_manifest.js`. Page : `ETAT_VERSION` 56 de `CO2/static/ui/embarque.js`.
+- Dernière chaîne jugée valable : celle de Fable (jauges 23/45/60, score 2,65 ; `CO2/static/histoire/critere_modele.js`,
+  `courbe_modele.js`, magenta `courbe_modele_frise.js`, états `config/etats_chaine.js`). `_logs/courbe_clics.tsv` est encore
+  celui de la chaîne r193 (périmé).
+- Socle remesuré (`_sondes/r195_fable/`) : 📱 14,60 °C ; à T mesurée OLR −7,0, réfléchi +7,9 W/m² (compensation du § 1 d'AR) ;
+  MSU : tropiques justes, latitudes moyennes et pôles trop froids de 5 à 13 K au-dessus de la surface.
+- Prochain geste : plan de reprise de l'État d'A_REPRENDRE (un ajout froid, puis un chaud, chacun jugé seul).
 
 ## 1. Comment reprendre
 
@@ -179,6 +173,7 @@ AV = AVANCEMENT_AUDIT ; AR = A_REPRENDRE ; AR06 = ancien A_REPRENDRE (git) ; EC 
 | r192 | eau liquide des nuages marins contre AMSR-E (RSS v7 2010) : le modèle en a MOINS | `_donnees_brutes/amsre_rss_v7_2010/`, EC |
 | r193 | jauges sur le moteur r191, Hadéen réparé (grille, stratosphère, Anderson), chaînes SUBTIL 60–100, orange 0/7/90 | `_sondes/r193_jauges/`, AR État, EC |
 | r194 | bissection du biais chaud (7 commits), eau des couches mixtes (rejetée), MSU et HIRS remesurés : la troposphère est trop froide en altitude | `_sondes/r194_bissection/`, AR § 1, EC |
+| r195 | rétrospective (bissection + revues) ; retour au moteur de Fable ; socle remesuré (CERES, MSU, HIRS) | `_sondes/r195_retro/`, `_sondes/r195_fable/`, AR État, EC |
 
 ## 5. Pièges connus de la reprise
 

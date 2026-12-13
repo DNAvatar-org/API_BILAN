@@ -41,13 +41,11 @@
 //       transfert solaire d'une zone interpolé (cubique) entre six albédos de surface ; boîtes du cycle saisonnier forcées par les
 //       co-albédos de l'itération précédente (à la première : calottes de départ, en neige sèche, sans glace saisonnière, forêt du
 //       calcul précédent).
-// Version 1.22.0 — fractions GOCCP par zone sans inversion du masquage : elles sont conditionnelles à la couche visible.
-// Version 1.21.0 — tableColonne lit l'ozone de chaque zone dans DATA['🫧']['🛡🫧🛩'].
 // Version 1.20.1 — F_POLAIRE_MER = couverture TOTALE de la mer polaire (bas complétés sous les moyens et les hauts).
 // Version 1.20.0 — encadrement vérifié à l'état courant (un bord relevé avant que les calottes relaxent est oublié).
 // Version 1.19.1 — colonne d'ozone lue dans DATA['🫧']['🛡'] ; profil par hémisphère, x ∈ [−1, 1].
 // - (2026-12-01): parts opaques au lidar (fractionsZones) intégrées sur les lois continues des moyens et des hauts, non sur leurs nœuds.
-// Date: [December 12, 2026]
+// Date: [December 5, 2026]
 // - (2026-12-01): fractions de nuages par zone inversées de CALIPSO-GOCCP 2010 (fractionsZones), lues par toutes les voies solaires et la fonte.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -443,19 +441,22 @@
      * au sol (SOLAIRE.albedoMu, moyennés sur la distribution annuelle de μ₀ de la zone), calculés aux RG_NOEUDS et interpolés.
      */
     // Fractions RÉELLES de chaque zone (r30) : CALIPSO-GOCCP 2010 (Chepfer et al. 2010, JGR 115:D00H16 ; lidar, mesure ACTIVE ;
-    // _donnees_brutes/calipso_goccp_2010, moyennes annuelles cos φ des deux hémisphères). Chaque fraction de couche est
-    // CONDITIONNELLE : nuageux parmi les profils où la couche n'est pas entièrement éteinte (Chepfer et al. 2010 § 2b(ii), « not
-    // fully attenuated » ; simulateur lidar de COSP, cldlayer = Σ cldlay / Σ nsublay par couche ; vérifié sur une orbite instantanée
-    // et sa carte journalière officielle : reproduite à 0,0000 près avec ce dénominateur, RMS 0,017 avec tous les profils —
-    // _donnees_brutes/calipso_goccp_instant_2010). En recouvrement ALÉATOIRE, la fraction d'une couche parmi les profils où elle est
-    // visible est sa fraction réelle : f_H = H, f_M = M, f_B = L, sans inversion du masquage (qui le comptait deux fois).
+    // _donnees_brutes/calipso_goccp_2010, moyennes annuelles cos φ des deux hémisphères), vues d'en haut : une couche est comptée
+    // sauf sous un nuage OPAQUE au lidar (τ > jauge TAU_OPAQUE_LIDAR). Inversion avec le recouvrement ALÉATOIRE du moteur :
+    // f_H = H ; f_M = M / (1 − p_H f_H) ; f_B = L / ((1 − p_H f_H)(1 − p_M f_M)), p = part opaque de la population de la couche.
     // Mesurées au présent, transportées aux autres époques (⚠️ déclaré) ; la rétroaction de couverture des bas (K_MER) s'ajoute à
     // la fraction des bas de chaque zone (colonne.dBas). colonne.bas / moyen / haut : la couche existe (eau, niveau sous la tropopause).
     function fractionsZones(colonne) {
-        const N = window.EARTH.NUAGES, out = {};
+        const S = window.SOLAIRE, N = window.EARTH.NUAGES, top = window.DATA['🎚️'].CLOUD_SW.TAU_OPAQUE_LIDAR;
+        // Part opaque des moyens : la loi continue de chaque population au-delà du seuil (SOLAIRE.partMoyenAuDela), pas ses nœuds.
+        const pM = colonne.populations.reduce((a, pop) => a + pop.poids * S.partMoyenAuDela(pop, colonne.fLiqMoyen, top), 0);
+        // Hauts : ln τ uniforme dans chaque classe de Hong & Liu (EARTH.NUAGES.HAUTS_GLACE) ; part de la classe [τ₀, τ₁] au-delà du seuil.
+        const G = N.HAUTS_GLACE;
+        const pH = G.PARTS.reduce((a, p, i) => a + p * Math.min(1, Math.max(0, Math.log(G.BORNES[i + 1] / top) / Math.log(G.BORNES[i + 1] / G.BORNES[i]))), 0);
+        const out = {};
         for (const z of ZONES) {
-            const g = N.GOCCP_2010[z.cle];
-            out[z.cle] = { fHaut: colonne.haut ? g.H : 0, fMoyen: colonne.moyen ? g.M : 0, fBas: colonne.bas ? Math.min(1, Math.max(0, g.L + colonne.dBas)) : 0 };
+            const g = N.GOCCP_2010[z.cle], fH = colonne.haut ? g.H : 0, fM = colonne.moyen ? g.M / (1 - pH * fH) : 0;
+            out[z.cle] = { fHaut: fH, fMoyen: fM, fBas: colonne.bas ? Math.min(1, Math.max(0, g.L / ((1 - pH * fH) * (1 - pM * fM)) + colonne.dBas)) : 0 };
         }
         return out;
     }
@@ -466,10 +467,10 @@
         for (const z of ZONES) out[z.cle] = Object.assign({}, colonne, colonne.fZones[z.cle]);
         return out;
     }
-    function tableColonne(colonnes, Q, s) {
+    function tableColonne(colonnes, Q, s, u) {
         const T = {};
         for (const z of ZONES) {
-            const colonne = colonnes[z.cle], u = window.DATA['🫧']['🛡🫧🛩'][z.cle];   // l'ozone de la zone
+            const colonne = colonnes[z.cle];
             const v = RG_NOEUDS.map((r) => {
                 let A = 0, S = 0;
                 for (const q of Q[z.cle]) { const t = window.SOLAIRE.albedoMu(q.mu, r, colonne, s, u); A += q.poids * t.A; S += q.poids * t.S; }
@@ -639,7 +640,7 @@
         // Soleil de l'époque rapporté à celui des intégrales J (astronomie.SOLAR_CONSTANT) : la constante s'y simplifie.
         const echelle = DATA['☀️']['🧲☀️'] / window.astronomie.SOLAR_CONSTANT;
         const cz = colonnesZones(colonne);
-        const tab = tableColonne(cz, Q, window.SOLAIRE.facteurRayleigh());
+        const tab = tableColonne(cz, Q, window.SOLAIRE.facteurRayleigh(), window.DATA['🫧']['🛡']);
         const w = poidsInsolation(DATA['📜']['⚾']);
         const coAlbedo = {}, Rg = {};
         // Part de l'insolation absorbée au sol par une neige sèche (🪩🍰❄️ : seuil de sa fonte), une neige mouillée (🪩🍰🧊) et une glace
@@ -658,7 +659,7 @@
         if (fBasPol < 0) throw new Error('[MERIDIEN] ' + DATA['📅']['📅'] + ' : moyens ' + cz.pol.fMoyen + ' et hauts ' + cz.pol.fHaut
             + ' de la zone polaire couvrent déjà plus que F_POLAIRE_MER = ' + nPol + ' : nuages bas de la mer polaire négatifs');
         const cPol = Object.assign({}, cz.pol, { fBas: fBasPol });
-        const tabPol = tableColonne({ trop: cPol, mid: cPol, pol: cPol }, Q, window.SOLAIRE.facteurRayleigh()).pol;
+        const tabPol = tableColonne({ trop: cPol, mid: cPol, pol: cPol }, Q, window.SOLAIRE.facteurRayleigh(), window.DATA['🫧']['🛡']).pol;
         absorbe.mer = { pol: { couverture: nPol, sec: tabPol.S(M['🪩🍰❄️']), neige: tabPol.S(M['🪩🍰🧊']), glace: tabPol.S(M['🪩🍰🏊']) } };
         for (const z of ['mid', 'trop']) absorbe.mer[z] = absorbe[z];
         // Surfaces de la planète sans glace (ALBEDO.surfacesSansGlace, la seule) : lave l, part du bassin à sec, terres libres et leur
