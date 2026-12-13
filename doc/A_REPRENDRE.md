@@ -28,7 +28,7 @@ se réajustent.
 | Étape | Commit | Réfléchi (CERES 99,2) | OLR (240,3) | Effet IR des nuages (25,7) | 📱 23/45/60 | 📱 50 |
 |---|---|---|---|---|---|---|
 | socle de Fable | 6387473 | 106,98 (trop 105,9 / mid 107,8 / pol 108,9) | 234,57 | 27,58 | 14,60 | 17,02 |
-| 1 FROID : Rayleigh du visible entre les nuages (physique, 70 %) | e1 | 110,94 (110,7 / 111,6 / 110,1) | 234,50 | 27,65 | 9,99 | 12,98 |
+| 1 FROID : Rayleigh du visible entre les nuages (physique, 70 %) | 1c26bca | 110,94 (110,7 / 111,6 / 110,1) | 234,50 | 27,65 | 9,99 | 12,98 |
 | 2 CHAUD : fractions GOCCP sans inversion (satellite, 85 %) | cfe50ea | 104,88 (105,2 / 103,7 / 106,7) | 235,43 | 26,70 | 15,64 | 17,29 |
 
 Sorties : `_sondes/r195_fable/`, `r195_e1/`, `r195_e2/`. Après la paire : latitudes moyennes et pôles à ±1,5 W/m² en solaire ;
