@@ -30,8 +30,8 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
   (r193). Hadéen : grille jusqu'à 1e-4 Pa sur la colonne totale (air sec + vapeur), stratosphère 80 transferts, pas d'Anderson
   borné (r193, EC). Contrôles globaux r189 : 2 000 points, ±3 W/m² de bruit sur le
   ciel clair.
-- État initial des époques (`API_BILAN/config/etats_chaine.js`) : engendré aux jauges 23 (r184). L'orange r193 est validée : à
-  régénérer sur elle (`etats_chaine.py`, puis la frise magenta).
+- État initial des époques (`API_BILAN/config/etats_chaine.js`) et frise magenta (`CO2/static/histoire/courbe_modele_frise.js`) :
+  engendrés sur la chaîne r193 (jauges 0 / 7 / 90) ; la magenta suit l'orange à 0,3 °C près (au plus aux sorties de boule de neige).
 
 ## 1. Comment reprendre
 

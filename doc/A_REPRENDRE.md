@@ -13,8 +13,8 @@ SUBTIL 90 : score 3,85, δ −0,42 °C, les quatre portes évaluables passent (b
 1875 / 2000 / 2025 = 13,97 / 14,75 / 15,42 °C ; réchauffement 1875 → 2015 1,20 °C pour 1,13 ± 0,20 ; chaleur stockée 0,66 W/m² ;
 amplitude glaciaire −3,44 °C pour −5,15. FROID est à sa borne basse : le moteur n'a plus de marge vers le froid par les nuages
 bas, la compensation du § 1 est entière (contrôles CERES à C7 : OLR −6,2, réfléchi +7,4, effet solaire des nuages −6,9 W/m²,
-`_sondes/r193_jauges/controles_F0C7.out`). La courbe par époque (magenta, `config/etats_chaine.js`) est à régénérer sur cette
-chaîne (§ 7).
+`_sondes/r193_jauges/controles_F0C7.out`). La courbe par époque (magenta) est engendrée sur cette chaîne : elle la suit à
+0,3 °C près (sorties de boule de neige +0,13 à +0,29 °C, 🦣 +0,12, 🍄 −0,12).
 
 ## 1. Aujourd'hui est juste par compensation (priorité)
 
@@ -305,8 +305,6 @@ Reste à faire : la peau de surface AIRS/MODIS.
 - `geleCellule` / `froidCellule` (`physics/saisons.js`) : mal conditionnées quand l'écart de la cellule tombe sous ~1e-9 K ;
   forme bien conditionnée connue, non intégrée (change les bits pour rien de mesurable).
 - Plateau de tolérance de la stratosphère : marche de 3e-3 W/m² à ±0,03 K de l'équilibre (≈ 0,002 K).
-- L'état initial des époques vaut pour les jauges 23 / 45 / 60 et le moteur d'avant r191 ; l'orange r193 est validée : à
-  régénérer (`etats_chaine.py`, puis `courbe_modele.py frise`).
 - L'Hadéen (🔥 ☄️ 3) est fragile : le moindre changement du solaire change sa trajectoire (r193 : stratosphère en ~45 transferts,
   pas d'Anderson extrapolé jusqu'au NaN, tropopause au-dessus du sommet de grille). Corrigé, mais aucune marge mesurée.
 
