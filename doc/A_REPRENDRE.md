@@ -34,13 +34,16 @@ se réajustent.
 Sorties : `_sondes/r195_fable/`, `r195_e1/`, `r195_e2/`. Après la paire : latitudes moyennes et pôles à ±1,5 W/m² en solaire ;
 l'excès solaire est TROPICAL (+11,2) ; l'OLR manque partout (−4,1 / −5,5 / −6,0 ; ciel clair −3,7 / −4,1 / −4,4) ; la paire
 réchauffe de +1,0 K le socle à 23/45/60 et réduit la plage de FROID (23 → 50 : +2,4 → +1,65 K avec CHAUD/SUBTIL).
-3. FROID, à trouver. Le défaut mesuré : troposphère hors tropiques trop froide (MSU mid MT −5,0, TP −7,1 ; pol −9,3 / −11,3 K ;
-   tropiques justes). Sonde `_sondes/r195_e3/diag.out` : mid suit le gradient de Held (Γ 6,83 K/km, H_T 11,8 km, Δ 33,8 K) jusqu'à
-   la T_strato globale 203,3 K (observé ≈ 5,8 K/km sous 500 hPa, tropopause ≈ 217 K) ; pol Γ 6,11, H_T 9,4 km. Relever la seule
-   tropopause ne réchauffe pas 500 hPa (Held : H_T baisse, Γ monte d'autant) ; il faut une loi de la STABILITÉ hors tropiques
-   (stabilité humide, lot 2 de Fable, 30 %) — c'est de la dynamique : à ne faire que si elle se justifie par la glace polaire.
-   Écartés (déjà vu) : proche IR de la stratosphère (r60 : réel mais la vapeur dérive ; r67 : piste stratosphère close pour la
-   surface), vapeur au point froid, ozone McPeters.
+3. FROID : stabilité HUMIDE de la zone barocline (O'Gorman 2011, λ = 1 ; physique, crédence 55 %) : Δ = Δ_h + Δ_ma, Δ_ma = gain
+   de θ de la parcelle de mid jusqu'à T_strato ; même Δ pour l'air libre des calottes. Choisie parmi trois pistes réfutées
+   (contrainte radiative de zone = impasse, déjà vue r170/73b363f ; air libre polaire advecté = r84 IB, compensation). Test direct
+   (`_sondes/r195_e3/`), critères posés avant : MSU mid MT −5,03 → −1,22, LT −3,93 → −0,68, TP −7,13 → −2,33 ; pol MT −9,26 → −5,69,
+   LT −8,20 → −4,79 ; tropiques +0,1 (MT), +0,3 (TP), +0,6 (LS) : la stratosphère radiative se réchauffe sur une troposphère plus
+   chaude (T_strato 203,3 → 204,6 K, tropopause de colonne 13,55 → 13,42 km). HIRS mid −3,79 → −3,01, pol −1,31 → −0,87. CERES :
+   OLR 235,43 → 236,75 (clair mid +1,2, pol +0,7) ; effet IR des nuages mid 28,42 → 26,98 (mesuré 26,96), pol 18,85 → 16,94 (17,17) ;
+   réfléchi par zone ±0,3. 📱 23/45/60 : 15,64 → 14,04 °C (50 : 17,29 → 15,99). Calottes à l'équilibre d'époque (`ep_e*.out`) :
+   🏔 19,11 → 18,02 °C, 🦣 14,96 → 13,08, aire antarctique inchangée (0,449 / 0,452) ; la naissance EOT se juge sur la chaîne.
+   Note : relever la seule T de tropopause FAIT baisser Γ (∂Γ/∂T_t < 0, Held) ; ce qui manquait, c'est Δ (≈ 49 K requis pour 33,8).
 4. CHAUD : excès solaire tropical (+11 W/m², le seul certifié) — régimes tropicaux ; puis jauges sur 2000 et 2025.
 Chaînes de contrôle de la paire 1+2 : `_sondes/r195_chaines/` (23/45/60 et 10/45/60 ; Hadéen à surveiller).
 

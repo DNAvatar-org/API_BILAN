@@ -177,6 +177,7 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
+// Version 1.38.0 — air libre des calottes : stabilité de la zone barocline avec sa part humide (RADIATIVE.stabiliteHumideEtat).
 // Version 1.37.1 — hypsométrie marine sans borne finale vide (0 / 0 au point le plus profond) ; A de Glen borné au point de fusion.
 // Version 1.37.0 — socle sous la mer SANS son eau : la table le donne rechargé d'eau de mer, l'Airy du moteur la compte une seule fois.
 // Version 1.36.0 — perte marine : A de Glen d'Arrhenius (Cuffey & Paterson 2010) sur la colonne qui passe la ligne d'échouage.
@@ -719,7 +720,7 @@
             };
             let iI = 0;
             while (P[iI] > 0.6 * p0) { iI++; etendre(iI + 1); }
-            const gSec = c.LOI.gammaSec(T[iI], 0), delta = window.RADIATIVE.stabiliteExtratropicale(gSec, 0.6);
+            const gSec = c.LOI.gammaSec(T[iI], 0), delta = window.RADIATIVE.stabiliteExtratropicale(gSec, 0.6) + window.RADIATIVE.stabiliteHumideEtat(gSec);
             const HT = (T0 - Tstrato + delta) / gSec, gamma = gSec - delta / HT;          // [m], [K/m] (Held 1982 §4)
             // Surface plus froide que la stratosphère (boule de neige) : Γ ≤ 0, la droite de Held est une inversion qui rejoint
             // T_strato à H_T (H_T ≤ 0 : air libre à T_strato), comme dans le transfert (RADIATIVE, zoneHeld).

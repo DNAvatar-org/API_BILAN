@@ -953,6 +953,28 @@ Licensed under Apache License 2.0 with Commons Clause.
             tableColonne ; calculations_albedo.js → surfacesSansGlace, terresLibres, partLave ;
             DATA['🧮']['🌡️🎱'] ; physics.js → EARTH.glaceSaisonniere ; physics/saisons.js → SAISONS.cycles</p>
     </div>
+    <div class="eq P" id="eq-stabilite-zone-barocline">
+        <div class="titre"><span class="cl P">P</span> Troposphère hors des tropiques : stabilité de la zone barocline, sèche et humide</div>
+        <div class="f" data-tex="T(z) = \max\big(T_{\text{parcelle}},\ T_{\text{strato}},\ T_s - \Gamma z\big),\quad H_T = \frac{T_s - T_{\text{strato}} + \Delta}{\Gamma_d},\quad \Gamma = \Gamma_d - \frac{\Delta}{H_T},\qquad \Delta = \sigma_I^{\kappa}\Big(-\frac{\partial T}{\partial\varphi}\Big)\tan\varphi \;+\; \big[T_{\text{parcelle}}(z_{ma}) + \Gamma_d z_{ma} - T_{s,\text{mid}}\big]"></div>
+        <p>Latitudes moyennes et pôles : les tourbillons baroclines ramènent la criticité de l'écoulement vers 1 (Held 1982 §4 ;
+            Schneider &amp; Walker 2006) ; la stabilité Δ qu'ils établissent porte sur la différence d'énergie statique que ressent leur
+            branche ascendante. Premier terme : la différence horizontale de θ de la zone mid (gradient méridien P₂ de l'état, interface
+            σ_I = 0,6 de Stone 1978). Second terme : cette branche monte SATURÉE (O'Gorman 2011, stabilité effective σ − λσ*, limite
+            λ = 1) ; son gain de θ jusqu'à la tropopause est celui de la parcelle de surface de la zone mid, de même humidité relative
+            que la colonne, \(z_{ma}\) l'altitude où elle atteint \(T_{\text{strato}}\). Sans condensation (boule de neige) il tend
+            vers 0 : Held sec. Aucun paramètre. Une Δ pour toute la zone barocline, lue par le profil des zones du transfert et par
+            l'air libre de chaque point des calottes.</p>
+        <p>🎯 Contrôles (📱 à 14,26 °C imposée, 10 000 points) : MSU/AMSU modèle − UAH, latitudes moyennes MT −1,2 K, LT −0,7, TP −2,3 ;
+            pôles MT −5,7, LT −4,8 (le sec seul : −5,0 / −3,9 / −7,1 et −9,3 / −8,2) ; HIRS 6,7 µm mid −3,0 K (sec −3,8) ; effet IR des
+            nuages des latitudes moyennes 26,98 W/m² pour 26,96 mesurés (CERES EBAF). Validation de l'équation sur la donnée du présent :
+            à la tropopause observée de 30–60° (≈ 216,5 K), H_T ≈ 12 km et Γ ≈ 5,6 K/km, pour ≈ 12 km et 5,8 K/km observés (sec :
+            10,4 km, 6,5 K/km). Reste : la stratosphère basse, raccordée à la T_strato globale (LS mid −10,6 K).</p>
+        <p class="src">Held 1982, J. Atmos. Sci. 39:412 ; Stone 1978, J. Atmos. Sci. 35:561 ; Schneider &amp; Walker 2006, J. Atmos. Sci.
+            63:1569 ; O'Gorman 2011, J. Atmos. Sci. 68:75 ; Juckes 2000, J. Atmos. Sci. 57:3050 ; contrôles : UAH v6 (Spencer, Christy
+            &amp; Braswell 2017), HIRS (Shi &amp; Bates 2011), CERES EBAF</p>
+        <p class="code">calculations.js → temperatureEnvironnement, stabiliteExtratropicale, stabiliteHumideMid, stabiliteHumideEtat,
+            parcelleZone ; calottes.js → colonne (air libre)</p>
+    </div>
     <div class="eq P" id="eq-calottes-bilan-integre">
         <div class="titre"><span class="cl P">P</span> Calottes : place par le bilan du sol nu, dôme plastique et bilan de masse intégré</div>
         <div class="f" data-tex="H = C\sqrt{s},\ C = \sqrt{\frac{2\tau}{\rho_i\,g\,(1-\rho_i/\rho_m)}},\qquad V = N\,\frac{8\pi}{15}\,C\,R^{5/2},\ R = \sqrt{\frac{a\,A_{\text{bande}}}{N\,\pi}},\qquad z = m + w\,(1 - f) + \Big(1 - \frac{\rho_i}{\rho_m}\Big)H - \epsilon,\qquad \bar B(a) = \frac{\sum_k A_k\,B\big(T_k(z_k),\ z_k\big)}{\sum_k A_k}"></div>

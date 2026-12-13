@@ -1,5 +1,6 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
+// Version 1.28.0 — stabilité humide de la zone barocline (O'Gorman 2011, λ = 1) : Δ = Δ_h + Δ_ma.
 // Version 1.27.0 — base des nuages bas et niveau des hauts (p/p_s) transmis au solaire (Rayleigh entre les nuages).
 // Version 1.26.4
 // - v1.26.4 (2026-12-06): vapeur de la stratosphère prise À la tropopause (pTrop), non au bout de son pas ; le pas de la tropopause compté à
@@ -536,33 +537,71 @@ function stabiliteExtratropicale(gSec, sigmaI) {
     return Math.pow(sigmaI, kappa) * -dTdPhi * Math.tan(phi);
 }
 
+/** Profil de parcelle d'une zone de surface T0, par pas de 100 m : [{ z, T, p }] jusqu'à T_strato (ou zMax), même humidité relative
+ *  de surface que la colonne (x_c0 à T_s). Lu par temperatureEnvironnement et par la stabilité humide de la zone barocline. */
+function parcelleZone(T0, T_s, x_c0, P_s, T_strato, zMax) {
+    const LOI = loiAdiabatique(), PHYS = window.PHYS, Tc = PHYS.EAU.T_C, PAS = 100;
+    const x0 = (T0 < Tc && T_s < Tc) ? Math.min(1, x_c0 * PHYS.pSatEau(T0) / PHYS.pSatEau(T_s)) : x_c0;
+    const pts = [{ z: 0, T: T0, p: P_s }];
+    let e = { T: T0, p: P_s, pc: x0 * P_s };
+    for (let z = PAS; e.T > T_strato && z <= zMax; z += PAS) {
+        e = LOI.ascension(e.T, e.p, e.pc / e.p, PAS);
+        pts.push({ z: z, T: e.T, p: e.p });
+    }
+    return pts;
+}
+/** Altitude [m] où un profil de parcelle atteint T_strato, interpolée entre ses deux derniers points (+∞ s'il ne l'atteint pas ;
+ *  0 si la surface est déjà sous T_strato). */
+function zAtteintParcelle(pts, T_strato) {
+    const n = pts.length;
+    if (pts[n - 1].T > T_strato) return Infinity;
+    if (n < 2) return 0;
+    return pts[n - 2].z + 100 * (pts[n - 2].T - T_strato) / (pts[n - 2].T - pts[n - 1].T);
+}
+/**
+ * Part HUMIDE de la stabilité de la zone barocline, Δ_ma [K] (O'Gorman 2011, J. Atmos. Sci. 68:75, stabilité effective
+ * σ_e = σ − λσ*, limite saturée λ = 1 ; Juckes 2000 ; Held 1982 §4) : les tourbillons baroclines ramènent la criticité à ~1 sur la
+ * stabilité que ressent leur branche ascendante, qui monte SATURÉE ; la stabilité SÈCHE qui en résulte vaut Δ_h + Δ_ma, où Δ_ma est
+ * le gain de θ de la parcelle de surface de la zone mid jusqu'à la tropopause : Δ_ma = T_parcelle(z_ma) + Γ_d z_ma − T_s,mid, z_ma =
+ * altitude où la parcelle (même humidité relative de surface que la colonne) atteint T_strato. Sans condensation (parcelle sèche,
+ * boule de neige) : Δ_ma ≈ 0, Held sec. Aucun paramètre. Mémorisée sur ses entrées (la parcelle de mid de l'état, relue par la
+ * colonne de chaque point des calottes). Contrôle (r195) : à la tropopause observée de 30–60° (≈ 216,5 K), H_T ≈ 12 km et
+ * Γ ≈ 5,6 K/km pour ≈ 12 km et 5,8 K/km observés (Held sec : 10,4 km, 6,5 K/km).
+ */
+const stabiliteHumideMid = (() => {
+    let cle = '', pts = null, TsMid = 0, zMa = 0;
+    return (T_s, x_c0, P_s, T_strato, zMax, gSec) => {
+        const k = T_s + '|' + x_c0 + '|' + P_s + '|' + T_strato + '|' + zMax + '|' + window.MERIDIEN.ecarts().mid;
+        if (k !== cle) {
+            TsMid = T_s - window.MERIDIEN.ecarts().mid;
+            pts = parcelleZone(TsMid, T_s, x_c0, P_s, T_strato, zMax);
+            zMa = zAtteintParcelle(pts, T_strato);
+            if (!(zMa < Infinity)) throw new Error('[stabiliteHumideMid] la parcelle de mid (T_s ' + TsMid + ' K) n\'atteint pas T_strato ' + T_strato + ' K sous ' + zMax + ' m');
+            cle = k;
+        }
+        const TMa = pts.length < 2 ? pts[0].T : T_strato;
+        return { pts: pts, delta: TMa + gSec * zMa - TsMid };
+    };
+})();
+/** Δ_ma de l'état courant (mêmes entrées que profilAtmosphere) : lue par la colonne d'un point des calottes (physics/calottes.js). */
+function stabiliteHumideEtat(gSec) {
+    const D = window.DATA, LOI = loiAdiabatique(), T_s = D['🧮']['🧮🌡️'];
+    return stabiliteHumideMid(T_s, fractionVapeurSurface(LOI), D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA,
+        Math.min(D['🫧']['🌡️🫧🛩'][0], T_s), D['🫧']['📏🫧🧿'] * 1000, gSec).delta;   // sommet de la grille (📏🫧🧿, km) : la grille peut ne pas exister encore
+}
+
 function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
     const LOI = loiAdiabatique(), PHYS = window.PHYS, CONST = window.CONST;
     const dT = window.MERIDIEN.ecarts();
-    const Tc = PHYS.EAU.T_C, PAS = 100;
-    const ascension = (T0) => {                                     // profil de parcelle par pas de 100 m : { z, T, p }
-        const x0 = (T0 < Tc && T_s < Tc) ? Math.min(1, x_c0 * PHYS.pSatEau(T0) / PHYS.pSatEau(T_s)) : x_c0;
-        const pts = [{ z: 0, T: T0, p: P_s }];
-        let e = { T: T0, p: P_s, pc: x0 * P_s };
-        for (let z = PAS; e.T > T_strato && z <= zMax; z += PAS) {
-            e = LOI.ascension(e.T, e.p, e.pc / e.p, PAS);
-            pts.push({ z: z, T: e.T, p: e.p });
-        }
-        return pts;
-    };
+    const PAS = 100;
+    const ascension = (T0) => parcelleZone(T0, T_s, x_c0, P_s, T_strato, zMax);
     const aZ = (pts, z) => {                                        // T(z) d'un profil, la stratosphère au-dessus de son sommet
         const k = Math.floor(z / PAS);
         if (k + 1 >= pts.length) return T_strato;
         const u = z / PAS - k;
         return Math.max(T_strato, pts[k].T + u * (pts[k + 1].T - pts[k].T));
     };
-    // Altitude où un profil de parcelle atteint T_strato [m], interpolée entre ses deux derniers points (+∞ s'il ne l'atteint pas).
-    const zAtteint = (pts) => {
-        const n = pts.length;
-        if (pts[n - 1].T > T_strato) return Infinity;
-        if (n < 2) return 0;
-        return pts[n - 2].z + PAS * (pts[n - 2].T - T_strato) / (pts[n - 2].T - pts[n - 1].T);
-    };
+    const zAtteint = (pts) => zAtteintParcelle(pts, T_strato);
     // Gradient de la troposphère d'une zone à la stabilité globale Δ [K] (Held 1982 §4 : Δθ vertical = Δθ horizontal) :
     // H_T = (T_s − T_strato + Δ)/Γ_d, Γ = Γ_d − Δ/H_T ; la parcelle reste la borne chaude ; au-dessus de H_T : T_strato.
     const zoneHeld = (zn, Ts, pts, delta, gSec) => {
@@ -581,9 +620,11 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
         const a = pts[iI - 1], b = pts[iI], f = Math.log(a.p / pI) / Math.log(a.p / b.p);
         return LOI.gammaSec(a.T + f * (b.T - a.T), 0);
     };
-    const TsMid = T_s - dT.mid, ptsMid = ascension(TsMid);
+    const TsMid = T_s - dT.mid, ptsMid = stabiliteHumideMid(T_s, x_c0, P_s, T_strato, zMax, 0).pts;
     const gSecMid = gSecI(ptsMid);
-    const deltaExtra = stabiliteExtratropicale(gSecMid, pI / P_s);   // [K] stabilité globale des extratropiques
+    // [K] stabilité globale des extratropiques : part sèche (gradient horizontal, Held) + part humide (branche ascendante saturée)
+    const deltaMa = stabiliteHumideMid(T_s, x_c0, P_s, T_strato, zMax, gSecMid).delta;
+    const deltaExtra = stabiliteExtratropicale(gSecMid, pI / P_s) + deltaMa;
     const zones = window.EARTH.ZONES.map((zn) => {
         const Ts = T_s - dT[zn.cle], pts = zn.cle === 'mid' ? ptsMid : ascension(Ts);
         if (zn.cle === 'trop') return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => aZ(pts, z), zStrato: zAtteint(pts) };
@@ -1031,7 +1072,8 @@ function colonneNuageuse() {
 window.RADIATIVE = {
     computePWV: computePWV,
     profilAtmosphere: profilAtmosphere,  // diagnostic : profil T, vapeur, nuages couche par couche
-    stabiliteExtratropicale: stabiliteExtratropicale,     // Δ [K] de la zone barocline (Held 1982), lue aussi par la colonne des calottes
+    stabiliteExtratropicale: stabiliteExtratropicale,
+    stabiliteHumideEtat: stabiliteHumideEtat,           // Δ_ma [K] de l'état : part humide de la stabilité de la zone barocline (calottes)     // Δ [K] de la zone barocline (Held 1982), lue aussi par la colonne des calottes
     temperatureEnvironnement: temperatureEnvironnement,   // diagnostic : profil de chaque zone, tropopause par zone (Te.zones)
     loiAdiabatique: loiAdiabatique,      // loi du gradient vertical (profil, temperatureAtZ, vapeur, colonne d'une calotte)
     fractionVapeurSurface: fractionVapeurSurface,   // [-] fraction molaire de vapeur de l'air de surface (profil, colonne d'une calotte)
