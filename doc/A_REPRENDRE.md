@@ -23,15 +23,26 @@ mesuré seul à jauges fixes 23/45/60 (composantes CERES à T mesurée, MSU, �
 bornes (une jauge en borne = physique fausse) ; le niveau se recale par les jauges, les hystérésis (paramètres initiaux flous)
 se réajustent.
 
-**Plan de reprise** (chaque étape = un commit et un test direct) :
-1. FROID : Rayleigh du visible dans les colonnes nuageuses (r190 R0, physique 70 %), diffus de l'air à la convention du ciel
-   clair (0,0685) et part directe tirée de la même loi (pas τ₅₅₀) ;
-2. CHAUD : fractions GOCCP lues sans inversion du masquage (satellite 85 % ; enlève aussi l'excès d'effet IR des nuages) ;
-3. FROID : troposphère libre HORS TROPIQUES (MSU mid/pol −5 à −13 K, le défaut le mieux mesuré ; r58 : +0,6 à +1,5 W/m²
-   d'OLR) : la coupure de mid et pol à la T_strato globale (Held, calculations.js `temperatureEnvironnement`) — loi à trouver sans
-   circulation tabulée ni coût ;
-4. CHAUD : à choisir sur les composantes restantes ; puis jauges sur 2000 et 2025.
-Écarté (déjà essayé, inerte) : vapeur stratosphérique au point froid et ozone McPeters seul (ECHECS l. 28, 101, 125, 208).
+**Plan de reprise** (chaque étape = un commit et un test direct ; jauges fixes 23/45/60, CERES par zone à 10 000 points) :
+
+| Étape | Commit | Réfléchi (CERES 99,2) | OLR (240,3) | Effet IR des nuages (25,7) | 📱 23/45/60 | 📱 50 |
+|---|---|---|---|---|---|---|
+| socle de Fable | 6387473 | 106,98 (trop 105,9 / mid 107,8 / pol 108,9) | 234,57 | 27,58 | 14,60 | 17,02 |
+| 1 FROID : Rayleigh du visible entre les nuages (physique, 70 %) | e1 | 110,94 (110,7 / 111,6 / 110,1) | 234,50 | 27,65 | 9,99 | 12,98 |
+| 2 CHAUD : fractions GOCCP sans inversion (satellite, 85 %) | cfe50ea | 104,88 (105,2 / 103,7 / 106,7) | 235,43 | 26,70 | 15,64 | 17,29 |
+
+Sorties : `_sondes/r195_fable/`, `r195_e1/`, `r195_e2/`. Après la paire : latitudes moyennes et pôles à ±1,5 W/m² en solaire ;
+l'excès solaire est TROPICAL (+11,2) ; l'OLR manque partout (−4,1 / −5,5 / −6,0 ; ciel clair −3,7 / −4,1 / −4,4) ; la paire
+réchauffe de +1,0 K le socle à 23/45/60 et réduit la plage de FROID (23 → 50 : +2,4 → +1,65 K avec CHAUD/SUBTIL).
+3. FROID, à trouver. Le défaut mesuré : troposphère hors tropiques trop froide (MSU mid MT −5,0, TP −7,1 ; pol −9,3 / −11,3 K ;
+   tropiques justes). Sonde `_sondes/r195_e3/diag.out` : mid suit le gradient de Held (Γ 6,83 K/km, H_T 11,8 km, Δ 33,8 K) jusqu'à
+   la T_strato globale 203,3 K (observé ≈ 5,8 K/km sous 500 hPa, tropopause ≈ 217 K) ; pol Γ 6,11, H_T 9,4 km. Relever la seule
+   tropopause ne réchauffe pas 500 hPa (Held : H_T baisse, Γ monte d'autant) ; il faut une loi de la STABILITÉ hors tropiques
+   (stabilité humide, lot 2 de Fable, 30 %) — c'est de la dynamique : à ne faire que si elle se justifie par la glace polaire.
+   Écartés (déjà vu) : proche IR de la stratosphère (r60 : réel mais la vapeur dérive ; r67 : piste stratosphère close pour la
+   surface), vapeur au point froid, ozone McPeters.
+4. CHAUD : excès solaire tropical (+11 W/m², le seul certifié) — régimes tropicaux ; puis jauges sur 2000 et 2025.
+Chaînes de contrôle de la paire 1+2 : `_sondes/r195_chaines/` (23/45/60 et 10/45/60 ; Hadéen à surveiller).
 
 ## 1. Aujourd'hui est juste par compensation (priorité)
 
