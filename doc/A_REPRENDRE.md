@@ -135,18 +135,30 @@ de 🚂 (0,10 W/m², ±0,2 K ; ECHECS r196d) ; volcans du XIXᵉ et sulfate de 1
 
 ## 3. Paléogène trop froid
 
-**Déjà fait** : conditions d'époque (r157), biosphère marine 0,3 (r158) ; aucun CO₂ sourcé ne ramène 55,45 Ma (r156) ;
-CO₂ du PETM mesuré (Tierney 2022, 2 020 ppm, clics 56,0 et 55,85 Ma) ; la chaîne suit l'équilibre de frise à 0,05 K près de 66
-à 51,85 Ma (plus de dérive froide depuis la troposphère barocline).
-**Prochain geste** : la calotte australe de 70 à 52 Ma (≈ 10,5 Mkm², +0,65 K aux frises sans elle), que le volume de glace
-mesuré exclut ; garder la naissance antarctique vers 34 Ma. O₂ : marche à K-Pg (🦕 24 %, 🦤/🐊 21 %, deux valeurs posées) — une
-source continue (Mills 2023 : 27,7 % à 66 Ma) changerait aussi tout le Mésozoïque ; aucun réglage (cyan peu fiable).
+**Déjà fait** : conditions d'époque (r157), biosphère marine 0,3 (r158) ; CO₂ du PETM mesuré (Tierney 2022, 2 020 ppm, clics
+56,0 et 55,85 Ma) ; la chaîne suit l'équilibre de frise à 0,05 K près de 66 à 51,85 Ma ; décomposition r196h (ECHECS, dernière
+ligne ; `_sondes/r196h_paleo/`, contre-vérifiée au bit dans `_sondes/r196h_vpaleo/`) : le CO₂ de la chaîne est la médiane PhanDA
+interpolée en ln entre centres d'étage (937 / 1 038 ppm à 58,25 / 55,45 Ma), dans CenCO2PIP 2,5–97,5 % ; le haut de CenCO2PIP
+(1 266 / 1 328) donne +1,19 / +1,03 K, ne ramène aucune des deux dates dans la bande ; calotte S_pol +0,64 K (elle renaît
+sans elle) ; O₂ de Mills 2023 (26,6 / 26,5 %) +1,4 K au moteur, mais 21 % est dans l'enveloppe de Mills et la réponse du
+moteur à la pression est déjà trop forte (r68) ; K_MER non saturé +0,3–0,4 K (extrapolation). Contre DeepMIP (Hollis 2019),
+fenêtre LP (57,1–56,0 Ma, ≈ 1,6–1,9 K plus chaude que 58,25 Ma selon CENOGRID) : déficit aux hautes latitudes, 10 à 20 K
+au-delà de 55° après correction de date (ODP 1172, ACEX ; δ18O recristallisés d'ODP 689/690, biais froid : ≈ 10 K), tropiques
+≈ justes hors TEX86 ; gradient de SST tropiques − 72° S 32 K contre 18–25 mesurés.
+**Prochain geste** : une loi des hautes latitudes en serre, jugée sur DeepMIP au-delà de 55° à la date des sites (un clic dans
+la fenêtre LP), pas sur la cyan ; d'abord le nord actuel (−7,9 K à 60–90° N contre Berkeley Earth, chaleur océanique vers
+l'Arctique 0 contre ≥ 0,305 PW), dont le défaut se retrouve au Paléogène ; la calotte australe de 70 à 52 Ma (que le volume
+de glace mesuré exclut) en est une conséquence, à rejuger après ; garder la naissance antarctique vers 34 Ma. O₂ : marche à
+K-Pg (🦕 24 %, 🦤/🐊 21 %, deux valeurs posées) — une source continue (Mills 2023) changerait aussi tout le Mésozoïque : choix
+de l'utilisateur, après la réponse à la pression.
 
 L'utilisateur a peu confiance dans la cyan à ces époques (surtout d'autres modèles) : ne pas régler le modèle pour ces points.
 
-Clics de 62,75 à 55,45 Ma sous la bande, de 1,0 à 2,5 °C (55,45 Ma : 21,2 °C pour 23,8 au bord). Le modèle réchauffe
-de 2,87 K par doublement de CO₂ à 🐊 (r195) où la cyan en demande 7,2. Aucun CO₂ sourcé ne ramène 55,45 Ma (il faudrait ≈ 2 000 ppm pour
-900 à 1 330) : défaut du modèle.
+Clics de 62,75 à 55,45 Ma sous la bande, de 1,5 à 2,6 °C (55,45 Ma : 21,2 °C pour 23,8 au bord). Le modèle réchauffe
+de 2,6 à 2,9 K par doublement de CO₂ à 58,25 et 55,45 Ma (r196h) ; pente du segment Cénozoïque au critère c3 : modèle 3,7, cyan
+5,7 K par doublement. De 58,25 à 55,45 Ma le moteur monte de 0,47 K quand CENOGRID en donne ≈ 3 (eau profonde) et la cyan
+≈ 2 (centres de bande) ; le CO₂ de la chaîne y monte de 11 %, celui de CenCO2PIP de 28 % (≈ 0,6 K de plus). Aucun CO₂ des
+fourchettes publiées ne ramène seul 58,25 ou 55,45 Ma dans la bande : défaut du modèle.
 🧫 (biosphère marine) : 0,3 d'un seul tenant de 252 à 34,4 Ma (🦕, 🦤, 🐊), puis 1,0 ; +1 °C sur le Crétacé et sur 🐊.
 🔧 ❔ Hypothèse de Kump & Pollard 2008 (plancton stressé par la chaleur, moins de noyaux de condensation), pas une mesure :
 0,3 ↔ 1 vaut environ 1 °C, à montrer comme une incertitude de l'orange ; fiche de la référence à ajouter. Sous 0,3 (valeur
@@ -157,7 +169,8 @@ config portait la moitié de celle de Tierney et al. 2022 : c'est la sienne main
 ## 4. Glaciations trop plates, nord trop froid
 
 **Déjà fait** : neige GPCP (C54), dômes séparés, Robin et air libre polaire essayés (ECHECS r134, r135), NF au registre.
-**Prochain geste** : transport océanique vers l'Arctique (relire ECHECS r100 et r122 avant), puis la calotte nord.
+**Prochain geste** : transport océanique vers l'Arctique — la branche atlantique est au registre (ECHECS r196h ATL) : sa loi de
+la géographie d'abord (ci-dessous) ; puis la calotte nord.
 
 - Amplitude glaciaire −3,09 °C pour −5,15 (chaîne r196, N₂O des carottes compris ; bande −7,7 à −2,4). La réponse rapide du
   moteur vaut ≈ 1,1–1,2 K/(W/m²) sous 14,5 °C et 0,87 au-dessus (par la banquise australe) : probablement trop forte (65 %),
@@ -182,9 +195,21 @@ config portait la moitié de celle de Tierney et al. 2022 : c'est la sienne main
 - Lot r196f (fermeture d'OLR Φ + part paire de l'océan) rejeté : Φ seule emballe 🦘 (3,3 °C, 30,7 Mkm²) ; la calotte nord manque
   d'énergie (banquise de 60–75° N gelée sur tout le cercle, E3) avant que la fermeture puisse être corrigée (ECHECS r196f).
   Lot r196g (part ouverte A + MER + palier B) rejeté (ECHECS r196g) : A ne tient que 60–64° N et casse le sud ; l'eau libre de
-  60–75° N en hiver est surtout une eau atlantique libre de glace à +2/+4 °C (OISST), celle des cellules à glace reste au gel :
-  prochain maillon = deux eaux par cercle au nord (branche atlantique advectée, jugée sur Østerhus 2019 / Tsubouchi),
-  convergence répartie sous la glace au sud (7–52 W/m², mer de Weddell) ; dérive de la glace en hypothèse seulement.
+  60–75° N en hiver est surtout une eau atlantique libre de glace à +2/+4 °C (OISST), celle des cellules à glace reste au gel.
+- Deux eaux par cercle au nord (ECHECS r196h ATL, registre ; `_sondes/r196h_atl/PATCH_branche_atlantique.diff`) : la branche
+  atlantique mesurée aux seuils (8,1 Sv, 305 TW ; Tsubouchi 2021, Østerhus 2019) qui garde libre sa part du cercle et plonge au
+  gel passe le test direct de 📱 (glace N/OISST RMS 0,320 → 0,146 ; NSIDC N mars 21,2 → 15,3 pour 15,4 ; CERES clair 60–90° N
+  80,8 → 68,8 pour 68,55), mais elle n'existe qu'aujourd'hui (🚂, 📱) : marche de +0,6 K entre l'Holocène et 1750 dans la
+  chaîne. Restent, dans l'ordre : (1) loi de la porte depuis la géographie de l'époque (seuils Groenland–Écosse sur PaleoDEM :
+  profondeur et largeur, contrôle hydraulique de l'échange), à défaut une fiche sourcée de l'afflux atlantique de l'Holocène et
+  des interglaciaires (seuils inchangés) ; (2) domaine de l'eau atlantique sans le plateau est-groenlandais (eau polaire) et
+  part ouverte par saison : en mars, 65–80° N a 0,14 à 0,22 de glace de moins qu'OISST ; (3) eau atlantique qui passe CHAUDE
+  sous la halocline (Aagaard & Carmack 1989) : ≈ 50 TW à 75° N (157 à 70° N) contre 175 ± 48 TW mesurés aux portes de
+  l'océan Arctique (Tsubouchi 2018) ; (4) transport des gyres jusqu'aux seuils : la cellule 58–60° N fournit ≈ 0,185 PW à la
+  branche ; (5) transport total à 60° N 2,70 → 2,63 PW (CERES 3,35) : l'atmosphère perd plus que ce que l'océan apporte, la
+  fermeture d'OLR (Φ, r196f) reste à faire. Regel de 70–85° N trop tôt (septembre 75–80° N 0,69 contre 0,34) : inchangé.
+- Sud : la convergence océanique répartie sous la glace est réfutée (ECHECS r196h SUD) ; la cellule 60–61,6° S reçoit tout le
+  transport austral (≈ 117 W/m² de sa mer) ; dérive de la glace en hypothèse seulement.
 - Antarctique : plateau ouvert couvert avant les bassins intérieurs ; table PALEOGEO à régénérer depuis PaleoDEM
   (`_donnees_brutes/paleodem_2018/`, 109 cartes ; SST et glace de mer : `_donnees_brutes/oisst_v2_ltm/`).
 

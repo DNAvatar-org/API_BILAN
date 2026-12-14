@@ -17,7 +17,7 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
   couche de mélange en montée (0f8b24e). Cyan : Hansen 2013 redaté sur CENOGRID (CO2 35005c6). ETAT_VERSION 59.
   Chaîne r196 c3 (`_sondes/r196_c3/`, jauges 30/45/80) : score 3,82, porte 3 1,01 °C ✅, 2000→2025 +0,78, chaleur 1,00 W/m² ;
   Cénozoïque 3,38 du score (58,25 et 55,45 Ma −2,2/−2,6 K). Orange officielle et magenta pas refaites sur r196.
-  Vagues r196b–r196f (terres, Arctique, transport, ozone, aérosols) : ECHECS, dernières lignes.
+  Vagues r196b–r196h (terres, Arctique, transport, ozone, aérosols, banquise, branche atlantique) : ECHECS, dernières lignes.
 - **Moteur r195 (2026-12-13)** : moteur de Fable (9176777) + trois ajouts jugés seuls sur satellites (État d'A_REPRENDRE) :
   Rayleigh du visible entre les couches nuageuses (1c26bca, froid), fractions GOCCP lues sans inversion du masquage (cfe50ea,
   chaud), réparations numériques de l'Hadéen (277dd41), stabilité humide de la zone barocline, O'Gorman 2011 (c55b193, froid),
