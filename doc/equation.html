@@ -4,7 +4,8 @@ File: API_BILAN/doc/equation.html
 Desc: Les équations du moteur telles qu'elles sont CODÉES, chacune classée : P physique, M mesure, F fourchette
       (jauge), C calage, N numérique, ⚠️ sans source. Ouverte dans la modale « 📐 Équations » de CO2/index.html.
       Écrite en relisant le code (API_BILAN/*), pas la documentation : chaque carte nomme son fichier et sa fonction.
-Version 2.13.0
+Version 2.14.0
+  - v2.14.0 (2026-12-14): ozone de la date (🚂, 📱) ; océan profond en rampe exacte, couche de mélange en montée, sulfate de 2025.
   - v2.13.0 (2026-12-14): troposphère barocline, gradient min(Γ_p, Γ_h) couche par couche.
   - v2.12.1 (2026-12-09): banquise par cellule à la concentration de son hémisphère ; carte de la ligne d'échouage des calottes.
   - v2.12.0 (2026-11-29): cartes recalées sur le code (stratosphère, partition, continuum, phase, bilan méridien).
@@ -65,9 +66,10 @@ Licensed under Apache License 2.0 with Commons Clause.
     </div>
     <div class="eq M" id="eq-ocean-profond">
         <div class="titre"><span class="cl M">M</span> Océan profond : la mémoire d'un clic à l'autre</div>
-        <div class="f" data-tex="\bar S(1-A) + F_{\text{int}} - \text{OLR}(T) = \gamma\,(T - T_0^{\text{fin}}),\quad T_0^{\text{fin}} - T = (T_0 - T_d)\,e^{-x} - (T - T_d)\,\frac{1 - e^{-x}}{x},\quad x = \frac{\gamma\,\Delta t}{C_0}"></div>
+        <div class="f" data-tex="\bar S(1-A) + F_{\text{int}} - \text{OLR}(T) = \gamma\,(T - T_0^{\text{fin}}) + C\,\frac{T - T_d}{\Delta t},\quad T_0^{\text{fin}} - T = (T_0 - T_d)\,e^{-x} - (T - T_d)\,\frac{1 - e^{-x}}{x},\quad x = \frac{\gamma\,\Delta t}{C_0}"></div>
         <p>Modèle à deux couches (Held et al. 2010). La couche de mélange (C = 7,3 W an m⁻² K⁻¹, 77 m) rejoint son équilibre en
-            τ_f = 4,1 ans, moins que les clics les plus courts (25 ans) : elle est prise à l'équilibre. L'océan profond, de capacité
+            τ_f = 4,1 ans, moins que les clics les plus courts (25 ans) : elle suit la surface, mais une surface qui monte la remplit,
+            C dT/dt pris sur la même rampe linéaire que l'océan profond, C (T − T_d)/Δt (≈ 0,2 W/m² sur le clic 2000 → 2025). L'océan profond, de capacité
             C₀ = 91 W an m⁻² K⁻¹ (≈ 1 000 m), échange γ = 0,74 W m⁻² K⁻¹ avec elle : C₀ dT₀/dt = γ (T(t) − T₀), résolu EXACTEMENT
             sur le clic avec la surface linéaire en temps de T_d (fin du clic précédent) à T (fin de ce clic) ; T₀ et le flux sont
             ceux de la fin du clic (x = 0 : T₀ − T). L'Euler implicite (T tenue à sa valeur de fin pendant tout le clic) réchauffait
@@ -75,14 +77,14 @@ Licensed under Apache License 2.0 with Commons Clause.
             0,38 en rampe exacte. Δt → ∞ (clics du Quaternaire) redonne l'équilibre ; un clic de 25 ans en garde le retard. Calcul sans
             animation (clic frise, recalcul de l'époque) : l'équilibre, T₀ = T — sauf pour 📱, dont l'état initial est l'an 2000 de
             la chaîne de clics : son océan profond, 0,3 K sous la surface, reçoit γ (T − T₀) et n'avance pas (durée nulle).
-            Hors d'un monde à océan : rien. Le déséquilibre au sommet vaut γ_eff (T − T₀).</p>
+            Hors d'un monde à océan : rien. Le déséquilibre au sommet vaut γ (T − T₀ᶠⁱⁿ) + C (T − T_d)/Δt.</p>
         <p>💻 C₀ et γ : moyennes de 16 modèles CMIP5 sans INM-CM4 (Geoffroy et al. 2013, table 4 : 91 ± 27 et 0,74 ± 0,18 ; avec lui
-            106 ± 62 et 0,73 ± 0,18). ❔ Valeurs de la Terre actuelle (océan sur 70 %) appliquées à toute époque à océan.</p>
+            106 ± 62 et 0,73 ± 0,18), et C = 7,3 de la même table. ❔ Valeurs de la Terre actuelle (océan sur 70 %) appliquées à toute époque à océan.</p>
         <p>🎯 Chemin 1750 → 1875 → 2000 → 2025 (clics de 125, 125 puis 25 ans, gaz mesurés) : 13,27 / 13,60 / 14,07 / 14,72 °C,
             déséquilibre 0,28 W/m² en 2000 et 0,66 en 2025 (Loeb et al. 2021 : +0,5 → +1,0 W/m²) ; réchauffement 2000 → 2025
             +0,65 K (mesuré +0,70 à +0,90), 1875 → 2015,5 +0,87 K (cyan 1,13 ± 0,20). Le clic 2000 → 2025 porte le CO₂ émis et le CH₄ et le N₂O mesurés en 2025.</p>
         <p class="src">Held et al. 2010, J. Climate 23:2418 ; Geoffroy et al. 2013, J. Climate 26:1841 ; contrôle : Loeb et al. 2021, GRL 48:e2021GL093047</p>
-        <p class="code">physics/physics.js → EARTH.OCEAN_PROFOND ; convergence/calculations_flux.js → fluxOceanProfond, avancerOceanProfond ; convergence/clics.js → passer (garde la durée du clic)</p>
+        <p class="code">physics/physics.js → EARTH.OCEAN_PROFOND ; convergence/calculations_flux.js → fluxOceanProfond, fluxCoucheMelange, avancerOceanProfond ; convergence/clics.js → passer (garde la durée du clic)</p>
     </div>
     <div class="eq N" id="eq-tolerance-recherche-racine">
         <div class="titre"><span class="cl N">N</span> Tolérance et recherche de la racine</div>
@@ -610,6 +612,20 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p>300 DU aujourd'hui (M) ; loi de puissance par <b>deux points</b> (124 DU à 1 % d'O₂, Segura 2003). Un modèle 3D
             (Cooke 2022) donne 66 DU : facteur 2 d'incertitude aux faibles O₂.</p>
         <p class="code">solaire.js → colonneOzone → DATA['🫧']['🛡']</p>
+    </div>
+    <div class="eq M" id="eq-ozone-date">
+        <div class="titre"><span class="cl M">M</span> Ozone de la date (🚂, 📱)</div>
+        <div class="f" data-tex="f_{\text{tropo}} = f + c\,\frac{\Delta u_t(\text{an})}{I(p_s) - I(p_t)},\qquad f_{\text{strato}} = f + c\,\frac{\Delta u_s(\text{an})}{I(p_t)}"></div>
+        <p>La forme d'ozone du moteur (0,30 cm) est celle de 2000 ; chaque couche prend l'écart MESURÉ de sa colonne à 2000,
+            réparti sur l'intégrale de la forme sous la tropopause (Δu_t) ou au-dessus (Δu_s). Troposphère : OMI/MLS 60° S–60° N
+            (30,54 DU en 2005–2014, +0,142 DU/an), avant 1950 la même colonne divisée par la hausse mesurée de chaque bande
+            (Tarasick et al. 2019, table 7a : N +43 à +45 %, S non significatif) ; stratosphère = colonne totale WOUDC − troposphère,
+            tenue à son niveau de 1964–1980 jusqu'en 1980, puis la baisse mesurée (288,5 DU en 1998–2002, 290,7 en 2021–2025).
+            Hors de 🚂 et 📱 : aucun écart. ❔ Baisse stratosphérique répartie comme la forme.</p>
+        <p>🎯 Ozone seul, 1980 → 2000 : basse stratosphère −0,46 K au moteur (MSU LS globe −0,83 K mesuré, CO₂ compris) ;
+            forçage troposphérique 37 mW m⁻² DU⁻¹ ; 1875 : −0,07 W/m² au total (troposphère −0,15, stratosphère +0,08).</p>
+        <p class="src">Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, JGR 111:D19303 ; Fioletov et al. 2002, JGR 107:4647 ; Frith et al. 2014, JGR 119:9735</p>
+        <p class="code">physics/physics.js → EARTH.OZONE_DATE ; radiative/solaire.js → ozoneDeLaDate ; radiative/calculations.js → f_O3_tropo, f_O3_strato</p>
     </div>
     <div class="eq M" id="eq-diffusion-rayleigh">
         <div class="titre"><span class="cl M">M</span> Diffusion de Rayleigh</div>

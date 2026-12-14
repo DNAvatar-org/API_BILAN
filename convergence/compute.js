@@ -42,6 +42,7 @@ function getMasses() {
     // consommés : getMasses est rappelé à chaque pas de convergence.
     base['⚖️🏭'] += H['🔺⚖️🏭'] - H['🔺⚖️🌊🏭'] - H['🔺⚖️🌳🏭'];
     base['⚖️🐄'] += H['🔺⚖️🐄'];
+    base['⚖️✈'] += H['🔺⚖️✈'];   // sulfate porté par les tranches de 📱 (la charge de 2025, configTimeline.js)
     base['⚖️🫁'] += H['🔺⚖️🫁'];   // O₂ porté par les clics (🪼 : l'oxygénation ordovicienne, config/clics_cyan.js)
     syncDryAtmosphereMassKg(base);
     DATA['⚖️'] = base;

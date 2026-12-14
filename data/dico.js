@@ -3,6 +3,8 @@
 //       quelles clés dedans (KEYS, lu par initDATA.js pour construire DATA), ce que chacune veut dire (DESC)
 //       et par quelle formule elle est obtenue (FORM). Que des définitions : je documente le calcul, donc je
 //       pars avec lui — au même titre que la bibliographie. Le lexique HTML vit dans CO2/static/compute/dico_render.js.
+// Version 2.14.0 — 🔺🛡🫧, 🔺🛡🫧🛩 : écarts mesurés de l'ozone de la date (troposphère, stratosphère) sur 🚂 et 📱.
+// Version 2.13.0 — 📜.🔺⚖️✈ (sulfate porté par les tranches de 📱) ; 🧲🌊🔽 : rampe exacte et couche de mélange.
 // Version 2.12.0 — 🧮.🌡️⏮ (T du début du clic).
 // Version 2.11.4 — 🔺🍰🧪🍳 : le N₂O mesuré porté par les clics (carottes, Law Dome, NOAA).
 // Date: [December 14, 2026]
@@ -15,12 +17,12 @@
 // ============================================================================
 const KEYS = {
     // Configuration de date / Événements
-    '📜': ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺🌡️💫', '🔺🍰⚽', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮', '⚾', '🖼', '🌙', '🔘🕰', '🔺⏳', '🔘🔬', '🧲🔬', '🌡️🧮', '🧫'],
+    '📜': ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺🌡️💫', '🔺🍰⚽', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️✈', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮', '⚾', '🖼', '🌙', '🔘🕰', '🔺⏳', '🔘🔬', '🧲🔬', '🌡️🧮', '🧫'],
     // '📅' : pas un groupe de clés — DATA['📅'] est l'époque courante, TIMELINE[📜👉] (accesseur, data/initDATA.js).
     // Masses
     '⚖️': ['⚖️💧', '⚖️🫧', '⚖️🏭', '⚖️🐄', '⚖️🫁', '⚖️✈', '⚖️💨'],
     // Composition atmosphérique
-    '🫧': ['🎈', '🧪', '📏🫧🧿', '📏🫧🛩', '🌡️🫧🛩', '🍰☀️🫧🛩', '📐☀️🫧🛩', '🍰🧪🍳', '🍰🫧🏭', '🍰🫧🐄', '🍰🫧🫁', '🍰🫧✈', '🍰🫧💨', '🍰🫧📿🌈', '🍰🫧🏭🌈', '🍰🫧💧🌈', '🍰🫧🐄🌈', '🛡'],   // 🍰💭 retirée le 2026-09-23 avec sa formule (pas de physique CCN dans la couverture nuageuse)
+    '🫧': ['🎈', '🧪', '📏🫧🧿', '📏🫧🛩', '🌡️🫧🛩', '🍰☀️🫧🛩', '📐☀️🫧🛩', '🍰🧪🍳', '🍰🫧🏭', '🍰🫧🐄', '🍰🫧🫁', '🍰🫧✈', '🍰🫧💨', '🍰🫧📿🌈', '🍰🫧🏭🌈', '🍰🫧💧🌈', '🍰🫧🐄🌈', '🛡', '🔺🛡🫧', '🔺🛡🫧🛩'],   // 🍰💭 retirée le 2026-09-23 avec sa formule (pas de physique CCN dans la couverture nuageuse)
     // Cycle de l'eau
     '💧': ['🍰💧🧊', '🍰💧🌊', '🍰🧪🌧', '🍰🫧💧', '🍰🌧💧'],
     // Albédo
@@ -61,6 +63,7 @@ const DESC = {
         '🔺🍰⚽': 'Cumul voile SW stratosphérique (fraction, 🌋)',
         '🔺⚖️🏭': 'CO₂ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🏭 de chaque entrée de 🕰.order jouée (l’écart des masses mesurées entre le départ et l’arrivée du clic, config/clics_cyan.js), ou les émissions de 📱 (🌈 ⛽ 🛢 🪾) — getMasses l’ajoute à la racine',
         '🔺⚖️🐄': 'CH₄ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🐄 de chaque entrée de 🕰.order jouée — getMasses l’ajoute à la racine',
+        '🔺⚖️✈': 'Sulfate ajouté depuis l’entrée dans l’époque, cumulé (kg de SO₄) : le 🔺⚖️✈ des tranches de 📱 jouées (la charge de 2025) — getMasses l’ajoute à la racine',
         '🔺⚖️🫁': 'O₂ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🫁 de chaque entrée de 🕰.order jouée — getMasses l’ajoute à la racine',
         '🔺🍰🧪🍳': 'N₂O ajouté depuis l’entrée dans l’époque [mol/mol d’air sec], cumulé : l’écart mesuré que portent les clics — carottes sur 🦣 et 🛖, Law Dome sur 🚂, NOAA GML de 2000 à 2025 sur 📱 —, nul ailleurs',
         '🔺🧫': 'Biosphère marine ajoutée depuis l’entrée dans l’époque, cumulée : le 🔺🧫 de chaque entrée de 🕰.order jouée (🦕 : la boucle CLAW moderne au premier clic du Jurassique supérieur)',
@@ -108,6 +111,8 @@ const DESC = {
         '🌡️🫧🛩': 'Stratosphère : température de chacune de ses couches [K] (équilibre radiatif)',
         '🍰🧪🍳': 'N₂O : rapport MOLAIRE d\'air sec (mol/mol)',
         '🛡': 'Colonne d\'ozone (cm STP ; × 1000 = unités Dobson, DU)',
+        '🔺🛡🫧': 'Ozone troposphérique de la date moins celui de la forme (2000) [cm STP] : mesuré sur 🚂 et 📱, nul ailleurs',
+        '🔺🛡🫧🛩': 'Ozone stratosphérique de la date moins celui de la forme (2000) [cm STP] : mesuré sur 🚂 et 📱, nul ailleurs',
         '🍰☀️🫧🛩': 'Stratosphère : part du flux solaire absorbée (ozone)',
         '📐☀️🫧🛩': 'Ozone : par μ₀ de Gauss, M(μ₀), poids 2μ₀w et poids × R̄(μ₀) (répartition Lacis & Hansen 1974 éq. 14)',
         '🍰🫧❀': 'Prop.Rad.EDS<sub>❀∈{🏭, 🐄, 🫁, 💨}</sub>',
@@ -143,7 +148,7 @@ const DESC = {
     '🧲': {
         '🧲☀️🔽': 'Flux solaire absorbé',
         '🧲🌕🔽': 'Flux géothermique',
-        '🧲🌊🔽': 'Flux reçu de l’océan profond (W/m²) — négatif quand il prend la chaleur de la surface ; nul au calcul sans animation (clic frise, recalcul de l’époque), sauf avec l’océan profond initial de l’époque (EPOCH.🚩 : 📱)',
+        '🧲🌊🔽': 'Flux reçu de l’océan, océan profond et couche de mélange (W/m²) — négatif quand ils prennent la chaleur de la surface ; nul au calcul sans animation (clic frise, recalcul de l’époque), sauf l’océan profond initial de l’époque (EPOCH.🚩 : 📱)',
         '🧲🌑🔼': 'Flux sortant (σT⁴)',
         '🧲🌈🔼': 'Courbe spectrale',
         '🧲🪩🔼': 'Flux réfléchi',
@@ -226,7 +231,7 @@ const FORM = {
     '🧲': {
         '🧲☀️🔽': '🧲☀️🎱 × (1 - 🍰🪩📿) — 🍰🪩📿 inclut le voile SW (1−(1−A_geo)(1−🍰⚽))',
         '🧲🌕🔽': 'Flux géothermique (constant)',
-        '🧲🌊🔽': 'γ_eff (🌡️🌊 du clic précédent − T), γ_eff = γ C₀/(C₀ + γ Δt) (Δt : 📜🔺⏳) : l’océan profond en Euler implicite sur la durée du clic, la couche de mélange à l’équilibre (EARTH.OCEAN_PROFOND, Geoffroy et al. 2013) ; Δ = 🧲☀️🔽 + 🧲🌕🔽 + 🧲🌊🔽 − 🧲🌈🔼, le déséquilibre au sommet vaut alors −🧲🌊🔽',
+        '🧲🌊🔽': 'γ u − C (T − 🌡️⏮)/Δt (Δt : 📜🔺⏳), u = T₀(fin) − T de C₀ dT₀/dt = γ (T(t) − T₀) résolu exactement, la surface linéaire en temps de 🌡️⏮ à T : l’océan profond et la couche de mélange qui monte avec la surface (EARTH.OCEAN_PROFOND, Geoffroy et al. 2013) ; Δt nul ou calcul sans animation : γ (T₀ − T) ; Δ = 🧲☀️🔽 + 🧲🌕🔽 + 🧲🌊🔽 − 🧲🌈🔼, le déséquilibre au sommet vaut alors −🧲🌊🔽',
         '🧲🌑🔼': 'σ × T⁴ = Flux émis par la surface (corps noir théorique à température T). Formule: 🧲🌑🔼 = σT⁴ où σ = 5.670374419e-8 W/(m²·K⁴). Pour T=303.5K: ≈501 W/m². ⚠️ Ce n\'est PAS le flux qui sort au sommet (c\'est 🧲🌈🔼). ⚠️ Ne pas comparer directement à 🧲☀️🔽+🧲🌕🔽 car l\'effet de serre fait que la surface émet plus que ce qui sort.',
         '🧲🌈🔼': 'Σ[λ=0.1→100μm] I_λ(z_max) × Δλ = Aire sous courbe spectrale réelle (émission au sommet atmosphère). Δλ = (λ_max−λ_min)/(N−1) = pas réel de la grille (effective_delta_lambda), pas 0.1 μm fixe. Transfert radiatif: τ_λ(z), transmission exp(-τ), émission (1-exp(-τ))×π×B_λ(T). Intégration: 🧲🌈🔼 = Σ[λ] upward_flux[z_max][λ]. En équilibre: 🧲🌈🔼 ≈ 🧲☀️🔽+🧲🌕🔽',
         '🧲🪩🔼': '🧲☀️🎱 - 🧲☀️🔽 = 🧲☀️🎱 × 🍰🪩📿 (non absorbé en surface, dont voile SW)',
@@ -274,7 +279,9 @@ const FORM = {
         '🧪': '!Masse molaire (kg/mol)',
         '📏🫧🧿': 'Sommet de la grille : H × ln(P₀ / P_limit), H = RT/(Mg), P₀ = pression de la colonne totale (air sec + vapeur), P_limit = 1e-4 Pa (au-dessus de la tropopause d\'une atmosphère saturée de vapeur)',
         '📏🫧🛩': 'RT/(Mg) [équation hydrostatique] - Tropopause (échelle de hauteur atmosphérique)',
-        '🛡': 'u = 0,30 cm × (pO₂ / 0,2095 atm)^k, pO₂ depuis les masses ⚖️ de l\'air sec et 🎈, k = 🎚️.OZONE.O3_O2_EXPONENT (Segura 2003, Cooke 2022) ; 0 sans atmosphère — posé par ATM.calculatePressureAtm (SOLAIRE.colonneOzone), lu par le solaire, l\'IR et le méridien',
+        '🛡': 'u = 0,30 cm × (pO₂ / 0,2095 atm)^k, pO₂ depuis les masses ⚖️ de l\'air sec et 🎈, k = 🎚️.OZONE.O3_O2_EXPONENT (Segura 2003, Cooke 2022) ; 0 sans atmosphère — posé par ATM.calculatePressureAtm (SOLAIRE.colonneOzone), lu par le solaire, l\'IR et le méridien ; sur 🚂 et 📱, plus 🔺🛡🫧 + 🔺🛡🫧🛩',
+        '🔺🛡🫧': 'EARTH.OZONE_DATE.TROPO_DU à la date (CLICS.date) moins à 2000, /1000 : OMI/MLS 2005–2020 (Ziemke 2006), avant 1950 divisée par la hausse mesurée par bande (Tarasick 2019, table 7a) ; posé par ATM.calculatePressureAtm (SOLAIRE.ozoneDeLaDate) ; l\'IR le répartit sous la tropopause de la forme en part égale',
+        '🔺🛡🫧🛩': 'EARTH.OZONE_DATE.STRATO_DU à la date moins à 2000, /1000 : colonne totale WOUDC (Fioletov 2002) moins la troposphérique ; l\'IR le répartit au-dessus de la tropopause de la forme en part égale',
         '🍰🧪🍳': '📅 🍰🧪🍳 de l\'époque, constant dans l\'époque (calculateAtmosphereComposition) : 316e-9 en 2000 et 275e-9 en 1860 (Collins et al. 2006, table 1, RTMIP) ; 275e-9 pour les époques sans N₂O mesuré (❔) ; 0 pour ⚫ et 🔥 (sources biologiques). Trace hors des sommes de masse et de moles ; lu par le transfert IR (profilAtmosphere : n = 🍰🧪🍳·(1 − x_vapeur)·n_total)',
         '🌡️🫧🛩': 'Tableau de RADIATIVE.N_STRATES températures [K] : couches de la stratosphère en parts égales de ln p de la tropopause à 1 hPa, la dernière au-dessus. Chacune est la racine en T_k de Σ_λ ε_k,λ (F↑_λ(bas de k) + F↓_λ(haut de k) − 2πB_λ(T_k)) + Q_k = 0 : émissivité ε = 1 − t (transfert), flux montant depuis la troposphère et descendant depuis les couches du dessus, Q_k = 🧲☀️🎱 × 🍰☀️🫧🛩 réparti selon Lacis & Hansen 1974 éq. 14 (faisceau direct à M(μ₀) puis réfléchi R̄(μ₀) qui remonte, sur les μ₀ de Gauss, 📐☀️🫧🛩) selon l\'ozone de la couche (forme verticale data/ozone_afgl.js, normalisée à la colonne de l\'époque) — résolues ensemble à 0,005 K par marche en temps implicite depuis la graine grise (F↑/2σ)^¼ du transfert (RADIATIVE.equilibreStratosphere), point fixe entre transferts à 0,05 K (transfertStratoStable) ; graine (🧲☀️🎱(1 − 🍰🪩📿)/2σ)^¼ au début du calcul',
         '🍰☀️🫧🛩': 'Lacis & Hansen 1974 éq. 14, moyennée sur μ₀ : a_oz(M u) + A(μ₀)·[a_oz(M u + M̄ u) − a_oz(M u)] — faisceau direct, puis la lumière renvoyée vers le haut qui retraverse l\'ozone (SOLAIRE.albedo, absOzone)',

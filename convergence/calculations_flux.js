@@ -1,6 +1,7 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
+// Version 1.23.0 — couche de mélange en montée : C dT/dt, la surface linéaire en temps sur le clic (comme l'océan profond).
 // Version 1.22.0 — océan profond résolu exactement sur le clic, surface linéaire en temps (remplace l'Euler implicite).
 // Version 1.21.1 — stratosphère : 80 transferts au plus (relaxation lente de 🔥), pas d'Anderson borné à deux fois le pas simple ; grille posée après la vapeur.
 // - v1.21.0 : calcul sans animation : l'océan profond ne joue que s'il est celui de l'état initial de l'époque (EPOCH.🚩, 📱).
@@ -323,9 +324,9 @@ let dernierPointRecherche = null;
 const STRATO_EVAL_TOL_K = 0.05;
 const STRATO_EVAL_MAX = 80;
 // ─── OCÉAN PROFOND (EARTH.OCEAN_PROFOND, modèle à deux couches) ───
-// Tictime d'un monde à océan : la surface (couche de mélange à l'équilibre) cède γ_eff (T − T₀) à l'océan profond, T₀ celle de la
-// fin du clic précédent, γ_eff = γ C₀/(C₀ + γ Δt) — l'océan profond avancé en Euler implicite sur la durée Δt du clic
-// (📜🔺⏳) : Δt → ∞ (clics du Quaternaire) redonne l'équilibre, Δt → 0 la réponse rapide seule. Calcul sans animation (clic frise,
+// Tictime d'un monde à océan : la surface cède γ (T(t) − T₀) à l'océan profond, T₀ partant de celui de la fin du clic précédent,
+// résolu exactement sur la durée Δt du clic (📜🔺⏳), la surface linéaire en temps (ecartOceanFin) : Δt → ∞ (clics du Quaternaire)
+// redonne l'équilibre, Δt → 0 la réponse rapide seule ; la couche de mélange prend C dT/dt sur la même rampe (fluxCoucheMelange). Calcul sans animation (clic frise,
 // puis tout recalcul de l'époque) : l'équilibre, sans flux, et T₀ = T à la fin ; sauf tant que T₀ est celui de l'état initial de
 // l'époque (EPOCH.🚩.🧮.🌡️🌊, config/etats_chaine.js : 📱, où la chaîne arrive en 2000 avec un océan profond en retard ; null
 // ailleurs) : durée nulle, la surface lui cède γ (T − T₀) et il n'avance pas. Sans océan profond posé (null : aucun calcul abouti depuis le clic frise) ou
@@ -335,10 +336,22 @@ function oceanProfondActif() {
     const D = window.DATA, T0 = D['🧮']['🌡️🌊'];
     return T0 !== null && window.H2O.mondeOcean() && (window.SYNC_STATE.animEnabled || T0 === D['📅']['🚩']['🧮']['🌡️🌊']);
 }
-/** [W/m²] flux que la surface à T reçoit de l'océan profond pendant ce clic (négatif : elle lui cède sa chaleur) */
+/** [W/m²] flux que la surface à T reçoit de l'océan pendant ce clic, océan profond et couche de mélange (négatif : elle leur cède
+ *  sa chaleur) */
 function fluxOceanProfond(T) {
     if (!oceanProfondActif()) return 0;
-    return window.EARTH.OCEAN_PROFOND.GAMMA * ecartOceanFin(T);
+    return window.EARTH.OCEAN_PROFOND.GAMMA * ecartOceanFin(T) + fluxCoucheMelange(T);
+}
+/** [W/m²] chaleur que la couche de mélange (capacité C, EARTH.OCEAN_PROFOND.C_W_AN) rend à la surface pendant le clic : −C dT/dt,
+ *  la surface LINÉAIRE en temps de 🌡️⏮ (début du clic) à T sur Δt = 📜🔺⏳, l'hypothèse de l'océan profond (ecartOceanFin) ; exacte
+ *  pour une rampe de forçage installée (la couche de mélange suit alors l'équilibre avec un retard constant τ_f dT/dt, τ_f = 4,1 ans).
+ *  En montée continue elle n'est pas à l'équilibre : C dT/dt ≈ 0,2 W/m² sur le clic 2000 → 2025. Calcul sans animation ou clic de durée
+ *  nulle (CLICS.emettre sur 0 an) : 0, la réponse rapide seule, comme l'océan profond. */
+// Réf : Geoffroy et al. 2013, J. Climate 26:1841, éq. 1 et table 4 — doc/equation.html#eq-ocean-profond
+function fluxCoucheMelange(T) {
+    const D = window.DATA, dt = D['📜']['🔺⏳'] * 1e6;   // [an]
+    if (!window.SYNC_STATE.animEnabled || dt === 0) return 0;
+    return -window.EARTH.OCEAN_PROFOND.C_W_AN * (T - D['🧮']['🌡️⏮']) / dt;
 }
 /** [K] T₀(fin) − T à la fin du clic : C₀ dT₀/dt = γ (T(t) − T₀), la surface LINÉAIRE en temps de 🌡️⏮ (fin du calcul précédent, début
  *  du clic) à T sur Δt = 📜🔺⏳ — solution exacte : u = (T₀ − T_d + aτ) e^(−Δt/τ) − aτ, a = (T − T_d)/Δt, τ = C₀/γ. Δt = 0 : T₀ − T ;

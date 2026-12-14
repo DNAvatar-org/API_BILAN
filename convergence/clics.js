@@ -9,6 +9,7 @@
 //
 //       Temps : DATA['📜']['⏳'] = Ma écoulés dans l'époque courante, somme des 🔺⏳ des clics joués. C'est la
 //       seule horloge : getEpochDateConfig en tire la date (▶ ∓ ⏳), l'interface en fait window.infoTimeMa.
+// Version 1.11.0 — une tranche de 📱 porte aussi l'écart de sulfate (🔺⚖️✈).
 // Version 1.10.0 — un clic porte aussi l'écart de N₂O mesuré (🔺🍰🧪🍳).
 // Date: [December 14, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -18,7 +19,7 @@
 window.CLICS = (function () {
 
     /** État propre à une époque : remis à zéro à chaque changement d'époque (frise ou passage). */
-    const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮'];
+    const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️✈', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮'];
     /** Ce qu'une entrée de 🕰.order peut changer en son clic, cumulé dans 📜 depuis l'entrée dans l'époque (getMasses, getEpochDateConfig) :
      *  écarts de CO₂, de CH₄ et d'O₂ [kg], de N₂O [mol/mol] et de biosphère marine. Une entrée qui n'en porte pas ne les change pas. */
     const DELTAS_CLIC = ['🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🍰🧪🍳', '🔺🧫'];
@@ -70,7 +71,7 @@ window.CLICS = (function () {
             const a = W[active][key], emis = ('×' in a) ? avant * a['×'] : a['🔺⚖️🏭'];
             // CH₄ [kg] et N₂O [mol/mol] : l'écart MESURÉ que déclare une action fixe ; une action à facteur ne change que le CO₂.
             tranche[key] = { '🔺⏳': W['🔺⏳'], '🔺⚖️🏭': emis, '🔺⚖️🏭⏮': ('×' in a) ? emis : a['🔺⚖️🏭⏮'],
-                '🔺⚖️🐄': ('×' in a) ? 0 : a['🔺⚖️🐄'], '🔺🍰🧪🍳': ('×' in a) ? 0 : a['🔺🍰🧪🍳'] };
+                '🔺⚖️🐄': ('×' in a) ? 0 : a['🔺⚖️🐄'], '🔺🍰🧪🍳': ('×' in a) ? 0 : a['🔺🍰🧪🍳'], '🔺⚖️✈': ('×' in a) ? 0 : a['🔺⚖️✈'] };
         });
         return tranche;
     }
@@ -240,6 +241,7 @@ window.CLICS = (function () {
                 H['🔺⚖️🏭⏮'] = cfg['🔺⚖️🏭⏮'];   // ce que multipliera le clic suivant
                 H['🔺⚖️🐄'] += cfg['🔺⚖️🐄'];
                 H['🔺🍰🧪🍳'] += cfg['🔺🍰🧪🍳'];
+                H['🔺⚖️✈'] += cfg['🔺⚖️✈'];
                 window.CO2.advanceCarbonSinks(cfg['🔺⏳'] * 1e6, cfg['🔺⚖️🏭']);
                 H['📿💫'] += 1;
             } else if (key === '☄️') {

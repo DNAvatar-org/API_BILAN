@@ -108,6 +108,9 @@
         { cible: 'eq:eq-noyaux-condensation-epoque', ref: 'carn2017', statut: '📡', usage: '📌', quoi: 'soufre volcanique 11,5 Tg S/an' },
         { cible: 'eq:eq-noyaux-condensation-epoque', ref: 'lana2011', statut: '📡', usage: '📌', quoi: 'soufre du DMS 28,1 Tg S/an' },
         { cible: 'eq:eq-noyaux-condensation-epoque', ref: 'tsigaridis2006', statut: '💻', usage: '📌', quoi: 'charge de sulfate moderne et préindustrielle (modèle d\'aérosols)' },
+        { cible: 'config:SULFATE_2025_KG', ref: 'hoesly2024', statut: '🦴', usage: '📌', quoi: 'émissions mondiales de SO₂ 1860 / 2000 / 2022 (inventaire CEDS : activités × facteurs d’émission mesurés) : excès industriel de 2025 = 0,670 × celui de 2000' },
+        { cible: 'config:SULFATE_2025_KG', ref: null, statut: '❔', usage: '📌', quoi: '2022, dernière année de l’inventaire, pour 2025 ; charge proportionnelle aux émissions (durée de vie de 4 j)' },
+        { cible: 'config:SULFATE_2025_KG', ref: 'loeb2018', statut: '📡', usage: '🎯', quoi: 'CERES EBAF Ed4.2.1, solaire réfléchi des cases sans nuages, 2001–2004 → 2021–2025, en part du globe : océan 0–60° N −0,08, terres 60° S – 60° N −0,20 W/m² (pas seulement le sulfate) ; moteur à T figée −0,20 W/m² : entre les deux, non discriminant' },
         { cible: 'eq:eq-noyaux-condensation-epoque', ref: 'ar6ch7Erfaci', statut: '💻', usage: '🎯', quoi: 'ERFaci −1,0 [−1,7 ; −0,3] W/m² : évaluation, comparaison seulement' },
 
         // ── Glace, albédo ───────────────────────────────────────────────────────────────────────────────────────
@@ -421,7 +424,8 @@
         { cible: 'histoire:snyder', ref: 'snyder2016', statut: '🦴', usage: '🎯', quoi: 'température moyenne du globe des 2 derniers Ma, pas de 1 ka, reconstruite des températures de surface de la mer' },
         // ── Équations : bilan, solveur, intérieur, profil (2026-10-14, 2ᵉ lot) ──────────────────────────────────────
         { cible: 'eq:eq-equilibre-sommet-atmosphere', ref: null, statut: '⚛', usage: '📌', quoi: 'bilan d\'énergie au sommet, une seule inconnue T_s' },
-        { cible: 'eq:eq-ocean-profond', ref: 'held2010', statut: '⚛', usage: '📌', quoi: 'modèle à deux couches : couche de mélange à l’équilibre (τ_f ≈ 4 ans ≪ 25 ans), océan profond en Euler implicite sur la durée du clic' },
+        { cible: 'eq:eq-ocean-profond', ref: 'held2010', statut: '⚛', usage: '📌', quoi: 'modèle à deux couches : océan profond résolu exactement sur le clic, couche de mélange qui prend C dT/dt, la surface linéaire en temps' },
+        { cible: 'eq:eq-ocean-profond', ref: 'geoffroy2013', statut: '💻', usage: '📌', quoi: 'capacité de la couche de mélange C = 7,3 W an m⁻² K⁻¹ (≈ 77 m ; moyenne CMIP5, table 4)' },
         { cible: 'eq:eq-ocean-profond', ref: 'geoffroy2013', statut: '💻', usage: '📌', quoi: 'C₀ = 91 ± 27 W an m⁻² K⁻¹, γ = 0,74 ± 0,18 W m⁻² K⁻¹ : moyennes de 16 modèles CMIP5 sans INM-CM4 (table 4), ajustées sur leurs expériences 4×CO₂' },
         { cible: 'eq:eq-ocean-profond', ref: 'geoffroy2013', statut: '❔', usage: '📌', quoi: 'valeurs de la Terre actuelle (océan sur 70 % de la surface) appliquées à toute époque à océan' },
         { cible: 'eq:eq-ocean-profond', ref: 'loeb2021', statut: '📡', usage: '🎯', quoi: 'déséquilibre au sommet 0,5 → 1,0 W/m² (2005–2019) : le modèle donne 0,26 en 2000 et 0,62 en 2025 sur le chemin 1750 → 2025' },

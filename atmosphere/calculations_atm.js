@@ -1,6 +1,7 @@
 // File: API_BILAN/atmosphere/calculations_atm.js - Calculs composition atmosphérique
 // Desc: En français, dans l'architecture, je suis le module de calculs atmosphériques
-// Version 1.4.1
+// Version 1.5.0
+// - v1.5.0 (2026-12-14): 🛡 = forme + écarts mesurés de la date (🔺🛡🫧, 🔺🛡🫧🛩) sur 🚂 et 📱.
 // - v1.4.1 (2026-12-14): N₂O porté par les clics (carottes, Law Dome, NOAA GML).
 // - v1.4.0 (2026-12-12): sommet de la grille sur la colonne totale (vapeur comprise) et à 1e-4 Pa.
 // - v1.3.4 (2026-12-02): pose la colonne d'ozone DATA['🫧']['🛡'] avec la pression.
@@ -148,7 +149,12 @@ function calculatePressureAtm() {
     const pressure_pa = (atm_mass_total * gravity) / surface_area;
 
     DATA['🫧']['🎈'] = pressure_pa / CONV.STANDARD_ATMOSPHERE_PA;
-    DATA['🫧']['🛡'] = window.SOLAIRE.colonneOzone();   // colonne d'ozone [cm STP] : suit la pression et l'O₂ de l'air sec
+    // Colonne d'ozone [cm STP] : la forme suit la pression et l'O₂ de l'air sec ; sur 🚂 et 📱, plus les écarts mesurés de la date
+    // (troposphère 🔺🛡🫧, stratosphère 🔺🛡🫧🛩), chacun posé dans sa couche par profilAtmosphere.
+    const o3Date = window.SOLAIRE.ozoneDeLaDate();
+    DATA['🫧']['🔺🛡🫧'] = o3Date.tropo;
+    DATA['🫧']['🔺🛡🫧🛩'] = o3Date.strato;
+    DATA['🫧']['🛡'] = window.SOLAIRE.colonneOzone() + o3Date.tropo + o3Date.strato;
 
     return true;
 }

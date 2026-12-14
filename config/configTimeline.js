@@ -1,5 +1,6 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
+// Version 1.17.0 — sulfate de 2025 : l'excès industriel de 2000 × émissions de SO₂ au-dessus de 1860, 2022 / 2000 (CEDS), porté par la tranche 2000 de 📱.
 // Version 1.16.0 — N₂O mesuré à la date (carottes, Law Dome) ; 🛖 et 🚂 aux gaz mesurés de config/clics_cyan.js.
 // Date: [December 14, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -180,6 +181,21 @@ const QUATERNAIRE_CH4_KG = 1.9550e12;   // [kg] CH₄ ≈ 0,695 ppm : préindust
 const N2O_1750 = 271.2e-9;   // [mol/mol] Law Dome, spline annuelle de 1750 (MacFarling Meure et al. 2006, NOAA NCEI law2006.txt)
 const N2O_2000 = 316e-9;   // [mol/mol] Collins et al. 2006, table 1
 const N2O_2025 = 338.86e-9;   // [mol/mol] NOAA GML, moyenne globale 2025 : 338,86 ± 0,02 ppb (gml.noaa.gov/aggi)
+// SULFATE DE 2025 [kg de SO₄] : le fond (4,0e8, la charge « préindustrielle » de Tsigaridis et al. 2006, calculée avec les
+// émissions de 1860) plus l'excès industriel de 2000 (📱 ⚖️✈ − fond) × le rapport des émissions mondiales de SO₂ au-dessus de
+// 1860 : (E₂₀₂₂ − E₁₈₆₀) / (E₂₀₀₀ − E₁₈₆₀) = (73,47 − 3,66) / (107,80 − 3,66) = 0,670 (CEDS v_2024_07_08, Hoesly et al. 2024,
+// Zenodo 10.5281/zenodo.12803197 ; 2022, dernière année de l'inventaire, tient lieu de 2025). La charge suit la source : durée
+// de vie du sulfate 4,1 j (Textor et al. 2006, table 10). ⚠️ DÉCLARÉ : charge proportionnelle aux émissions, alors que Tsigaridis
+// trouve une charge moins que proportionnelle (rapport 2,6 pour 3,4 d'émissions) et que la source a glissé vers les tropiques
+// (Inde) ; un INVENTAIRE (activités × facteurs d'émission mesurés), pas une mesure de l'atmosphère : l'épaisseur optique globale
+// ne départage pas (MODIS y voit une hausse portée par l'océan austral, Quaas et al. 2022). Contrôle (_sondes/r196d_aer/,
+// r196d_vaerosols/) : à T figée, le solaire réfléchi en ciel clair du moteur baisse de 0,20 W/m² sur le globe de 2000 à 2025.
+// CERES EBAF Ed4.2.1, cases sans nuages, de 2001–2004 à 2021–2025, en part du globe : océan 0–60° N −0,083 W/m², océan 0–60° S
+// +0,048 (Hunga Tonga), terres 60° S – 60° N −0,197 — mais les terres ne sont pas le sulfate (Inde : −1,3 W/m² quand ses émissions
+// ont été multipliées par 2,5 ; verdissement, neige, sols). Le moteur tombe entre l'océan nord seul et l'océan nord plus toutes
+// les terres : NON RÉFUTÉ, NON DISCRIMINANT.
+const SULFATE_2000_KG = 1.05e9;   // [kg] 📱 (encadré de 📱 : Tsigaridis et al. 2006, table 5)
+const SULFATE_2025_KG = 4.0e8 + (SULFATE_2000_KG - 4.0e8) * (73466.96 - 3657.56) / (107800.54 - 3657.56);   // [kg] = 8,36e8
 // Sturtien : ☃ (hysteresis 1a, ◀ = 717 Ma) et ⛄ (▶ = 717 Ma) sont la MÊME planète au même instant — même CO₂, même CH₄,
 // deux états (branche chaude / snowball). FRONTIÈRE mesurée le 2026-10-14, CO₂ et CH₄ descendus ENSEMBLE dans leurs fourchettes
 // (CO₂ = 500 + 1 500 s, CH₄ = 10 + 40 s ppm d'air sec), dichotomie bornée à 12 pas, critère « frise = clic » : ☃ chaud au CLIC
@@ -1462,7 +1478,7 @@ const timeline = [
         //   actuelle, soit un rapport actuel/préindustriel de 2,2 — même ordre.
         //   ⚠️ L'ancienne valeur, 8,0e13 kg, était un « proxy CCN » sans dimension physique : 76 000 ×
         //   la charge réelle, et surtout un rapport 📱/🚂 de 53 quand la mesure donne 2,6.
-        '⚖️✈': 1.05e9,
+        '⚖️✈': SULFATE_2000_KG,
         '⚖️💨': N2_1PAL_KG,
         // 🔒 Bornes hystérésis Aujourd'hui — pré-industriel → RCP8.5 extreme.
         //    Refs : NOAA/GISS (CO₂ 2000 ≈369 ppm, 280 ppm pré-industriel), IPCC AR6 WG1 SSP5-8.5 (~1135 ppm @2100), CH₄ pré-ind ≈700 ppb → ~3500 ppb RCP8.5, Crutzen 2006 (SRM sulfates stratosphériques 1–5 Tg S/an → ~5e14 kg équivalent).
@@ -1503,8 +1519,9 @@ const timeline = [
             // 2000–2025 : les émissions MESURÉES, 973 GtCO₂ (cumul 2000–2024 du Global Carbon Budget). Le clic passe au suivant
             // la référence 🔺⚖️🏭⏮ = 1 000 GtCO₂ par tranche, le rythme actuel (≈ 40 GtCO₂/an ; 41,6 mesurés en 2024).
             // Le même clic pose le CH₄ et le N₂O MESURÉS en 2025 (NOAA GML) : CH₄ 1,741 → 1,936 ppm (🔺⚖️🐄 [kg] = la masse de la
-            // racine × 0,195 / 1,741), N₂O 316 → 338,86 ppb (🔺🍰🧪🍳 [mol/mol]). Les tranches suivantes ne changent que le CO₂.
-            2000: { '🛢': { '🔺⚖️🏭': 973e12, '🔺⚖️🏭⏮': 1000e12, '🔺⚖️🐄': 5.486e11, '🔺🍰🧪🍳': N2O_2025 - N2O_2000 } },
+            // racine × 0,195 / 1,741), N₂O 316 → 338,86 ppb (🔺🍰🧪🍳 [mol/mol]), et le sulfate de 2025 (🔺⚖️✈ [kg], SULFATE_2025_KG en
+            // tête de fichier). Les tranches suivantes ne changent que le CO₂.
+            2000: { '🛢': { '🔺⚖️🏭': 973e12, '🔺⚖️🏭⏮': 1000e12, '🔺⚖️🐄': 5.486e11, '🔺🍰🧪🍳': N2O_2025 - N2O_2000, '🔺⚖️✈': SULFATE_2025_KG - SULFATE_2000_KG } },
             // À partir de 2025, chaque bouton multiplie l'émission de la tranche précédente (📜🔺⚖️🏭⏮, CLICS.trancheActive) :
             // 🌈 la moitié, ⛽ les trois quarts, 🛢 la même, 🪾 une fois et demie. Des règles mécaniques, pas des prévisions ; les
             // facteurs restent à régler. Jusqu'à la borne de la frise (window.TIMELINE_FUTUR ◀ = 2300).
@@ -1512,7 +1529,7 @@ const timeline = [
             '◀': {
                 // ⚖️🏭 volontairement absent : CO₂ géré par accumulation manuelle (🔺⚖️🏭_cum)
                 // ⚠️ TODO ⚖️🐄 CH4 2100 : ~3000 ppb → 8.6e12 kg (à recalibrer)
-                '⚖️': { '⚖️💧': 1.4e21, '⚖️🐄': 8.4419e+12, '⚖️🫁': 1.18e18, '⚖️✈': 1.05e9, '⚖️💨': 3.8780e+18 }
+                '⚖️': { '⚖️💧': 1.4e21, '⚖️🐄': 8.4419e+12, '⚖️🫁': 1.18e18, '⚖️✈': SULFATE_2000_KG, '⚖️💨': 3.8780e+18 }
             }
         },
         // 🧫 : 📱 Aujourd'hui — CLAW moderne + sulfate anthropique (SO₂ industriel → CCN).

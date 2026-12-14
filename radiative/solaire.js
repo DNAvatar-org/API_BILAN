@@ -5,6 +5,7 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
+// Version 1.17.0 — ozoneDeLaDate : écarts mesurés de l'ozone troposphérique et stratosphérique de la date (🚂, 📱).
 // Version 1.16.1 — partMoyenAuDela retiré (fractions GOCCP sans inversion).
 // Version 1.16.0 — diffusion de Rayleigh du visible dans les colonnes nuageuses (couches d'air entre les nuages).
 // - v1.15.1 (2026-12-02): colonne d'ozone depuis les masses ⚖️, posée dans DATA['🫧']['🛡'] (référence unique).
@@ -372,6 +373,23 @@
         return OZONE.COLONNE_ACTUELLE_CM * Math.pow(pO2 / OZONE.P_O2_ACTUELLE_ATM, DATA['🎚️'].OZONE.O3_O2_EXPONENT);
     }
 
+    /** Écarts MESURÉS de l'ozone de la date à celui de la forme (EARTH.OZONE_DATE, 2000) [cm STP] : { tropo, strato } ; nuls hors
+     *  de 🚂 et 📱. Date = CLICS.date() (▶ + 📜⏳) ; ancres interpolées en temps, la plus proche hors des ancres. */
+    // Réf : Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, J. Geophys. Res. 111:D19303 ; Fioletov et al. 2002, J. Geophys. Res. 107:4647
+    function ozoneDeLaDate() {
+        const O = window.EARTH.OZONE_DATE;
+        if (!O.EPOQUES.includes(window.DATA['📅']['📅'])) return { tropo: 0, strato: 0 };
+        const an = window.CLICS.date();
+        const lire = (A, t) => {
+            if (t <= A[0][0]) return A[0][1];
+            if (t >= A[A.length - 1][0]) return A[A.length - 1][1];
+            let i = 0;
+            while (A[i + 1][0] < t) i++;
+            return A[i][1] + (t - A[i][0]) / (A[i + 1][0] - A[i][0]) * (A[i + 1][1] - A[i][1]);
+        };
+        return { tropo: (lire(O.TROPO_DU, an) - lire(O.TROPO_DU, O.AN_FORME)) / 1000, strato: (lire(O.STRATO_DU, an) - lire(O.STRATO_DU, O.AN_FORME)) / 1000 };
+    }
+
     /** Population MESURÉE des nuages hauts [{ tau, poids }], poids de somme 1 (physics.js, EARTH.NUAGES.HAUTS_GLACE) : une classe
      *  de τ de CloudSat + CALIPSO par nœud, ln τ uniforme dans la classe, nœud au milieu géométrique de ses bornes. */
     // Réf : Hong & Liu 2015, J. Climate 28:3880 (table 1)
@@ -667,6 +685,7 @@
         albedoMu: albedoMu,
         facteurRayleigh: facteurRayleigh,
         colonneOzone: colonneOzone,
+        ozoneDeLaDate: ozoneDeLaDate,
         moyennePopulation: moyennePopulation,
         etatMoyen: etatMoyen,  // nuage moyen tiré d'un état de nuage bas (calculations.js : son émissivité IR)
         moyenneHauts: moyenneHauts,

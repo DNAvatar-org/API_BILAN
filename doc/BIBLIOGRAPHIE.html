@@ -987,6 +987,15 @@
     <div class="used-in">Recoupement de l'échelle moderne et source de la <b>durée de vie du sulfate</b>. Table 10, 16 modèles, masses en Tg(SO₄) : charge <b>1,99 Tg</b> (médiane 1,98, δ = 25 %), source <b>179 Tg SO₄/an</b>, durée de vie <b>4,12 j</b> (δ = 18 %). Plus haut que le 1,05 Tg de [tsigaridis2006] parce que ce chiffre-ci inclut le sulfate porté par le sel de mer. Permet la vérification d'échelle faite une fois pour toutes : 179 × 4,12/365 = <b>2,02 Tg</b> contre 1,99 mesuré — source × durée de vie = charge. Corollaire utilisé partout ensuite : à 4 jours de durée de vie, <b>le sulfate n'a pas de mémoire</b>, la charge suit la source, aucune accumulation d'une époque sur l'autre n'est possible. doc/MASSES_SULFATE_PAR_EPOQUE.md.</div>
 </article>
 
+<article class="ref" id="hoesly2024" data-tags="emissions so2 inventory ceds anthropogenic sulfate 2025">
+    <div class="cite-key">[hoesly2024]</div>
+    <div class="authors">Hoesly, R., Smith, S. J., Prime, N. et al.</div>
+    <div class="title">CEDS v_2024_07_08 Release Emission Data (Community Emissions Data System, 1750–2022)</div>
+    <div class="venue">Zenodo (2024) ; méthode : Hoesly et al. 2018, Geosci. Model Dev. 11:369–408 ; licence CC BY 4.0</div>
+    <div class="doi"><a href="https://doi.org/10.5281/zenodo.12803197">10.5281/zenodo.12803197</a></div>
+    <div class="used-in">ENTRÉE : émissions mondiales de SO₂ (somme des pays et des soutes), 3,66 Tg en 1860, 107,80 en 2000, 73,47 en 2022 → la charge de sulfate de 2025 (<code>SULFATE_2025_KG</code>, <code>config/configTimeline.js</code>, porté par la tranche 2000 de 📱) : l'excès industriel de 2000 × (E₂₀₂₂ − E₁₈₆₀)/(E₂₀₀₀ − E₁₈₆₀) = 0,670. Un INVENTAIRE (activités × facteurs d'émission mesurés, recalé sur les inventaires nationaux), pas une mesure de l'atmosphère. Fichier : <code>_donnees_brutes/ceds_v2024_07_08/</code>.</div>
+</article>
+
 <article class="ref" id="schulz2006" data-tags="aerosol sulfate forcing aerocom preindustrial anthropogenic-fraction">
     <div class="cite-key">[schulz2006]</div>
     <div class="authors">Schulz, M., Textor, C., Kinne, S. et al. (AeroCom)</div>
@@ -1221,6 +1230,15 @@
     <div class="venue">Journal of Climate, 26(1):333–342 (2013)</div>
     <div class="doi"><a href="https://doi.org/10.1175/JCLI-D-11-00640.1">10.1175/JCLI-D-11-00640.1</a></div>
     <div class="used-in">Rétroaction vapeur d'eau mesurée par satellite (AIRS) ≈ +1,8 W/m²/K. Au banc sur 📱, le modèle en délivre −0,28, soit six fois trop peu, alors que la masse de vapeur répond correctement (+6,5 %/K, Clausius-Clapeyron exact). ⚠️ ÉCART OUVERT, premier des TODO : l'écart est dans le transfert radiatif H₂O, pas dans le cycle de l'eau.</div>
+</article>
+
+<article class="ref" id="loeb2018" data-tags="ceres ebaf toa satellite observation clear-sky">
+    <div class="cite-key">[loeb2018]</div>
+    <div class="authors">Loeb, N. G., Doelling, D. R., Wang, H., Su, W. et al.</div>
+    <div class="title">Clouds and the Earth's Radiant Energy System (CERES) Energy Balanced and Filled (EBAF) Top-of-Atmosphere (TOA) Edition-4.0 Data Product</div>
+    <div class="venue">Journal of Climate, 31(2):895–918 (2018) ; produit Edition 4.2.1 (NASA LaRC)</div>
+    <div class="doi"><a href="https://doi.org/10.1175/JCLI-D-17-0208.1">10.1175/JCLI-D-17-0208.1</a></div>
+    <div class="used-in">CONTRÔLE (🎯) du sulfate de 2025 (<code>SULFATE_2025_KG</code>) : solaire réfléchi des cases sans nuages (<code>toa_sw_clr_c_mon</code>), de 2001–2004 à 2021–2025, en part du globe : océan 0–60° N −0,08, océan 0–60° S +0,05, terres 60° S – 60° N −0,20 W/m² ; le moteur, à T figée, −0,20 W/m². Fichier : <code>_donnees_brutes/ceres_ebaf_toa_ed421/</code>.</div>
 </article>
 
 <article class="ref" id="loeb2021" data-tags="ceres toa-imbalance satellite observation ocean-heat">

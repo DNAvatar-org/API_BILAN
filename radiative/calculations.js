@@ -1,5 +1,6 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
+// Version 1.30.0 — ozone de la date : chaque couche (troposphère, stratosphère) prend l'écart mesuré de sa colonne (🚂, 📱).
 // Version 1.29.0 — troposphère barocline : gradient le plus faible de la parcelle et de Held, couche par couche (sans plafond).
 // Version 1.28.0 — stabilité humide de la zone barocline (O'Gorman 2011, λ = 1) : Δ = Δ_h + Δ_ma.
 // Version 1.27.0 — base des nuages bas et niveau des hauts (p/p_s) transmis au solaire (Rayleigh entre les nuages).
@@ -766,7 +767,10 @@ function profilAtmosphere(z_range) {
     // N(au-dessus de p_s) = f·I(p_s·r)/r·N_A/(M̄ g). La troposphère en porte sa part mesurée (AFGL : 8 % sous sa tropopause ;
     // charge troposphérique mesurée par satellite ~300–350 Tg ≈ 28–32 DU, TOAR, Gaudel et al. 2018, Elementa 6:39), l'ozone le
     // plus efficace par DU (Stevenson et al. 2013, Atmos. Chem. Phys. 13:3063 : 42 mW/m²/DU).
-    const N_O3 = DATA['🫧']['🛡'] * 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS);   // [molécules/m²]
+    // Sur 🚂 et 📱, 🛡 porte les écarts mesurés de la date à la forme (🔺🛡🫧 troposphère, 🔺🛡🫧🛩 stratosphère, EARTH.OZONE_DATE) : la forme
+    // est normalisée à la colonne SANS eux, puis chaque couche prend l'écart de la sienne, en part égale à toute altitude
+    // (sous la tropopause de la forme : même hausse relative à la surface et dans la troposphère libre, Tarasick et al. 2019 § 4).
+    const N_O3 = (DATA['🫧']['🛡'] - DATA['🫧']['🔺🛡🫧'] - DATA['🫧']['🔺🛡🫧🛩']) * 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS);   // [molécules/m²]
     let strato = Te <= T_strato, x_c_strato = p_c / (p_a + p_c);
     let pTrop = strato ? P_s : NaN;                                 // [Pa] pression de la tropopause (posée en y entrant)
     const couches = [];
@@ -796,6 +800,12 @@ function profilAtmosphere(z_range) {
     // Ozone (ci-dessus) : sans troposphère (surface déjà à la température de la stratosphère), la tropopause est la surface.
     const rO3 = OZONE_FORME.P_TROPOPAUSE_PA / (strato ? P_s : sigmaTrop * P_s);
     const f_O3 = N_O3 * rO3 / (OZONE_FORME.I(P_s * rO3) * (CONST.R_GAS / CONST.BOLTZMANN_KB) / ((p_a * M_a + p_c * M_c) / P_s * g));
+    // Écarts de la date : f de chaque couche, la forme plus l'écart de sa colonne réparti sur l'intégrale de la forme de la couche,
+    // I(p_s·r) − I(p_t,AFGL) sous la tropopause de la forme, I(p_t,AFGL) au-dessus (écarts nuls hors de 🚂 et 📱 : f_O3 lui-même).
+    const f_O3_cm = 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS) * rO3 / ((CONST.R_GAS / CONST.BOLTZMANN_KB) / ((p_a * M_a + p_c * M_c) / P_s * g));
+    const I_O3_strato = OZONE_FORME.I(OZONE_FORME.P_TROPOPAUSE_PA);
+    const f_O3_tropo = f_O3 + f_O3_cm * DATA['🫧']['🔺🛡🫧'] / (OZONE_FORME.I(P_s * rO3) - I_O3_strato);
+    const f_O3_strato = f_O3 + f_O3_cm * DATA['🫧']['🔺🛡🫧🛩'] / I_O3_strato;
     /** Vapeur MOYENNE au niveau courant (fraction molaire), à la température de l'environnement, bornée par la surface (l'air n'a
      *  pas plus d'eau que la surface qui l'alimente). */
     const vapeurMoyenne = () => vapeurMoyenneA(p_a + p_c);
@@ -916,7 +926,7 @@ function profilAtmosphere(z_range) {
         const Tc = strato ? parts.k.reduce((acc, k, m) => acc + parts.w[m] * TSe(k), 0) : Te;
         const n = p / (CONST.BOLTZMANN_KB * Tc);
         const x_v = strato ? x_v_strato : vapeurMoyenne();
-        const c = coucheWorker(Tc, p, n, xa[0] * (1 - x_v) * n, x_v * n, xa[1] * (1 - x_v) * n, f_O3 * OZONE_FORME.x(p * rO3) * n, x_N2O * (1 - x_v) * n, x_v, dz, 0);
+        const c = coucheWorker(Tc, p, n, xa[0] * (1 - x_v) * n, x_v * n, xa[1] * (1 - x_v) * n, (p * rO3 > OZONE_FORME.P_TROPOPAUSE_PA ? f_O3_tropo : f_O3_strato) * OZONE_FORME.x(p * rO3) * n, x_N2O * (1 - x_v) * n, x_v, dz, 0);
         c.strates = strato ? parts.k : [];                       // couches de stratosphère (leur équilibre radiatif) et parts ; [] : troposphère
         c.parts = strato ? parts.w : [];
         couches.push(c);

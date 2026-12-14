@@ -1,6 +1,7 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
+// Version 2.27.0 — EARTH.OZONE_DATE : colonnes d'ozone mesurées (troposphère, stratosphère) de 🚂 et 📱.
 // Version 2.26.0 — GOCCP_2010 lue sans inversion ; seuil d'opacité du lidar retiré.
 // Version 2.25.0
 // - v2.25.0 (2026-12-09): glace de mer concentrée à toute latitude gelée (EARTH.glaceConcentree), avec l'arc gelé par cellule de SAISONS.
@@ -484,12 +485,36 @@ EARTH.CONCENTRATION_BANQUISE = { N: 8.94 / 10.76, S: 8.89 / 11.69 };   // [m²/m
 
 // ─── OCÉAN PROFOND : la mémoire d'un clic à l'autre (modèle à deux couches, Held et al. 2010) ───
 // La couche de mélange (C = 7,3 W an m⁻² K⁻¹, ≈ 77 m) rejoint son équilibre en τ_f = 4,1 ans, bien moins que les clics les plus
-// courts (25 ans, 📱) : elle est prise à l'équilibre. L'océan profond, de capacité C₀, échange γ (T − T₀) avec elle et garde la
-// chaleur d'un clic au suivant. 💻 Moyennes de 16 modèles CMIP5 SANS INM-CM4, que l'article écarte (hors de l'ensemble même
+// courts (25 ans, 📱) : elle suit la surface, mais une surface qui MONTE la remplit : elle prend C dT/dt, la surface linéaire en
+// temps sur le clic (convergence/calculations_flux.js, fluxCoucheMelange). L'océan profond, de capacité C₀, échange γ (T − T₀)
+// avec elle et garde la chaleur d'un clic au suivant. 💻 Moyennes de 16 modèles CMIP5 SANS INM-CM4, que l'article écarte (hors de l'ensemble même
 // après correction de sa dérive) : C₀ = 91 ± 27 W an m⁻² K⁻¹, γ = 0,74 ± 0,18 W m⁻² K⁻¹ (avec lui : 106 ± 62 et 0,73 ± 0,18).
 // ❔ Valeurs de la Terre actuelle (océan sur 70 % de la surface) appliquées à toute époque à océan.
 // Réf : Geoffroy et al. 2013, J. Climate 26:1841, table 4 ; Held et al. 2010, J. Climate 23:2418 — doc/equation.html#eq-ocean-profond
-EARTH.OCEAN_PROFOND = { C0_W_AN: 91, GAMMA: 0.74 };   // [W an m⁻² K⁻¹], [W m⁻² K⁻¹]
+EARTH.OCEAN_PROFOND = { C0_W_AN: 91, GAMMA: 0.74, C_W_AN: 7.3 };   // [W an m⁻² K⁻¹], [W m⁻² K⁻¹], [W an m⁻² K⁻¹]
+// ─── OZONE DE LA DATE (époques à O₂ moderne et à chimie anthropique : 🚂, 📱) ───
+// Colonnes MESURÉES [an, DU], moyennes d'aire ; la forme du moteur (0,30 cm, data/ozone_afgl.js) est celle de 2000 (AN_FORME) :
+// chaque couche prend l'ÉCART de sa colonne à 2000 (SOLAIRE.ozoneDeLaDate), les autres époques n'en prennent aucun.
+// · TROPO (sous la tropopause) : 📡 OMI/MLS (Ziemke et al. 2006, JGR 111:D19303), 60° S–60° N, 2005–2014 = 30,54 DU, +0,142 DU/an
+//   sur 2005–2020 (2000 et 2025 : 5 ans hors des mesures, tendance prolongée). Avant 1950 : la même colonne divisée par la hausse
+//   mesurée de chaque bande (Tarasick et al. 2019, Elementa 7:39, table 7a, surface, sites ruraux, historique 1896–1975 contre
+//   1990–2014 : N 0–30° +43 %, N 30–60° +45 % (moyenne des deux comparaisons ; troposphère libre 0–10 km +47 ± 30 %, § 4),
+//   S 0–30° −7 %, S 30–60° +1 %, ces deux-là non significatifs). La même hausse relative à la surface et dans la troposphère
+//   libre (§ 4) : l'écart suit la forme sous la tropopause. Entre 1950 et 2000, aucune mesure globale lue : droite.
+// · STRATO = colonne totale − TROPO : 📡 Dobson + Brewer + filtres (WOUDC, Fioletov et al. 2002, JGR 107:4647), 90° S–90° N :
+//   1964–1980 297,52, 1998–2002 288,46, 2021–2025 290,68 DU (SBUV MOD v8.7, 60° S–60° N : −2,9 % de 1979–1981 à 1998–2002,
+//   sol −2,5 %) ; la colonne totale reste à son niveau de 1964–1980 jusqu'en 1982 (1979–1981 : 298,25 DU) : l'ancre d'avant les
+//   halocarbures (1964–1980 moins TROPO de 1972) est posée en 1980, où la baisse commence ; aucune mesure avant 1964 : tenue avant.
+//   Répartition verticale de la baisse : ❔ proportionnelle à la forme (même part à toute altitude de la stratosphère).
+// Hors des ancres : la plus proche (aucune mesure).
+// Réf : Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, J. Geophys. Res. 111:D19303 ; Fioletov et al. 2002, J. Geophys. Res. 107:4647 ;
+//       Frith et al. 2014, J. Geophys. Res. 119:9735 (SBUV MOD) — _donnees_brutes/{tarasick2019_toar, omi_mls_tco_ziemke, woudc_zonal_means, sbuv_mod_v87}
+EARTH.OZONE_DATE = {
+    EPOQUES: ['🚂', '📱'],
+    AN_FORME: 2000,
+    TROPO_DU: [[1950, 25.26], [2000, 29.20], [2025, 32.75]],
+    STRATO_DU: [[1980, 270.53], [2000, 259.26], [2023, 258.22]]
+};
 EARTH.T_WATER_CYCLE_MIN_C = -10;  // [°C]
 EARTH.T_WATER_CYCLE_MAX_C = 150;  // [°C]
 EARTH.T_WATER_CYCLE_FREEZE_K_PER_ATM = 1;  // [K/atm]
