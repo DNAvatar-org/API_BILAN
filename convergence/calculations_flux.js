@@ -1,6 +1,7 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
+// Version 1.22.0 — océan profond résolu exactement sur le clic, surface linéaire en temps (remplace l'Euler implicite).
 // Version 1.21.1 — stratosphère : 80 transferts au plus (relaxation lente de 🔥), pas d'Anderson borné à deux fois le pas simple ; grille posée après la vapeur.
 // - v1.21.0 : calcul sans animation : l'océan profond ne joue que s'il est celui de l'état initial de l'époque (EPOCH.🚩, 📱).
 // - v1.20.1 (2026-12-05): intérieur fondu : l'Init ferme son flux sur l'OLR de l'opérateur des évaluations (evaluerBilan).
@@ -337,15 +338,28 @@ function oceanProfondActif() {
 /** [W/m²] flux que la surface à T reçoit de l'océan profond pendant ce clic (négatif : elle lui cède sa chaleur) */
 function fluxOceanProfond(T) {
     if (!oceanProfondActif()) return 0;
-    const O = window.EARTH.OCEAN_PROFOND, gdt = O.GAMMA * window.DATA['📜']['🔺⏳'] * 1e6;   // γ Δt [W an m⁻² K⁻¹]
-    return O.GAMMA * O.C0_W_AN / (O.C0_W_AN + gdt) * (window.DATA['🧮']['🌡️🌊'] - T);
+    return window.EARTH.OCEAN_PROFOND.GAMMA * ecartOceanFin(T);
+}
+/** [K] T₀(fin) − T à la fin du clic : C₀ dT₀/dt = γ (T(t) − T₀), la surface LINÉAIRE en temps de 🌡️⏮ (fin du calcul précédent, début
+ *  du clic) à T sur Δt = 📜🔺⏳ — solution exacte : u = (T₀ − T_d + aτ) e^(−Δt/τ) − aτ, a = (T − T_d)/Δt, τ = C₀/γ. Δt = 0 : T₀ − T ;
+ *  Δt → ∞ : 0 (équilibre). Remplace l'Euler implicite (T tenue à sa valeur de fin pendant tout le clic), qui réchauffait l'océan
+ *  profond trop tôt : sur la T mesurée (HadCRUT5), flux à la fin de 1875 → 2000 0,30 W/m² contre 0,48 en pas annuels, rampe 0,38 ;
+ *  2000 → 2025 0,59 / 0,76, rampe 0,68 (_sondes/r196b_indus/ocean2c.py). Calcul sans animation (océan initial de l'époque, durée
+ *  nulle) : T₀ − T. */
+function ecartOceanFin(T) {
+    const D = window.DATA, O = window.EARTH.OCEAN_PROFOND, T0 = D['🧮']['🌡️🌊'];
+    if (!window.SYNC_STATE.animEnabled) return T0 - T;
+    const x = D['📜']['🔺⏳'] * 1e6 * O.GAMMA / O.C0_W_AN, Td = D['🧮']['🌡️⏮'];   // Δt/τ [-], T de début du clic [K]
+    // Même solution écrite u = (T₀ − T_d) e^(−x) − (T − T_d) φ(x), φ = (1 − e^(−x))/x ; durée nulle (CLICS.emettre sur 0 an) : φ = 1
+    const phi = x === 0 ? 1 : -Math.expm1(-x) / x;
+    return (T0 - Td) * Math.exp(-x) - (T - Td) * phi;
 }
 /** Fin du calcul : l'océan profond à la fin du clic (T : la température retenue) */
 function avancerOceanProfond(T) {
-    const D = window.DATA, O = window.EARTH.OCEAN_PROFOND;
-    if (!oceanProfondActif()) { D['🧮']['🌡️🌊'] = T; return; }
-    const gdt = O.GAMMA * D['📜']['🔺⏳'] * 1e6;
-    D['🧮']['🌡️🌊'] = (O.C0_W_AN * D['🧮']['🌡️🌊'] + gdt * T) / (O.C0_W_AN + gdt);
+    const D = window.DATA;
+    if (!oceanProfondActif()) D['🧮']['🌡️🌊'] = T;
+    else if (window.SYNC_STATE.animEnabled) D['🧮']['🌡️🌊'] = T + ecartOceanFin(T);
+    D['🧮']['🌡️⏮'] = T;   // début du clic suivant
 }
 
 async function transfertStratoStable() {

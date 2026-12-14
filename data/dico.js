@@ -3,6 +3,7 @@
 //       quelles clés dedans (KEYS, lu par initDATA.js pour construire DATA), ce que chacune veut dire (DESC)
 //       et par quelle formule elle est obtenue (FORM). Que des définitions : je documente le calcul, donc je
 //       pars avec lui — au même titre que la bibliographie. Le lexique HTML vit dans CO2/static/compute/dico_render.js.
+// Version 2.12.0 — 🧮.🌡️⏮ (T du début du clic).
 // Version 2.11.4 — 🔺🍰🧪🍳 : le N₂O mesuré porté par les clics (carottes, Law Dome, NOAA).
 // Date: [December 14, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -27,7 +28,7 @@ const KEYS = {
     // Flux (W/m²) ; ΔF = convention affichage (climate.js), pas calcul T
     '🧲': ['🧲☀️🔽', '🧲🌕🔽', '🧲🌊🔽', '🧲🌑🔼', '🧲🌈🔼', '🧲🪩🔼', '🔺🧲'],
     // Convergence
-    '🧮': ['🧮🌡️', '🧮⚧', '🧮☯', '🧲🔬', '🔬🌈', '🔬🫧', '🧮🔄☀️', '🧮🔄🌊', '🌡️🎱', '🌡️🎱〰️', '🌊〰️', '🌡️🌊'],
+    '🧮': ['🧮🌡️', '🧮⚧', '🧮☯', '🧲🔬', '🔬🌈', '🔬🫧', '🧮🔄☀️', '🧮🔄🌊', '🌡️🎱', '🌡️🎱〰️', '🌊〰️', '🌡️🌊', '🌡️⏮'],
     // Soleil
     '☀️': ['🧲☀️', '🧲☀️🎱', '🔋☀️'],
     // Noyau

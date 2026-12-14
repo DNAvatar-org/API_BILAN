@@ -65,11 +65,14 @@ Licensed under Apache License 2.0 with Commons Clause.
     </div>
     <div class="eq M" id="eq-ocean-profond">
         <div class="titre"><span class="cl M">M</span> Océan profond : la mémoire d'un clic à l'autre</div>
-        <div class="f" data-tex="\bar S(1-A) + F_{\text{int}} - \text{OLR}(T) = \gamma_{\text{eff}}\,(T - T_0),\quad \gamma_{\text{eff}} = \frac{\gamma\,C_0}{C_0 + \gamma\,\Delta t},\quad T_0 \leftarrow \frac{C_0 T_0 + \gamma\,\Delta t\,T}{C_0 + \gamma\,\Delta t}"></div>
+        <div class="f" data-tex="\bar S(1-A) + F_{\text{int}} - \text{OLR}(T) = \gamma\,(T - T_0^{\text{fin}}),\quad T_0^{\text{fin}} - T = (T_0 - T_d)\,e^{-x} - (T - T_d)\,\frac{1 - e^{-x}}{x},\quad x = \frac{\gamma\,\Delta t}{C_0}"></div>
         <p>Modèle à deux couches (Held et al. 2010). La couche de mélange (C = 7,3 W an m⁻² K⁻¹, 77 m) rejoint son équilibre en
             τ_f = 4,1 ans, moins que les clics les plus courts (25 ans) : elle est prise à l'équilibre. L'océan profond, de capacité
-            C₀ = 91 W an m⁻² K⁻¹ (≈ 1 000 m), échange γ = 0,74 W m⁻² K⁻¹ avec elle ; sa température T₀ avance en Euler implicite sur la
-            durée Δt du clic. Δt → ∞ (clics du Quaternaire) redonne l'équilibre ; un clic de 25 ans en garde le retard. Calcul sans
+            C₀ = 91 W an m⁻² K⁻¹ (≈ 1 000 m), échange γ = 0,74 W m⁻² K⁻¹ avec elle : C₀ dT₀/dt = γ (T(t) − T₀), résolu EXACTEMENT
+            sur le clic avec la surface linéaire en temps de T_d (fin du clic précédent) à T (fin de ce clic) ; T₀ et le flux sont
+            ceux de la fin du clic (x = 0 : T₀ − T). L'Euler implicite (T tenue à sa valeur de fin pendant tout le clic) réchauffait
+            l'océan profond trop tôt : sur la T mesurée (HadCRUT5), flux de fin 1875 → 2000 0,30 W/m² contre 0,48 en pas annuels,
+            0,38 en rampe exacte. Δt → ∞ (clics du Quaternaire) redonne l'équilibre ; un clic de 25 ans en garde le retard. Calcul sans
             animation (clic frise, recalcul de l'époque) : l'équilibre, T₀ = T — sauf pour 📱, dont l'état initial est l'an 2000 de
             la chaîne de clics : son océan profond, 0,3 K sous la surface, reçoit γ (T − T₀) et n'avance pas (durée nulle).
             Hors d'un monde à océan : rien. Le déséquilibre au sommet vaut γ_eff (T − T₀).</p>

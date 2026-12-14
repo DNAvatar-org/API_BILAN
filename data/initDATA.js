@@ -4,7 +4,7 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
-// Version 1.12.0
+// Version 1.13.0 — 🧮.🌡️⏮ : T de surface du début du clic (océan profond en rampe).
 // - v1.12.0 (2026-12-12): TAU_OPAQUE_LIDAR retiré des CLOUD_SW (fractions GOCCP lues sans inversion).
 // - v1.11.0 (2026-12-09): jauges FROID 23 / CHAUD 45 / SUBTIL 60 (évaluation sur la chaîne, doc/REGLAGE_2026-12-06.md § 3).
 // Date: [December 12, 2026]
@@ -145,6 +145,7 @@
         DATA['🧮']['🌡️🎱〰️'] = null;      // reste du profil méridien hors P₂ [K] aux 120 cellules de MERIDIEN.GRILLE (x = sin φ de −1 à 1), posé au clic frise
         DATA['🧮']['🌊〰️'] = null;         // transport océanique vers le nord aux 121 bords de MERIDIEN.GRILLE [W/m² par unité de x], posé par le profil
         DATA['🧮']['🌡️🌊'] = null;         // T de l'océan profond : celle de l'état initial de l'époque (CLICS.frise, EPOCH.🚩), sinon posée à la fin du premier calcul
+        DATA['🧮']['🌡️⏮'] = null;          // T de surface à la fin du calcul précédent (début du clic), posée par avancerOceanProfond
         DATA['🌕']['🧲🌕〰️'] = null;      // courbe magma de 🔥, posée par CONVERGE.poserMagma (api.run) au premier clic frise qui en a besoin
         DATA['📜']['🔘🔬'] = null;         // précision demandée sur T (K), posée par api.prepare (config.precisionK)
         DATA['📜']['🧫'] = null;           // biosphère marine du clic, posée à chaque calcul (getEpochDateConfig, convergence/compute.js)
