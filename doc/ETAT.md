@@ -11,6 +11,13 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 ## 0. Moteur en vigueur (vérifiable dans le code)
 
+- **Moteur r196 (2026-12-14)** : r195 + gaz mesurés à toutes les dates (c43fce8 : N₂O EPICA/Talos, Law Dome, 1875),
+  troposphère barocline min(Γ_parcelle, Γ_Held) couche par couche SANS plafond tropical (527b5a5, remplace b9eb422), CO₂ du
+  PETM de Tierney 2022 par les clics (6b5b710), océan profond en rampe exacte (9a46cf4), ozone de la date + sulfate 2025 CEDS +
+  couche de mélange en montée (0f8b24e). Cyan : Hansen 2013 redaté sur CENOGRID (CO2 35005c6). ETAT_VERSION 59.
+  Chaîne r196 c3 (`_sondes/r196_c3/`, jauges 30/45/80) : score 3,82, porte 3 1,01 °C ✅, 2000→2025 +0,78, chaleur 1,00 W/m² ;
+  Cénozoïque 3,38 du score (58,25 et 55,45 Ma −2,2/−2,6 K). Orange officielle et magenta pas refaites sur r196.
+  Vagues r196b–r196f (terres, Arctique, transport, ozone, aérosols) : ECHECS, dernières lignes.
 - **Moteur r195 (2026-12-13)** : moteur de Fable (9176777) + trois ajouts jugés seuls sur satellites (État d'A_REPRENDRE) :
   Rayleigh du visible entre les couches nuageuses (1c26bca, froid), fractions GOCCP lues sans inversion du masquage (cfe50ea,
   chaud), réparations numériques de l'Hadéen (277dd41), stabilité humide de la zone barocline, O'Gorman 2011 (c55b193, froid),
@@ -22,7 +29,7 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
   mesurée ; vapeur solaire CS99 ; raies HITRAN, Voigt Humlíček W4. Juges (sans effet sur le moteur) : CERES par zone
   (`data/ceres_zonal.js`), MSU/AMSU (`data/msu_amsu.js`), HIRS 6,7 µm (`data/uth_hirs.js`).
 - Clics : `API_BILAN/config/clics_cyan.js`, engendré depuis la cyan figée (`CO2/scripts/cyan/`). Ordre des scripts :
-  `API_BILAN/loader/engine_manifest.js`. Page : `ETAT_VERSION` 57 de `CO2/static/ui/embarque.js`.
+  `API_BILAN/loader/engine_manifest.js`. Page : `ETAT_VERSION` 59 de `CO2/static/ui/embarque.js`.
 - Orange (CO2 853628d, critère 650a36a) : jauges 30/45/80, score 4,43, quatre portes évaluables passent ; 1875 / 2000 / 2025 à
   13,2 / 14,07 / 14,76 °C, industriel 1,28 °C (1,13 ± 0,20). Magenta `courbe_modele_frise.js` et états `config/etats_chaine.js` :
   encore ceux de Fable, à refaire (etats_chaine.py puis frise) quand l'utilisateur valide l'orange.
