@@ -173,12 +173,18 @@ config portait la moitié de celle de Tierney et al. 2022 : c'est la sienne main
   dépend : seule, elle casse les boules de neige et pose de la glace en climat de serre.
 - Banquise trop étendue (r195 : nord, mars 20,65 / septembre 11,72 pour 15,4 / 6,4 Mkm², NSIDC ; sud septembre 21,03 pour
   18,5, février 1,69 pour ≈ 3,0) ; elle n'atteint jamais la fonte en été (ECHECS r100, toujours actuel : ciel clair 60–90°
-  +6,1 W/m²) ; neige des terres
+  +6,1 W/m²) : la dalle de 78–83° N est 8,2–8,4 K sous l'air mesuré sur la banquise (IABP), son été plafonne à −1/−4 °C ; le palier
+  de fusion de HEAD est déjà la forme physique (ECHECS r196g B) : manque l'énergie, pas le palier ; regel de la mer de 70–80° N
+  4 à 8 semaines trop tôt (eau libre d'été) ; neige des terres
   du nord : janvier 55,5 sur la terre CRU (54,6 terre libre) pour 44,2 Mkm² (NOAA CDR), RMS 5,67–6,74 ; cause : la T des hivers
   des terres (r196f neige : la loi forcée par CRU donne RMS 2,4–3,2) — à corriger par l'échange, pas par la loi ; août 0,1 pour
   0,6 (CDR, hors Groenland).
 - Lot r196f (fermeture d'OLR Φ + part paire de l'océan) rejeté : Φ seule emballe 🦘 (3,3 °C, 30,7 Mkm²) ; la calotte nord manque
   d'énergie (banquise de 60–75° N gelée sur tout le cercle, E3) avant que la fermeture puisse être corrigée (ECHECS r196f).
+  Lot r196g (part ouverte A + MER + palier B) rejeté (ECHECS r196g) : A ne tient que 60–64° N et casse le sud ; l'eau libre de
+  60–75° N en hiver est surtout une eau atlantique libre de glace à +2/+4 °C (OISST), celle des cellules à glace reste au gel :
+  prochain maillon = deux eaux par cercle au nord (branche atlantique advectée, jugée sur Østerhus 2019 / Tsubouchi),
+  convergence répartie sous la glace au sud (7–52 W/m², mer de Weddell) ; dérive de la glace en hypothèse seulement.
 - Antarctique : plateau ouvert couvert avant les bassins intérieurs ; table PALEOGEO à régénérer depuis PaleoDEM
   (`_donnees_brutes/paleodem_2018/`, 109 cartes ; SST et glace de mer : `_donnees_brutes/oisst_v2_ltm/`).
 
