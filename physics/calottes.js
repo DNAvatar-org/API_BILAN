@@ -177,6 +177,7 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
+// Version 1.39.0 — air libre barocline : gradient min(Γ_p, Γ_h) par couche (RADIATIVE.gradientBarocline), comme le transfert.
 // Version 1.38.0 — air libre des calottes : stabilité de la zone barocline avec sa part humide (RADIATIVE.stabiliteHumideEtat).
 // Version 1.37.1 — hypsométrie marine sans borne finale vide (0 / 0 au point le plus profond) ; A de Glen borné au point de fusion.
 // Version 1.37.0 — socle sous la mer SANS son eau : la table le donne rechargé d'eau de mer, l'Airy du moteur la compte une seule fois.
@@ -702,11 +703,12 @@
         // monde (H2O : 🎈 = air sec + vapeur). Réf : Pierrehumbert 2010, Principles of Planetary Climate, § 2.6–2.7.
         const pA = D['🫧']['🎈'] * window.CONV.STANDARD_ATMOSPHERE_PA * (1 - window.RADIATIVE.fractionVapeurSurface(c.LOI));
         // L'AIR LIBRE est celui du profil de la ZONE de la bande (radiative/calculations.js, temperatureEnvironnement, Te.zones),
-        // parti de la surface du point : tropiques = la parcelle ; latitudes moyennes et pôles = le gradient de Held 1982 à la
-        // stabilité globale Δ de la zone barocline (Schneider & Walker 2006 ; RADIATIVE.stabiliteExtratropicale, la MÊME Δ que
-        // les zones du transfert), H_T = (T0 − T_strato + Δ)/Γ_d, Γ = Γ_d − Δ/H_T, la parcelle restant la borne chaude et
-        // l'équilibre radiatif de la stratosphère (🌡️🫧🛩[0]) le plancher. Γ_d est celui de la parcelle du point à p_I = 0,6 p0
-        // (❔ celle de mid dans le transfert : écart de c_p(T) ≲ 0,3 %). Pression hydrostatique sur ce profil.
+        // parti de la surface du point : tropiques = la parcelle ; latitudes moyennes et pôles = la troposphère barocline à la
+        // stabilité globale Δ de la zone (Schneider & Walker 2006 ; RADIATIVE.stabiliteExtratropicale + stabiliteHumideEtat, la
+        // MÊME Δ que les zones du transfert), hauteur de Held H_T = (T0 − T_strato + Δ)/Γ_d, gradient min(Γ_p, Γ_h) couche par
+        // couche (RADIATIVE.gradientBarocline, la même loi que le transfert), l'équilibre radiatif de la stratosphère (🌡️🫧🛩[0]) le
+        // plancher. Γ_d est celui de la parcelle du point à p_I = 0,6 p0 (❔ celle de mid dans le transfert : écart de c_p(T)
+        // ≲ 0,3 %). Pression hydrostatique sur ce profil.
         const Tstrato = D['🫧']['🌡️🫧🛩'][0], held = bande.zone !== 'trop';
         /** Montée de l'air libre depuis T0 au niveau de la mer : (z) → { T, p } interpolés dans la table. */
         const montee = (T0) => {
@@ -721,15 +723,19 @@
             let iI = 0;
             while (P[iI] > 0.6 * p0) { iI++; etendre(iI + 1); }
             const gSec = c.LOI.gammaSec(T[iI], 0), delta = window.RADIATIVE.stabiliteExtratropicale(gSec, 0.6) + window.RADIATIVE.stabiliteHumideEtat(gSec);
-            const HT = (T0 - Tstrato + delta) / gSec, gamma = gSec - delta / HT;          // [m], [K/m] (Held 1982 §4)
-            // Surface plus froide que la stratosphère (boule de neige) : Γ ≤ 0, la droite de Held est une inversion qui rejoint
-            // T_strato à H_T (H_T ≤ 0 : air libre à T_strato), comme dans le transfert (RADIATIVE, zoneHeld).
+            const HT = (T0 - Tstrato + delta) / gSec, nH = Math.max(0, Math.ceil(HT / K.PAS_COLONNE_M));   // [m] (Held 1982 §4)
+            etendre(nH + 1);
+            const gp = (k) => (T[k] - T[k + 1]) / K.PAS_COLONNE_M;                       // [K/m] gradient de la parcelle, couche k
+            const couches = Array.from({ length: nH }, (_, k) => k);
+            const gammaH = window.RADIATIVE.gradientBarocline(couches.map(gp), couches.map((k) => Math.min(K.PAS_COLONNE_M, HT - k * K.PAS_COLONNE_M)), T0 - Tstrato);
+            // Surface plus froide que la stratosphère (boule de neige) : Γ_h < 0, une inversion sous T_strato : air libre à T_strato,
+            // comme dans le transfert (RADIATIVE, zoneHeld).
             return (z) => {
                 const u = Math.max(0, z) / K.PAS_COLONNE_M, i = Math.floor(u), f = u - i;
                 etendre(i + 2);
                 while (Th.length < i + 2) {
-                    const n = Th.length, zn = n * K.PAS_COLONNE_M;
-                    const t = held ? Math.max(T[n], Tstrato, zn < HT ? T0 - gamma * zn : Tstrato) : T[n];
+                    const n = Th.length;
+                    const t = held ? Math.max(Tstrato, Th[n - 1] - Math.min(gp(n - 1), gammaH) * K.PAS_COLONNE_M) : T[n];
                     Th.push(t);
                     Ph.push(!held ? P[n] : Ph[n - 1] * Math.exp(-c.LOI.g * c.LOI.M_a * K.PAS_COLONNE_M / (window.CONST.R_GAS * (Th[n - 1] + t) / 2)));
                 }

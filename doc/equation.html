@@ -4,10 +4,11 @@ File: API_BILAN/doc/equation.html
 Desc: Les équations du moteur telles qu'elles sont CODÉES, chacune classée : P physique, M mesure, F fourchette
       (jauge), C calage, N numérique, ⚠️ sans source. Ouverte dans la modale « 📐 Équations » de CO2/index.html.
       Écrite en relisant le code (API_BILAN/*), pas la documentation : chaque carte nomme son fichier et sa fonction.
-Version 2.12.1
+Version 2.13.0
+  - v2.13.0 (2026-12-14): troposphère barocline, gradient min(Γ_p, Γ_h) couche par couche.
   - v2.12.1 (2026-12-09): banquise par cellule à la concentration de son hémisphère ; carte de la ligne d'échouage des calottes.
   - v2.12.0 (2026-11-29): cartes recalées sur le code (stratosphère, partition, continuum, phase, bilan méridien).
-Date: [December 09, 2026]
+Date: [December 14, 2026]
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 Licensed under Apache License 2.0 with Commons Clause.
 -->
@@ -955,7 +956,7 @@ Licensed under Apache License 2.0 with Commons Clause.
     </div>
     <div class="eq P" id="eq-stabilite-zone-barocline">
         <div class="titre"><span class="cl P">P</span> Troposphère hors des tropiques : stabilité de la zone barocline, sèche et humide</div>
-        <div class="f" data-tex="T(z) = \max\big(T_{\text{parcelle}},\ T_{\text{strato}},\ T_s - \Gamma z\big),\quad H_T = \frac{T_s - T_{\text{strato}} + \Delta}{\Gamma_d},\quad \Gamma = \Gamma_d - \frac{\Delta}{H_T},\qquad \Delta = \sigma_I^{\kappa}\Big(-\frac{\partial T}{\partial\varphi}\Big)\tan\varphi \;+\; \big[T_{\text{parcelle}}(z_{ma}) + \Gamma_d z_{ma} - T_{s,\text{mid}}\big]"></div>
+        <div class="f" data-tex="\frac{dT}{dz} = -\min\big(\Gamma_p(z),\ \Gamma_h\big),\quad \int_0^{H_T}\min(\Gamma_p, \Gamma_h)\,dz = T_s - T_{\text{strato}},\quad H_T = \frac{T_s - T_{\text{strato}} + \Delta}{\Gamma_d},\qquad \Delta = \sigma_I^{\kappa}\Big(-\frac{\partial T}{\partial\varphi}\Big)\tan\varphi \;+\; \big[T_{\text{parcelle}}(z_{ma}) + \Gamma_d z_{ma} - T_{s,\text{mid}}\big]"></div>
         <p>Latitudes moyennes et pôles : les tourbillons baroclines ramènent la criticité de l'écoulement vers 1 (Held 1982 §4 ;
             Schneider &amp; Walker 2006) ; la stabilité Δ qu'ils établissent porte sur la différence d'énergie statique que ressent leur
             branche ascendante. Premier terme : la différence horizontale de θ de la zone mid (gradient méridien P₂ de l'état, interface
@@ -964,6 +965,12 @@ Licensed under Apache License 2.0 with Commons Clause.
             que la colonne, \(z_{ma}\) l'altitude où elle atteint \(T_{\text{strato}}\). Sans condensation (boule de neige) il tend
             vers 0 : Held sec. Aucun paramètre. Une Δ pour toute la zone barocline, lue par le profil des zones du transfert et par
             l'air libre de chaque point des calottes.</p>
+        <p>Répartition verticale : Δ fixe la hauteur de Held \(H_T\) ; le gradient est, couche par couche, le plus faible de celui de
+            la parcelle de la zone \(\Gamma_p\) (la convection humide ne laisse aucune couche moins stable que l'adiabatique humide) et
+            d'un gradient barocline constant \(\Gamma_h\), tel que la troposphère rejoigne \(T_{\text{strato}}\) à \(H_T\) — la règle de
+            Held 1982 §4 (la contrainte la plus stable l'emporte) appliquée à chaque niveau. La part humide suit ainsi la condensation
+            au lieu d'une droite : sous une courbe de saturation convexe (atmosphère de vapeur de l'Hadéen) une droite passait au-dessus
+            de la troposphère tropicale. Sans solution (\(\Delta_h &lt; 0\)), la zone suit sa parcelle.</p>
         <p>🎯 Contrôles (📱 à 14,26 °C imposée, 10 000 points) : MSU/AMSU modèle − UAH, latitudes moyennes MT −1,2 K, LT −0,7, TP −2,3 ;
             pôles MT −5,7, LT −4,8 (le sec seul : −5,0 / −3,9 / −7,1 et −9,3 / −8,2) ; HIRS 6,7 µm mid −3,0 K (sec −3,8) ; effet IR des
             nuages des latitudes moyennes 26,98 W/m² pour 26,96 mesurés (CERES EBAF). Validation de l'équation sur la donnée du présent :
@@ -972,8 +979,8 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p class="src">Held 1982, J. Atmos. Sci. 39:412 ; Stone 1978, J. Atmos. Sci. 35:561 ; Schneider &amp; Walker 2006, J. Atmos. Sci.
             63:1569 ; O'Gorman 2011, J. Atmos. Sci. 68:75 ; Juckes 2000, J. Atmos. Sci. 57:3050 ; contrôles : UAH v6 (Spencer, Christy
             &amp; Braswell 2017), HIRS (Shi &amp; Bates 2011), CERES EBAF</p>
-        <p class="code">calculations.js → temperatureEnvironnement, stabiliteExtratropicale, stabiliteHumideMid, stabiliteHumideEtat,
-            parcelleZone ; calottes.js → colonne (air libre)</p>
+        <p class="code">calculations.js → temperatureEnvironnement, gradientBarocline, stabiliteExtratropicale, stabiliteHumideMid,
+            stabiliteHumideEtat, parcelleZone ; calottes.js → colonne (air libre)</p>
     </div>
     <div class="eq P" id="eq-calottes-bilan-integre">
         <div class="titre"><span class="cl P">P</span> Calottes : place par le bilan du sol nu, dôme plastique et bilan de masse intégré</div>
