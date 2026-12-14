@@ -9,8 +9,9 @@
 //       292ca6ea6097. Règle complète : CO2/scripts/histoire/clics_cyan_page.js. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma],
 //       🔺⚖️🏭 et 🔺⚖️🐄 [kg] (et 🔺⚖️🫁 [kg] sur 🪼, 🔺🍰🧪🍳 [mol/mol] de N₂O sur 🦣 🛖 🚂), l'écart des masses de CO₂ et de CH₄ entre
 //       son départ et son arrivée (le premier part de la racine de l'époque) ; CLICS.jouer les cumule, getMasses les ajoute à la racine. CO₂ : carottes antarctiques
-//       (Bereiter et al. 2015, ± 1 ka) jusqu'à 805,7 ka ; au-delà PhanDA (Judd et al. 2024, CO2_50 en ln entre étages, tranche
-//       PETM en palier de 55,7 à 56 Ma), une moyenne d'étage et non une mesure à la date. CH₄ : carottes (Loulergue et al. 2008)
+//       (Bereiter et al. 2015, ± 1 ka) jusqu'à 805,7 ka ; au-delà PhanDA (Judd et al. 2024, CO2_50 en ln entre étages, fenêtre
+//       PETM de 55,7 à 56 Ma en palier au CO₂ mesuré de l'événement, Tierney et al. 2022, 2 020 ppm), une moyenne d'étage et non
+//       une mesure à la date. CH₄ : carottes (Loulergue et al. 2008)
 //       sur 🦣 jusqu'à 805,7 ka (au-delà de sa plus vieille mesure, 799,5 ka, la moyenne des mesures à ± 1 ka de celle-ci), règle
 //       de Beerling et al. 2011 de 🍄 à 🏔, la fraction de 🚂 sur 🪼 (encadré « CH₄ DES ÉPOQUES »), inchangé ailleurs. N₂O : carottes
 //       (EPICA Dome C et Talos Dome, Schilt et al. 2010a, b) sur 🦣 comme le CH₄, celui de la racine ailleurs. 🛖 et 🚂 : gaz mesurés à la date, racine
@@ -53,13 +54,13 @@ window.CLICS_CYAN = {
     '🦤': [   // racine : CO₂ 875,9 ppm (règle à ▶ : 876,6), CH₄ 3248 ppb ; 3 clics
         { '🕰': '💫', '🔺⏳': 3.25, '🔺⚖️🏭': -4.9737e+14, '🔺⚖️🐄': -3.2156e+11 },   // → 62,750 Ma : CO₂ 812,1 ppm (PhanDA), CH₄ 3134 ppb, N₂O 271,2 ppb ; p_CO₂ 79,04 Pa, 811,5 ppm d'air sec à 97401 Pa
         { '🕰': '💫', '🔺⏳': 4.5, '🔺⚖️🏭': 9.6760e+14, '🔺⚖️🐄': 6.0427e+11 },   // → 58,250 Ma : CO₂ 937,5 ppm (PhanDA), CH₄ 3349 ppb, N₂O 271,2 ppb ; p_CO₂ 91,25 Pa, 936,7 ppm d'air sec à 97419 Pa
-        { '🕰': '💫', '🔺⏳': 2.25, '🔺⚖️🏭': 2.5721e+15, '🔺⚖️🐄': 7.5011e+11 }    // → 56,000 Ma : CO₂ 1271,1 ppm (PhanDA), CH₄ 3614 ppb, N₂O 271,2 ppb ; p_CO₂ 123,72 Pa, 1269,3 ppm d'air sec à 97469 Pa
+        { '🕰': '💫', '🔺⏳': 2.25, '🔺⚖️🏭': 8.3442e+15, '🔺⚖️🐄': 7.5772e+11 }    // → 56,000 Ma : CO₂ 2020,0 ppm (Tierney 2022), CH₄ 3614 ppb, N₂O 271,2 ppb ; p_CO₂ 196,62 Pa, 2014,9 ppm d'air sec à 97580 Pa
     ],
-    '🐊': [   // racine : CO₂ 1269,3 ppm (règle à ▶ : 1271,1), CH₄ 3614 ppb ; 4 clics
-        { '🕰': '💫', '🔺⏳': 0.15, '🔺⚖️🏭': 4.3835e+10, '🔺⚖️🐄': 3.2377e+08 },   // → 55,850 Ma : CO₂ 1271,1 ppm (PhanDA), CH₄ 3614 ppb, N₂O 271,2 ppb ; p_CO₂ 123,72 Pa, 1269,3 ppm d'air sec à 97469 Pa
-        { '🕰': '💫', '🔺⏳': 0.4, '🔺⚖️🏭': -1.7850e+15, '🔺⚖️🐄': -3.1524e+11 },   // → 55,450 Ma : CO₂ 1039,6 ppm (PhanDA), CH₄ 3503 ppb, N₂O 271,2 ppb ; p_CO₂ 101,19 Pa, 1038,5 ppm d'air sec à 97434 Pa
-        { '🕰': '💫', '🔺⏳': 3.6, '🔺⚖️🏭': 1.0795e+15, '🔺⚖️🐄': 3.1431e+11 },   // → 51,850 Ma : CO₂ 1179,6 ppm (PhanDA), CH₄ 3614 ppb, N₂O 271,2 ppb ; p_CO₂ 114,81 Pa, 1178,1 ppm d'air sec à 97455 Pa
-        { '🕰': '💫', '🔺⏳': 17.45, '🔺⚖️🏭': -3.3095e+15, '🔺⚖️🐄': -1.6852e+12 }    // → 34,400 Ma : CO₂ 750,5 ppm (PhanDA), CH₄ 3017 ppb, N₂O 271,2 ppb ; p_CO₂ 73,05 Pa, 750,0 ppm d'air sec à 97391 Pa
+    '🐊': [   // racine : CO₂ 2014,9 ppm (règle à ▶ : 2020,0), CH₄ 3611 ppb ; 4 clics
+        { '🕰': '💫', '🔺⏳': 0.15, '🔺⚖️🏭': -1.7998e+11, '🔺⚖️🐄': 7.9266e+09 },   // → 55,850 Ma : CO₂ 2020,0 ppm (Tierney 2022), CH₄ 3614 ppb, N₂O 271,2 ppb ; p_CO₂ 196,62 Pa, 2014,9 ppm d'air sec à 97580 Pa
+        { '🕰': '💫', '🔺⏳': 0.4, '🔺⚖️🏭': -7.5571e+15, '🔺⚖️🐄': -3.2284e+11 },   // → 55,450 Ma : CO₂ 1039,6 ppm (PhanDA), CH₄ 3503 ppb, N₂O 271,2 ppb ; p_CO₂ 101,19 Pa, 1038,5 ppm d'air sec à 97434 Pa
+        { '🕰': '💫', '🔺⏳': 3.6, '🔺⚖️🏭': 1.0796e+15, '🔺⚖️🐄': 3.1431e+11 },   // → 51,850 Ma : CO₂ 1179,6 ppm (PhanDA), CH₄ 3614 ppb, N₂O 271,2 ppb ; p_CO₂ 114,81 Pa, 1178,1 ppm d'air sec à 97455 Pa
+        { '🕰': '💫', '🔺⏳': 17.45, '🔺⚖️🏭': -3.3096e+15, '🔺⚖️🐄': -1.6852e+12 }    // → 34,400 Ma : CO₂ 750,5 ppm (PhanDA), CH₄ 3017 ppb, N₂O 271,2 ppb ; p_CO₂ 73,05 Pa, 750,0 ppm d'air sec à 97391 Pa
     ],
     '🏔': [   // racine : CO₂ 731,7 ppm (règle à ▶ : 732,1), CH₄ 2980 ppb ; 2 clics
         { '🕰': '💫', '🔺⏳': 15.175, '🔺⚖️🏭': -1.0802e+15, '🔺⚖️🐄': -8.9219e+11 },   // → 18,725 Ma : CO₂ 592,1 ppm (PhanDA), CH₄ 2663 ppb, N₂O 271,2 ppb ; p_CO₂ 57,63 Pa, 591,9 ppm d'air sec à 97368 Pa
@@ -166,7 +167,7 @@ window.CLICS_CYAN_RACINES = {
     '🍄': 1.1176e+16,   // p_CO₂ 141,198 Pa = 1450,6 ppm de PhanDA × P_1atm ; air sec 98862 Pa → 1428,2 ppm d'air sec
     '🦕': 5.7341e+15,   // p_CO₂ 72,619 Pa = 746,1 ppm de PhanDA × P_1atm ; air sec 101643 Pa → 714,5 ppm d'air sec
     '🦤': 6.7644e+15,   // p_CO₂ 85,321 Pa = 876,6 ppm de PhanDA × P_1atm ; air sec 97410 Pa → 875,9 ppm d'air sec
-    '🐊': 9.8067e+15,   // p_CO₂ 123,720 Pa = 1271,1 ppm de PhanDA × P_1atm ; air sec 97469 Pa → 1269,3 ppm d'air sec
+    '🐊': 1.5579e+16,   // p_CO₂ 196,616 Pa = 2020,0 ppm de Tierney 2022 × P_1atm ; air sec 97580 Pa → 2014,9 ppm d'air sec
     '🏔': 5.6499e+15,   // p_CO₂ 71,258 Pa = 732,1 ppm de PhanDA × P_1atm ; air sec 97389 Pa → 731,7 ppm d'air sec
     '🦣': 2.1741e+15,   // p_CO₂ 27,414 Pa = 281,7 ppm de PhanDA × P_1atm ; air sec 97322 Pa → 281,7 ppm d'air sec
     '🛖': 1.9783e+15,   // CO₂ 256,3 ppm d'air sec mesuré à ▶ (carottes)

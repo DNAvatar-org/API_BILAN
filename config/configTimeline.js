@@ -1176,7 +1176,7 @@ const timeline = [
         },
         // 🧫 : celle de la DATE de la ligne, 66,0 Ma — le lendemain de la crise K-Pg : celle de 💀, lue (🔧 ❔ la valeur de la crise
         // P/T appliquée au lendemain de K-Pg). Le nannoplancton calcaire (coccolithophoridés) y perd l'essentiel de sa diversité ;
-        // ses survivants sont des espèces néritiques ou opportunistes (Bown 2005, Geology 33:653). 🐊 (56 Ma) a la boucle moderne.
+        // ses survivants sont des espèces néritiques ou opportunistes (Bown 2005, Geology 33:653). 🐊 la garde jusqu'à 34,4 Ma (🏔).
         get '🧫'() { return epoqueDe('💀')['🧫']; },
         // 🌊🏭 : pompe Urey standard post-K-Pg. Refroidissement progressif → altération accrue
         // aux moyennes latitudes. Pas encore de collision Inde/Asie (début ~50 Ma).
