@@ -3,8 +3,8 @@
 //       quelles clés dedans (KEYS, lu par initDATA.js pour construire DATA), ce que chacune veut dire (DESC)
 //       et par quelle formule elle est obtenue (FORM). Que des définitions : je documente le calcul, donc je
 //       pars avec lui — au même titre que la bibliographie. Le lexique HTML vit dans CO2/static/compute/dico_render.js.
-// Version 2.11.3 — graine du clic et océan profond : l'état initial de l'époque (EPOCH.🚩, l'arrivée de la chaîne de clics).
-// Date: [December 10, 2026]
+// Version 2.11.4 — 🔺🍰🧪🍳 : le N₂O mesuré porté par les clics (carottes, Law Dome, NOAA).
+// Date: [December 14, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -61,7 +61,7 @@ const DESC = {
         '🔺⚖️🏭': 'CO₂ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🏭 de chaque entrée de 🕰.order jouée (l’écart des masses mesurées entre le départ et l’arrivée du clic, config/clics_cyan.js), ou les émissions de 📱 (🌈 ⛽ 🛢 🪾) — getMasses l’ajoute à la racine',
         '🔺⚖️🐄': 'CH₄ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🐄 de chaque entrée de 🕰.order jouée — getMasses l’ajoute à la racine',
         '🔺⚖️🫁': 'O₂ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🫁 de chaque entrée de 🕰.order jouée — getMasses l’ajoute à la racine',
-        '🔺🍰🧪🍳': 'N₂O ajouté depuis l’entrée dans l’époque [mol/mol d’air sec], cumulé : l’écart mesuré que porte le clic 2000 → 2025 de 📱 (NOAA GML), nul ailleurs',
+        '🔺🍰🧪🍳': 'N₂O ajouté depuis l’entrée dans l’époque [mol/mol d’air sec], cumulé : l’écart mesuré que portent les clics — carottes sur 🦣 et 🛖, Law Dome sur 🚂, NOAA GML de 2000 à 2025 sur 📱 —, nul ailleurs',
         '🔺🧫': 'Biosphère marine ajoutée depuis l’entrée dans l’époque, cumulée : le 🔺🧫 de chaque entrée de 🕰.order jouée (🦕 : la boucle CLAW moderne au premier clic du Jurassique supérieur)',
         '🔺⚖️🏭⏮': 'CO₂ émis par la tranche précédente de 📱 (kg), que multiplie le bouton suivant (🌈 ⛽ 🛢 🪾, CLICS.trancheActive) ; après la tranche mesurée de 2000, la référence qu’elle passe',
         '🔺⚖️🌊🏭': 'CO₂ injecté absorbé par l’océan (kg, Henry/Revelle)',

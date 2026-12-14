@@ -1,7 +1,7 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
-// Version 1.15.0 — état initial de chaque époque (graine 🌡️🧮 et 🚩) lu dans config/etats_chaine.js : l'arrivée de la chaîne de clics.
-// Date: [December 10, 2026]
+// Version 1.16.0 — N₂O mesuré à la date (carottes, Law Dome) ; 🛖 et 🚂 aux gaz mesurés de config/clics_cyan.js.
+// Date: [December 14, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -172,13 +172,12 @@ const BASE_HOLOCENE_AN = -9700;   // [an calendaire]
 const BASE_QUATERNAIRE_AGE = 2.58e6;   // [an avant AN_PRESENT]
 // Masses de la racine de 🦣 (2,58 Ma) : PhanDA, comme la courbe cyan à cette date ; ses clics en partent.
 const QUATERNAIRE_CH4_KG = 1.9550e12;   // [kg] CH₄ ≈ 0,695 ppm : préindustriel moderne de Beerling et al. 2011 (encadré « CH₄ DES ÉPOQUES »)
-// N₂O (🍰🧪🍳, rapport MOLAIRE d'air sec) : seule la troposphère de 1860 et de 2000 est lue dans une source — RTMIP (Collins et al.
-// 2006, J. Geophys. Res. 111:D14317, table 1). Règle des époques sans N₂O mesuré : celui de 1860 (❔ ; 🚂 est 1750, ~5 ppb plus bas,
-// ~0,02 W/m²). ⚫ et 🔥 : 0 (⚛ sources biologiques, nitrification et dénitrification ; pas encore de vie) ; 🦠 : 0 (pas de couche
-// d'ozone, N₂O photolysé). Constant dans
-// l'époque : ni 🔀, ni écart porté par les clics (Quaternaire glaciaire ~200 ppb : non représenté, ~0,3 W/m²) — sauf le clic 2000 → 2025 de 📱, qui porte
-// l'écart mesuré (🔺🍰🧪🍳) ; les clics du futur gardent le N₂O de 2025.
-const N2O_1860 = 275e-9;   // [mol/mol] Collins et al. 2006, table 1
+// N₂O (🍰🧪🍳, rapport MOLAIRE d'air sec) : la mesure à la date quand elle existe — carottes sur 🦣 (EPICA Dome C, Schilt et al.
+// 2010) et 🛖, Law Dome sur 🚂 (MacFarling Meure et al. 2006), portées par les clics (🔺🍰🧪🍳, config/clics_cyan.js) ; 2000 :
+// RTMIP (Collins et al. 2006, J. Geophys. Res. 111:D14317, table 1) ; 2025 : NOAA GML (clic 2000 → 2025 de 📱 ; les clics du futur
+// gardent le N₂O de 2025). Règle des époques sans N₂O mesuré : le préindustriel mesuré, Law Dome 1750 (❔). ⚫ et 🔥 : 0 (⚛ sources
+// biologiques, nitrification et dénitrification ; pas encore de vie) ; 🦠 : 0 (pas de couche d'ozone, N₂O photolysé).
+const N2O_1750 = 271.2e-9;   // [mol/mol] Law Dome, spline annuelle de 1750 (MacFarling Meure et al. 2006, NOAA NCEI law2006.txt)
 const N2O_2000 = 316e-9;   // [mol/mol] Collins et al. 2006, table 1
 const N2O_2025 = 338.86e-9;   // [mol/mol] NOAA GML, moyenne globale 2025 : 338,86 ± 0,02 ppb (gml.noaa.gov/aggi)
 // Sturtien : ☃ (hysteresis 1a, ◀ = 717 Ma) et ⛄ (▶ = 717 Ma) sont la MÊME planète au même instant — même CO₂, même CH₄,
@@ -470,7 +469,7 @@ const timeline = [
         //   (seuil vers 65 mbar) ; le modèle n'a pas encore le dégazage qui ferait sortir d'une boule de neige (CO₂ imposé par la config).
         '⚖️🏭': 6.2430e+17, // pCO₂ = 79,4 mbar (🔧 ci-dessus) ; avant 4.4818e+17 (57 mbar)
         '⚖️🐄': 5.4957e+14, // 1 PAL N₂ (2026-10-13), ppm inchangés ; avant 7.20e14  // ch4_kg — 250 ppm (était 3.0e14 = 102 ppm)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.19e21, // h2o_kg (~85% de 1.4e21 kg)
         '⚖️🫁': 1.5e16,       // o2_kg (GOE ~2.4 Ga puis O2 bas pendant le Protérozoïque)
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ (Tsigaridis et al. 2006 ACP 6:5143, Table 5).
@@ -611,7 +610,7 @@ const timeline = [
         // CH₄ : Fourchette lit. Néoprotérozoïque 1-30 ppm (Kasting 2005 ; Olson 2016 ; Daines & Lenton 2016).
         //   v-2026-07-14b : 8.57e13 = 30 ppm (haut de fourchette, serre nécessaire pour tenir la branche chaude à ~55 ppm CO₂).
         '⚖️🐄': STURTIEN_CH4_KG, // v-2026-10-14 (avant 6,48e13 = 29,1 ppm)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         // H₂O : océan Protérozoïque ≈ 1.2-1.4e21 kg (Pope et al. 2012). Inchangé.
         '⚖️💧': 1.2e21,
         // O₂ : v-2026-07-14b 1.5e16 (aligné vecteur warm scan = serre/nuages suppl. ; 1.3 % PAL, borne haute Sturtien).
@@ -706,7 +705,7 @@ const timeline = [
     //   Elle y vaut pour les 19 époques au lieu d'être codée en dur sur celle-ci.
     //   ⚠️ Le voile Franklin qui déclenche la bascule reste ailleurs : 🔺🍰⚽ = 0,05, ci-dessus.
     "⚖️✈": 400000000,
-    '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+    '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
     "⚖️💨": N2_1PAL_KG, // v-2026-10-14 : 1 PAL (était 5,133e18, oublié le 2026-10-13 dans les blocs JSON)
     "🔒": {
         "⚖️🏭": {
@@ -800,7 +799,7 @@ const timeline = [
         // déglaciation Marinoen passe par l'albédo (mudball). Le scan lit ce champ génériquement (clampX).
         '⚖️🏭🔝': 1.31e18,
         '⚖️🐄': 2.409799e+14, // v-2026-10-14 : 97,58 ppm, avec la frontière F2 (CO₂ ci-dessus). Avant 1,2379e14
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.3e21,
         '⚖️🫁': 1.5e16,
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
@@ -865,7 +864,7 @@ const timeline = [
     //   Elle y vaut pour les 19 époques au lieu d'être codée en dur sur celle-ci.
     //   ⚠️ Le voile Franklin qui déclenche la bascule reste ailleurs : 🔺🍰⚽ = 0,05, ci-dessus.
     "⚖️✈": 400000000,
-    '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+    '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
     "⚖️💨": N2_1PAL_KG, // v-2026-10-14 : 1 PAL (était 5,133e18, oublié le 2026-10-13 dans les blocs JSON)
     "🔒": {
         "⚖️🏭": {
@@ -954,7 +953,7 @@ const timeline = [
         // déglaciation Marinoen passe par l'albédo (mudball). Le scan lit ce champ génériquement (clampX).
         '⚖️🏭🔝': 1.31e18,
         '⚖️🐄': 2.356994e+14, // v-2026-10-14 : 95,65 ppm, avec la frontière F4 (CO₂ ci-dessus). Avant 1,2379e14
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.3e21,
         '⚖️🫁': 1.5e16,
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
@@ -989,7 +988,7 @@ const timeline = [
         '🗻': { '🍰🗻🌊': 0.78, '🍰🗻🏔': 0.06, '🍰🗻🌍': 0.16, '🍰🗻🧊': CALOTTES_SANS },
         '⚖️🏭': window.CLICS_CYAN_RACINES['🪼'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ = 3 261 ppm de PhanDA (pCO₂ écrite à 1 atm) : PhanDA CO2_50 du Trémadocien (477–487 Ma, Judd et al. 2024), l'étage le plus proche — PhanDA ne remonte pas au Cambrien (règle « tenue à la plus proche hors du domaine », encadré CO₂ DES ÉPOQUES) ; 5–95 % : 2 286–4 665 ppm. Avant : 1 713 ppm, ajusté au banc sans source.
         '⚖️🐄': window.CLICS_CYAN_RACINES_CH4['🪼'], // CH₄ = 0,697 ppm d'air sec, la fraction de 🚂 (Law Dome 1750), tenue à la pression de la racine et à chaque clic (config/clics_cyan.js) : règle des époques sans CH₄ mesuré ni simulé (encadré « CH₄ DES ÉPOQUES »)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.3e21,
         // O₂ DE 🪼 (fraction molaire de l'air sec N₂ + O₂ + CO₂ + CH₄, sans argon ; N₂ tenu à 1 PAL, la pression suit la masse).
         //   RÈGLE : à chaque date, une MESURE datée à ±2 Ma (échantillon publié, méthode et incertitude lues) si elle existe, sinon
@@ -1046,7 +1045,7 @@ const timeline = [
         '🗻': { '🍰🗻🌊': 0.75, '🍰🗻🏔': 0.07, '🍰🗻🌍': 0.18, '🍰🗻🧊': CALOTTES_SANS },
         '⚖️🏭': window.CLICS_CYAN_RACINES['🍄'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 1 451 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Pragian/Lochkovian et Pridoli (comme la courbe cyan)
         '⚖️🐄': 1.0307e+13, // CH₄ ≈ 3,614 ppm d'air sec : Éocène 4 × CO₂ de Beerling et al. 2011, l'expérience la plus proche (encadré « CH₄ DES ÉPOQUES »)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.3e21,
         '⚖️🫁': 1.2511e+18, // O₂ = 22 % de l'air (milieu de [14,5 ; 30] % : minimum dévonien 14,5 %, pic permo-carbonifère 25–30 % (Krause et al. 2018 ; Glasspool & Scott 2010, Nat. Geosci. 3:627, charbon de bois)) ; avant 2.0e17 (17 % PAL, sans source, masqué par le N₂ « reste »)
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
@@ -1079,7 +1078,7 @@ const timeline = [
         '🗻': { '🍰🗻🌊': 0.72, '🍰🗻🏔': 0.08, '🍰🗻🌍': 0.20, '🍰🗻🧊': CALOTTES_SANS },
         '⚖️🏭': window.CLICS_CYAN_RACINES['💀'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 757 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Induen et Changhsingien (comme la courbe cyan)
         '⚖️🐄': 8.8613e+12, // CH₄ ≈ 3,03 ppm d'air sec : Éocène de Beerling et al. 2011, interpolé en ln CO₂ (encadré « CH₄ DES ÉPOQUES »)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.35e21,
         '⚖️🫁': 1.4007e+18, // O₂ = 24 % de l'air (milieu de [18 ; 30] % : > 18 % après le pic permo-carbonifère, ~30 % au Trias (GEOCARBSULFOR), 18,5 % (inertinites) — Krause et al. 2018) ; avant 1.5e17 (13 % PAL, sans source, masqué par le N₂ « reste »)
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — MALGRÉ les Trapps sibériens.
@@ -1122,7 +1121,7 @@ const timeline = [
         },
         '⚖️🏭': window.CLICS_CYAN_RACINES['🦕'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 746 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Induen et Changhsingien (comme la courbe cyan)
         '⚖️🐄': 8.7992e+12, // CH₄ ≈ 3,01 ppm d'air sec : Éocène de Beerling et al. 2011, interpolé en ln CO₂ (encadré « CH₄ DES ÉPOQUES »)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.33e21,
         '⚖️🫁': 1.4011e+18, // O₂ = 24 % de l'air (milieu de [18 ; 30] % : > 18 % tout le Mésozoïque, ~30 % au Trias (GEOCARBSULFOR), 18,5 % (inertinites) — Krause et al. 2018 ; pic mi-Crétacé (Glasspool & Scott 2010)) ; avant 0 (0 % PAL, sans source, masqué par le N₂ « reste »)
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
@@ -1164,7 +1163,7 @@ const timeline = [
         },
         '⚖️🏭': window.CLICS_CYAN_RACINES['🦤'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 877 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Sélandien/Danien et Maastrichtien (comme la courbe cyan)
         '⚖️🐄': 9.1435e+12, // CH₄ ≈ 3,25 ppm d'air sec : Éocène de Beerling et al. 2011, interpolé en ln CO₂ (encadré « CH₄ DES ÉPOQUES »)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.4e21,
         '⚖️🫁': 1.18e18,   // O₂ = 21,0 % de l'air sec, celui de 📱 (mesure ; aucune source ne le baisse à cette date)
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
@@ -1203,7 +1202,7 @@ const timeline = [
         // CH₄ : Beerling et al. 2011 (PNAS 108:9770, tableau 1), modèle du système Terre de l'Éocène précoce (55 Ma) avec ses zones
         //   humides et sa chimie : 3 614 ppb à 4 × CO₂ (1 120 ppm), l'expérience la plus proche du CO₂ de l'époque (1 271 ppm), 💻.
         '⚖️🐄': 1.0176e+13, // CH₄ ≈ 3,614 ppm d'air sec (encadré « CH₄ DES ÉPOQUES »)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.4e21,
         '⚖️🫁': 1.18e18,   // O₂ = 21,0 % de l'air sec, celui de 📱 (mesure ; aucune source ne le baisse à cette date)
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
@@ -1244,7 +1243,7 @@ const timeline = [
         },
         '⚖️🏭': 5.0481e+15, // ≈ 654 ppm d'air sec, sous la fourchette PhanDA Priabonien [711 ; 907] : config frontière, à poser par la dichotomie de naissance de l'Antarctique
         '⚖️🐄': 7.9104e+12, // CH₄ ≈ 2,811 ppm d'air sec : la règle de 🏔 au CO₂ de la frontière (encadré « CH₄ DES ÉPOQUES »)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.4e21,
         '⚖️🫁': 1.18e18,   // O₂ = 21,0 % de l'air sec, celui de 📱 (mesure ; aucune source ne le baisse à cette date)
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
@@ -1276,7 +1275,7 @@ const timeline = [
         '🗻': { '🍰🗻🌊': 0.69, '🍰🗻🏔': 0.16, '🍰🗻🌍': 0.15, '🍰🗻🧊': CALOTTES_OLIGOCENE },
         '⚖️🏭': window.CLICS_CYAN_RACINES['🏔'], // pression partielle (encadré « CO₂ DES ÉPOQUES ») ; CO₂ ≈ 732 ppm de PhanDA (pCO₂ écrite à 1 atm) : CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les âges moyens des étages Rupélien et Priabonien (comme la courbe cyan)
         '⚖️🐄': 8.3859e+12, // CH₄ ≈ 2,98 ppm d'air sec : Éocène de Beerling et al. 2011, interpolé en ln CO₂ (encadré « CH₄ DES ÉPOQUES »)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.4e21,
         '⚖️🫁': 1.18e18,   // O₂ = 21,0 % de l'air sec, celui de 📱 (mesure ; aucune source ne le baisse à cette date)
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
@@ -1313,7 +1312,7 @@ const timeline = [
         // Racine (2,58 Ma, avant la première carotte) : le CO₂ de PhanDA, comme la courbe cyan à cette date.
         '⚖️🏭': window.CLICS_CYAN_RACINES['🦣'],   // CO₂ de PhanDA (Judd et al. 2024), Gélasien / Plaisancien, en pression partielle (encadré « CO₂ DES ÉPOQUES »)
         '⚖️🐄': QUATERNAIRE_CH4_KG,   // CH₄ ≈ 0,695 ppm (QUATERNAIRE_CH4_KG)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        '🍰🧪🍳': N2O_1750,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
         '⚖️💧': 1.4e21,
         '⚖️🫁': 1.18e18,   // O₂ = 21,0 % de l'air sec, celui de 📱 (mesure ; aucune source ne le baisse à cette date)
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
@@ -1367,12 +1366,12 @@ const timeline = [
         //'🗻': { '🍰🗻🌊': 0.71, '🍰🗻🏔': 0.09, '🍰🗻🌍': 0.20 },
         //'🗻': { '🍰🗻🌊': 0.70, '🍰🗻🏔': 0.13, '🍰🗻🌍': 0.17 },
         '🗻': { '🍰🗻🌊': 0.69, '🍰🗻🏔': 0.14, '🍰🗻🌍': 0.17, '🍰🗻🧊': CALOTTES_ACTUELLES }, // ⚠️ PROVISOIRE : à 11,7 ka les calottes nord-américaines + Groenland couvraient ~9,9e6 km² (Dalton et al. 2020, QSR 234:106223, tableau 1) — partage par bande à calculer des isochrones
-        // CO₂ et CH₄ mesurés dans les carottes antarctiques à ▶ (11 725 ans avant 2025), comme les clics de 🦣 : moyenne des mesures
-        //   à ± 1 ka (CO2/scripts/histoire/clics_cyan_page.js, sa fonction carotte) — CO₂ : composite de Bereiter et al. 2015 (GRL 42:542),
-        //   73 mesures ; CH₄ : EPICA Dome C, Loulergue et al. 2008 (Nature 453:383), 27 mesures, à cheval sur le saut du Dryas récent.
-        '⚖️🏭': 1.9781e+15, // CO₂ ≈ 256,3 ppm d'air sec
-        '⚖️🐄': 1.6428e+12, // CH₄ ≈ 0,584 ppm d'air sec
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        // CO₂, CH₄ et N₂O mesurés dans les carottes antarctiques à ▶ (11 725 ans avant 2025), comme les clics de 🦣 : moyenne des
+        //   mesures à ± 1 ka — CO₂ : composite de Bereiter et al. 2015 (GRL 42:542) ; CH₄ : EPICA Dome C, Loulergue et al. 2008 (Nature
+        //   453:383) ; N₂O : EPICA Dome C, Schilt et al. 2010 (QSR 29:182) — à cheval sur le saut du Dryas récent (config/clics_cyan.js).
+        '⚖️🏭': window.CLICS_CYAN_RACINES['🛖'],
+        '⚖️🐄': window.CLICS_CYAN_RACINES_CH4['🛖'],
+        '🍰🧪🍳': window.CLICS_CYAN_RACINES_N2O['🛖'],
         '⚖️💧': 1.4e21,
         '⚖️🫁': 1.18e18,
         // ⚖️✈ : fond naturel préindustriel, 4,0e8 kg SO₄ — aucune contrainte propre à cette
@@ -1380,8 +1379,9 @@ const timeline = [
         '⚖️✈': 4.0e8,
         '⚖️💨': N2_1PAL_KG,
         '🕰': {
-            'order': [{ '🕰': '💫', '🔺⏳': 0.0039 }, { '🕰': '💫', '🔺⏳': 0.0039 }, { '🕰': '💫', '🔺⏳': 0.0039 }],
-            '💫': { '🔺🌡️💫': 0 }, // 4 ka/tic : −10000 → −6000 → −2000 → fin (1800, borné) → 🚂 // v-2026-09-24 : 🔺⏳ 0.004 → 0.0039 (2 clics + transition — 11 450 ans)
+            // Clics de 3,9 ka (−9700 → −5800 → −1900 → 1750), chacun avec l'écart des gaz mesurés (carottes) : config/clics_cyan.js.
+            'order': window.CLICS_CYAN['🛖'],
+            '💫': { '🔺🌡️💫': 0 },
         },
         // 🧫 : 🛖 Holocène — CLAW moderne, pré-industriel.
         '🧫': 1.0,
@@ -1399,9 +1399,11 @@ const timeline = [
         '🍎': 9.81,
         '🗻': { '🍰🗻🌊': 0.70, '🍰🗻🏔': 0.13, '🍰🗻🌍': 0.17, '🍰🗻🧊': CALOTTES_ACTUELLES },
         //'🗻': { '🍰🗻🌊': 0.69, '🍰🗻🏔': 0.16, '🍰🗻🌍': 0.15 },
-        '⚖️🏭': 2.1365e+15, // 1 PAL N₂ (2026-10-13), ppm inchangés ; avant 2.139e15 // v-2026-09-24 : ≈ 276,8 ppm air sec = Law Dome 1750 (MacFarling Meure 2006) ‖ avant : 2.191e15
-        '⚖️🐄': 1.9607e+12, // CH₄ ≈ 0,697 ppm d'air sec = Law Dome 1750 (MacFarling Meure et al. 2006)
-        '🍰🧪🍳': N2O_1860,   // N₂O [mol/mol d'air sec] — ❔ règle des époques sans N₂O mesuré
+        // CO₂, CH₄ (échelle NOAA04) et N₂O mesurés en 1750 : splines annuelles de Law Dome (MacFarling Meure et al. 2006, GRL 33:L14810 ;
+        //   config/clics_cyan.js).
+        '⚖️🏭': window.CLICS_CYAN_RACINES['🚂'],
+        '⚖️🐄': window.CLICS_CYAN_RACINES_CH4['🚂'],
+        '🍰🧪🍳': window.CLICS_CYAN_RACINES_N2O['🚂'],
         '⚖️💧': 1.4e21,
         '⚖️🫁': 1.18e18,   // O₂ = 21,0 % de l'air sec, celui de 📱 (mesure ; aucune source ne le baisse à cette date)
         // ⚖️✈ : 4,0e8 kg SO₄ = charge PRÉINDUSTRIELLE simulée (Tsigaridis et al. 2006 ACP 6:5143,
@@ -1412,8 +1414,9 @@ const timeline = [
         '⚖️✈': 4.0e8,
         '⚖️💨': N2_1PAL_KG,
         '🕰': {
-            'order': [{ '🕰': '💫', '🔺⏳': 0.000125 }, { '🕰': '💫', '🔺⏳': 0.000125 }],
-            '💫': { '🔺🌡️💫': 0 }, // 125 ans par tic : 2 tics de 1750 à 2000
+            // 125 ans par tic, 1750 → 1875 → 2000, chacun avec l'écart des gaz mesurés à Law Dome : config/clics_cyan.js.
+            'order': window.CLICS_CYAN['🚂'],
+            '💫': { '🔺🌡️💫': 0 },
         },
         // 🧫 : 🚂 Industriel — CLAW moderne + début SO₂ anthropique (le vrai boost sulfate arrive via anthro_factor).
         '🧫': 1.0,

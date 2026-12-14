@@ -9,8 +9,8 @@
 //
 //       Temps : DATA['📜']['⏳'] = Ma écoulés dans l'époque courante, somme des 🔺⏳ des clics joués. C'est la
 //       seule horloge : getEpochDateConfig en tire la date (▶ ∓ ⏳), l'interface en fait window.infoTimeMa.
-// Version 1.9.0 — un clic frise pose l'état initial de l'époque (EPOCH.🚩 : l'arrivée de la chaîne de clics) sur DATA vierge.
-// Date: [December 10, 2026]
+// Version 1.10.0 — un clic porte aussi l'écart de N₂O mesuré (🔺🍰🧪🍳).
+// Date: [December 14, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
 'use strict';
@@ -20,8 +20,8 @@ window.CLICS = (function () {
     /** État propre à une époque : remis à zéro à chaque changement d'époque (frise ou passage). */
     const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮'];
     /** Ce qu'une entrée de 🕰.order peut changer en son clic, cumulé dans 📜 depuis l'entrée dans l'époque (getMasses, getEpochDateConfig) :
-     *  écarts de CO₂, de CH₄ et d'O₂ [kg] et de biosphère marine. Une entrée qui n'en porte pas ne les change pas. */
-    const DELTAS_CLIC = ['🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫'];
+     *  écarts de CO₂, de CH₄ et d'O₂ [kg], de N₂O [mol/mol] et de biosphère marine. Une entrée qui n'en porte pas ne les change pas. */
+    const DELTAS_CLIC = ['🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🍰🧪🍳', '🔺🧫'];
 
     /** Tics de temps géologique : même effet (📿💫, voile de la racine 🍰⚽), boutons différents selon l'époque — dont les deux
      *  chemins du Quaternaire (🐾 pas à pas, 🦘 le saut). */

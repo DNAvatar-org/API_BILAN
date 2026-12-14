@@ -1,6 +1,7 @@
 // File: API_BILAN/atmosphere/calculations_atm.js - Calculs composition atmosphérique
 // Desc: En français, dans l'architecture, je suis le module de calculs atmosphériques
-// Version 1.4.0
+// Version 1.4.1
+// - v1.4.1 (2026-12-14): N₂O porté par les clics (carottes, Law Dome, NOAA GML).
 // - v1.4.0 (2026-12-12): sommet de la grille sur la colonne totale (vapeur comprise) et à 1e-4 Pa.
 // - v1.3.4 (2026-12-02): pose la colonne d'ozone DATA['🫧']['🛡'] avec la pression.
 // - v1.3.3 (2026-10-29): gravité lue par un seul chemin, DATA['📅']['🍎'] (l'époque courante) ; rayon courant 📜📐.
@@ -190,7 +191,7 @@ function calculateAtmosphereComposition() {
     const mass_CO2 = DATA['⚖️']['⚖️🏭'];
     const mass_CH4 = DATA['⚖️']['⚖️🐄'];
     // N₂O : une trace (10⁻⁷), déclarée par l'époque en rapport MOLAIRE d'air sec, hors des sommes de masse et de moles (comme ✈).
-    // 📜🔺🍰🧪🍳 : l'écart mesuré porté par les clics de 📱 (2000 → 2025), nul ailleurs.
+    // 📜🔺🍰🧪🍳 : l'écart mesuré porté par les clics (carottes sur 🦣 et 🛖, Law Dome sur 🚂, NOAA GML sur 📱), nul ailleurs.
     DATA['🫧']['🍰🧪🍳'] = DATA['📅']['🍰🧪🍳'] + DATA['📜']['🔺🍰🧪🍳'];
     const mass_O2 = DATA['⚖️']['⚖️🫁'];
     const mass_N2 = DATA['⚖️']['⚖️💨'];
