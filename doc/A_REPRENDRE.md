@@ -138,40 +138,51 @@ y tombe à −0,5 W/m²/K, et il bascule d'un côté ou de l'autre sans que sa c
 changement de l'Éocène, puis 13,63 après celui du Crétacé, par le seul état transmis de clic en clic. Le réchauffement
 industriel lu sur la courbe en dépend d'autant (1,17 / 1,43 / 1,34 °C de 1875 à 2025). À vérifier contre NSIDC ; leviers non
 essayés : l'océan (C₀ = 91 ± 27, γ = 0,74 ± 0,18), la sensibilité du ciel clair (§ 1), le forçage des aérosols.
-Conditions encore absentes : 1875 garde la composition de 1750 (Law Dome à 1875 non lu) ; après 2025 seul le CO₂ change
-(CH₄, N₂O et sulfate restent ceux de 2025 et de 2000).
+1875 porte ses gaz mesurés (Law Dome) : le réchauffement 1875 → 2015,5 de la chaîne tombe à 0,91 °C pour 1,13 ± 0,20 (porte 3
+échoue, jauges 30/45/80) ; l'ozone reste à 298 DU à toutes les dates. Après 2025 seul le CO₂ change (CH₄, N₂O et sulfate
+restent ceux de 2025 et de 2000).
 
 ## 3. Paléogène trop froid
 
-**Déjà fait** : conditions d'époque (r157), biosphère marine 0,3 (r158) ; aucun CO₂ sourcé ne ramène 55,45 Ma (r156).
-**Prochain geste** : aucun réglage (cyan peu fiable) ; fiche de Kump & Pollard 2008.
+**Déjà fait** : conditions d'époque (r157), biosphère marine 0,3 (r158) ; aucun CO₂ sourcé ne ramène 55,45 Ma (r156) ;
+CO₂ du PETM mesuré (Tierney 2022, 2 020 ppm, clics 56,0 et 55,85 Ma) ; la chaîne suit l'équilibre de frise à 0,05 K près de 66
+à 51,85 Ma (plus de dérive froide depuis la troposphère barocline).
+**Prochain geste** : la calotte australe de 70 à 52 Ma (≈ 10,5 Mkm², +0,65 K aux frises sans elle), que le volume de glace
+mesuré exclut ; garder la naissance antarctique vers 34 Ma. O₂ : marche à K-Pg (🦕 24 %, 🦤/🐊 21 %, deux valeurs posées) — une
+source continue (Mills 2023 : 27,7 % à 66 Ma) changerait aussi tout le Mésozoïque ; aucun réglage (cyan peu fiable).
 
 L'utilisateur a peu confiance dans la cyan à ces époques (surtout d'autres modèles) : ne pas régler le modèle pour ces points.
 
-Clics de 63,65 à 55,45 Ma sous la bande, de 0,6 à 2,1 °C (55,45 Ma : 21,7 °C pour 23,8 au bord). Le modèle réchauffe
-de 4,1 K par doublement de CO₂ où la cyan en demande 7,2. Aucun CO₂ sourcé ne ramène 55,45 Ma (il faudrait ≈ 2 000 ppm pour
+Clics de 62,75 à 55,45 Ma sous la bande, de 1,0 à 2,5 °C (55,45 Ma : 21,2 °C pour 23,8 au bord). Le modèle réchauffe
+de 2,87 K par doublement de CO₂ à 🐊 (r195) où la cyan en demande 7,2. Aucun CO₂ sourcé ne ramène 55,45 Ma (il faudrait ≈ 2 000 ppm pour
 900 à 1 330) : défaut du modèle.
 🧫 (biosphère marine) : 0,3 d'un seul tenant de 252 à 34,4 Ma (🦕, 🦤, 🐊), puis 1,0 ; +1 °C sur le Crétacé et sur 🐊.
 🔧 ❔ Hypothèse de Kump & Pollard 2008 (plancton stressé par la chaleur, moins de noyaux de condensation), pas une mesure :
 0,3 ↔ 1 vaut environ 1 °C, à montrer comme une incertitude de l'orange ; fiche de la référence à ajouter. Sous 0,3 (valeur
 d'une crise d'extinction) ce serait du calage. Crétacé : la cyan monte à 29 °C à 92,5 Ma (PhanDA 35,6 °C pour 754 ppm, Valdes
 21 °C) quand l'orange reste à 21,3 °C ; le CO₂ de la source n'explique pas sa propre bosse. L'excursion de CO₂ du PETM de la
-config est la moitié de celle de Tierney et al. 2022.
+config portait la moitié de celle de Tierney et al. 2022 : c'est la sienne maintenant.
 
 ## 4. Glaciations trop plates, nord trop froid
 
 **Déjà fait** : neige GPCP (C54), dômes séparés, Robin et air libre polaire essayés (ECHECS r134, r135), NF au registre.
 **Prochain geste** : transport océanique vers l'Arctique (relire ECHECS r100 et r122 avant), puis la calotte nord.
 
-- Amplitude glaciaire −2,9 °C pour −5,15 (bande −7,7 à −2,4 : dedans, de justesse) ; quatre creux du Quaternaire trop chauds
-  de 0,1 à 1,0 °C.
-  Avant 806 ka le CO₂ des clics est une moyenne, sans creux glaciaire ; N₂O, poussières et végétation glaciaires absents.
+- Amplitude glaciaire −3,09 °C pour −5,15 (chaîne r196, N₂O des carottes compris ; bande −7,7 à −2,4). La réponse rapide du
+  moteur vaut ≈ 1,1–1,2 K/(W/m²) sous 14,5 °C et 0,87 au-dessus (par la banquise australe) : probablement trop forte (65 %),
+  ce qui masque des forçages absents (calottes, plateaux exposés, poussières, végétation) — à fermer par la physique, jamais
+  en réglant λ. Avant 806 ka le CO₂ des clics est une moyenne, sans creux glaciaire ; poussières et végétation absentes.
+- Air des terres du nord trop continental (r196 : boîte terre de N_mid, amplitude 38 K crête à crête contre ≈ 26–28 K) :
+  hiver trop froid (peu de neige), été trop chaud (fonte de marge) — maillon amont présumé de la calotte nord (45 %) ; le
+  mélange linéaire φ de la marge (🔧) échoue au transect K du Groenland (30 %).
 - La calotte nord ne se construit pas (0,05 à 1,2 Mkm² au dernier maximum glaciaire pour plus de 10 reconstruits) et grandit
   pendant l'Holocène au lieu de fondre.
 - Air de surface du nord hors tropiques trop froid de 5 à 8 K (CIRA-86, ERA5) : neige des calottes 2 à 5 fois trop faible ;
   cause présumée : transport océanique vers l'Arctique absent. La loi « neige à référence fixe » (r145 NF, au registre) en
   dépend : seule, elle casse les boules de neige et pose de la glace en climat de serre.
-- Banquise trop étendue (nord, mars 21,3 / septembre 12,4 pour 15,4 / 6,4 Mkm², NSIDC ; sud 21,9 pour 18,5) ; neige des terres
+- Banquise trop étendue (r195 : nord, mars 20,65 / septembre 11,72 pour 15,4 / 6,4 Mkm², NSIDC ; sud septembre 21,03 pour
+  18,5, février 1,69 pour ≈ 3,0) ; elle n'atteint jamais la fonte en été (ECHECS r100, toujours actuel : ciel clair 60–90°
+  +6,1 W/m²) ; neige des terres
   du nord : janvier 55,6 pour ≈ 47,2 Mkm², août 0,33 pour ≈ 2,7 (Rutgers).
 - Antarctique : plateau ouvert couvert avant les bassins intérieurs ; table PALEOGEO à régénérer depuis PaleoDEM
   (`_donnees_brutes/paleodem_2018/`, 109 cartes ; SST et glace de mer : `_donnees_brutes/oisst_v2_ltm/`).
