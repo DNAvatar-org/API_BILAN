@@ -123,24 +123,15 @@ Tests directs avant tout changement : l'infrarouge sortant par bande spectrale c
 - écartés : transfert infrarouge par zone (artefact de sonde), température de tropopause par zone (quatre formes), vapeur
   zonale, épaisseur ISCCP en entrée, fractions terre / mer, lois par la stabilité.
 
-## 2. Ère industrielle : le préindustriel bascule selon l'état transmis (pèse sur 1850 → 2300)
+## 2. Ère industrielle (pèse sur 1850 → 2300)
 
-**Déjà fait (ne pas refaire)** : CH₄ et N₂O mesurés en 2025 (759e544) ; réglage des jauges et bistabilité S_mid décrite
-(`REGLAGE_2026-12-06.md`). **Prochain geste** : la banquise S_mid contre NSIDC ; 1875 par Law Dome ; à rejuger après le § 1.
+**Fait (ne pas refaire)** : gaz mesurés à toutes les dates (N₂O des carottes, Law Dome, NOAA) ; océan profond en rampe exacte ;
+couche de mélange en montée ; ozone de la date (troposphère OMI/MLS + Tarasick, stratosphère WOUDC) ; sulfate de 2025 (CEDS).
 
-Chaîne actuelle (r193) : 1750 / 1875 / 2000 / 2025 = 13,95 / 13,97 / 14,75 / 15,42 °C ; 2000 → 2025 +0,67 °C pour 0,70 à 0,90
-sur la cyan ; 1875 → 2015 +1,20 pour 1,13 ± 0,20 ; chaleur stockée 0,66 W/m² pour 0,56 à 1,25. Le réchauffement industriel
-dépend de l'exposant sulfate (SUBTIL, quartiles de McCoy 2018) : 1,33 / 1,27 / 1,20 / 1,04 °C à SUBTIL 60 / 80 / 90 / 100,
-📱 inchangé. Le clic 2000 → 2025 porte le CH₄ et le
-N₂O mesurés (+0,09 °C).
-Le préindustriel se trouve là où la banquise saisonnière des latitudes moyennes sud recule (13,4–13,6 °C) : la pente du bilan
-y tombe à −0,5 W/m²/K, et il bascule d'un côté ou de l'autre sans que sa config change — 13,72 °C, puis 13,38 après le
-changement de l'Éocène, puis 13,63 après celui du Crétacé, par le seul état transmis de clic en clic. Le réchauffement
-industriel lu sur la courbe en dépend d'autant (1,17 / 1,43 / 1,34 °C de 1875 à 2025). À vérifier contre NSIDC ; leviers non
-essayés : l'océan (C₀ = 91 ± 27, γ = 0,74 ± 0,18), la sensibilité du ciel clair (§ 1), le forçage des aérosols.
-1875 porte ses gaz mesurés (Law Dome) : le réchauffement 1875 → 2015,5 de la chaîne tombe à 0,91 °C pour 1,13 ± 0,20 (porte 3
-échoue, jauges 30/45/80) ; l'ozone reste à 298 DU à toutes les dates. Après 2025 seul le CO₂ change (CH₄, N₂O et sulfate
-restent ceux de 2025 et de 2000).
+Chaîne r196 c3 (jauges 30/45/80) : 1750 / 1875 / 2000 / 2025 = 13,17 / 13,50 / 14,03 / 14,81 °C ; porte 3 (1875 → 2015,5)
+1,01 °C pour 1,13 ± 0,20 ✅ ; 2000 → 2025 +0,78 (mesuré 0,70 à 0,90) ; chaleur stockée 1,00 W/m² (0,56 à 1,25).
+Reste ouvert : 1750 et 1875 dans la zone bistable de la banquise S_mid (pente −0,5 W/m²/K) ; plancher de tolérance du solveur
+de 🚂 (0,10 W/m², ±0,2 K ; ECHECS r196d) ; volcans du XIXᵉ et sulfate de 1875 (PAS PRÊTS) ; après 2025 seul le CO₂ change.
 
 ## 3. Paléogène trop froid
 
