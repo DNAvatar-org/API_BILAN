@@ -174,7 +174,11 @@ config portait la moitié de celle de Tierney et al. 2022 : c'est la sienne main
 - Banquise trop étendue (r195 : nord, mars 20,65 / septembre 11,72 pour 15,4 / 6,4 Mkm², NSIDC ; sud septembre 21,03 pour
   18,5, février 1,69 pour ≈ 3,0) ; elle n'atteint jamais la fonte en été (ECHECS r100, toujours actuel : ciel clair 60–90°
   +6,1 W/m²) ; neige des terres
-  du nord : janvier 55,6 pour ≈ 47,2 Mkm², août 0,33 pour ≈ 2,7 (Rutgers).
+  du nord : janvier 55,5 sur la terre CRU (54,6 terre libre) pour 44,2 Mkm² (NOAA CDR), RMS 5,67–6,74 ; cause : la T des hivers
+  des terres (r196f neige : la loi forcée par CRU donne RMS 2,4–3,2) — à corriger par l'échange, pas par la loi ; août 0,1 pour
+  0,6 (CDR, hors Groenland).
+- Lot r196f (fermeture d'OLR Φ + part paire de l'océan) rejeté : Φ seule emballe 🦘 (3,3 °C, 30,7 Mkm²) ; la calotte nord manque
+  d'énergie (banquise de 60–75° N gelée sur tout le cercle, E3) avant que la fermeture puisse être corrigée (ECHECS r196f).
 - Antarctique : plateau ouvert couvert avant les bassins intérieurs ; table PALEOGEO à régénérer depuis PaleoDEM
   (`_donnees_brutes/paleodem_2018/`, 109 cartes ; SST et glace de mer : `_donnees_brutes/oisst_v2_ltm/`).
 
