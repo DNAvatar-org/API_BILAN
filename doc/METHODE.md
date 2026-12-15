@@ -99,8 +99,23 @@ de 0,10 à 0,13 K) ; plancher du solveur de 🚂 ; sauts de la calotte australe 
 Puis intégration dans `_api_r197a/`, contrôles CERES, recalage FROID puis CHAUD par chaînes courtes, UNE chaîne complète,
 contre-vérification : `_sondes/r197a_lot/RAPPORT.md`, `PATCH_valide.diff`, `chaine.js`.
 
+**Où en est le lot (15 décembre, après-midi).** Les cinq pièces ont leur `RAPPORT.md` et passent leur test direct. Elles sont
+réunies dans `_api_r197a/` (`_sondes/r197a_lot/PATCH_lot.diff`) ; l'intégrateur s'est arrêté avant son rapport. Mesuré
+(`_sondes/r197a_lot/court_*.txt`, `tableau_controles.txt`, `chaine.js` jouée à 20 / 55 / 60) :
+
+- Niveau : FROID 30 → 20 rend 2000 et 2025 à la cyan (14,16 / 14,97 à SUBTIL 80 ; 14,11 / 14,92 à SUBTIL 60).
+- **La porte 3 tombe** : pente 1875 → 2015,5 de 0,84 °C à SUBTIL 80 et 0,92 à SUBTIL 60, pour un bord bas à 0,93. Elle passait
+  (0,97) par l'erreur du clic de 125 ans. Avec les clics 1950 et 1975 le moteur REFROIDIT de 1875 à 1975 (−0,09 à −0,16 K)
+  quand la mesure monte de 0,23 à 0,29 K : le sulfate annule l'effet de serre jusqu'en 1975.
+- Pièce ajoutée à l'essai, copie `_api_r197a_so4/` : le clic de 1875 gardait la charge naturelle de sulfate ; la règle CEDS
+  des clics 1950 et 1975 lui donne 4,249e8 kg. 1875 baisse de 0,07 à 0,08 K ; pente 0,89 à SUBTIL 80, 0,99 à SUBTIL 60
+  (`court_F20C55S80_so4.txt`, `court_F20C55S60_so4.txt`). Sa réfutation : `_sondes/r197a_so4_1875/RAPPORT.md`.
+- Le lot ne passe donc ses quatre portes qu'à SUBTIL 60, valeur de son test direct ; à 80 il manque 0,04 °C. C'est la
+  décision de l'utilisateur (§ 2) : ne rien appliquer au dépôt avant sa réponse. Chaînes complètes prêtes pour les deux :
+  `_sondes/r197a_lot/chaine_so4_S80.js`, `chaine_so4_S60.js`. Contre-vérification du lot : `_sondes/r197a_lot/CONTRE_VERIF.md`.
+
 Si une pièce n'a pas de `RAPPORT.md`, elle n'est pas finie : la refaire seule, dans une copie neuve (règles 2 et 10). Supprimer
-les copies `_api_r197a_*` restées à la racine ; garder `_api_r197a/` jusqu'à l'application du lot.
+les copies `_api_r197a_*` restées à la racine ; garder `_api_r197a/` et `_api_r197a_so4/` jusqu'à l'application du lot.
 
 Quand le lot est validé :
 1. `cd API_BILAN && patch -p1 --dry-run < ../_sondes/r197a_lot/PATCH_valide.diff`, puis sans `--dry-run` ; les rejets de fin
@@ -139,6 +154,10 @@ bilans de masse du CH₄ et du N₂O testés sur 1750 → 2025), réfutation de 
 `CO2_valide.diff`). À appliquer APRÈS r197a : les deux lots touchent l'ozone de la date et `convergence/clics.js` ; rejouer
 ensuite le clic mesuré 2000 → 2025, qui doit rester identique. L'interface n'est pas ouverte dans un navigateur : l'utilisateur
 la teste. Les clics d'après 2025 ne sont pas jugés par la cyan : pas de chaîne à refaire pour ce lot, `ETAT_VERSION` + 1.
+Où il en est : spécification réfutée et corrigée (v1.1.0 : les boutons posent aussi NOx, CO et COV, qui règlent la durée de vie
+du CH₄ ; raccord en 2025 par retour au scénario publié en 2050 ; halogènes par la trajectoire du protocole de Montréal, hors
+boutons) ; code avancé dans `_api_r197b/` (boîtes vérifiées contre un calcul indépendant, clic 2000 → 2025 identique), à finir,
+à raccorder sur `_api_r197a/` et à contre-vérifier. Le patch livré est relatif à `_api_r197a/`, pas à HEAD.
 
 ## 5. Pièges rencontrés
 
