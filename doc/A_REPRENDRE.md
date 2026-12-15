@@ -98,7 +98,7 @@ trois défauts suivants peuvent en venir.
 | Côté | Établi | Essayé, sans succès | Manque |
 |---|---|---|---|
 | Nuages, solaire | excès tropical (+11,8 W/m² aux tropiques, +4,9 aux latitudes moyennes, +0,7 aux pôles, r167), dans l'effet solaire des nuages tel que le moteur le calcule (son attribution aux nuages bas, trop nombreux vus d'en haut, 0,30 pour 0,23, est une hypothèse NON établie : τ d'ISCCP reconstruits, voir § 6), tous les étages trop épais ; Rayleigh dans les colonnes nuageuses et fractions GOCCP sans double masquage intégrés (r191) : reste +12,0 aux tropiques, +2,0 / −1,1 ailleurs | Rayleigh seul (📱 10 °C, 482 Ma gèle) ; nuages minces seuls (17,7 °C) ; les deux ensemble ; six essais par zone ISCCP (une époque gèle à chaque fois) | une loi de la FORME de la distribution de l'eau des nuages bas par régime (l'eau moyenne n'est pas en excès : AMSR-E 2010, r192, le moteur a 30 g/m² tout ciel aux tropiques pour 83 mesurés) |
-| Ciel clair, infrarouge | le transfert est à ≈ 1 W/m² du raie par raie à profil imposé : ce n'est pas l'opacité, c'est le PROFIL de température (stratosphère trop froide : +2,0 à +3,4 W/m² ; basse troposphère hors tropiques trop froide de 3 à 6,6 K) | neuf essais sur la stratosphère ; infrarouge corrigé seul : 📱 en boule de neige | une loi du profil (un profil mesuré substitué serait un calage par table) |
+| Ciel clair, infrarouge | à profil MESURÉ (CIRC, LBLRTM, 10 000 points), le transfert est TROP TRANSPARENT de +2,8 à +4,0 W/m² sur les cas chauds, juste en Arctique : le déficit de PROFIL vaut ≈ −6,4 W/m² (−3,3 contre CERES clr_t, r196k). Hors tropiques, c'est la température (profil corrigé par MSU : −5,3 à −5,6 W/m² à 30–60°, −8,2 à −8,5 à 60–90°) ; aux tropiques, la température est juste et le reste (≈ −6) va à la vapeur relue par HIRS en ciel clair, dont le biais d'échantillonnage peut retirer la moitié | neuf essais sur la stratosphère ; infrarouge corrigé seul : 📱 en boule de neige | une loi du profil (un profil mesuré substitué serait un calage par table) ; humidité tous ciels mesurée par zone (micro-ondes) ; CFC/CO/CCl₄ et émissivité de surface, en lot avec le profil |
 | Échantillonnage spectral (2 000 points) | bruit ET biais : à stratosphère figée, ±2 W/m² entre grilles voisines (ciel clair 257,5 à 264,0 W/m² de 2 000 à 2 400 points, r164 ; tous ciels 232,3 à 238,6 de 1 800 à 2 400, r196j) pour un biais moyen faible (−0,4) ; à stratosphère RÉÉQUILIBRÉE sur chaque grille, le voisinage de 2 000 points est à −0,9 W/m² du plateau de 6 000–10 000 points (236,7 ± 0,2 à 📱) et la grille du moteur (2 327 points) à −0,7 : biais de l'équilibre de la stratosphère (couches 5–8 plus froides de 4 à 12 K), ≈ +0,5 K à 📱, un niveau que les jauges portent (ECHECS r196j GRILLE ; déjà estimé à −0,9 W/m² contre le raie par raie en r56, l. 207) ; le bruit naît dans la bande de l'ozone (8,7–12 µm : 4,65) puis du CO₂ (1,80) ; la bande en rangs (6,9–8,7 µm) ne bouge pas | grille fine (hybride 6 000 / 2 000) : deux grilles voisines diffèrent de 7 K en haute stratosphère, son gain de +0,96 W/m² est du bruit — rejetée (ECHECS) ; 6 000 puis 10 000 points partout (ECHECS l. 78, r196j GRILLE) : 10 000 points cassent 🔥 ☄️ 3, coût ×1,6, chaîne plus froide partout à jauges fixes | étendre les rangs d'opacité à l'ozone puis au CO₂ (≈ +15 % de points) : supprime la loterie et une part (−0,7 à −0,9 W/m²) du côté infrarouge de la compensation ; puis point fixe de la stratosphère de 🔥 sous grille fine, jauges en dernier |
 
 Les deux côtés doivent entrer ensemble : chacun seul gèle ou surchauffe, et la jauge FROID n'a qu'environ 1,5 K de marge (r195).
@@ -185,8 +185,13 @@ la géographie d'abord (ci-dessous) ; puis la calotte nord.
   2 à 2,8 à toute échelle, aucun état de type Laurentide) ; N_pol ICE-6G SEULE est un équilibre (12,3 → 12,7 Mkm², 9,3 °C, été
   des terres de 30–60° N à −7,1 K contre −7,4 au pollen) ; c'est la réponse du climat à la glace de N_mid qui est trop forte
   (été des terres de 30–60° N −16,5 K, mer de 60–90° N gelée l'été), ni son placement (sommet porté à 57,5° N : même climat), ni
-  l'été du présent, ni l'accumulation seule (×0,2 au Groenland : déplace le seuil). Prochain geste : décomposer cette réponse
-  (banquise, transport, neige) et la juger sur la banquise mesurée du DMG.
+  l'été du présent, ni l'accumulation seule (×0,2 au Groenland : déplace le seuil). Décomposition (ECHECS r196k NMID) : la
+  réponse d'été passe par la neige d'été des terres et la banquise (gain ≈ 4,8 ; chaque retrait en ôte ≈ 60 %) ; l'hiver ne
+  répond presque pas (DJF −4,9 K ajoutés contre −13,7 en JJA) ; le co-albédo saisonnier r196e ne redresse PAS la saisonnalité
+  (jugé contre son propre 📱 : JJA −16,2, DJF −5,6) ; la carte de la calotte par latitude (registre) dépend d'un rang sans
+  longitude (Groenland à 79° N). Prochain geste : neige d'été des terres libres de 50–60° N sous la glace contre la mesure,
+  puis l'hiver (air froid de la calotte) ; banquise du DMG (MARGO 2009, de Vernal et al. 2005) ensuite. Juger tout test
+  d'époque contre le 📱 du même moteur.
 - Air de surface du nord hors tropiques trop froid de 5 à 8 K (CIRA-86, ERA5) : neige des calottes 2 à 5 fois trop faible ;
   cause présumée : transport océanique vers l'Arctique absent. La loi « neige à référence fixe » (r145 NF, au registre) en
   dépend : seule, elle casse les boules de neige et pose de la glace en climat de serre.
@@ -332,7 +337,8 @@ au nadir (diffusivité 1 ; au flux elle serait 3,5 K plus froide), réponse spec
 0,15 sur le flanc 1 445–1 465 cm⁻¹ ; la fenêtre rectangulaire, +0,5 K, est un autre opérateur et non une borne de cette erreur).
 Hypothèse non testée : la FORME verticale de l'humidité (Manabe & Wetherald 1967, transportée avec la tropopause, `MW_SIGMA_TROPOPAUSE`)
 aux tropiques. Pour chiffrer ce qu'elle coûte en W/m², il faut pouvoir changer l'humidité de la haute troposphère dans une sonde
-(aucun crochet aujourd'hui dans profilAtmosphere).
+(une enveloppe de window.profilAtmosphere suffit, `_sondes/r196k_olr/noyaux.js` : vapeur ×1,1 au-dessus de 500 hPa −0,91 / −0,61 / −0,31 W/m²,
+au-dessous −1,33 / −0,76 / −0,37 ; la forme elle-même reste sans mesure tous ciels).
 Ce que ces mesures contredisent : aucune publication — elles recoupent CERES (Loeb 2018), CIRA-86 et le diagnostic de 2026-12-01
 (ECHECS : stratosphère au-dessus de 100 hPa 6–17 K trop froide, +2,65 W/m², premier poste ; haute troposphère tropicale trop
 humide). C'est le MOTEUR qui contredit la physique publiée sur un point : UNE température de stratosphère pour la planète, alors
