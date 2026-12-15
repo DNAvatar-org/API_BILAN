@@ -133,6 +133,9 @@ Chaîne aux jauges 30/55/80 : 1750 / 1875 / 2000 / 2025 = 13,37 / 13,69 / 14,18 
 0,97 W/m² (0,56 à 1,25). 1875 dépasse sa bande de 0,02 °C.
 Reste ouvert : 1750 et 1875 dans la zone bistable de la banquise S_mid (pente −0,5 W/m²/K) ; plancher de tolérance du solveur
 de 🚂 (0,10 W/m², ±0,2 K ; ECHECS r196d) ; volcans du XIXᵉ et sulfate de 1875 (PAS PRÊTS) ; après 2025 seul le CO₂ change.
+Après 2025 : décision de l'utilisateur, les quatre boutons portent chacun un jeu cohérent (CO₂, CH₄, N₂O, sulfate, ozone), sans
+jauge de plus. Proposition chiffrée et contre-vérifiée, non codée : `_sondes/r197_futur_proposition/PROPOSITION.md` (scénarios
+SSP1-2.6 / 2-4.5 / 3-7.0 / 5-8.5 de RCMIP v5.1.0, `_donnees_brutes/` ; la tranche mesurée 2000 → 2025 ne change pas).
 
 ## 3. Paléogène trop froid
 
