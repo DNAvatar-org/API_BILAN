@@ -59,11 +59,13 @@ cyan sans décision de l'utilisateur ; tuer `serve_site.py` (port 8001).
 - **Compensations** : à éliminer au maximum ; c'est le chantier principal après l'état livré.
 - **SUBTIL (60 ou 80)** : « sujet délicat, on verra à la fin, ça reste un flou scientifique ». Ne pas le changer dans le dépôt
   sans lui ; présenter les deux lectures quand le reste est réglé.
-- **Scénarios après 2025** : tout dans les quatre boutons, sans jauge de plus, et chaque bouton suit un scénario publié complet
-  (option A, « ok » du 15-12) : 🌈 SSP1-2.6, ⛽ SSP2-4.5, 🛢 SSP3-7.0, 🪾 SSP5-8.5 ; la tranche mesurée 2000 → 2025 ne change pas.
-  Spécification contre-vérifiée : `_sondes/r197_futur_proposition/PROPOSITION.md`. Choix pris pour coder : dépôt d'azote sur la
-  part positive de l'émission (déclaré), ozone stratosphérique « halogènes seuls » (seule variante raccordée à la mesure de 2025).
-  Codage en copie du moteur : `_sondes/r197b_boutons/` (lot r197b), à appliquer APRÈS le lot r197a (même mécanique d'ozone).
+- **Scénarios après 2025** : tout dans les quatre boutons, sans jauge de plus ; chaque bouton suit un scénario publié complet
+  (🌈 SSP1-2.6, ⛽ SSP2-4.5, 🛢 SSP3-7.0, 🪾 SSP5-8.5) ; la tranche mesurée 2000 → 2025 ne change pas.
+  **Un bouton ne pose que des ÉMISSIONS** (« ce qui m'intéresse ce sont les émissions, pas les concentrations ; s'il y a un
+  équilibre qui se crée tout seul sur les autres gaz, il faut garder tout ça ») : CO₂, CH₄, N₂O, soufre, précurseurs de l'ozone.
+  Les concentrations sortent des équations du moteur (puits, durées de vie), validées sur l'histoire mesurée 1750 → 2025.
+  Aucune concentration de scénario n'est imposée. `_sondes/r197_futur_proposition/PROPOSITION.md` est périmée sur ce point ;
+  la spécification en vigueur est `_sondes/r197b_boutons/SPEC_EMISSIONS.md` (lot r197b, en copie du moteur, après r197a).
 - **Cyan** : figée. Magenta : règle 9.
 - **Commits** : chaque modification vérifiée, sans demander, message terminé par la ligne `Co-Authored-By` du modèle qui commite.
   Les commandes `cd … && publish` se donnent une par bloc, sans `git push`.
@@ -120,12 +122,12 @@ Quand le lot est validé :
 (`RAPPORT.md`), puis `_sondes/r197_comp_plan/PLAN.md` (paires chaud/froid, critère de réussite chiffré AVANT essai). Le plan
 s'exécute après le lot r197a, une paire à la fois, selon les règles 1 à 5.
 
-**Lot r197b (boutons du futur, § 2).** Codé dans la copie `_api_r197b/` ; fichiers de CO2 en miroir sous
-`_sondes/r197b_boutons/CO2/`. Sorties : `_sondes/r197b_boutons/RAPPORT.md`, `PATCH_valide.diff` (moteur), `CO2_valide.diff`
-(interface). À appliquer APRÈS r197a : les deux lots touchent l'ozone de la date et `convergence/clics.js` (résoudre les conflits
-à la main, puis rejouer le clic mesuré 2000 → 2025 : il doit rester identique). L'interface n'a pas été ouverte dans un
-navigateur : l'utilisateur la teste lui-même. Les clics d'après 2025 ne sont pas jugés par la cyan : pas de chaîne à refaire
-pour ce lot, seulement `ETAT_VERSION` + 1.
+**Lot r197b (boutons du futur, § 2).** Quatre étapes : spécification « émissions » (`_sondes/r197b_boutons/SPEC_EMISSIONS.md` :
+bilans de masse du CH₄ et du N₂O testés sur 1750 → 2025), réfutation de la spécification, code dans la copie `_api_r197b/`
+(fichiers de CO2 en miroir sous `_sondes/r197b_boutons/CO2/`), contre-vérification (`RAPPORT.md`, `PATCH_valide.diff`,
+`CO2_valide.diff`). À appliquer APRÈS r197a : les deux lots touchent l'ozone de la date et `convergence/clics.js` ; rejouer
+ensuite le clic mesuré 2000 → 2025, qui doit rester identique. L'interface n'est pas ouverte dans un navigateur : l'utilisateur
+la teste. Les clics d'après 2025 ne sont pas jugés par la cyan : pas de chaîne à refaire pour ce lot, `ETAT_VERSION` + 1.
 
 ## 5. Pièges rencontrés
 
