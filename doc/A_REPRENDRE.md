@@ -128,8 +128,9 @@ Tests directs avant tout changement : l'infrarouge sortant par bande spectrale c
 **Fait (ne pas refaire)** : gaz mesurés à toutes les dates (N₂O des carottes, Law Dome, NOAA) ; océan profond en rampe exacte ;
 couche de mélange en montée ; ozone de la date (troposphère OMI/MLS + Tarasick, stratosphère WOUDC) ; sulfate de 2025 (CEDS).
 
-Chaîne r196 c3 (jauges 30/45/80) : 1750 / 1875 / 2000 / 2025 = 13,17 / 13,50 / 14,03 / 14,81 °C ; porte 3 (1875 → 2015,5)
-1,01 °C pour 1,13 ± 0,20 ✅ ; 2000 → 2025 +0,78 (mesuré 0,70 à 0,90) ; chaleur stockée 1,00 W/m² (0,56 à 1,25).
+Chaîne aux jauges 30/55/80 : 1750 / 1875 / 2000 / 2025 = 13,37 / 13,69 / 14,18 / 14,95 °C (cyan 14,16 et 14,94 en 2000 et
+2025) ; porte 3 (1875 → 2015,5) 0,97 °C pour 1,13 ± 0,20 ✅ ; 2000 → 2025 +0,77 (mesuré 0,70 à 0,90) ; chaleur stockée
+0,97 W/m² (0,56 à 1,25). 1875 dépasse sa bande de 0,02 °C.
 Reste ouvert : 1750 et 1875 dans la zone bistable de la banquise S_mid (pente −0,5 W/m²/K) ; plancher de tolérance du solveur
 de 🚂 (0,10 W/m², ±0,2 K ; ECHECS r196d) ; volcans du XIXᵉ et sulfate de 1875 (PAS PRÊTS) ; après 2025 seul le CO₂ change.
 

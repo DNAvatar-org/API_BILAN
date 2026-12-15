@@ -14,9 +14,13 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 - **Moteur r196 (2026-12-14)** : r195 + gaz mesurés à toutes les dates (c43fce8 : N₂O EPICA/Talos, Law Dome, 1875),
   troposphère barocline min(Γ_parcelle, Γ_Held) couche par couche SANS plafond tropical (527b5a5, remplace b9eb422), CO₂ du
   PETM de Tierney 2022 par les clics (6b5b710), océan profond en rampe exacte (9a46cf4), ozone de la date + sulfate 2025 CEDS +
-  couche de mélange en montée (0f8b24e). Cyan : Hansen 2013 redaté sur CENOGRID (CO2 35005c6). ETAT_VERSION 59.
+  couche de mélange en montée (0f8b24e). Cyan : Hansen 2013 redaté sur CENOGRID (CO2 35005c6).
   Chaîne r196 c3 (`_sondes/r196_c3/`, jauges 30/45/80) : score 3,82, porte 3 1,01 °C ✅, 2000→2025 +0,78, chaleur 1,00 W/m² ;
-  Cénozoïque 3,38 du score (58,25 et 55,45 Ma −2,2/−2,6 K). Orange officielle r196 faite (CO2 83521a7, score 3,82) ; magenta après validation de l'orange par l'utilisateur.
+  Cénozoïque 3,38 du score (58,25 et 55,45 Ma −2,2/−2,6 K). Orange r196 à 30/45/80 : CO2 83521a7, score 3,82, 2000 / 2025 à 14,03 / 14,81 °C.
+  **Jauges en vigueur 30/55/80** (CHAUD 45 → 55, niveau du présent sur la cyan ; `_sondes/r197_chaud55/`) : 1750 / 1875 / 2000 /
+  2025 = 13,37 / 13,69 / 14,18 / 14,95 °C (cyan 14,16 et 14,94), porte 3 0,97 °C ✅, chaleur 0,97 W/m² ✅, score 3,86, 12 hors
+  bande sur 138 ; Quaternaire 0,46 (874 ka +1,3 K), 1875 à +0,02 °C de sa bande. Orange, états d'époque (`etats_chaine.js`) et
+  magenta refaits ensemble : le clic frise 📱 rend 14,22 °C. ETAT_VERSION 60.
   Vagues r196b–r196k (terres, Arctique, transport, ozone, aérosols, banquise, branche atlantique, porte, Φ, lot et grille, OLR clair, calotte nord) : ECHECS, dernières lignes.
 - **Moteur r195 (2026-12-13)** : moteur de Fable (9176777) + trois ajouts jugés seuls sur satellites (État d'A_REPRENDRE) :
   Rayleigh du visible entre les couches nuageuses (1c26bca, froid), fractions GOCCP lues sans inversion du masquage (cfe50ea,

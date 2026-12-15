@@ -4,10 +4,11 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
-// Version 1.13.0 — 🧮.🌡️⏮ : T de surface du début du clic (océan profond en rampe).
+// Version 1.14.0 — jauges FROID 30 / CHAUD 55 / SUBTIL 80 (2000 et 2025 de la chaîne sur la cyan).
+// - v1.13.0 (2026-12-14): 🧮.🌡️⏮, T de surface du début du clic (océan profond en rampe).
 // - v1.12.0 (2026-12-12): TAU_OPAQUE_LIDAR retiré des CLOUD_SW (fractions GOCCP lues sans inversion).
 // - v1.11.0 (2026-12-09): jauges FROID 23 / CHAUD 45 / SUBTIL 60 (évaluation sur la chaîne, doc/REGLAGE_2026-12-06.md § 3).
-// Date: [December 12, 2026]
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -54,10 +55,11 @@
         // FROID 60 (2026-11-18, après C39–C45) : chemin 1750 → 2025 à FROID 61 : 14,01 / 14,88 / 15,46 °C, forme juste (+1,45 K),
         // hauteur +0,55 K ; −0,47 K par point de FROID (balayage 61 → 50 : −5,2 K ; plus bas = plus de nuages bas = plus froid).
         // ⚠️ les commentaires ci-dessus datent d'une autre physique : leur sens n'est plus celui-ci.
-        // FROID 30 / CHAUD 45 / SUBTIL 80 : chaînes ⚫ → 2025 contre la cyan figée (_sondes/r195_chaines3/) : FROID règle le niveau
-        // (23 : δ +0,53 °C, trop froid ; 30 : δ +0,14), SUBTIL la pente industrielle 1875 → 2015 (60 / 75 / 80 / 85 : 1,37 / 1,31 / 1,28 /
-        // 1,23 °C pour 1,13 ± 0,20). À 30/45/80 : 2000 / 2025 à 14,07 / 14,76 °C, quatre portes évaluables passent, score 4,43.
-        baryByGroup: { FROID: 30, CHAUD: 45, SUBTIL: 80 },
+        // FROID 30 / CHAUD 55 / SUBTIL 80 : chaînes ⚫ → 2025 contre la cyan figée. FROID règle le niveau d'ensemble, SUBTIL la pente
+        // industrielle 1875 → 2015, CHAUD le niveau du présent (+0,14 °C pour 10 points). Chaîne à 30/55/80 (_sondes/r197_chaud55/) :
+        // 1750 / 1875 / 2000 / 2025 à 13,37 / 13,69 / 14,18 / 14,95 °C pour 14,16 et 14,94 °C mesurés en 2000 et 2025 ; industriel
+        // 0,97 °C pour 1,13 ± 0,20 ; score 3,86. À CHAUD 45 la chaîne donnait 14,03 et 14,81 °C.
+        baryByGroup: { FROID: 30, CHAUD: 55, SUBTIL: 80 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page
