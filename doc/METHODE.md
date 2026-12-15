@@ -118,9 +118,20 @@ Quand le lot est validé :
    `A_REPRENDRE.md` (ce qui est réglé en sort), `ECHECS.md`, ce fichier § 3 et § 4.
 5. Commits dans les deux dépôts ; fermer le tunnel ; vérifier M1 et M4 ; donner les deux commandes de publication.
 
-**Plan des compensations.** Lecture seule en cours : `_sondes/r197_comp_nuages/`, `r197_comp_poles/`, `r197_comp_profil/`
-(`RAPPORT.md`), puis `_sondes/r197_comp_plan/PLAN.md` (paires chaud/froid, critère de réussite chiffré AVANT essai). Le plan
-s'exécute après le lot r197a, une paire à la fois, selon les règles 1 à 5.
+**Plan des compensations.** FAIT et contre-vérifié : `_sondes/r197_comp_plan/PLAN.md` (rapports de lecture dans
+`_sondes/r197_comp_nuages/`, `r197_comp_poles/`, `r197_comp_profil/`). Ce qu'il établit :
+- À la température mesurée le moteur réfléchit 5,0 W/m² de trop et émet 3,4 à 4,0 de trop peu. Par zone la compensation
+  n'existe pas : les tropiques perdent 6,4 W/m² de trop, 30–60° en gardent 2,6 de trop, les calottes 5,4 (≈ 0,62 PW de
+  transport manquant à 30° par hémisphère). Un troisième appui tient le niveau : la grille spectrale de 2 327 points retient
+  0,84 W/m² par un biais numérique.
+- AUCUNE pièce n'est prête à intégrer, et il n'existe pas de lot équilibré aujourd'hui : côté chaud 2,8 à 4,3 W/m² (cumulus
+  marins, N1′), côté froid sourcé 1,7 W/m² au mieux (proche infrarouge des strates C1, rangs d'opacité G), aucun des deux prêt.
+- Ordre : (a) finir r197a et refaire la base ; (b) sans machine : part des deux régimes de nuages bas par zone depuis
+  GOCCP-OPAQ, pente CERES × SST contre Klein 2017 ; (c) tests directs en sonde de N1′ et de C1 ; (d) note de conception de G
+  avant tout code ; (e) composition du lot sur ces MESURES. La branche atlantique attend une règle d'existence qui ne soit pas
+  un seuil de profondeur. On ne réduit pas un paramètre pour faire entrer une pièce : elle reste au registre (règle 2).
+- L'écart d'eau précipitable (18,1 pour 24,7 kg/m²) est pour 4,3 kg/m² un artefact de comparaison (colonne unique contre
+  somme des zones) : ne pas le citer comme un défaut de 27 %.
 
 **Lot r197b (boutons du futur, § 2).** Quatre étapes : spécification « émissions » (`_sondes/r197b_boutons/SPEC_EMISSIONS.md` :
 bilans de masse du CH₄ et du N₂O testés sur 1750 → 2025), réfutation de la spécification, code dans la copie `_api_r197b/`
