@@ -17,7 +17,7 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
   couche de mélange en montée (0f8b24e). Cyan : Hansen 2013 redaté sur CENOGRID (CO2 35005c6). ETAT_VERSION 59.
   Chaîne r196 c3 (`_sondes/r196_c3/`, jauges 30/45/80) : score 3,82, porte 3 1,01 °C ✅, 2000→2025 +0,78, chaleur 1,00 W/m² ;
   Cénozoïque 3,38 du score (58,25 et 55,45 Ma −2,2/−2,6 K). Orange officielle et magenta pas refaites sur r196.
-  Vagues r196b–r196i (terres, Arctique, transport, ozone, aérosols, banquise, branche atlantique, porte, Φ) : ECHECS, dernières lignes.
+  Vagues r196b–r196j (terres, Arctique, transport, ozone, aérosols, banquise, branche atlantique, porte, Φ, lot et grille) : ECHECS, dernières lignes.
 - **Moteur r195 (2026-12-13)** : moteur de Fable (9176777) + trois ajouts jugés seuls sur satellites (État d'A_REPRENDRE) :
   Rayleigh du visible entre les couches nuageuses (1c26bca, froid), fractions GOCCP lues sans inversion du masquage (cfe50ea,
   chaud), réparations numériques de l'Hadéen (277dd41), stabilité humide de la zone barocline, O'Gorman 2011 (c55b193, froid),
@@ -153,7 +153,7 @@ CHAUD en tout dernier.
 **Jauges** — FAIT : 0/7/90 (r193 : FROID à sa borne, SUBTIL réglé sur le réchauffement industriel par chaînes complètes).
 PROCHAIN : rien tant que la compensation (§ 1) n'a pas bougé ; FROID n'a plus de marge.
 
-**Spectral et numérique** — FAIT : HITRAN, Voigt W4, TIPS 2021, MT_CKD, KM (r135), SD 6e5f06c (r141) ; ±0,5 K = bruit (r164).
+**Spectral et numérique** — FAIT : HITRAN, Voigt W4, TIPS 2021, MT_CKD, KM (r135), SD 6e5f06c (r141) ; ±0,5 K = bruit (r164) ; biais de la classe 2 000 points −0,7 à −0,9 W/m² d'OLR par la stratosphère (r196j).
 REJETÉ : r104, r105, r133, r164 ; ⏸ correlated-k (+0,8 W/m², coût ×1,75), r70 X (point fixe à 441 Ma).
 
 **Cycle carbone** — dormant (`PLAN_CYCLE_CARBONE.md`).

@@ -99,7 +99,7 @@ trois défauts suivants peuvent en venir.
 |---|---|---|---|
 | Nuages, solaire | excès tropical (+11,8 W/m² aux tropiques, +4,9 aux latitudes moyennes, +0,7 aux pôles, r167), dans l'effet solaire des nuages tel que le moteur le calcule (son attribution aux nuages bas, trop nombreux vus d'en haut, 0,30 pour 0,23, est une hypothèse NON établie : τ d'ISCCP reconstruits, voir § 6), tous les étages trop épais ; Rayleigh dans les colonnes nuageuses et fractions GOCCP sans double masquage intégrés (r191) : reste +12,0 aux tropiques, +2,0 / −1,1 ailleurs | Rayleigh seul (📱 10 °C, 482 Ma gèle) ; nuages minces seuls (17,7 °C) ; les deux ensemble ; six essais par zone ISCCP (une époque gèle à chaque fois) | une loi de la FORME de la distribution de l'eau des nuages bas par régime (l'eau moyenne n'est pas en excès : AMSR-E 2010, r192, le moteur a 30 g/m² tout ciel aux tropiques pour 83 mesurés) |
 | Ciel clair, infrarouge | le transfert est à ≈ 1 W/m² du raie par raie à profil imposé : ce n'est pas l'opacité, c'est le PROFIL de température (stratosphère trop froide : +2,0 à +3,4 W/m² ; basse troposphère hors tropiques trop froide de 3 à 6,6 K) | neuf essais sur la stratosphère ; infrarouge corrigé seul : 📱 en boule de neige | une loi du profil (un profil mesuré substitué serait un calage par table) |
-| Échantillonnage spectral (2 000 points) | bruit, pas biais : à stratosphère figée le ciel clair va de 257,5 à 264,0 W/m² entre 2 000 et 2 400 points, et 10 000 points redonnent leur moyenne (261,3) ; le bruit naît dans la bande de l'ozone (8,7–12 µm : 4,65) puis du CO₂ (1,80) ; la bande en rangs (6,9–8,7 µm) ne bouge pas | grille fine (hybride 6 000 / 2 000) : deux grilles voisines diffèrent de 7 K en haute stratosphère, son gain de +0,96 W/m² est du bruit — rejetée (ECHECS) | étendre les rangs d'opacité à l'ozone puis au CO₂ : robustesse (≈ +15 % de points), pas un correctif de la compensation |
+| Échantillonnage spectral (2 000 points) | bruit ET biais : à stratosphère figée, ±2 W/m² entre grilles voisines (ciel clair 257,5 à 264,0 W/m² de 2 000 à 2 400 points, r164 ; tous ciels 232,3 à 238,6 de 1 800 à 2 400, r196j) pour un biais moyen faible (−0,4) ; à stratosphère RÉÉQUILIBRÉE sur chaque grille, le voisinage de 2 000 points est à −0,9 W/m² du plateau de 6 000–10 000 points (236,7 ± 0,2 à 📱) et la grille du moteur (2 327 points) à −0,7 : biais de l'équilibre de la stratosphère (couches 5–8 plus froides de 4 à 12 K), ≈ +0,5 K à 📱, un niveau que les jauges portent (ECHECS r196j GRILLE ; déjà estimé à −0,9 W/m² contre le raie par raie en r56, l. 207) ; le bruit naît dans la bande de l'ozone (8,7–12 µm : 4,65) puis du CO₂ (1,80) ; la bande en rangs (6,9–8,7 µm) ne bouge pas | grille fine (hybride 6 000 / 2 000) : deux grilles voisines diffèrent de 7 K en haute stratosphère, son gain de +0,96 W/m² est du bruit — rejetée (ECHECS) ; 6 000 puis 10 000 points partout (ECHECS l. 78, r196j GRILLE) : 10 000 points cassent 🔥 ☄️ 3, coût ×1,6, chaîne plus froide partout à jauges fixes | étendre les rangs d'opacité à l'ozone puis au CO₂ (≈ +15 % de points) : supprime la loterie et une part (−0,7 à −0,9 W/m²) du côté infrarouge de la compensation ; puis point fixe de la stratosphère de 🔥 sous grille fine, jauges en dernier |
 
 Les deux côtés doivent entrer ensemble : chacun seul gèle ou surchauffe, et la jauge FROID n'a qu'environ 1,5 K de marge (r195).
 Les jauges ne ferment pas la compensation (toute la plage de l'eau marine reprend ≈ 2,3 W/m² sur 8) ; chaque loi qui en retire
@@ -177,10 +177,16 @@ la géographie d'abord (ci-dessous) ; puis la calotte nord.
   ce qui masque des forçages absents (calottes, plateaux exposés, poussières, végétation) — à fermer par la physique, jamais
   en réglant λ. Avant 806 ka le CO₂ des clics est une moyenne, sans creux glaciaire ; poussières et végétation absentes.
 - Air des terres du nord trop continental (r196 : boîte terre de N_mid, amplitude 38 K crête à crête contre ≈ 26–28 K) :
-  hiver trop froid (peu de neige), été trop chaud (fonte de marge) — maillon amont présumé de la calotte nord (45 %) ; le
-  mélange linéaire φ de la marge (🔧) échoue au transect K du Groenland (30 %).
-- La calotte nord ne se construit pas (0,05 à 1,2 Mkm² au dernier maximum glaciaire pour plus de 10 reconstruits) et grandit
-  pendant l'Holocène au lieu de fondre.
+  hiver trop froid (peu de neige), été juste au présent (sol nu à socle égal contre CRU CL 2.0 : −2,1 à +1,9 K par tranche de
+  5°, annuelle −2 à −6 K ; ECHECS r196j LAU) : ce n'est pas le maillon de la calotte nord ; le mélange linéaire φ de la marge
+  (🔧) échoue au transect K du Groenland (30 %).
+- La calotte nord ne se construit pas (🦘 : 0,29 Mkm² en N_mid + N_pol pour ≈ 23 dans ICE-6G) et grandit pendant l'Holocène
+  au lieu de fondre. Diagnostic (ECHECS r196j LAU) : sous la glace ICE-6G imposée, la fonte est nulle et N_mid s'emballe (aEq/a
+  2 à 2,8 à toute échelle, aucun état de type Laurentide) ; N_pol ICE-6G SEULE est un équilibre (12,3 → 12,7 Mkm², 9,3 °C, été
+  des terres de 30–60° N à −7,1 K contre −7,4 au pollen) ; c'est la réponse du climat à la glace de N_mid qui est trop forte
+  (été des terres de 30–60° N −16,5 K, mer de 60–90° N gelée l'été), ni son placement (sommet porté à 57,5° N : même climat), ni
+  l'été du présent, ni l'accumulation seule (×0,2 au Groenland : déplace le seuil). Prochain geste : décomposer cette réponse
+  (banquise, transport, neige) et la juger sur la banquise mesurée du DMG.
 - Air de surface du nord hors tropiques trop froid de 5 à 8 K (CIRA-86, ERA5) : neige des calottes 2 à 5 fois trop faible ;
   cause présumée : transport océanique vers l'Arctique absent. La loi « neige à référence fixe » (r145 NF, au registre) en
   dépend : seule, elle casse les boules de neige et pose de la glace en climat de serre.
@@ -223,6 +229,13 @@ la géographie d'abord (ci-dessous) ; puis la calotte nord.
   branche ; (5) transport total à 60° N 2,70 → 2,63 PW (CERES 3,35) : Φ par-dessus la branche (ECHECS r196i) le porte à 2,82
   (70° N 1,56 pour 1,76) mais refroidit le pôle de 2,2 K, dégrade la glace et CERES polaire, et 🦘 tombe à 3,3 °C ; l'atmosphère
   au-delà de 60° N manque encore 0,53 PW (E2). Regel de 70–85° N trop tôt (septembre 75–80° N 0,69 contre 0,34) : inchangé.
+- Lot de biais opposés pour la branche (ECHECS r196j LOT, contre-vérifié) : aucune pièce FROIDE du registre ne passe son test
+  direct (Φ, plateau, variante `un` contre OISST, r145 NF, traversées r196b) ; sous la branche, le nord est juste à CERES (60–90° N :
+  ASR 105,1 / 104,6, clair 132,5 / 132,5, effet solaire des nuages −27,5 / −27,9) ; l'excès solaire qui reste est austral (nuages
+  de 60–90° S −19,2 contre −28,6 W/m², +0,63 W/m² au globe ; 30–60° S +0,88), sans loi prête, mais le solaire GLOBAL est à
+  −4,6 W/m² : l'excès chaud du présent est l'infrarouge (OLR −4,3 W/m², § 1). La seule pièce froide juste, la grille spectrale
+  convergée, est un niveau de toutes les époques : elle ne corrige pas la marche de 1750, qui est un défaut de validité d'époque
+  de la branche (lot à jauges fixes : score 10,40). La banquise d'été r196b (clair zone pol +6,1) perd son défaut sous la branche (+0,2).
 - Sud : la convergence océanique répartie sous la glace est réfutée (ECHECS r196h SUD) ; la cellule 60–61,6° S reçoit tout le
   transport austral (≈ 117 W/m² de sa mer) ; dérive de la glace en hypothèse seulement.
 - Antarctique : plateau ouvert couvert avant les bassins intérieurs ; table PALEOGEO à régénérer depuis PaleoDEM
@@ -383,7 +396,8 @@ Reste à faire : la peau de surface AIRS/MODIS.
 
 ## 7. Numérique
 
-**Déjà fait** : bruit spectral ±0,5 K mesuré (r164, grille fine rejetée). **Prochain geste** : où naît le premier écart d'un bit (3,2 Ga).
+**Déjà fait** : bruit spectral ±0,5 K mesuré (r164, grille fine rejetée) ; biais de la classe 2 000 points mesuré (r196j : −0,7 à
+−0,9 W/m² d'OLR par l'équilibre de la stratosphère ; 10 000 points partout rejetés). **Prochain geste** : où naît le premier écart d'un bit (3,2 Ga).
 
 - Un bit d'arrondi sur une jauge déplace la chaîne de 0,02 °C en moyenne quadratique (0,16 au plus) : sensibilité à seuil
   (tolérance du solveur ou cliquets de l'état porté), qui borne ce que le réglage distingue. À mesurer : où le premier écart
@@ -395,6 +409,10 @@ Reste à faire : la peau de surface AIRS/MODIS.
 - `geleCellule` / `froidCellule` (`physics/saisons.js`) : mal conditionnées quand l'écart de la cellule tombe sous ~1e-9 K ;
   forme bien conditionnée connue, non intégrée (change les bits pour rien de mesurable).
 - Plateau de tolérance de la stratosphère : marche de 3e-3 W/m² à ±0,03 K de l'équilibre (≈ 0,002 K).
+- Grille spectrale (ECHECS r196j GRILLE) : à 10 000 points partout, la stratosphère de 🔥 ☄️ 3 n'a pas de point fixe (80
+  transferts, T̄ 386,3 °C) ; coût par clic ×1,3–2,1. La grille convergée change le NIVEAU (−0,4 à −1,0 K à jauges fixes ; 441 Ma
+  −1,6, 🍄 308 Ma −2,6 dans la chaîne posée sous 545 Ma) : à faire avec les rangs d'opacité de l'ozone et du CO₂, puis jauges
+  réglées en dernier (décision de l'utilisateur) ; jamais une grille choisie par l'âge.
 - L'Hadéen (🔥 ☄️ 3) est fragile : le Rayleigh entre les nuages avait changé sa trajectoire (r193 : stratosphère en ~45
   transferts, pas d'Anderson extrapolé jusqu'au NaN, tropopause au-dessus du sommet de grille). Les réparations r193 (7446f17)
   sont défaites avec le reste ; à reprendre si l'étape 1 du plan casse 🔥 (grille posée après la vapeur sur la colonne totale :
