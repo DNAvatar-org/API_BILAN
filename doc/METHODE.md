@@ -120,7 +120,12 @@ Quand le lot est validé :
 (`RAPPORT.md`), puis `_sondes/r197_comp_plan/PLAN.md` (paires chaud/froid, critère de réussite chiffré AVANT essai). Le plan
 s'exécute après le lot r197a, une paire à la fois, selon les règles 1 à 5.
 
-**Boutons du futur.** Voir § 2.
+**Lot r197b (boutons du futur, § 2).** Codé dans la copie `_api_r197b/` ; fichiers de CO2 en miroir sous
+`_sondes/r197b_boutons/CO2/`. Sorties : `_sondes/r197b_boutons/RAPPORT.md`, `PATCH_valide.diff` (moteur), `CO2_valide.diff`
+(interface). À appliquer APRÈS r197a : les deux lots touchent l'ozone de la date et `convergence/clics.js` (résoudre les conflits
+à la main, puis rejouer le clic mesuré 2000 → 2025 : il doit rester identique). L'interface n'a pas été ouverte dans un
+navigateur : l'utilisateur la teste lui-même. Les clics d'après 2025 ne sont pas jugés par la cyan : pas de chaîne à refaire
+pour ce lot, seulement `ETAT_VERSION` + 1.
 
 ## 5. Pièges rencontrés
 
