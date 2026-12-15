@@ -194,20 +194,35 @@ la géographie d'abord (ci-dessous) ; puis la calotte nord.
   0,6 (CDR, hors Groenland).
 - Lot r196f (fermeture d'OLR Φ + part paire de l'océan) rejeté : Φ seule emballe 🦘 (3,3 °C, 30,7 Mkm²) ; la calotte nord manque
   d'énergie (banquise de 60–75° N gelée sur tout le cercle, E3) avant que la fermeture puisse être corrigée (ECHECS r196f).
+  Rejouée sur la branche (ECHECS r196i Φ, contre-vérifiée) : 🦘 identique au bit (la branche n'existe pas au DMG). Ce n'est pas
+  un emballement de la glace (30,7 Mkm² au nord contre ≈ 21–27 ICE-6G ; sans Φ 0,87 : Laurentide absente) mais un excès de froid
+  (3,3 °C contre 6,4–9,8). La forme de Φ n'en est pas la cause démontrée : sa pente froide (1,43 W/m²/K) et la réponse de ses
+  nuages (dCRE_LW/dTs 0,62) tombent dans les analogues mesurés d'un changement d'état (CERES × GISTEMP 64–90° N 2001–2025 :
+  1,29 ± 0,18 et 0,48 ± 0,11 ; spatial CRU/BE : 1,0–1,7 et 0,5–1,0) ; seule la pente saisonnière (1,76–1,81 ; nuages 0,11) s'en
+  écarte. Prochain geste : décomposer le froid de 🦘 sous Φ à glace ICE-6G imposée (calottes, banquise, gaz, nuages), puis E2.
   Lot r196g (part ouverte A + MER + palier B) rejeté (ECHECS r196g) : A ne tient que 60–64° N et casse le sud ; l'eau libre de
   60–75° N en hiver est surtout une eau atlantique libre de glace à +2/+4 °C (OISST), celle des cellules à glace reste au gel.
 - Deux eaux par cercle au nord (ECHECS r196h ATL, registre ; `_sondes/r196h_atl/PATCH_branche_atlantique.diff`) : la branche
   atlantique mesurée aux seuils (8,1 Sv, 305 TW ; Tsubouchi 2021, Østerhus 2019) qui garde libre sa part du cercle et plonge au
   gel passe le test direct de 📱 (glace N/OISST RMS 0,320 → 0,146 ; NSIDC N mars 21,2 → 15,3 pour 15,4 ; CERES clair 60–90° N
   80,8 → 68,8 pour 68,55), mais elle n'existe qu'aujourd'hui (🚂, 📱) : marche de +0,6 K entre l'Holocène et 1750 dans la
-  chaîne. Restent, dans l'ordre : (1) loi de la porte depuis la géographie de l'époque (seuils Groenland–Écosse sur PaleoDEM :
-  profondeur et largeur, contrôle hydraulique de l'échange), à défaut une fiche sourcée de l'afflux atlantique de l'Holocène et
-  des interglaciaires (seuils inchangés) ; (2) domaine de l'eau atlantique sans le plateau est-groenlandais (eau polaire) et
-  part ouverte par saison : en mars, 65–80° N a 0,14 à 0,22 de glace de moins qu'OISST ; (3) eau atlantique qui passe CHAUDE
+  chaîne. Restent, dans l'ordre : (1) porte depuis la géographie de l'époque — déjà essayée (ECHECS r196i PORTE, registre :
+  `_sondes/r196i_porte/PATCH_porte_atlantique.diff`) : contrôle hydraulique des deux débordements (Whitehead 1998, éq. 12,
+  table 3) sous le niveau marin du moteur, interrupteur PaleoDEM « seuil du bassin polaire = crête Groenland–Écosse » ; la marche
+  de 1750 disparaît mais parce que tout l'Holocène monte (+0,6 à +0,8 K ; la marche passe à 7 825 → 3 925 BP, +0,46 K), le
+  Quaternaire +0,48 K, score 5,19 → 6,50 ; G vaut 0,92–0,95 de 0 à 20 Ma (η du moteur −11 à −20 m, rapporté à la glace de la
+  config) : la loi hydraulique est inerte, la porte n'est qu'un interrupteur, et cet interrupteur coupe à 25 Ma alors que la
+  crête reste aussi profonde sur PaleoDEM (520 / 479 m à 25 / 30 Ma contre 439–520 de 0 à 20 Ma, `_sondes/r196i_vporte/`).
+  Prochain geste : porte par la profondeur de la crête Groenland–Écosse elle-même (PaleoDEM en écart à la carte de 0 Ma), η
+  rapporté à la mer actuelle, transport continu quand G → 0 ; la calotte nord du DMG (η −134 m) avant de juger le glaciaire ;
+  (2) domaine de l'eau atlantique sans le plateau est-groenlandais (essayé, registre, ECHECS r196i plateau : glace N/OISST RMS
+  0,145 → 0,140 mais NSIDC et ciel clair CERES pires) et part ouverte par saison : en mars, 65–80° N a 0,14 à 0,22 de glace de
+  moins qu'OISST ; (3) eau atlantique qui passe CHAUDE
   sous la halocline (Aagaard & Carmack 1989) : ≈ 50 TW à 75° N (157 à 70° N) contre 175 ± 48 TW mesurés aux portes de
   l'océan Arctique (Tsubouchi 2018) ; (4) transport des gyres jusqu'aux seuils : la cellule 58–60° N fournit ≈ 0,185 PW à la
-  branche ; (5) transport total à 60° N 2,70 → 2,63 PW (CERES 3,35) : l'atmosphère perd plus que ce que l'océan apporte, la
-  fermeture d'OLR (Φ, r196f) reste à faire. Regel de 70–85° N trop tôt (septembre 75–80° N 0,69 contre 0,34) : inchangé.
+  branche ; (5) transport total à 60° N 2,70 → 2,63 PW (CERES 3,35) : Φ par-dessus la branche (ECHECS r196i) le porte à 2,82
+  (70° N 1,56 pour 1,76) mais refroidit le pôle de 2,2 K, dégrade la glace et CERES polaire, et 🦘 tombe à 3,3 °C ; l'atmosphère
+  au-delà de 60° N manque encore 0,53 PW (E2). Regel de 70–85° N trop tôt (septembre 75–80° N 0,69 contre 0,34) : inchangé.
 - Sud : la convergence océanique répartie sous la glace est réfutée (ECHECS r196h SUD) ; la cellule 60–61,6° S reçoit tout le
   transport austral (≈ 117 W/m² de sa mer) ; dérive de la glace en hypothèse seulement.
 - Antarctique : plateau ouvert couvert avant les bassins intérieurs ; table PALEOGEO à régénérer depuis PaleoDEM
