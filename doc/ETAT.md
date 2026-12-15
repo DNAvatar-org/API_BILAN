@@ -45,6 +45,8 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 0. `git -C API_BILAN status ; git -C CO2 status` : du travail non commité existe peut-être (§ 5).
 1. ce fichier ;
+1 bis. `doc/METHODE.md` : COMMENT travailler (14 règles, chacune avec la faute qu'elle évite), décisions de l'utilisateur en
+   vigueur, travail en cours et sa reprise. Chargé à chaque session par `CLAUDE.md` (racine) et `.cursor/rules/00-reprise.mdc` ;
 2. `doc/A_REPRENDRE.md` : ce qui reste ouvert, par chantier, avec pour chaque point « déjà fait » et « prochain geste » ;
 3. `doc/ECHECS.md` : tout ce qui a été essayé depuis le 29-11 (❌ rejet, ⚠️, ✅ intégré/vérifié, ⏸ en attente) ;
 4. `doc/FICHES_REFERENCES.md` : ce que chaque référence du lot du 11-12 peut juger et ne peut pas juger ;
@@ -77,6 +79,7 @@ Statuts : **A** fait autorité · **P** partiel (lire avec la réserve) · **H**
 
 | Document | Rôle | Statut | Réserve |
 |---|---|---|---|
+| `doc/METHODE.md` | règles de méthode, décisions en vigueur, travail en cours | A | § 3 et § 4 à tenir à jour à chaque intégration |
 | `doc/A_REPRENDRE.md` | ouvert, par chantier | A | rechiffrer chaque point après une intégration |
 | `doc/ECHECS.md` | essais : effet, verdict, « pour y revenir » | A | commence le 29-11 ; avant : `doc/archive/AUDIT_PHYSIQUE_2026-10-29.md`, `AVANCEMENT_AUDIT`, `CONSTATS` ; r116–r138 sortis dans `CO2/scripts/bench_headless/_sondes/` |
 | `doc/FICHES_REFERENCES.md` | 31 fiches du lot strato/nuages du 11-12 (CERES, MSU/AMSU, HIRS, ISCCP-H, GOCCP, ozone, NCEP), puis verdicts des réfutateurs (l. 442 et suiv.) | A | autres références : `AUDIT_REFERENCES_2026-12-02`, `_sondes/*_fiches.txt` |
