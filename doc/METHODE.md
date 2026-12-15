@@ -59,9 +59,11 @@ cyan sans décision de l'utilisateur ; tuer `serve_site.py` (port 8001).
 - **Compensations** : à éliminer au maximum ; c'est le chantier principal après l'état livré.
 - **SUBTIL (60 ou 80)** : « sujet délicat, on verra à la fin, ça reste un flou scientifique ». Ne pas le changer dans le dépôt
   sans lui ; présenter les deux lectures quand le reste est réglé.
-- **Scénarios après 2025** : tout dans les quatre boutons, sans jauge de plus. Proposition chiffrée et contre-vérifiée, non
-  codée : `_sondes/r197_futur_proposition/PROPOSITION.md`. Le choix entre « scénarios publiés complets » (option A) et « règle
-  × la tranche précédente gardée pour le CO₂ » (option B) lui a été expliqué ; pas de réponse : ne pas coder avant.
+- **Scénarios après 2025** : tout dans les quatre boutons, sans jauge de plus, et chaque bouton suit un scénario publié complet
+  (option A, « ok » du 15-12) : 🌈 SSP1-2.6, ⛽ SSP2-4.5, 🛢 SSP3-7.0, 🪾 SSP5-8.5 ; la tranche mesurée 2000 → 2025 ne change pas.
+  Spécification contre-vérifiée : `_sondes/r197_futur_proposition/PROPOSITION.md`. Choix pris pour coder : dépôt d'azote sur la
+  part positive de l'émission (déclaré), ozone stratosphérique « halogènes seuls » (seule variante raccordée à la mesure de 2025).
+  Codage en copie du moteur : `_sondes/r197b_boutons/` (lot r197b), à appliquer APRÈS le lot r197a (même mécanique d'ozone).
 - **Cyan** : figée. Magenta : règle 9.
 - **Commits** : chaque modification vérifiée, sans demander, message terminé par la ligne `Co-Authored-By` du modèle qui commite.
   Les commandes `cd … && publish` se donnent une par bloc, sans `git push`.
