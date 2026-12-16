@@ -210,6 +210,12 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    tropiques non (r_bas 0,208, réfléchi −4,47). L'opaque a × 1,17 de τ par gramme de trop dans LES DEUX zones (biais B de r200).
    Excès tropical restant : nuages moyens d'abord (+3 à +4,5 W/m²). **Prochain geste** : τ par gramme de l'opaque (r_e,
    dispersion) sourcé ; eau des nuages moyens par zone (ISCCP-H), LWP_MER sorti de FROID ensuite ; nœuds Gauss–Laguerre (coût).
+   **Fait en copie (r203, contre-vérifié) : AU REGISTRE** (`_sondes/r203_tau_moyens/PATCH.diff`, contient r202e). Gauss–Laguerre
+   passe (coût × 0,89, eau rayonnée +0,6 %, 4 nœuds à essayer contre un biais froid de 0,21 W/m²). τ par gramme de l'opaque non
+   tranché : seul RICO ferme le × 1,17, la chaîne satellite corrigée en laisse × 1,12–1,20. Nuages moyens × 1,30 (tropiques) et
+   × 1,55 (30–60°) trop épais : ils n'ont ni gouttes ni phase propres (glace refaite en gouttes, pôles +5,4 W/m²) ; ISCCP-H ne
+   mesure pas leur eau. **Prochain geste** : phase des moyens par zone (loi Hu 2010 déjà dans `calculations.js`, contrôle ISCCP-H
+   TC ≥ 253 K), r_e des moyens à sourcer (altocumulus in situ), GL à 4 nœuds ; LWP_MER reste dans FROID d'ici là.
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
