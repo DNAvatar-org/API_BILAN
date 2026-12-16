@@ -471,6 +471,11 @@ Reste à faire : la peau de surface AIRS/MODIS.
 
 ## 9. Interface
 
+- **Demande de l'utilisateur (16 décembre) : fenêtre des étapes pendant les calculs.** Une popup comme celle du loader, qui
+  garde en mémoire TOUTES les étapes du calcul en cours (elle ne les remplace pas l'une par l'autre). Y ajouter des étapes :
+  détailler la sémantique des calculs (ce que le moteur fait et pourquoi, pas seulement un nom de phase), hiérarchisée
+  (retraits ou cellules) et mise en forme. À faire : lire le loader existant et les messages de phase du moteur
+  (`co2:calcul`, respirations), poser un journal d'étapes à niveaux côté moteur, puis la popup côté `CO2/static/ui/`.
 - **Demande de l'utilisateur (16 décembre) : prolonger l'orange d'Histoire après 2025** par les quatre suites de scénario
   (SSP1-2.6, 2-4.5, 3-7.0, 5-8.5 : onze tranches chacune jusqu'à 2300), générées et enregistrées comme le reste de la courbe,
   SANS étiquette sur le tracé ; la bulle immédiate d'un point (alt0sec) précise alors les quantités d'émissions de sa tranche
