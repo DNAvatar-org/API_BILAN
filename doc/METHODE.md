@@ -200,6 +200,11 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    aux trois zones (τ̄ 9,17 partout) ; aucun paramètre ne crée de contraste. **Prochain geste** : une colonne de nuages bas par
    zone, à τ jugé sur ISCCP-H (4,99 tropiques, 8,08 à 30–60°) et la part mince GOCCP-OPAQ, puis le lot avec les froids de l'IR
    clair (il manque 1,3 à 3,0 W/m² de froid sourcé, r200j CONTRE_VERIF).
+   **Fait en copie (r202, contre-vérifié) : AU REGISTRE** (`_sondes/r202_colonne_zones/PATCH.diff`). Défaut structurel levé :
+   tropiques τ̄ 5,05 et r_bas 0,197 ✅, réfléchi tropical +10,45 → +5,24 ; 30–60° r_bas 0,255 et −2,34 W/m² ❌ (manque de stratus
+   épais : la pièce porte 53,5 g/m² pour 67–80 mesurés) ; 📱 +1,70 K ; coût × 1,19. **Prochain geste** : en sonde, l'eau de
+   zone mesurée à 30–60° (≈ 73 g/m² pour 0,273) ; corriger les 3 défauts mineurs du patch ; coût par inverse exact ; attribuer
+   les +5,2 tropicaux (moyens, bas continentaux) ; puis composer le lot avec les froids de l'IR clair.
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
