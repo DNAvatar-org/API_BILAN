@@ -222,9 +222,10 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    Profil polaire trop froid confirmé par ISCCP-H (−37,8 °C pour −24,1 au sommet des moyens ; ≈ 2,1 K viennent de ce que chaque
    zone est lue à l'altitude de la colonne moyenne). **Prochain geste** : les FROIDS — lois de l'IR de ciel clair (vapeur haute
    HIRS, profil hors tropiques et polaire, lecture par zone à sa propre altitude) ; puis refaire la matrice sur le moteur corrigé.
-   **Matrice appliquée hors barycentre sur le dépôt (r201a)** : à température gardée, −1,15 W/m² de compensation seulement
-   (T_ENCLUME seul levier d'OLR pur), niveau +0,13–0,17 K sans jauge pour le reprendre : non intégrée seule, à refaire sur le
-   moteur corrigé (`_sondes/r201a_application/`).
+   **Matrice appliquée hors barycentre sur le dépôt (r201a, contre-vérifiée) : RÉFUTÉE EN L'ÉTAT** (`_sondes/r201a_application/`).
+   Dans les fourchettes publiées la compensation ne bouge que de ≈ 0,2 W/m² de chaque côté (T_ENCLUME est une mesure, 40 µm de
+   glace n'est pas publié) ; aucun paramètre ne porte l'OLR de ciel clair. À refaire sur le moteur corrigé, avec les candidats
+   d'OLR clair (profil d'humidité, MW_P_RESIDU, cirrus, grille) ; les jauges restent d'ici là.
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
