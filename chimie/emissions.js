@@ -1,25 +1,28 @@
 // File: API_BILAN/chimie/emissions.js
 // Desc: Ce que POSE un bouton de 📱 après 2025 : l'émission anthropique de son scénario (config/scenarios_futur.js : CO2_GT
-//       [GtCO₂/an], CH4_MT [Mt CH₄/an], N2O_KT [kt N₂O/an], SO2_MT [Mt SO₂/an]), linéaire entre les années publiées, RACCORDÉE à
-//       l'émission mesurée de 2025. Seul endroit où ce raccord est écrit ; lu par les bilans de masse (sinks_ch4.js,
-//       sinks_n2o.js), par le sulfate et le CO₂ de la tranche (convergence/clics.js) et par les infobulles.
+//       [GtCO₂/an], CH4_MT [Mt CH₄/an], N2O_KT [kt N₂O/an], SO2_MT [Mt SO₂/an], et chaque gaz halogéné sous son nom [kt/an]),
+//       linéaire entre les années publiées, RACCORDÉE à l'émission mesurée de 2025. Seul endroit où ce raccord est écrit ; lu
+//       par les bilans de masse (sinks_ch4.js, sinks_n2o.js, halogenes.js), par le sulfate et le CO₂ de la tranche
+//       (convergence/clics.js) et par les infobulles.
 //       Raccord par convergence (une des trois méthodes d'harmonisation des scénarios, Gidden et al. 2019, § 2.3) :
 //           r        = émission mesurée de 2025 / émission publiée du scénario en 2025
 //           posée(t) = publiée(t) × [ 1 + (r − 1) × max(0 ; 1 − (t − 2025) / (AN_RETOUR − 2025)) ]
 //       En 2025 le bouton émet ce qui est mesuré ; à partir de AN_RETOUR il EST le scénario publié. ❔ AN_RETOUR = 2050 (la fin du
 //       premier clic) : un choix, pas une valeur publiée.
 // Réf : Gidden et al. 2019, Geosci. Model Dev. 12:1443 ; Meinshausen et al. 2020, Geosci. Model Dev. 13:3571 — doc/equation.html#eq-scenarios-emissions
-// Version 1.0.0
-// Date: [December 15, 2026]
+// Version 1.1.0 — gaz halogénés (émission mesurée de 2025 : celle qu'exige l'air, HALOGENES.emissionMesuree).
+// Date: [December 16, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
 
 window.EMISSIONS = (function () {
     const S = window.SCENARIOS_FUTUR, M = window.MESURES_2025;
     const AN_RETOUR = 2050;   // [an] le scénario publié est rejoint
+    const HALOGENES = Object.keys(window.HALOGENES_DATA.GAZ);
     /** Émission mesurée de S.AN, dans l'unité publiée de chaque grandeur (inventaires : config/configTimeline.js MESURES_2025,
-     *  config/scenarios_futur.js INVENTAIRE). */
+     *  config/scenarios_futur.js INVENTAIRE ; gaz halogénés, sans inventaire : l'émission qu'exige l'air mesuré). */
     const MESUREE = { CO2_GT: M.CO2_GT_AN, CH4_MT: S.INVENTAIRE.CH4_MT, N2O_KT: S.INVENTAIRE.N2O_KT, SO2_MT: M.SO2_MT_AN };
+    HALOGENES.forEach(function (nom) { MESUREE[nom] = window.HALOGENES.emissionMesuree(nom); });
 
     /** Émission publiée du scénario de `bouton` à l'année `an` (réelle), dans l'unité publiée : linéaire entre les NOEUDS. */
     function publiee(bouton, grandeur, an) {
@@ -51,9 +54,9 @@ window.EMISSIONS = (function () {
     // Au chargement : les bilans de masse (chimie/boite.js) et la charge de sulfate ne valent que pour une source positive. Seul
     // le CO₂ peut être négatif, et il ne passe pas par eux.
     Object.keys(S.BOUTONS).forEach(function (bouton) {
-        ['CH4_MT', 'N2O_KT', 'SO2_MT'].forEach(function (grandeur) {
+        ['CH4_MT', 'N2O_KT', 'SO2_MT'].concat(HALOGENES).forEach(function (grandeur) {
             for (let an = S.AN; an <= S.NOEUDS[S.NOEUDS.length - 1]; an++) {
-                if (!(posee(bouton, grandeur, an) >= 0)) throw new Error('[EMISSIONS] ' + bouton + ' ' + grandeur + ' ' + an + ' : émission posée ' + posee(bouton, grandeur, an));
+                if (!(posee(bouton, grandeur, an) >= 0 && posee(bouton, grandeur, an) < Infinity)) throw new Error('[EMISSIONS] ' + bouton + ' ' + grandeur + ' ' + an + ' : émission posée ' + posee(bouton, grandeur, an));
             }
         });
     });

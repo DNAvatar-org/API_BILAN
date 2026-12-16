@@ -3,7 +3,8 @@
 //       Expose window.spectralWorkerPool.dispatch(params, nZ, nL) → Promise<{resultBuf, sums}>.
 //       Transferable objects : chaque worker alloue son Float32Array, transfère l'ownership au main thread
 //       (zero-copy, pas de duplication mémoire). Fonctionne sans headers COOP/COEP → compatible prod.
-// Version 1.5.0
+// Version 1.6.0
+// - v1.6.0 (2026-12-16): table d'absorption des gaz halogénés transmise aux tranches (xs_halo).
 // - v1.5.0 (2026-11-06): spectra.tStrates, transmission de chaque couche de stratosphère par λ.
 // - v1.4.0 (2026-10-30): tables σ(λ, T, P) : nP transmis, lignes iT·nP + iP.
 // Copyright 2025 DNAvatar.org - Arnaud Maignan
@@ -156,6 +157,7 @@
                     cont_self:         params.cont_self.map(function (r) { return r.slice(jStart, jEnd); }),
                     cont_foreign:      params.cont_foreign.map(function (r) { return r.slice(jStart, jEnd); }),
                     cia_CO2:           params.cia_CO2.map(function (r) { return r.slice(jStart, jEnd); }),
+                    xs_halo:           params.xs_halo.map(function (r) { return r.slice(jStart, jEnd); }),
                     earth_flux:        params.earth_flux.slice(jStart, jEnd),
                     // Données z partagées (toutes les couches, lecture seule, petites ~50 couches)
                     layers:              params.layers,

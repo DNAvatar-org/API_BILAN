@@ -1,6 +1,6 @@
 // File: API_BILAN/chimie/boite.js
 // Desc: Bilan de masse d'un gaz bien mélangé, l'intégration seule : dB/dt = S / k − B / τ (B la fraction molaire, S la source
-//       totale, k la masse par unité de B, τ la durée de vie). Ne connaît aucun gaz (sinks_ch4.js, sinks_n2o.js).
+//       totale, k la masse par unité de B, τ la durée de vie). Ne connaît aucun gaz (sinks_ch4.js, sinks_n2o.js, halogenes.js).
 //       pas : solution EXACTE sur une durée dt où S va linéairement de Sa à Sb, à τ tenue :
 //           x = exp(−dt/τ) ;  B(t + dt) = B x + (τ/k) [ Sa (1 − x) + (Sb − Sa) (1 − (τ/dt)(1 − x)) ]
 //       (vérifiée contre Runge-Kutta à 20 000 pas : écart < 2e-11 ppb, _sondes/r197b_boutons/contre_verif.out § E). ⚠️ Le terme

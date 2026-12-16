@@ -225,7 +225,7 @@ window.MESURES_2025 = {
 // l'affichage depuis la tranche et depuis EMISSIONS. 📡 : la tranche mesurée ; les quatre autres : leur scénario d'émissions.
 const RECITS_TRANCHES = {
     '📡': 'Les émissions mesurées, de 2000 à 2025\n\n' +
-        'Ce clic rejoue ce qui est mesuré : le CO₂ émis en vingt-cinq ans (Global Carbon Budget), le méthane et le protoxyde d\'azote de l\'air de 2025 (NOAA), les émissions de soufre de l\'industrie (inventaire CEDS).\n\n' +
+        'Ce clic rejoue ce qui est mesuré : le CO₂ émis en vingt-cinq ans (Global Carbon Budget), le méthane, le protoxyde d\'azote et les gaz halogénés (CFC, HFC) de l\'air de 2025 (NOAA), les émissions de soufre de l\'industrie (inventaire CEDS).\n\n' +
         'L\'océan et les forêts reprennent une part du CO₂ émis ; ce qui reste dans l\'air sort des équations.',
     '🌈': 'Voie durable — scénario SSP1-2.6\n\n' +
         'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde qui sort vite des énergies fossiles. Les émissions de CO₂ baissent dès maintenant, puis l\'humanité retire de l\'air plus de CO₂ qu\'elle n\'en émet ; le méthane et le soufre de l\'industrie reculent vite, le protoxyde d\'azote lentement.',
@@ -1588,7 +1588,7 @@ window.TIMELINE_FUTUR = { '📅': '🔮', '▶': 2100, '◀': 2300 };
 // TRANCHES DE SCÉNARIO de 📱 : de l'arrivée de la tranche mesurée (2025) à la borne de la frise, un bloc par pas de 🔺⏳ ; chaque
 // bouton y est un scénario publié d'ÉMISSIONS (🌈 SSP1-2.6, ⛽ SSP2-4.5, 🛢 SSP3-7.0, 🪾 SSP5-8.5 : config/scenarios_futur.js). Un
 // bloc ne porte que le récit : les émissions se lisent dans EMISSIONS (chimie/emissions.js, référence unique), et ce qu'elles
-// font à l'air est calculé au clic (CLICS.trancheActive) — CO₂ par ses puits, CH₄ et N₂O par leur bilan de masse (chimie/),
+// font à l'air est calculé au clic (CLICS.trancheActive) — CO₂ par ses puits, CH₄, N₂O et gaz halogénés par leur bilan de masse (chimie/),
 // sulfate par chargeSulfate. Aucune concentration n'est posée. Des hypothèses d'entrée, pas des prévisions.
 (function () {
     const W = timeline[timeline.length - 1]['🕰'], pas = Math.round(W['🔺⏳'] * 1e6);

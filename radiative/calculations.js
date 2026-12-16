@@ -1,5 +1,6 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
+// Version 1.31.0 — gaz halogénés (CFC, HCFC, HFC, CCl₄, SF₆) : κ_halo du mélange de la date par couche (chimie/halogenes.js), retrait 🧯.
 // Version 1.30.1 — ozone de la date : sans troposphère, pas de part troposphérique (0/0), un écart troposphérique y est un crash.
 // Version 1.30.0 — ozone de la date : chaque couche (troposphère, stratosphère) prend l'écart mesuré de sa colonne (🚂, 📱).
 // Version 1.29.0 — troposphère barocline : gradient le plus faible de la parcelle et de Held, couche par couche (sans plafond).
@@ -333,6 +334,7 @@ function coucheWorker(T, P, n_air, n_CO2, n_H2O, n_CH4, n_O3, n_N2O, x_v, dz, ta
     const ipH2O = pEff('H2O', x_v * P), ipCO2 = pEff('CO2', n_CO2 * kT), ipCH4 = pEff('CH4', n_CH4 * kT);
     return {
         T: T, n_air: n_air, n_CO2: n_CO2, n_H2O: n_H2O, n_CH4: n_CH4, n_O3: n_O3, n_N2O: n_N2O, delta_z_real: dz,
+        n_halo: (1 - x_v) * n_air,   // [m⁻³] air sec, porteur des gaz halogénés : κ = table du mélange (HALOGENES.tableMelange) × n_halo
         tauNuage: tauNuage,   // τ_eff d'absorption IR des nuages de la couche (gris), profilAtmosphere
         strates: [], parts: [], fStrato: 0,   // couches de stratosphère couvertes et parts (profilAtmosphere) ; [] : troposphère
         iT: it.iT, wT: it.wT, uT: it.uT, qT: it.qT,
@@ -1152,7 +1154,7 @@ function methaneFractionAtZ(z) {
 // Flux entrants/sortants absolus : π B_λ(T), τ = κ×Δz (HITRAN), transmission = exp(-τ), Kirchhoff.
 // Convergence = équilibre flux_entrant (solaire absorbé + géothermique) vs flux_sortant (OLR).
 // Les "forcing" (calculateCO2Forcing, etc.) sont calculés ailleurs pour affichage uniquement (climate.js).
-// retrait : '🏭' | '💧' | '🐄' | '🍳' | '🛡' | '⛅' — cet absorbeur ne compte plus dans le TRANSFERT, le profil (T, vapeur, nuages) restant
+// retrait : '🏭' | '💧' | '🐄' | '🍳' | '🛡' | '🧯' | '⛅' — cet absorbeur ne compte plus dans le TRANSFERT, le profil (T, vapeur, nuages) restant
 // celui de l'état courant (attribution par retrait, computeEdsRemovalShares) ; absent : tous les absorbeurs comptent.
 // sonde : true pour un transfert hors du calcul de l'époque (CONVERGE.olrNetA, océan de magma) — la stratosphère y garde sa
 // température : l'équilibre n'a de sens que pour l'état que le solveur cherche.
@@ -1162,6 +1164,7 @@ const RETRAIT_COUCHE = {
     '🐄': (c) => { c.n_CH4 = 0; },
     '🍳': (c) => { c.n_N2O = 0; },
     '🛡': (c) => { c.n_O3 = 0; },                      // IR seulement (9,6 µm) : le chauffage solaire de la stratosphère reste
+    '🧯': (c) => { c.n_halo = 0; },                    // gaz halogénés (chimie/halogenes.js) : sonde de forçage, hors de l'attribution EDS
     '⛅': (c) => { c.tauNuage = 0; }                    // nuages bas, moyens et hauts
 };
 // Réf : Schmidt et al. 2010, J. Geophys. Res. 115:D20106 ; Lacis et al. 2010, Science 330:356 — doc/equation.html#eq-olr-effet-serre-repartition
@@ -1379,6 +1382,7 @@ async function calculateFluxForT0(retrait, sonde) {
 
     let base_delta;   // [m] pas de la grille en λ de base, normalisation des poids (lambda_weights)
     const melange = [];   // par point : null, ou le rang { i, g } de la k-distribution du mélange (bande 1150–1450 cm⁻¹)
+    const bornes = [];    // par point : [λ_bas, λ_haut] [m] de sa cellule (absorbants à section efficace moyennée : HALOGENES)
     {
         const maxAllowedBins = window.CONFIG_COMPUTE.maxSpectralBinsConvergence;
         // 🔬🌈 : posé par le solveur (maxSpectralBinsConvergence, calculations_flux.js evaluerBilan) avant chaque appel.
@@ -1479,19 +1483,21 @@ async function calculateFluxForT0(retrait, sonde) {
         const largeurBase = (i) => i === 0 ? base[1] - base[0] : i === base.length - 1 ? base[i] - base[i - 1] : (base[i + 1] - base[i - 1]) * 0.5;
         const bornesBase = (i) => [i === 0 ? base[0] : (base[i - 1] + base[i]) * 0.5, i === base.length - 1 ? base[i] : (base[i] + base[i + 1]) * 0.5];
         const KM = window.K_MELANGE, lMin = 1e-2 / KM.nu1, lMax = 1e-2 / KM.nu0;
-        const points = [];   // [λ, largeur Δλ, point du mélange { i, g } ou null]
+        const points = [];   // [λ, largeur Δλ, point du mélange { i, g } ou null, cellule [λ_bas, λ_haut]]
         for (let i = 0; i < base.length; i++) {
             if (base[i] >= lMin && base[i] <= lMax) continue;
             const [lo, hi] = bornesBase(i);
-            points.push([base[i], largeurBase(i) - Math.max(0, Math.min(hi, lMax) - Math.max(lo, lMin)), null]);
+            // Cellule du point, amputée de ce que la bande du mélange en recouvre (le point est d'un côté ou de l'autre).
+            points.push([base[i], largeurBase(i) - Math.max(0, Math.min(hi, lMax) - Math.max(lo, lMin)), null, base[i] < lMin ? [lo, Math.min(hi, lMin)] : [Math.max(lo, lMax), hi]]);
         }
         const nI = Math.round((KM.nu1 - KM.nu0) / KM.dI);
         for (let i = 0; i < nI; i++) {
             const nu0 = KM.nu0 + i * KM.dI, lC = 1e-2 / (nu0 + KM.dI / 2), dL = 1e-2 / nu0 - 1e-2 / (nu0 + KM.dI);
-            for (let g = 0; g < KM.F.length - 1; g++) points.push([lC * (1 + 1e-9 * g), dL * (KM.F[g + 1] - KM.F[g]), { i: i, g: g }]);
+            // Cellule d'un rang : l'intervalle entier (un absorbant gris sur l'intervalle, sans corrélation avec les raies du mélange).
+            for (let g = 0; g < KM.F.length - 1; g++) points.push([lC * (1 + 1e-9 * g), dL * (KM.F[g + 1] - KM.F[g]), { i: i, g: g }, [1e-2 / (nu0 + KM.dI), 1e-2 / nu0]]);
         }
         points.sort((p, q) => p[0] - q[0]);
-        for (const [l, w, q] of points) { lambda_range.push(l); lambda_weights.push(w / base_delta); melange.push(q); }
+        for (const [l, w, q, b] of points) { lambda_range.push(l); lambda_weights.push(w / base_delta); melange.push(q); bornes.push(b); }
     }
 
     // Largeur de bin réelle pour l'intégration : Σ π B_λ Δλ doit utiliser le pas de la grille, pas delta_lambda fixe
@@ -1685,6 +1691,7 @@ async function calculateFluxForT0(retrait, sonde) {
         const { resultBuf, sums, spectra } = await window.spectralWorkerPool.dispatch({
             lambda_range, lambda_weights,
             sigma_CO2: tab.CO2, sigma_H2O: tab.H2O, sigma_CH4: tab.CH4, sigma_O3: tab.O3, sigma_N2O: tab.N2O, nP: tab.nP, cia_CO2: tablesCIA(lambda_range), cont_self: continuum.self, cont_foreign: continuum.foreign,
+            xs_halo: window.HALOGENES.tableMelange(lambda_range, bornes, T_GRILLE_SIGMA),
             earth_flux, layers: layers_w, i_trop, nStrates: N_STRATES,
             melJ0, km_C: km.C, km_H: km.H, km_N: km.N,
             effective_delta_lambda,

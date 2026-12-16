@@ -3,10 +3,11 @@
 //       quelles clés dedans (KEYS, lu par initDATA.js pour construire DATA), ce que chacune veut dire (DESC)
 //       et par quelle formule elle est obtenue (FORM). Que des définitions : je documente le calcul, donc je
 //       pars avec lui — au même titre que la bibliographie. Le lexique HTML vit dans CO2/static/compute/dico_render.js.
+// Version 2.17.0 — 📜.🔺🍰🧯 (écart des gaz halogénés à leur mesure, porté par les clics de scénario).
 // Version 2.16.0 — 📱 après 2025 : écarts de CO₂, CH₄, N₂O et sulfate calculés des émissions du bouton ; 📜.🔺⚖️🏭⏮ supprimé.
 // Version 2.15.0 — 📜.⏳🌊 (temps joué que l'océan n'a pas encore intégré) ; 🔺⚖️✈ porté aussi par les clics de 🚂 ;
 //                  🔺🛡🫧, 🔺🛡🫧🛩 : écarts à l'état naturel (la forme), par année du calendrier.
-// Date: [December 15, 2026]
+// Date: [December 16, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -16,7 +17,7 @@
 // ============================================================================
 const KEYS = {
     // Configuration de date / Événements
-    '📜': ['⏳', '⏳🌊', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺🌡️💫', '🔺🍰⚽', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️✈', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '⚾', '🖼', '🌙', '🔘🕰', '🔺⏳', '🔘🔬', '🧲🔬', '🌡️🧮', '🧫'],
+    '📜': ['⏳', '⏳🌊', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺🌡️💫', '🔺🍰⚽', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺🍰🧯', '🔺⚖️✈', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '⚾', '🖼', '🌙', '🔘🕰', '🔺⏳', '🔘🔬', '🧲🔬', '🌡️🧮', '🧫'],
     // '📅' : pas un groupe de clés — DATA['📅'] est l'époque courante, TIMELINE[📜👉] (accesseur, data/initDATA.js).
     // Masses
     '⚖️': ['⚖️💧', '⚖️🫧', '⚖️🏭', '⚖️🐄', '⚖️🫁', '⚖️✈', '⚖️💨'],
@@ -66,6 +67,7 @@ const DESC = {
         '🔺⚖️✈': 'Sulfate ajouté depuis l’entrée dans l’époque, cumulé (kg de SO₄) : le 🔺⚖️✈ des clics de 🚂 arrivant en 1875, 1950 et 1975 (config/clics_cyan.js) et des tranches de 📱 jouées — la charge de 2025, puis celle de l’émission de SO₂ que pose le bouton à l’arrivée du clic (chargeSulfate, config/configTimeline.js) — getMasses l’ajoute à la racine',
         '🔺⚖️🫁': 'O₂ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🫁 de chaque entrée de 🕰.order jouée — getMasses l’ajoute à la racine',
         '🔺🍰🧪🍳': 'N₂O ajouté depuis l’entrée dans l’époque [mol/mol d’air sec], cumulé : l’écart mesuré que portent les clics — carottes sur 🦣 et 🛖, Law Dome sur 🚂, NOAA GML de 2000 à 2025 sur 📱 —, puis sur 📱 l’écart que CALCULE le bilan de masse depuis les émissions du bouton (N2O_PUITS, chimie/sinks_n2o.js) ; nul ailleurs',
+        '🔺🍰🧯': 'Gaz halogénés ajoutés depuis l’entrée dans l’époque [mol/mol d’air sec], par gaz ({ gaz: écart }), cumulés : nuls jusqu’en 2025 (la fraction mesurée est lue par date, data/halogenes.js), puis sur 📱 l’écart que CALCULE le bilan de masse de chaque gaz depuis les émissions du bouton (chimie/halogenes.js)',
         '🔺🧫': 'Biosphère marine ajoutée depuis l’entrée dans l’époque, cumulée : le 🔺🧫 de chaque entrée de 🕰.order jouée (🦕 : la boucle CLAW moderne au premier clic du Jurassique supérieur)',
         '🔺⚖️🌊🏭': 'CO₂ injecté absorbé par l’océan (kg, Henry/Revelle)',
         '🔺⚖️🌳🏭': 'CO₂ injecté stocké par les forêts (kg, fertilisation)',

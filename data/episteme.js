@@ -16,11 +16,13 @@
 //       Un 🎯 n'est un contrôle que si la mesure n'a fixé aucune entrée du calcul : celle qui a servi à ajuster un paramètre
 //       (D de North, η et λ du rebond) ou à choisir une forme (air sur la glace des calottes), ou qui EST l'entrée
 //       (graine du clic frise de ⚫), est 📖 pour cet usage ; la forme ainsi choisie est 🔧.
-// Version 1.22.0
+// Version 1.24.0
+// - v1.24.0 (2026-12-16): bilan de masse des gaz halogénés (eq-boite-halogenes).
+// - v1.23.0 (2026-12-16): gaz halogénés (eq-gaz-halogenes).
 // - v1.22.0 (2026-12-15): 📱 après 2025 — scénarios d'émissions, bilans de masse du CH₄ et du N₂O, ozone troposphérique selon le CH₄.
 // - v1.21.0 (2026-12-15): ozone de la date (eq-ozone-date : mesures, extrapolations et contrôle).
 // - v1.20.3 (2026-12-10): graine du clic frise = l'arrivée de la chaîne de clics.
-// Date: [December 15, 2026]
+// Date: [December 16, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
@@ -484,6 +486,16 @@
         { cible: 'eq:eq-continuum-vapeur-eau', ref: null, statut: '❔', usage: '📌', quoi: 'exposant en T mesuré aux températures atmosphériques : au-dessus de ~350 K et sous ~200 K, extrapolation (atmosphère de vapeur hadéenne)' },
         { cible: 'eq:eq-absorption-induite-par-collisions', ref: 'karman2019', statut: '📡', usage: '📌', quoi: 'table CIA CO₂–CO₂ mesurée (HITRAN CIA)' },
         { cible: 'eq:eq-absorption-induite-par-collisions', ref: null, statut: '❔', usage: '📌', quoi: 'hors de l\'intervalle de T mesuré : valeur du jeu le plus proche' },
+        { cible: 'eq:eq-gaz-halogenes', ref: 'hofmann2006', statut: '📡', usage: '📌', quoi: 'fractions molaires annuelles du globe de treize gaz halogénés, 1979–2025 (NOAA GML, fichier de l’AGGI)' },
+        { cible: 'eq:eq-gaz-halogenes', ref: 'meinshausen2017', statut: '💻', usage: '📌', quoi: 'fractions d’avant la première mesure de chaque gaz : reconstruction (air des névés, air archivé, inventaires d’émission), raccord à la mesure à 0,1–2 ppt près' },
+        { cible: 'eq:eq-gaz-halogenes', ref: 'massie1991', statut: '📡', usage: '📌', quoi: 'sections efficaces de laboratoire du CFC-11, du CFC-12 et du CFC-113 à six températures (203–293 K) ; CCl₄ : Massie et al. 1985, une bande, une température' },
+        { cible: 'eq:eq-gaz-halogenes', ref: 'massie1985', statut: '📡', usage: '📌', quoi: 'section efficace de laboratoire du CCl₄ : une bande (786–806 cm⁻¹), une température' },
+        { cible: 'eq:eq-gaz-halogenes', ref: 'rothman2013', statut: '📡', usage: '📌', quoi: 'sections efficaces de laboratoire des HCFC, des HFC (sauf HFC-23) et du SF₆, par température' },
+        { cible: 'eq:eq-gaz-halogenes', ref: 'sharpe2004', statut: '📡', usage: '📌', quoi: 'section efficace de laboratoire du HFC-23 (base du PNNL, trois températures de 278 à 323 K)' },
+        { cible: 'eq:eq-gaz-halogenes', ref: 'clough2005', statut: '📡', usage: '📌', quoi: 'sections efficaces de laboratoire des HCFC, des HFC et du SF₆ (HITRAN 2012 et PNNL), lues dans la base d’AER pour LBLRTM que décrit cette référence' },
+        { cible: 'eq:eq-gaz-halogenes', ref: 'hodnebrog2020', statut: '💻', usage: '🎯', quoi: 'efficacités radiatives par gaz (raie par raie sur sections de laboratoire, stratosphère ajustée, tous ciels, ± 14 %) : moteur / publié sans sa correction de durée de vie 0,92 CFC-12, 0,91 CFC-11, 0,97 HCFC-22, 0,99 HFC-134a, 0,98 CFC-113, 0,51 CCl₄, 0,77 SF₆ ; mélange de 2025 0,344 pour 0,374 W/m²' },
+        { cible: 'eq:eq-gaz-halogenes', ref: 'hodnebrog2020', statut: '📡', usage: '🎯', quoi: 'intégrales de bande de laboratoire récentes : CFC-11 10,1, CFC-12 13,5, CCl₄ 6,3 × 10⁻¹⁷ cm² molécule⁻¹ cm⁻¹ (table 2) pour 8,5–8,9, 12,1–13,9 et 3,5 dans les tables du moteur' },
+        { cible: 'eq:eq-gaz-halogenes', ref: null, statut: '❔', usage: '📌', quoi: 'gaz bien mélangés jusqu’au sommet ; gaz non portés (CF₄, CFC-114, CFC-115, halons, CH₃CCl₃, C₂F₆, HFC-245fa…) ≈ 0,023 W/m² ; bandes étroites du SF₆ et du CCl₄ sous-échantillonnées par la grille spectrale' },
         { cible: 'eq:eq-epaisseur-optique-une-couche', ref: null, statut: '⚛', usage: '📌', quoi: 'transmission d\'un flux isotrope, κ additionnés par longueur d\'onde' },
         { cible: 'eq:eq-equation-schwarzschild-flux-montant', ref: null, statut: '⚛', usage: '📌', quoi: 'équation de Schwarzschild, couches isothermes' },
         { cible: 'eq:eq-equation-schwarzschild-flux-montant', ref: null, statut: '❔', usage: '📌', quoi: 'surface noire (émissivité 1 ; l\'eau vaut ~0,96–0,99)' },
@@ -758,6 +770,12 @@
         { cible: 'eq:eq-boite-n2o', ref: 'noaaGmlCh4N2o', statut: '📡', usage: '📌', quoi: 'état et tendance de l’air en 2025 : 338,86 ppb, +1,08 ppb/an (2023 → 2025)' },
         { cible: 'eq:eq-boite-n2o', ref: null, statut: '❔', usage: '🔧', quoi: 'source hors inventaire F = 11,91 Tg N/an : terme de FERMETURE (sols, océans), déduit de l’air mesuré de 2025, tenu constant ; 0,8 Tg N/an au-dessus de la fermeture de l’histoire (11,0 à 11,2)' },
         { cible: 'eq:eq-boite-n2o', ref: 'tian2024', statut: '📡', usage: '🎯', quoi: 'sources naturelles par inventaires de terrain 11,8 [7,3–15,9] Tg N/an : la fourchette (± 95 ppb en 275 ans) ne juge pas le bilan ; histoire 1750 → 2025 à source constante : écart quadratique 3,6 à 4,7 ppb' },
+        { cible: 'eq:eq-boite-halogenes', ref: 'velders2014', statut: '📡', usage: '📌', quoi: 'bilan de masse à une boîte, dρ/dt = F E − ρ/τ, F = F_surf × 5,68e-9 / M (éq. 1 et 2) ; F_surf = 1,07 ± 3 % pour les gaz qui détruisent l’ozone (convention des évaluations WMO : 88 % du gaz dans la troposphère)' },
+        { cible: 'eq:eq-boite-halogenes', ref: 'velders2014', statut: '❔', usage: '🔧', quoi: 'F_surf = 1,07 appliqué aussi aux HFC et au SF₆, que la source ne couvre pas : un gaz détruit dans la troposphère est plus uniforme (avec 1, sa fraction baisserait de 4 à 6,5 %)' },
+        { cible: 'eq:eq-boite-halogenes', ref: 'hodnebrog2020', statut: '💻', usage: '📌', quoi: 'masses molaires et durées de vie par gaz (celles de l’évaluation WMO 2018), de 5,4 a (HFC-32) à 3 200 a (SF₆) ; ❔ tenues constantes' },
+        { cible: 'eq:eq-boite-halogenes', ref: 'hofmann2006', statut: '📡', usage: '📌', quoi: 'état et pente de l’air en 2025 (NOAA GML, 2023 → 2025) : l’émission de départ est celle qu’ils exigent, faute d’inventaire' },
+        { cible: 'eq:eq-boite-halogenes', ref: 'meinshausen2020', statut: '💻', usage: '🎯', quoi: 'concentrations publiées des mêmes scénarios (MAGICC7) : Σ ρ·efficacité de la boîte / publié 0,98–1,02 en 2050 (somme d’écarts opposés : 0,72 à 1,39 par gaz, HFC-32 7 à 12), 1,04–1,08 en 2100, 1,16–1,48 en 2300 ; écart le plus fort +0,09 W/m² en 2200 sur SSP5-8.5 ; un produit de modèle, pas un juge' },
+        { cible: 'eq:eq-boite-halogenes', ref: null, statut: '❔', usage: '🎯', quoi: 'boîte sous les émissions publiées de l’histoire contre NOAA : Σ ρ·efficacité 1,04 (0,97 avec F_surf = 1) ; en partie circulaire (émissions déduites de l’air), ne départage pas F_surf' },
         { cible: 'eq:eq-ozone-date', ref: 'holmes2013', statut: '💻', usage: '📌', quoi: 'après la dernière mesure (2025), ozone troposphérique + 3,5 ± 1,0 DU par ppm de CH₄ (réponse à l’équilibre de trois modèles, table 5) : contre la mesure, 55 % de la hausse de 1896–1975 à 1990–2014 et 23 % de celle de 2005–2025' },
         { cible: 'eq:eq-ozone-date', ref: null, statut: '⚠️', usage: '📌', quoi: 'figés à leur dernière mesure après 2025 : l’ozone stratosphérique (remontée avec la baisse du chlore non calculée), l’effet direct des NOx, CO et COV sur l’ozone troposphérique (−0,4 à −3,9 DU en 2100 selon le scénario, lus sur deux relations publiées dont aucune ne passe les deux variations mesurées), la tendance de 2005–2025' },
         { cible: 'config:SULFATE_2025_KG', ref: null, statut: '❔', usage: '📌', quoi: 'après 2025, la même droite appliquée à l’émission de SO₂ du scénario (chargeSulfate), jamais sous le fond naturel de 4,0·10⁸ kg (émission sous celle de 1860)' },

@@ -4,9 +4,9 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
+// Version 1.16.0 — 📜.🔺🍰🧯 nul d'ici le premier clic frise.
 // Version 1.15.0 — SUBTIL = l'exposant du sulfate seul (groupe OZONE retiré) ; jauges FROID 30 / CHAUD 55 / SUBTIL 80 inchangées.
-// - v1.13.0 (2026-12-14): 🧮.🌡️⏮, T de surface du début du clic (océan profond en rampe).
-// Date: [December 15, 2026]
+// Date: [December 16, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -57,8 +57,10 @@
         // 0,075 °C par point en 2000), CHAUD le niveau du présent (fin, +0,14 °C pour 10 points), en dernier. SUBTIL ne porte que
         // l'exposant du sulfate ; son test direct (Δln N_d 1850 → 2005–2015 de Bellouin et al. 2020, 0,05–0,17) contient toute la
         // jauge (0,11 à 60 %, 0,13 à 80 %) et ne la départage pas (config/fine_tuning_bounds.js, cible SULFATE_CCN_EXPONENT).
-        // Chaîne à 30/55/80 (_sondes/r197a_lot/chaine_sansR.js) : 1750 / 1875 / 1950 / 1975 / 2000 / 2025 à 13,53 / 13,68 / 13,59 /
-        // 13,57 / 14,07 / 14,90 °C pour 14,16 et 14,94 °C mesurés en 2000 et 2025 ; industriel 0,90 °C pour 1,13 ± 0,20 ; score 3,78.
+        // Chaîne à 30/55/80 avec les gaz halogénés (CO2/static/histoire/courbe_modele.js) : 1750 / 1875 / 1950 / 1975 / 2000 / 2025 à
+        // 13,53 / 13,68 / 13,60 / 13,62 / 14,24 / 15,10 °C pour 14,16 et 14,94 °C mesurés en 2000 et 2025 ; industriel 1,09 °C pour
+        // 1,13 ± 0,20 ; score 3,77. CHAUD 45 essayé avec eux (_sondes/r198_halogenes/chaine_F30C45S80_critere.txt) : score 4,02,
+        // niveau 0,14 °C trop bas ; les jauges ne bougent pas.
         baryByGroup: { FROID: 30, CHAUD: 55, SUBTIL: 80 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
@@ -146,6 +148,7 @@
         DATA['🧮']['🌡️⏮'] = null;          // T de surface à la fin du calcul précédent (début du clic), posée par avancerOceanProfond
         DATA['🌕']['🧲🌕〰️'] = null;      // courbe magma de 🔥, posée par CONVERGE.poserMagma (api.run) au premier clic frise qui en a besoin
         DATA['📜']['🔘🔬'] = null;         // précision demandée sur T (K), posée par api.prepare (config.precisionK)
+        DATA['📜']['🔺🍰🧯'] = null;      // écart des gaz halogénés à leur mesure, par gaz : posé à l'entrée dans une époque (CLICS, HALOGENES.ecartNul)
         DATA['📜']['🧫'] = null;           // biosphère marine du clic, posée à chaque calcul (getEpochDateConfig, convergence/compute.js)
         // Glace saisonnière des bandes ({ N_pol, S_pol, N_mid, S_mid, N_trop, S_trop } × { terre, mer }) et sa part d’énergie réfléchie,
         // posées par EARTH.glaceSaisonniere à chaque itération du bilan méridien ; son albédo effectif, posé par calculateAlbedo (null

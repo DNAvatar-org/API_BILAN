@@ -283,7 +283,8 @@ function initForConfig() {
     J.noter('Composition de l\'air', 'pression ' + J.nb(DATA['🫧']['🎈'], 3) + ' atm · CO₂ '
         + Math.round(DATA['🫧']['🍰🫧🏭'] / window.CONST.M_CO2 / (1 / DATA['🫧']['🧪'] - DATA['💧']['🍰🫧💧'] / window.CONST.M_H2O) * 1e6).toLocaleString('fr-FR') + ' ppm · CH₄ '
         + J.nb(ATM.ch4KgToFraction(DATA['⚖️']['⚖️🐄'], DATA['⚖️']['⚖️🫧'], DATA['🫧']['🧪']) * 1e6, 3) + ' ppm · N₂O ' + Math.round(DATA['🫧']['🍰🧪🍳'] * 1e9)
-        + ' ppb · O₃ ' + Math.round(DATA['🫧']['🛡'] * 1000) + ' DU');
+        + ' ppb · O₃ ' + Math.round(DATA['🫧']['🛡'] * 1000) + ' DU · gaz halogénés '
+        + Math.round(Object.values(window.HALOGENES.fractionsDeLaDate()).reduce((s, x) => s + x, 0) * 1e12).toLocaleString('fr-FR') + ' ppt');
     // CO₂ de l'océan : équilibre de Henry (Van 't Hoff) avec le CO₂ de l'air à la T de départ T₀ (calculateT0 vient de la
     // poser), par la loi du partage (co2/calculations_co2.js) : r = co2OceanRatioRef mesuré à T_ref = INTERIEUR.CONST.T_S0,
     // pente 2 400 K, eau liquide au plus froid au gel de l'eau de mer. Le premier partage trouve l'océan à l'équilibre : il ne

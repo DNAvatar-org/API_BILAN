@@ -1,6 +1,7 @@
 // File: API_BILAN/workers/spectral_slice_worker.js - Tranche spectrale pour parallélisation (découpage bande λ)
 // Desc: Tranche (lambda_range, layers) → transfert radiatif → Float32Array transféré au main (Transferable, zero-copy).
-// Version 0.18.0
+// Version 0.19.0
+// - v0.19.0 (2026-12-16): gaz halogénés : κ_halo = table du mélange × densité d'air sec, ajouté à l'épaisseur optique de la couche.
 // - v0.18.0 (2026-12-06): bande 1150–1450 cm⁻¹ : κ du mélange CH₄ + H₂O + N₂O par couche (km_C, km_H, km_N, calculations.js kappaMelange).
 // - v0.17.0 (2026-12-01): une tranche à cheval sur deux couches de stratosphère compte dans chacune pour sa part (L.strates, L.parts).
 // - v0.16.0 (2026-11-16): CO₂ et CH₄ lus à la pression de leur auto-élargissement (iPCO2, iPCH4), comme H₂O.
@@ -60,6 +61,7 @@ function spectralSliceWorkerMain() {
         // σ de ces trois gaz y vaut 0 (tablesSigma).
         var mel0 = p.mel0, km_C = p.km_C, km_H = p.km_H, km_N = p.km_N, nK = km_C[0].length;
         var cia_CO2 = p.cia_CO2;               // k(λ, T) [cm⁵/molécule²], HITRAN CIA CO₂–CO₂ (tables par T, comme σ)
+        var xs_halo = p.xs_halo;               // Σ x_gaz·σ̄_gaz(λ, T) [m² par molécule d'air sec] des gaz halogénés (chimie/halogenes.js)
         var earth_flux = p.earth_flux;
         var layers = p.layers;
         var i_trop = p.i_trop;
@@ -100,6 +102,7 @@ function spectralSliceWorkerMain() {
             var sN00 = sigma_N2O[r], sN01 = sigma_N2O[r + 1], sN10 = sigma_N2O[r + nP], sN11 = sigma_N2O[r + nP + 1];
             var sH00 = sigma_H2O[rH], sH01 = sigma_H2O[rH + 1], sH10 = sigma_H2O[rH + nP], sH11 = sigma_H2O[rH + nP + 1];
             var cC0 = cia_CO2[a], cC1 = cia_CO2[a + 1];
+            var xH0 = xs_halo[a], xH1 = xs_halo[a + 1], n_halo = L.n_halo;
             var nCO2cm3 = n_CO2 * 1e-6;                  // [molécules/cm³]
             var cS0 = cont_self[a], cS1 = cont_self[a + 1], cF0 = cont_foreign[a], cF1 = cont_foreign[a + 1];
             var cs = L.contSelf, cf = L.contForeign;
@@ -121,7 +124,8 @@ function spectralSliceWorkerMain() {
                 var kappa_N2O = n_N2O > 0 ? enTP(sN00[j], sN10[j], sN01[j], sN11[j], u, v) * n_N2O : 0;
                 var m = j - mel0;
                 if (m >= 0 && m < nK) { kappa_CH4 += kmC[m]; kappa_H2O += kmH[m]; kappa_N2O += kmN[m]; }   // point du mélange
-                var kappa = kappa_CO2 + kappa_CIA + kappa_H2O + kappa_CH4 + kappa_cont + kappa_O3 + kappa_N2O;
+                var kappa_halo = (xH0[j] + w * (xH1[j] - xH0[j])) * n_halo;   // quasi-continus de laboratoire, linéaires en T
+                var kappa = kappa_CO2 + kappa_CIA + kappa_H2O + kappa_CH4 + kappa_cont + kappa_O3 + kappa_N2O + kappa_halo;
                 var tau = Math.min(Math.max(D * (kappa * delta_z_real + tau_cloud_layer), TAU_EFF_MIN), TAU_EFF_MAX);
                 var transmission = Math.exp(-tau);
                 var emissivity = 1 - transmission;

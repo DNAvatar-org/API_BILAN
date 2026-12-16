@@ -12,9 +12,9 @@
 //       📜⏳🌊 = Ma joués depuis la fin du dernier calcul abouti (l'océan ne les a pas encore intégrés) ; 📜🔺⏳ en est la
 //       valeur au dernier clic, le temps que le calcul intègre : la durée du clic, ou la somme de celles des clics joués sans
 //       calcul entre eux.
+// Version 1.14.0 — gaz halogénés : écart par gaz porté par les clics de scénario (📜🔺🍰🧯, chimie/halogenes.js).
 // Version 1.13.0 — 📱 après 2025 : une tranche de scénario ne porte que des émissions, ses écarts d'état sont calculés au clic (chimie/).
-// Version 1.12.0 — 📜🔺⏳ cumule les clics joués sans calcul (📜⏳🌊) ; une entrée de séquence porte aussi le sulfate (🔺⚖️✈).
-// Date: [December 15, 2026]
+// Date: [December 16, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
 'use strict';
@@ -42,6 +42,7 @@ window.CLICS = (function () {
         if (H['👉'] < 0) throw new Error('[CLICS] époque inconnue : ' + epochId);
         H['🗿'] = epochId;
         COMPTEURS_EPOQUE.forEach(function (k) { H[k] = 0; });
+        H['🔺🍰🧯'] = window.HALOGENES.ecartNul();
         H['🔘🕰'] = '';
         H['🔺⏳'] = 0;
     }
@@ -65,11 +66,12 @@ window.CLICS = (function () {
     /** 📱 : 🕰 indexé par année. Tranche active = celle du dernier bloc dont l'année est atteinte ; null à la borne de la frise
      *  (window.TIMELINE_FUTUR ◀, 2300) : les clics continuent après ◀ de 📱 (2100).
      *  Une action par bouton : { 🔺⏳ durée (Ma), 📝 récit, et les écarts d'état du clic : 🔺⚖️🏭 CO₂ ÉMIS (kg, signé), 🔺⚖️🐄 CH₄
-     *  (kg), 🔺🍰🧪🍳 N₂O (mol/mol), 🔺⚖️✈ sulfate (kg de SO₄) }.
+     *  (kg), 🔺🍰🧪🍳 N₂O (mol/mol), 🔺⚖️✈ sulfate (kg de SO₄), 🔺🍰🧯 gaz halogénés (mol/mol, par gaz) }.
      *  · Tranche MESURÉE (son action porte ses écarts : 2000 → 2025) : ils sont lus tels quels.
      *  · Tranche de SCÉNARIO (son action ne porte que 📝) : le bouton pose les ÉMISSIONS de son scénario (EMISSIONS), et les
      *    écarts sont CALCULÉS d'ici, depuis l'état du moteur (racine + cumul des clics joués, pas une copie) : CO₂ émis = intégrale de l'émission posée ; CH₄ et N₂O = leur
-     *    bilan de masse (CH4_PUITS, N2O_PUITS) ; sulfate = la charge de l'émission de SO₂ à l'arrivée (chargeSulfate). Aucune
+     *    bilan de masse (CH4_PUITS, N2O_PUITS) ; gaz halogénés = le leur (HALOGENES.ecartDeLaTranche ; nul sur la tranche
+     *    mesurée, où la mesure est lue par date) ; sulfate = la charge de l'émission de SO₂ à l'arrivée (chargeSulfate). Aucune
      *    concentration n'est posée. Sert aussi aux libellés des boutons : aucun état écrit. */
     function trancheActive(EP) {
         const W = EP['🕰'], P = window.DATA['📜'];
@@ -81,16 +83,18 @@ window.CLICS = (function () {
         Object.keys(W[active]).forEach(function (key) {
             const a = W[active][key];
             if ('🔺⚖️🏭' in a) {
-                tranche[key] = { '🔺⏳': W['🔺⏳'], '📝': a['📝'], '🔺⚖️🏭': a['🔺⚖️🏭'], '🔺⚖️🐄': a['🔺⚖️🐄'], '🔺🍰🧪🍳': a['🔺🍰🧪🍳'], '🔺⚖️✈': a['🔺⚖️✈'] };
+                tranche[key] = { '🔺⏳': W['🔺⏳'], '📝': a['📝'], '🔺⚖️🏭': a['🔺⚖️🏭'], '🔺⚖️🐄': a['🔺⚖️🐄'], '🔺🍰🧪🍳': a['🔺🍰🧪🍳'], '🔺⚖️✈': a['🔺⚖️✈'], '🔺🍰🧯': window.HALOGENES.ecartNul() };
                 return;
             }
             const M = window.MESURES_2025, fin = an + Math.round(W['🔺⏳'] * 1e6);
             const ch4 = EP['⚖️🐄'] + P['🔺⚖️🐄'], n2o = EP['🍰🧪🍳'] + P['🔺🍰🧪🍳'], sulfate = EP['⚖️✈'] + P['🔺⚖️✈'];
+            const halo = window.HALOGENES.fractions(an, P['🔺🍰🧯']);
             tranche[key] = { '🔺⏳': W['🔺⏳'], '📝': a['📝'],
                 '🔺⚖️🏭': window.EMISSIONS.co2Tranche(key, an, fin) * 1e12,                                                       // [GtCO₂] → [kg]
                 '🔺⚖️🐄': window.CH4_PUITS.arrivee(ch4 / M.CH4_KG_PAR_PPB, an, fin, key) * M.CH4_KG_PAR_PPB - ch4,               // [ppb] → [kg]
                 '🔺🍰🧪🍳': window.N2O_PUITS.arrivee(n2o * 1e9, an, fin, key) * 1e-9 - n2o,                                         // [ppb] → [mol/mol]
-                '🔺⚖️✈': window.chargeSulfate(window.EMISSIONS.posee(key, 'SO2_MT', fin) * 1000) - sulfate };                    // [Mt] → [kt SO₂] → [kg SO₄]
+                '🔺⚖️✈': window.chargeSulfate(window.EMISSIONS.posee(key, 'SO2_MT', fin) * 1000) - sulfate,                    // [Mt] → [kt SO₂] → [kg SO₄]
+                '🔺🍰🧯': window.HALOGENES.ecartDeLaTranche(halo, an, fin, key) };
         });
         return tranche;
     }
@@ -248,7 +252,7 @@ window.CLICS = (function () {
 
         /**
          * Émission libre de CO₂ sur 📱 : kg émis, sur `ans` années — masse injectée, puits (océan, forêts) sur la durée,
-         * horloge avancée ; sans tranche ni scénario : le CH₄, le N₂O et le sulfate restent ceux du départ. Une page hôte y
+         * horloge avancée ; sans tranche ni scénario : le CH₄, le N₂O, le sulfate et les gaz halogénés restent ceux du départ. Une page hôte y
          * met ce qu'elle mesure (CO2 embarqué : les déplacements du joueur). Ne lance aucun calcul.
          * ⚠️ Un bouton de scénario joué ensuite part de l'année atteinte, arrondie : elle doit rester dans les années publiées
          * (EMISSIONS plante au-delà). Le seul appelant (CO2 scenario_hote.js) va d'un coup à la borne de la frise.
@@ -306,6 +310,7 @@ window.CLICS = (function () {
                 H['🔺⚖️🐄'] += cfg['🔺⚖️🐄'];
                 H['🔺🍰🧪🍳'] += cfg['🔺🍰🧪🍳'];
                 H['🔺⚖️✈'] += cfg['🔺⚖️✈'];
+                H['🔺🍰🧯'] = window.HALOGENES.somme(H['🔺🍰🧯'], cfg['🔺🍰🧯']);
                 window.CO2.advanceCarbonSinks(cfg['🔺⏳'] * 1e6, cfg['🔺⚖️🏭']);
                 H['📿💫'] += 1;
             } else if (key === '☄️') {

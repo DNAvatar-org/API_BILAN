@@ -4,7 +4,9 @@
 //       le charge par API_BILAN/loader/loader.js, qui lit cette liste. Avant, chaque page recopiait sa propre
 //       liste (7 copies divergentes : event_bus.js manquait au banc, model_tuning.js vide traînait dans CO2…).
 //       Chemins relatifs à API_BILAN/.
-// Version 1.0.12
+// Version 1.0.14
+// - v1.0.14 (2026-12-16): chimie/halogenes.js avant chimie/emissions.js (l'émission mesurée de 2025 des gaz halogénés en sort).
+// - v1.0.13 (2026-12-16): data/halogenes.js et chimie/halogenes.js (gaz halogénés dans le transfert infrarouge).
 // - v1.0.12 (2026-12-16): convergence/journal.js (journal des étapes d'un calcul).
 // - v1.0.11 (2026-12-15): config/scenarios_futur.js et chimie/ (émissions des boutons de 📱, bilans de masse du CH₄ et du N₂O).
 // - v1.0.10 (2026-12-10): config/etats_chaine.js (état initial des époques : celui où la chaîne de clics y arrive).
@@ -45,6 +47,7 @@ window.ENGINE_SCRIPTS = [
     'data/k_melange.js',        // k-distribution du mélange CH₄ + H₂O + N₂O de la bande 1150–1450 cm⁻¹ (raies HITRAN locales, r135)
     'data/hitran_tips.js',      // fonctions de partition TIPS 2021, lues par hitran.js
     'data/cia_CO2_CO2.js',
+    'data/halogenes.js',        // gaz halogénés : fractions molaires par année (NOAA) et sections efficaces de laboratoire (AER)
     'data/mtckd_h2o.js',        // continuum de la vapeur d'eau MT_CKD 4.3 (AER)
     'data/ozone_afgl.js',       // forme verticale de l'ozone (AFGL 1986, atmosphère standard)
     'spectroscopy/hitran.js',
@@ -59,6 +62,7 @@ window.ENGINE_SCRIPTS = [
     'h2o/calculations_h2o.js',
     'ocean/sinks_ocean.js',
     'land/sinks_land.js',
+    'chimie/halogenes.js',      // gaz halogénés : fractions de la date, bilan de masse après 2025, table d'absorption du mélange
     'chimie/emissions.js',      // ce que pose un bouton de 📱 après 2025 : l'émission de son scénario, raccordée à celle de 2025
     'chimie/boite.js',          // bilan de masse d'un gaz bien mélangé (intégration seule)
     'chimie/sinks_ch4.js',      // CH₄ : source hors inventaire et durée de vie

@@ -81,6 +81,14 @@
       "dest": "pages/bilan_radiatif/API_BILAN/convergence/calculations_flux.js"
     },
     {
+      "src": "chimie/halogenes.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/chimie/halogenes.js"
+    },
+    {
+      "src": "data/halogenes.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/halogenes.js"
+    },
+    {
       "src": "convergence/journal.js",
       "dest": "pages/bilan_radiatif/API_BILAN/convergence/journal.js"
     },

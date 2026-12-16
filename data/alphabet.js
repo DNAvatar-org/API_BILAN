@@ -34,6 +34,7 @@ const CHARS = {
     O2: '🫁',       // O2 : poumons (affichage)
     N2O: '🍳',      // N2O : protoxyde d'azote
     O3: '🛡',       // O3 : couche d'ozone (bouclier UV)
+    HALOGENES: '🧯', // gaz halogénés (CFC, HCFC, HFC, CCl₄, SF₆) : extincteur (halons, fréons)
     N2: '💨',       // N2 : vent (azote/air)
     SULFATE: '\u2708\uFE0F',  // SO₄ proxy — présentation emoji (U+2708 + VS16)
     WEIGHT: '⚖️',   // Poids : balance (masse)
@@ -199,6 +200,7 @@ const CHARS_DESC = {
     '🏭': 'CO₂',
     '🍳': 'N₂O',
     '🛡': 'O₃ (ozone)',
+    '🧯': 'Gaz halogénés (CFC, HCFC, HFC, CCl₄, SF₆)',
     '🫁': 'O₂',
     '✈': 'SO₄²⁻ (aérosols sulfate)',
     '🧊': 'Glace',

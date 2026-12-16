@@ -1,6 +1,7 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
+// Version 2.30.0 — EARTH.HALOGENES_BOITE (bilan de masse des gaz halogénés après 2025).
 // Version 2.29.0 — EARTH.CH4_BOITE, EARTH.N2O_BOITE (bilans de masse du CH₄ et du N₂O après 2025) ; OZONE_DATE.CH4_DU_PAR_PPM.
 // Version 2.28.0 — EARTH.OZONE_DATE : la forme d'ozone est l'état naturel ; écarts anthropiques par année du calendrier (OMI/MLS v2).
 // Version 2.27.0 — EARTH.OZONE_DATE : colonnes d'ozone mesurées (troposphère, stratosphère) de 🚂 et 📱.
@@ -9,7 +10,7 @@
 // - v2.25.0 (2026-12-09): glace de mer concentrée à toute latitude gelée (EARTH.glaceConcentree), avec l'arc gelé par cellule de SAISONS.
 // - v2.24.0 (2026-12-06): manteau neigeux : part pérenne continue de la cellule de chaque latitude (bilan net aux bords).
 // - v2.23.1 (2026-12-06): dLnPSatGlace — pente de p_sat sur la glace, appelable au point triple (pas saturé coupé au gel).
-// Date: [December 15, 2026]
+// Date: [December 16, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause. 
 // See https://commonsclause.com/ for full terms.
@@ -556,6 +557,14 @@ EARTH.CH4_BOITE = { TG_PAR_PPB: 1 / 0.364, TAU_OH_ANS: 11.2, TAU_CHLORE_ANS: 200
     TENDANCE_2025_PPB_AN: (1935.95 - 1921.46) / 2 };                                                                       // [ppb/an]
 EARTH.N2O_BOITE = { TGN_PAR_PPB: 4.79, TAU_ANS: 116, REF_PPB: 321, S: -0.065,   // [Tg N/ppb], [an], [ppb], [-]
     TENDANCE_2025_PPB_AN: (338.86 - 336.70) / 2 };                              // [ppb/an]
+// Bilan de masse d'un gaz halogéné (chimie/halogenes.js) : dρ/dt = F E − ρ/τ, ρ la fraction molaire de SURFACE [ppt], E l'émission
+// [kg/an], F = F_SURF × PPT_PAR_MOL / M [ppt/kg] (M la masse molaire [kg/mol]) — Velders & Daniel 2014, éq. 1 et 2.
+// · PPT_PAR_MOL = N_A / N_atm × 1e12 = 5,68e-9 : fraction [ppt] qu'ajoute une mole répartie dans toute l'atmosphère.
+// · F_SURF = 1,07 (± 3 %, table 2) : fraction de surface / fraction moyenne de l'atmosphère — ces gaz se raréfient au-dessus de la
+//   tropopause, où ils sont détruits. Publié pour les gaz qui détruisent l'ozone (CFC, HCFC, CCl₄) ; ❔ appliqué ici aux HFC et au
+//   SF₆, pour lesquels la source ne le donne pas (un gaz détruit dans la troposphère est plus uniforme : avec F_SURF = 1 leur fraction baisserait de 4 à 6,5 %).
+// Réf : Velders & Daniel 2014, Atmos. Chem. Phys. 14:2757 — _donnees_brutes/velders_daniel2014
+EARTH.HALOGENES_BOITE = { F_SURF: 1.07, PPT_PAR_MOL: 5.68e-9 };   // [-], [ppt/mol]
 EARTH.T_WATER_CYCLE_MIN_C = -10;  // [°C]
 EARTH.T_WATER_CYCLE_MAX_C = 150;  // [°C]
 EARTH.T_WATER_CYCLE_FREEZE_K_PER_ATM = 1;  // [K/atm]
