@@ -11,6 +11,21 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 ## 0. Moteur en vigueur (vérifiable dans le code)
 
+- **Moteur r198 (2026-12-16)** : r197 + gaz halogénés (lot r198, API_BILAN c14eef0, CO2 387a591) + leurs émissions sur
+  les boutons du futur (lot r198b, mêmes commits). r198 : treize gaz (CFC, HCFC, HFC, CCl₄, SF₆ : 94 % du forçage des gaz
+  halogénés d'aujourd'hui) dans le transfert infrarouge, fractions mesurées NOAA GML par année (reconstruction avant la
+  première mesure, nulles avant 1900), sections efficaces de laboratoire moyennées par cellule de la grille spectrale
+  (`data/halogenes.js`, `chimie/halogenes.js`) ; test direct : efficacité radiative du moteur à 0,91–0,99 du calcul raie par
+  raie publié pour cinq des six gaz principaux, mélange de 2025 0,344 W/m² pour 0,374. r198b : après 2025, bilan de masse de
+  chaque gaz sous l'émission du bouton (RCMIP), partie de la mesure de 2025 (`EARTH.HALOGENES_BOITE`, écart porté par les
+  clics dans 📜🔺🍰🧯) ; identique au dernier chiffre jusqu'en 2025.
+  **Jauges 30/55/80 inchangées.** Orange (`CO2/static/histoire/courbe_modele.js`) : 1750 / 1875 / 1950 / 1975 / 2000 / 2025 =
+  13,53 / 13,68 / 13,60 / 13,62 / 14,24 / 15,10 °C (cyan 14,16 et 14,94) ; score 3,77 sur 140 clics, 14 hors bande ; chaleur
+  1,17 W/m² ✅ ; **porte 3 ✅ 1,09 °C** (0,90 avant : première cause de l'échec levée). Boutons : 2100 / 2300 depuis 2025 =
+  🌈 +0,5 / +0,6 °C, ⛽ +1,3 / +1,6, 🛢 +2,2 / +4,3, 🪾 +3,2 / +5,4 (`_sondes/r198b_halo_boutons/boutons_complet.txt`).
+  Orange, états d'époque et magenta refaits ensemble : clic frise 📱 14,36 °C. ETAT_VERSION 62. Rapports :
+  `_sondes/r198_halogenes/`, `_sondes/r198b_halo_boutons/` (chacun avec sa contre-vérification). Au registre : diffus de
+  Rayleigh en ciel clair (inchangé). Méthode et suite : `doc/METHODE.md` § 3 et § 4.
 - **Moteur r197 (2026-12-16)** : r196 + lot r197a sans Rayleigh (API_BILAN 17853c9, CO2 4143629) + boutons du futur r197b
   (API_BILAN b2e3526, CO2 59b9219). r197a : ozone à l'état naturel avec ses écarts depuis 1750 (exposant 0,19 constant, hors
   jauges), plancher du solveur 0,01 W/m² sur 🛖 et 🚂 et sous-pas de S_pol, exposants du sulfate et de l'ozone séparés, clics

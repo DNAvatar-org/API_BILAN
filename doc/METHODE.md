@@ -73,21 +73,21 @@ cyan sans décision de l'utilisateur ; tuer `serve_site.py` (port 8001).
 
 ## 3. Où en est le moteur
 
-État commité le 16 décembre (API_BILAN b2e3526, CO2 59b9219, ETAT_VERSION 61) : jauges FROID 30 / CHAUD 55 / SUBTIL 80 ; orange
-1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,53 / 13,68 / 13,59 / 13,57 / 14,07 / 14,90 °C (cyan 14,16 et 14,94 en 2000 et
-2025) ; clic frise de 📱 14,18 °C ; score 3,78 sur 140 clics ; chaleur stockée 1,06 W/m² ✅
-(`_sondes/r197a_lot/chaine_sansR.js`, `chaine_sansR_critere.txt`).
+État commité le 16 décembre (API_BILAN c14eef0, CO2 387a591, ETAT_VERSION 62) : jauges FROID 30 / CHAUD 55 / SUBTIL 80 ; orange
+1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,53 / 13,68 / 13,60 / 13,62 / 14,24 / 15,10 °C (cyan 14,16 et 14,94 en 2000 et
+2025) ; clic frise de 📱 14,36 °C ; score 3,77 sur 140 clics ; chaleur stockée 1,17 W/m² ✅ (marge 0,08 sous la borne de 1,25)
+(`CO2/static/histoire/critere_modele.js`, `_sondes/r198_halogenes/RAPPORT.md` § 6).
 
-**La porte 3 ne passe plus** : 0,90 °C de 1875 à 2015,5 pour 1,13 ± 0,20 (bord bas 0,93). Elle passait (0,97) par l'erreur du
-clic de 125 ans. Avec les clics 1950 et 1975 le moteur refroidit de 0,11 K de 1875 à 1975 quand la mesure monte de 0,23 à
-0,29 K. Cela ne se rattrape pas par une jauge (règle 4). Causes classées (`_sondes/r197a_so4_1875/RAPPORT.md`) : gaz halogénés
-absents du moteur (≈ +0,40 W/m² en 2000, +0,23 à +0,26 K sur la pente) ; forçage du sulfate trop précoce (72 % du forçage
-nuageux de 2000 déjà en 1950, deux fois plus concave que FaIR/AR6, qui est un produit de modèle : ≤ 40 %) ; volcans datés et
-soleil par date absents.
+**La porte 3 passe** : 1,09 °C de 1875 à 2015,5 pour 1,13 ± 0,20, depuis que les gaz halogénés sont dans le transfert (0,90
+avant). Il reste que le moteur refroidit de 0,06 K de 1875 à 1975 quand la mesure monte de 0,23 à 0,29 K : la porte passe par
+la tranche 1975 → 2015. Cela ne se rattrape pas par une jauge (règle 4). Causes restantes
+(`_sondes/r197a_so4_1875/RAPPORT.md`) : forçage du sulfate trop précoce (72 % du forçage nuageux de 2000 déjà en 1950, deux
+fois plus concave que FaIR/AR6, qui est un produit de modèle : ≤ 40 %) ; volcans datés et soleil par date absents.
 
-Le niveau est juste par compensation. Contrôles à la température mesurée de 2000 (moteur | mesure ;
-`_sondes/r197a_lot/controles_applique.out`) : OLR 235,9 | 240,1 W/m² ; solaire réfléchi 104,2 | 99,1 ; effet solaire des
-nuages −50,1 | −45,3 ; OLR ciel clair 262,1 | 265,9 ; réfléchi ciel clair 54,1 | 53,8. Deux racines : nuages bas tropicaux
+Le niveau est juste par compensation, et les gaz halogénés l'ont monté de 0,2 K sans contrepartie (2025 à 0,05 °C au-dessus
+de sa bande ; CHAUD 45 essayé et rejeté, ECHECS). Contrôles à la température mesurée de 2000 (moteur | mesure ;
+`_sondes/r198_halogenes/controles_applique.out`) : OLR 235,6 | 240,1 W/m² ; solaire réfléchi 104,2 | 99,1 ; effet solaire des
+nuages −50,1 | −45,3 ; OLR ciel clair 261,7 | 265,9 ; réfléchi ciel clair 54,1 | 53,8. Deux racines : nuages bas tropicaux
 trop brillants (froid) ; hautes latitudes et profil trop froids en altitude, transport vers les pôles trop faible (chaud au
 sommet, froid en surface polaire : banquise, Paléogène, glaciations).
 
@@ -113,16 +113,29 @@ CH₄, N₂O et SO₂ (RCMIP v5.1.0, départ à l'inventaire de 2025, scénario 
 concentrations : puits du CO₂, boîtes de masse du CH₄ et du N₂O (`chimie/`, sources naturelles 204,7 Tg/an et 11,9 Tg N/an
 fermées sur 1750 → 2025), ozone troposphérique suivant le CH₄ calculé. Le clic mesuré 2000 → 2025 est identique à l'avant-lot.
 Spécification `_sondes/r197b_boutons/SPEC_EMISSIONS.md`, rapport et contre-vérification dans le même dossier ; dernier banc
-sur le dépôt : `lot2/boutons_depot.txt`. Réserves déclarées, toutes ouvertes (`A_REPRENDRE.md` § 2) : précurseurs de l'ozone
+sur le dépôt : `_sondes/r198b_halo_boutons/boutons_complet.txt`. Réserves déclarées, toutes ouvertes (`A_REPRENDRE.md` § 2) : précurseurs de l'ozone
 (NOx, CO, COV) absents des boutons ; durée de vie du CH₄ constante (9,15 ans) ; ozone stratosphérique tenu à 2025 ; CO₂ du
-moteur très en dessous des scénarios publiés aux fortes émissions (2300 : 🛢 827 ppm pour 1 483, 🪾 1 221 pour 2 162), donc
+moteur très en dessous des scénarios publiés aux fortes émissions (2300 : 🛢 828 ppm pour 1 483, 🪾 1 225 pour 2 162), donc
 réchauffement de 🛢 et 🪾 sous-estimé ; N₂O de 2100 16 à 21 ppb au-dessus de MAGICC7 ; deux bases d'inventaire du soufre.
 L'interface n'a été ouverte par personne : la liste de ce que l'utilisateur teste est au § 8 du rapport.
 
+**Lot r198 (gaz halogénés dans le transfert infrarouge) : APPLIQUÉ** (API_BILAN c14eef0, CO2 387a591). Treize gaz (CFC, HCFC,
+HFC, CCl₄, SF₆), fractions mesurées NOAA GML par année, sections efficaces de laboratoire moyennées par cellule de la grille
+(`data/halogenes.js`, engendré par `CO2/scripts/halogenes_vers_js.py` ; `chimie/halogenes.js`). Test direct : efficacités
+radiatives raie par raie de Hodnebrog 2020 (un calcul, pas une mesure). Pièce chaude portée sans jauge ni contrepartie
+(+0,17 K en 2000) : c'est la limite de la règle 3, acceptée parce que le niveau reste sous 0,15 K de ses bandes ; la pièce
+froide suivante lui est due. Rapport, contre-vérification et réserves : `_sondes/r198_halogenes/`.
+
+**Lot r198b (émissions des gaz halogénés sur les boutons) : APPLIQUÉ** (mêmes commits). Après 2025 chaque gaz suit un bilan de
+masse à une boîte sous l'émission du bouton (RCMIP), partie de l'émission qu'exige l'air mesuré de 2025 et raccordée au
+scénario publié en 2050 ; l'écart est porté par les clics dans 📜🔺🍰🧯. Identique au dernier chiffre jusqu'en 2025 : orange,
+états et magenta ne dépendent pas de lui. La boîte n'a pas de test direct indépendant (déclaré). Rapport, contre-vérification
+et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`boutons_complet.txt`).
+
 **Suite, dans l'ordre.**
-1. Pièce « gaz halogénés » (CFC, HCFC, HFC mesurés par NOAA/AGAGE, raies ou forçage publié par gaz) : première cause de la
-   porte 3. Elle est chaude sur le niveau (≈ +0,2 K en 2000) autant que sur la pente : la coder en copie, la juger sur son
-   test direct, la marier à une pièce froide ou la porter par FROID en dernier (règle 3).
+1. Demande de l'utilisateur : prolonger l'orange d'Histoire après 2025 par les quatre suites de scénario, sans étiquette, la
+   bulle immédiate d'un point donnant les émissions de sa tranche (`A_REPRENDRE.md` § 9). C'est de l'interface et du
+   générateur (`courbe_modele.py`), pas de la physique.
 2. Plan des compensations, `_sondes/r197_comp_plan/PLAN.md` (rapports de lecture dans `_sondes/r197_comp_nuages/`,
    `r197_comp_poles/`, `r197_comp_profil/`). Ce qu'il établit : à la température mesurée le moteur réfléchit 5,0 W/m² de trop
    et émet 3,4 à 4,0 de trop peu ; par zone la compensation n'existe pas (les tropiques perdent 6,4 W/m² de trop, 30–60° en
@@ -163,4 +176,8 @@ des zones) : ne pas le citer comme un défaut de 27 %.
 - `publish` envoie ce qui est commité depuis le dernier marqueur : ne rien commiter d'à moitié fait.
 - Les scores de chaîne ne se comparent que sur les mêmes clics jugés et la même cyan (regravée le 14-12 ; 140 clics jugés
   depuis les clics 1950 et 1975 du lot r197a, 138 avant).
+- `run.py` écrit ses lignes de progression (`…  41s  mesure`) sur la sortie avant le JSON : lire la sortie à partir du
+  premier `{` en début de ligne.
+- Un état gardé ou repris d'avant le lot r198b n'a pas 📜🔺🍰🧯 : il plante à la lecture (voulu). `ETAT_VERSION` monte à chaque
+  lot qui ajoute une clé à l'état.
 - Deux équilibres gelés coexistent en boule de neige (🏂 à −48 ou −35 °C pour 1 % d'humidité) : la porte 2 ne le voit pas.

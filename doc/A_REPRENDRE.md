@@ -8,10 +8,11 @@ dans `ETAT.md` (point d'entrée de la reprise). Lois essayées et rejetées : `E
 
 ## État
 
-**Moteur r197 (2026-12-16)**, jauges FROID 30 / CHAUD 55 / SUBTIL 80 : r196 + lot r197a sans Rayleigh + boutons du futur r197b
-(`ETAT.md` § 0). Orange : score 3,78 sur 140 clics (Cénozoïque 3,28, Quaternaire 0,33), 14 hors bande ; 2000 / 2025 à
-14,07 / 14,90 °C (cyan 14,16 / 14,94) ; chaleur stockée 1,06 W/m² ✅ ; porte 3 ❌ 0,90 °C (§ 2). Orange, états d'époque et
-magenta sont du même moteur. Ordre de la suite : `METHODE.md` § 4 (gaz halogénés, puis plan des compensations).
+**Moteur r198 (2026-12-16)**, jauges FROID 30 / CHAUD 55 / SUBTIL 80 : r197 + gaz halogénés dans le transfert infrarouge
+(r198) + leurs émissions sur les boutons du futur (r198b) (`ETAT.md` § 0). Orange : score 3,77 sur 140 clics (Cénozoïque 3,28),
+14 hors bande ; 2000 / 2025 à 14,24 / 15,10 °C (cyan 14,16 / 14,94 ; bandes 14,15–14,24 et 14,93–15,05) ; porte 3 ✅ 1,09 °C ;
+chaleur stockée 1,17 W/m² ✅. Orange, états d'époque et magenta sont du même moteur. Ordre de la suite : `METHODE.md` § 4
+(orange prolongée après 2025, puis plan des compensations).
 
 Ce qui suit dans cette section est le socle r195 (13 décembre), gardé pour ses mesures par étape.
 
@@ -138,24 +139,37 @@ Tests directs avant tout changement : l'infrarouge sortant par bande spectrale c
 couche de mélange en montée ; ozone de la date, forme à l'état naturel et écarts depuis 1750 (troposphère OMI/MLS + Tarasick,
 stratosphère WOUDC) ; sulfate CEDS de 1875, 1950, 1975 et 2025 ; clics 1950 et 1975 dans 🚂 ; plancher du solveur 0,01 W/m²
 sur 🛖 et 🚂 et sous-pas de S_pol (les sauts de la calotte australe à l'Holocène) ; exposants du sulfate et de l'ozone
-séparés ; boutons du futur en émissions (r197b).
+séparés ; boutons du futur en émissions (r197b) ; treize gaz halogénés dans le transfert infrarouge, fractions mesurées
+jusqu'en 2025 (r198), puis bilan de masse sous les émissions du bouton (r198b).
 
-Chaîne aux jauges 30/55/80 (`_sondes/r197a_lot/chaine_sansR.js`) : 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,53 / 13,68 /
-13,59 / 13,57 / 14,07 / 14,90 °C (cyan 14,16 et 14,94 en 2000 et 2025) ; 2000 → 2025 +0,83 (mesuré 0,70 à 0,90) ; chaleur
-stockée 1,06 W/m² (0,56 à 1,25) ✅.
+Chaîne aux jauges 30/55/80 (`CO2/static/histoire/courbe_modele.js`, `_sondes/r198_halogenes/RAPPORT.md` § 5 et § 6) : 1750 /
+1875 / 1950 / 1975 / 2000 / 2025 = 13,53 / 13,68 / 13,60 / 13,62 / 14,24 / 15,10 °C (cyan 14,16 et 14,94 en 2000 et 2025) ;
+2000 → 2025 +0,86 (mesuré 0,70 à 0,90) ; chaleur stockée 1,17 W/m² (0,56 à 1,25, marge 0,08) ✅ ; **porte 3 ✅ 1,09 °C** de
+1875 à 2015,5 pour 1,13 ± 0,20 (0,90 avant les gaz halogénés).
 
 Ouvert :
-- **Porte 3 ❌ : 0,90 °C de 1875 à 2015,5 pour 1,13 ± 0,20** (bord bas 0,93). Le moteur refroidit de 0,11 K de 1875 à 1975,
-  la mesure monte de 0,23 à 0,29 K : le sulfate annule l'effet de serre jusqu'en 1975. La porte passait (0,97) par l'erreur du
-  clic unique de 125 ans. Ne pas la rattraper par SUBTIL (son test direct, Δln N_d de Bellouin 2020, ne départage pas 60 de
-  80 ; décision de l'utilisateur : 80). Causes classées, `_sondes/r197a_so4_1875/RAPPORT.md` :
-  1. gaz halogénés absents du moteur : ≈ +0,40 W/m² en 2000, +0,23 à +0,26 K sur la pente. **Prochain geste** : la pièce, en
-     copie du moteur, jugée sur son forçage par gaz mesuré ; elle réchauffe aussi le niveau de 2000 (≈ +0,2 K) ;
-  2. forçage du sulfate trop précoce : 72 % du forçage nuageux de 2000 déjà en 1950, deux fois plus concave que FaIR/AR6
+- **1875 → 1975 : le moteur refroidit encore de 0,06 K** (13,68 → 13,62), la mesure monte de 0,23 à 0,29 K ; 1975 est à
+  0,04 °C sous sa bande. La porte 3 passe par la tranche 1975 → 2015. Ne pas le rattraper par SUBTIL (son test direct, Δln N_d
+  de Bellouin 2020, ne départage pas 60 de 80 ; décision de l'utilisateur : 80). Causes restantes,
+  `_sondes/r197a_so4_1875/RAPPORT.md` :
+  1. forçage du sulfate trop précoce : 72 % du forçage nuageux de 2000 déjà en 1950, deux fois plus concave que FaIR/AR6
      (produit de modèle, ≤ 40 %). Piste : part du globe sous panache selon la date ; les émissions CEDS par pays ne suffisent
      pas (fausse piste mesurée), il faut des émissions en grille ;
-  3. volcans datés et soleil par date absents.
-  Avec l'inventaire actuel du moteur, la pente attendue est de 0,83 à 0,84 K (estimation par produit de modèle, ≤ 40 %).
+  2. volcans datés et soleil par date absents.
+- 2025 à 15,10 °C, 0,05 °C au-dessus de sa bande ; le niveau ajouté par les gaz halogénés (+0,17 K en 2000, +0,20 en 2025)
+  est porté sans jauge (CHAUD 45 essayé : score 4,02, ECHECS). Sous le seuil de 0,15 K : rien à régler ; la pièce froide
+  attendue est celle du plan des compensations (nuages bas tropicaux).
+- Gaz halogénés, réserves des lots r198 et r198b (`_sondes/r198_halogenes/RAPPORT.md`, `_sondes/r198b_halo_boutons/RAPPORT.md`
+  et leurs `CONTRE_VERIF.md`) : tables de laboratoire anciennes (intégrale de bande du CFC-11 12 à 15 % sous la mesure
+  récente ; CCl₄ : 56 % de la bande) ; bandes étroites du SF₆ et du CCl₄ sous-échantillonnées par la grille ; gaz tenus pour
+  bien mélangés jusqu'au sommet ; gaz non portés ≈ 0,023 W/m² ; deux nœuds de température (220 et 280 K) seulement voient les
+  tables. Après 2025 : la boîte n'a pas de test direct indépendant (histoire circulaire pour les CFC, inventaires des HFC qui
+  ne referment pas) ; durées de vie constantes, celles de WMO 2018 (SF₆ 3 200 ans : une évaluation plus récente le donne près
+  de 1 000 ans, à relire dans sa source) ; facteur surface / moyenne 1,07 appliqué aux HFC et au SF₆ sans source (4 à 6,5 %
+  de leur fraction) ; émission de 2025 tirée de la pente de l'air sur deux ans (CFC-12 : 5,5 à 17 kt/an selon la fenêtre) ;
+  scénarios publiés loin de l'air de 2025 pour le HFC-32 (4 kt/an pour 109), le HFC-23, le HFC-125 et le HFC-143a ;
+  `CLICS.emettre` (hôte embarqué) laisse ces gaz à leur fraction de départ.
+- Trou de la grille spectrale de 0,746 cm⁻¹ (1 149,25–1 150,00), antérieur aux gaz halogénés : ≈ 0,1 W/m² d'OLR (§ 7).
 - Clic frise de 📱 : 14,18 °C pour 14,07 dans la chaîne (0,11 K, sous le seuil de 0,15 K de la règle 5) ; l'écart était de
   0,04 K avant les clics 1950 et 1975. Cause non cherchée.
 - 1750 et 1875 dans la zone bistable de la banquise S_mid (pente −0,5 W/m²/K).
@@ -163,8 +177,8 @@ Ouvert :
   R1 précurseurs de l'ozone (NOx, CO, COV) absents des boutons : aucune relation colonne ↔ précurseurs ne passe à la fois le
   siècle et 2005–2025 (ECHECS r197b) ; R2 durée de vie du CH₄ constante (9,15 ans), le modèle de Holmes 2013 en entier est au
   registre ; R3 ozone stratosphérique tenu à sa valeur de 2025, la remontée par l'EESC est au registre ; **R4 puits de CO₂
-  trop forts aux fortes émissions** : 2300 à 827 ppm (🛢) et 1 221 ppm (🪾) pour 1 483 et 2 162 publiés, donc réchauffement
-  de ces deux boutons sous-estimé (2100 : +2,2 et +3,0 °C depuis 2025 ; 2300 : +4,4 et +5,5 ; `lot2/boutons_depot.txt`) — à juger sur le puits mesuré
+  trop forts aux fortes émissions** : 2300 à 828 ppm (🛢) et 1 225 ppm (🪾) pour 1 483 et 2 162 publiés, donc réchauffement
+  de ces deux boutons sous-estimé (2100 : +2,2 et +3,2 °C depuis 2025 ; 2300 : +4,3 et +5,4 ; `_sondes/r198b_halo_boutons/boutons_complet.txt`) — à juger sur le puits mesuré
   (Global Carbon Budget) avant toute loi ; R5 N₂O de 2100 16 à 21 ppb au-dessus de MAGICC7 ; R6 deux bases d'inventaire du
   soufre ; le dépôt d'azote indexé sur le CO₂ émis pèse 1 116 GtCO₂ sur 🪾 de 2025 à 2300.
 
@@ -440,6 +454,9 @@ Reste à faire : la peau de surface AIRS/MODIS.
 **Déjà fait** : bruit spectral ±0,5 K mesuré (r164, grille fine rejetée) ; biais de la classe 2 000 points mesuré (r196j : −0,7 à
 −0,9 W/m² d'OLR par l'équilibre de la stratosphère ; 10 000 points partout rejetés). **Prochain geste** : où naît le premier écart d'un bit (3,2 Ga).
 
+- Trou de la grille spectrale : aucun point entre 1 149,25 et 1 150,00 cm⁻¹ (0,746 cm⁻¹, à la jonction de deux classes de
+  pas) ; ≈ 0,1 W/m² d'OLR (`_sondes/r198_halogenes/CONTRE_VERIF.md`, défaut 8). À fermer avec le biais de la grille de 2 327
+  points du plan des compensations.
 - Un bit d'arrondi sur une jauge déplace la chaîne de 0,02 °C en moyenne quadratique (0,16 au plus) : sensibilité à seuil
   (tolérance du solveur ou cliquets de l'état porté), qui borne ce que le réglage distingue. À mesurer : où le premier écart
   naît (3,2 Ga) et ce qu'une tolérance deux fois plus fine en retire.
@@ -476,9 +493,10 @@ Reste à faire : la peau de surface AIRS/MODIS.
   SANS étiquette sur le tracé ; la bulle immédiate d'un point (alt0sec) précise alors les quantités d'émissions de sa tranche
   (CO₂, CH₄, N₂O, soufre). À faire : quatre branches dans `courbe_modele.py clics` (départ de l'état de 2025 de la chaîne),
   émissions de la tranche dans `point_modele.js`, rendu des branches et bulle dans `static/histoire/`. Après le lot des gaz
-  halogénés, qui déplace 2025 et la suite.
-- Boutons du futur (r197b) : personne n'a ouvert le navigateur ; liste de ce que l'utilisateur teste,
-  `_sondes/r197b_boutons/RAPPORT.md` § 8 (libellés et infobulles des quatre boutons, onze clics jusqu'à 2300, F5).
+  halogénés (fait : r198 et r198b), qui déplaçait 2025 et la suite ; la bulle cite aussi leurs émissions.
+- Boutons du futur (r197b, r198b) : personne n'a ouvert le navigateur ; liste de ce que l'utilisateur teste,
+  `_sondes/r197b_boutons/RAPPORT.md` § 8 (libellés et infobulles des quatre boutons, onze clics jusqu'à 2300, F5), plus la
+  ligne « gaz halogénés … kt/an » des infobulles et la ligne « gaz halogénés … ppt » de la fenêtre des calculs.
 - Organigramme : le logo du CO₂ peut passer derrière la liste des albédos (la déclarer comme obstacle effondre l'éventail).
 - `CO2/static/courbes/plot.js` : 3 300 lignes, à découper ; son échelle suppose un pas de grille tiré du nombre de points tracés,
   pas celui du moteur.
