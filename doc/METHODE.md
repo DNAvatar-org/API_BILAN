@@ -68,6 +68,10 @@ cyan sans décision de l'utilisateur ; tuer `serve_site.py` (port 8001).
   Aucune concentration de scénario n'est imposée. `_sondes/r197_futur_proposition/PROPOSITION.md` est périmée sur ce point ;
   la spécification en vigueur est `_sondes/r197b_boutons/SPEC_EMISSIONS.md` (lot r197b, appliqué : § 4).
 - **Cyan** : figée. Magenta : règle 9.
+- **Lots (précision du 16 décembre)** : une pièce chaude peut être contrebalancée par PLUSIEURS pièces froides cumulées, chacune
+  dans sa fourchette mesurée ; on se promène dans les W/m² à rééquilibrer. Si même la somme des froids ne compense pas, on
+  s'arrête et on fait un rapport.
+- **Tableaux de synthèse** : distinguer intégré / pas intégré, avec la raison, en logos.
 - **Commits** : chaque modification vérifiée, sans demander, message terminé par la ligne `Co-Authored-By` du modèle qui commite.
   Les commandes `cd … && publish` se donnent une par bloc, sans `git push`.
 
