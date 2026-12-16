@@ -73,7 +73,7 @@ cyan sans décision de l'utilisateur ; tuer `serve_site.py` (port 8001).
 
 ## 3. Où en est le moteur
 
-État commité le 16 décembre (API_BILAN c14eef0, CO2 387a591, ETAT_VERSION 62) : jauges FROID 30 / CHAUD 55 / SUBTIL 80 ; orange
+État commité le 16 décembre (API_BILAN d8259bc, CO2 4ff610c, ETAT_VERSION 63 ; la graine d'époque porte l'intérieur 🌕, un clic frise ne refait plus l'océan de magma de 🔥) : jauges FROID 30 / CHAUD 55 / SUBTIL 80 ; orange
 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,53 / 13,68 / 13,60 / 13,62 / 14,24 / 15,10 °C (cyan 14,16 et 14,94 en 2000 et
 2025) ; clic frise de 📱 14,36 °C ; score 3,77 sur 140 clics ; chaleur stockée 1,17 W/m² ✅ (marge 0,08 sous la borne de 1,25)
 (`CO2/static/histoire/critere_modele.js`, `_sondes/r198_halogenes/RAPPORT.md` § 6).
