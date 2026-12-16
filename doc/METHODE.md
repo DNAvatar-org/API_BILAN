@@ -176,8 +176,13 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    l'océan. Cycle diurne mesuré (r200h, ISCCP-H HGH 2010, contre-vérifié) : la couverture basse vue par le soleil vaut 0,94–0,95
    de la moyenne jour + nuit sur la mer tropicale, 1,21–1,24 sur les terres ; effet tropical −0,14 à −0,74 W/m² seulement,
    pièce légitime de second ordre ; cible r_bas tropicale du moteur ≈ 0,20 (0,197–0,201) pour 0,273. Le défaut est la
-   BRILLANCE des bas marins tropicaux (36–39 %). Prochain geste : la forme, par une distribution mesurée des profondeurs de
-   cumulus d'alizés ; 30–60° garde un déficit de 0,5 à 1,2 W/m² hors des bas marins (compensation de zone).
+   BRILLANCE des bas marins tropicaux (36–39 %). Forme des cumulus (r200i, lidar WALES d'EUREC4A, contre-vérifié) : une
+   profondeur distribuée échoue (P(τ<1) 0,138 pour 0,438) ; trois formes de cumulus essayées, aucune ne corrige. **Piste
+   ouverte, la meilleure à ce jour** : partager la couverture basse en part MINCE et part OPAQUE lues par zone sur GOCCP-OPAQ
+   de jour (même rang que les fractions GOCCP déjà lues), la population actuelle du moteur dans l'opaque : aux tropiques r_bas
+   0,185–0,199 et τ̄ 5,9–6,4 sans nombre libre ; mais 30–60° tombe à 0,22 pour 0,27–0,32 : cette zone est juste par
+   compensation et demande une part opaque plus brillante à eau mesurée, à sourcer avant tout essai
+   (`_sondes/r200i_forme_cumulus/contre_verif/cv_mince.out`). Le patch r50 de l'ancien essai est introuvable : à réécrire.
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
