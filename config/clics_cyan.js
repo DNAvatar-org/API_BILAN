@@ -4,10 +4,10 @@
 //       cyan dont elle s'éloigne ensuite d'au moins 2 °C, le milieu de chaque petit contre-mouvement de 1 à 2 °C entre
 //       deux extrema (dans un segment sans sens, ses pivots) ; le dernier clic arrive à ◀. Le premier extremum d'une époque est
 //       abandonné s'il est au niveau de ▶ (la courbe ne s'en est pas écartée de 1 °C) ; le chemin 🦘 n'est pas une date de la
-//       règle (dernier maximum glaciaire) ; 🛖 et 🚂 ont des dates fixes (clics de 3,9 ka ; 1875). Cyan = le centre de la courbe de référence (CO2/scripts/cyan), à composition figée
+//       règle (dernier maximum glaciaire) ; 🛖 et 🚂 ont des dates fixes (clics de 3,9 ka ; 1875, 1950, 1975). Cyan = le centre de la courbe de référence (CO2/scripts/cyan), à composition figée
 //       (l'entrée ou la sortie d'une source ne fait pas un extremum), lissée sur 0,4 Ma avant 🦣 — empreinte de cette courbe :
 //       292ca6ea6097. Règle complète : CO2/scripts/histoire/clics_cyan_page.js. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma],
-//       🔺⚖️🏭 et 🔺⚖️🐄 [kg] (et 🔺⚖️🫁 [kg] sur 🪼, 🔺🍰🧪🍳 [mol/mol] de N₂O sur 🦣 🛖 🚂), l'écart des masses de CO₂ et de CH₄ entre
+//       🔺⚖️🏭 et 🔺⚖️🐄 [kg] (et 🔺⚖️🫁 [kg] sur 🪼, 🔺🍰🧪🍳 [mol/mol] de N₂O sur 🦣 🛖 🚂, 🔺⚖️✈ [kg de SO₄] sur 🚂), l'écart des masses de CO₂ et de CH₄ entre
 //       son départ et son arrivée (le premier part de la racine de l'époque) ; CLICS.jouer les cumule, getMasses les ajoute à la racine. CO₂ : carottes antarctiques
 //       (Bereiter et al. 2015, ± 1 ka) jusqu'à 805,7 ka ; au-delà PhanDA (Judd et al. 2024, CO2_50 en ln entre étages, fenêtre
 //       PETM de 55,7 à 56 Ma en palier au CO₂ mesuré de l'événement, Tierney et al. 2022, 2 020 ppm), une moyenne d'étage et non
@@ -15,7 +15,9 @@
 //       sur 🦣 jusqu'à 805,7 ka (au-delà de sa plus vieille mesure, 799,5 ka, la moyenne des mesures à ± 1 ka de celle-ci), règle
 //       de Beerling et al. 2011 de 🍄 à 🏔, la fraction de 🚂 sur 🪼 (encadré « CH₄ DES ÉPOQUES »), inchangé ailleurs. N₂O : carottes
 //       (EPICA Dome C et Talos Dome, Schilt et al. 2010a, b) sur 🦣 comme le CH₄, celui de la racine ailleurs. 🛖 et 🚂 : gaz mesurés à la date, racine
-//       comprise — splines annuelles de Law Dome (MacFarling Meure et al. 2006) de l'an 1 à 2004, carottes à ± 1 ka avant. ⚠️ Des
+//       comprise — splines annuelles de Law Dome (MacFarling Meure et al. 2006) de l'an 1 à 2004, carottes à ± 1 ka avant. Sulfate
+//       des clics de 🚂 arrivant en 1875, 1950 et 1975 : charge de la racine + excès industriel de 2000 × rapport des émissions mondiales
+//       de SO₂ au-dessus de 1860 (CEDS v_2024_07_08, Hoesly et al. 2024 ; la règle de SULFATE_2025_KG, configTimeline.js). ⚠️ Des
 //       MESURES imposées : le moteur n'a pas de cycle long du carbone (dégazage, altération) — à ce CO₂ mesuré, quelle température.
 //       CO₂ de PhanDA : une PRESSION PARTIELLE (pCO₂ des proxys, µatm écrits « ppm » à 1 atm), tenue à p_CO₂ = x × P_1atm (P_1atm :
 //       l'air sec de 📱) à la pression de l'époque ; window.CLICS_CYAN_RACINES : le CO₂ des racines, de même.
@@ -155,9 +157,11 @@ window.CLICS_CYAN = {
         { '🕰': '💫', '🔺⏳': 0.0039, '🔺⚖️🏭': 9.8304e+13, '🔺⚖️🐄': -1.5208e+11, '🔺🍰🧪🍳': 5.8574e-09 },   // → 3,9 ka : CO₂ 273,1 ppm (carottes), CH₄ 573 ppb, N₂O 263,4 ppb
         { '🕰': '💫', '🔺⏳': 0.00365, '🔺⚖️🏭': 2.8836e+13, '🔺⚖️🐄': 3.7094e+11, '🔺🍰🧪🍳': 7.7906e-09 }    // → 275 ans : CO₂ 276,8 ppm (Law Dome), CH₄ 705 ppb, N₂O 271,2 ppb
     ],
-    '🚂': [   // racine : CO₂ 276,8 ppm (règle à ▶ : 276,8), CH₄ 705 ppb ; 2 clics
-        { '🕰': '💫', '🔺⏳': 0.000125, '🔺⚖️🏭': 9.8053e+13, '🔺⚖️🐄': 3.4688e+11, '🔺🍰🧪🍳': 3.5000e-09 },   // → 150 ans : CO₂ 289,5 ppm (Law Dome), CH₄ 829 ppb, N₂O 274,7 ppb
-        { '🕰': '💫', '🔺⏳': 0.000125, '🔺⚖️🏭': 5.9685e+14, '🔺⚖️🐄': 2.5197e+12, '🔺🍰🧪🍳': 4.0700e-08 }    // → 25 ans : CO₂ 366,8 ppm (Law Dome), CH₄ 1724 ppb, N₂O 315,4 ppb
+    '🚂': [   // racine : CO₂ 276,8 ppm (règle à ▶ : 276,8), CH₄ 705 ppb ; 4 clics
+        { '🕰': '💫', '🔺⏳': 0.000125, '🔺⚖️🏭': 9.8053e+13, '🔺⚖️🐄': 3.4688e+11, '🔺🍰🧪🍳': 3.5000e-09, '🔺⚖️✈': 2.4927e+07 },   // → 150 ans : CO₂ 289,5 ppm (Law Dome), CH₄ 829 ppb, N₂O 274,7 ppb, SO₄ 4,249e+08 kg (CEDS : SO₂ 7,7 Tg/an)
+        { '🕰': '💫', '🔺⏳': 7.5e-05, '🔺⚖️🏭': 1.6754e+14, '🔺⚖️🐄': 8.1220e+11, '🔺🍰🧪🍳': 1.3000e-08, '🔺⚖️✈': 3.0263e+08 },   // → 75 ans : CO₂ 311,2 ppm (Law Dome), CH₄ 1117 ppb, N₂O 287,7 ppb, SO₄ 7,276e+08 kg (CEDS : SO₂ 56,1 Tg/an)
+        { '🕰': '💫', '🔺⏳': 2.5e-05, '🔺⚖️🏭': 1.4207e+14, '🔺⚖️🐄': 9.0730e+11, '🔺🍰🧪🍳': 1.1400e-08, '🔺⚖️✈': 4.6560e+08 },   // → 50 ans : CO₂ 329,6 ppm (Law Dome), CH₄ 1440 ppb, N₂O 299,1 ppb, SO₄ 1,193e+09 kg (CEDS : SO₂ 130,7 Tg/an)
+        { '🕰': '💫', '🔺⏳': 2.5e-05, '🔺⚖️🏭': 2.8724e+14, '🔺⚖️🐄': 8.0024e+11, '🔺🍰🧪🍳': 1.6300e-08 }    // → 25 ans : CO₂ 366,8 ppm (Law Dome), CH₄ 1724 ppb, N₂O 315,4 ppb
     ]
 };
 

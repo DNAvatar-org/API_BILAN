@@ -5,14 +5,14 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
-// Version 1.17.0 — ozoneDeLaDate : écarts mesurés de l'ozone troposphérique et stratosphérique de la date (🚂, 📱).
+// Version 1.19.0 — ozoneDeLaDate : écarts à l'état naturel (la forme), par année du calendrier, à toute époque ; exposant de
+//                  la colonne d'ozone en pO₂ : constante déclarée OZONE.EXPOSANT, séparée de la jauge du sulfate.
 // Version 1.16.1 — partMoyenAuDela retiré (fractions GOCCP sans inversion).
-// Version 1.16.0 — diffusion de Rayleigh du visible dans les colonnes nuageuses (couches d'air entre les nuages).
 // - v1.15.1 (2026-12-02): colonne d'ozone depuis les masses ⚖️, posée dans DATA['🫧']['🛡'] (référence unique).
 // - v1.15.0 (2026-12-01): part des nuages moyens opaques au lidar intégrée sur la loi continue (partMoyenAuDela), non plus sur 5 nœuds.
 // - v1.14.0 (2026-12-01): au-delà du seuil de coalescence, l'eau nuageuse en excès pleut (Kessler 1969) : gouttes au rayon du sommet.
 // - v1.13.0 (2026-12-01): nuages moyens : le condensat se partage en masse entre gouttes et cristaux (etatMoyen) ; la glace reste.
-// Date: [December 01, 2026]
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -140,17 +140,24 @@
     // × F_net nuageux / F_net clair (leur éq. 6.18) ; sur un sol lambertien F_net = (1 − Rg) F↓, le rapport est celui des flux
     // DESCENDANTS au sol, défini pour tout Rg, 1 compris (neige propre).
     const O2 = { PART_SPECTRE: 0.0633, K: 0.000145, P_REF_PA: 30000, M: 0.8 };   // [-], [(cm-atm)^(−1/2)], [Pa], [-]
-    // Ozone : colonne actuelle et dépendance à l'O₂. ⚠️ MESURE + LOI DÉCLARÉE : colonne moyenne actuelle ~300 DU
-    // (0,30 cm STP) ; loi de puissance (pO₂/PAL)^k, k une jauge (SUBTIL, 0,07–0,23). Exposants des modèles entre 1 et
-    // 0,1 PAL, l'O₂ du Paléozoïque (Ji et al. 2023, table 1) : 1D 0,080, Segura et al. 2003 0,068, ROCKE-3D 0,082, WACCM6 0,218 ;
-    // 0,19 n'est que la corde de Segura de 1 à 0,01 PAL (311 → 124 DU), hors de ce domaine. Elle ne suit aucun modèle publié mais reste dans
-    // leur enveloppe (Ji et al. 2023, R. Soc. Open Sci. 10:230056, table 1 : colonne rapportée à celle de 1 PAL, à 0,1 PAL
-    // 1D 0,83–0,86, Segura 266/311 ; 3D WACCM6 169/279 = 0,61, Cooke et al. 2022 ; loi 0,65) ; à 1 % : 1D 0,40–0,48,
-    // 3D 0,24, loi 0,41 — incertitude d'un facteur 2 aux faibles O₂.
+    // Ozone : colonne NATURELLE (sans chimie anthropique) à l'O₂ actuel et dépendance à l'O₂. ⚠️ MESURE + LOI DÉCLARÉE : ~300 DU
+    // (0,30 cm STP ; mesuré avant les halocarbures, troposphère historique comprise : 295,8 DU, EARTH.OZONE_DATE) ; les écarts
+    // anthropiques de la date s'y ajoutent (ozoneDeLaDate) ; loi de puissance (pO₂/PAL)^k. 💻 Aucune mesure du passé : k ne
+    // vient que de modèles photochimiques, qui ne s'accordent pas. Colonnes [DU] à 1 / 0,1 / 0,01 / 0,001 PAL (Ji et al. 2023,
+    // R. Soc. Open Sci. 10:230056, table 1) : 1D de Kasting 298 / 248 / 142 / 33 (avec chlore 296 / 236 / 120 / 24) ; Segura et
+    // al. 2003, même lignée, 311 / 266 / 124 / 25,3 ; ROCKE-3D (Way et al.) 298 / 247 / 123 / 30 ; WACCM6 (Cooke et al. 2022)
+    // 279 / 169 / 66 / 18. L'article ne tranche pas (transport absent du 1D ; photolyse de l'O₂ des bandes de Schumann–Runge sans
+    // diffusion dans WACCM6). La pente des modèles se creuse quand l'O₂ baisse : corde depuis 1 PAL 0,07–0,22 à 0,1 PAL,
+    // 0,16–0,31 à 0,01, 0,32–0,40 à 0,001.
+    // EXPOSANT : la loi reste dans l'enveloppe des cinq calculs aux deux niveaux d'O₂ où le moteur s'en sert, 0,26 PAL (🪼) et
+    // 0,012 PAL (Protérozoïque : 🪸, ⛄, 🏂), pour k de 0,16 à 0,22 ; ❔ 0,19 en est le milieu, DÉCLARÉ : ni réglé sur un
+    // climat, ni lié à une jauge. DOMAINE : 1 à 0,01 PAL (au-dessus de 1 PAL, jusqu'à 1,2 : extrapolé ❔, 2 % de colonne entre modèles).
+    // ⚠️ Hors domaine sous 0,01 PAL : à 0,0017 PAL (🦠) la loi donne 89 DU quand les cinq calculs donnent 26 à 46 DU.
     const OZONE = {
-        COLONNE_ACTUELLE_CM: 0.30,  // [cm STP]
-        P_O2_ACTUELLE_ATM: 0.2095   // [atm]
-    };   // exposant : jauge SUBTIL, DATA['🎚️'].OZONE.O3_O2_EXPONENT (config/fine_tuning_bounds.js, 0,07–0,23 entre SOCOL et WACCM6)
+        COLONNE_ACTUELLE_CM: 0.30,  // [cm STP] à l'O₂ actuel, état naturel
+        P_O2_ACTUELLE_ATM: 0.2095,  // [atm]
+        EXPOSANT: 0.19              // [-] k de (pO₂/PAL)^k, de 1 à 0,01 PAL
+    };
     // Gauss-Legendre 4 points sur [0,1].
     const GL_X = [0.0694318442, 0.3300094782, 0.6699905218, 0.9305681558];
     const GL_W = [0.1739274226, 0.3260725774, 0.3260725774, 0.1739274226];
@@ -360,9 +367,9 @@
         return { R: a.R + a.T * a.T * Rg / d, Db: a.T / d };
     }
 
-    /** Colonne d'ozone [cm STP] (OZONE ci-dessus), depuis les MASSES de l'air sec (⚖️) et la pression 🎈 : posée dans DATA['🫧']['🛡']
-     *  par ATM.calculatePressureAtm, seule écriture ; tous les lecteurs lisent DATA. */
-    // Réf : Segura et al. 2003, Astrobiology 3:689 ; Cooke et al. 2022, Royal Society Open Science 9:211165 — doc/equation.html#eq-colonne-ozone-selon-oxygene
+    /** Colonne d'ozone NATURELLE [cm STP] (OZONE ci-dessus), depuis les MASSES de l'air sec (⚖️) et la pression 🎈 : posée dans
+     *  DATA['🫧']['🛡'] avec les écarts de la date par ATM.calculatePressureAtm, seule écriture ; tous les lecteurs lisent DATA. */
+    // Réf : Ji et al. 2023, Royal Society Open Science 10:230056 (table 1) ; Segura et al. 2003, Astrobiology 3:689 ; Cooke et al. 2022, Royal Society Open Science 9:211165 — doc/equation.html#eq-colonne-ozone-selon-oxygene
     function colonneOzone() {
         const DATA = window.DATA;
         const CONST = window.CONST;
@@ -370,24 +377,24 @@
         if (DATA['🫧']['🎈'] === 0) return 0;                       // sans atmosphère (⚫) : pas d'ozone
         const n = m['⚖️🏭'] / CONST.M_CO2 + m['⚖️🐄'] / CONST.M_CH4 + m['⚖️🫁'] / CONST.M_O2 + m['⚖️💨'] / CONST.M_N2;
         const pO2 = (m['⚖️🫁'] / CONST.M_O2) / n * DATA['🫧']['🎈'];
-        return OZONE.COLONNE_ACTUELLE_CM * Math.pow(pO2 / OZONE.P_O2_ACTUELLE_ATM, DATA['🎚️'].OZONE.O3_O2_EXPONENT);
+        return OZONE.COLONNE_ACTUELLE_CM * Math.pow(pO2 / OZONE.P_O2_ACTUELLE_ATM, OZONE.EXPOSANT);
     }
 
-    /** Écarts MESURÉS de l'ozone de la date à celui de la forme (EARTH.OZONE_DATE, 2000) [cm STP] : { tropo, strato } ; nuls hors
-     *  de 🚂 et 📱. Date = CLICS.date() (▶ + 📜⏳) ; ancres interpolées en temps, la plus proche hors des ancres. */
-    // Réf : Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, J. Geophys. Res. 111:D19303 ; Fioletov et al. 2002, J. Geophys. Res. 107:4647
+    /** Écarts MESURÉS de l'ozone de la date à l'état naturel, celui de la forme (EARTH.OZONE_DATE) [cm STP] : { tropo, strato }.
+     *  Année du calendrier = AN_PRESENT − âge courant (INTERIEUR.ageCourant, depuis 📜⏳) ; ancres interpolées en temps, la plus
+     *  proche hors des ancres : la première est l'état naturel, l'écart est nul à toute date qui la précède. */
+    // Réf : Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, J. Geophys. Res. 111:D19303 ; Fioletov et al. 2002, J. Geophys. Res. 107:4647 — doc/equation.html#eq-ozone-date
     function ozoneDeLaDate() {
         const O = window.EARTH.OZONE_DATE;
-        if (!O.EPOQUES.includes(window.DATA['📅']['📅'])) return { tropo: 0, strato: 0 };
-        const an = window.CLICS.date();
-        const lire = (A, t) => {
-            if (t <= A[0][0]) return A[0][1];
-            if (t >= A[A.length - 1][0]) return A[A.length - 1][1];
+        const an = window.AN_PRESENT - window.INTERIEUR.ageCourant();
+        const ecart = (A) => {
+            if (an <= A[0][0]) return 0;
+            if (an >= A[A.length - 1][0]) return A[A.length - 1][1] - A[0][1];
             let i = 0;
-            while (A[i + 1][0] < t) i++;
-            return A[i][1] + (t - A[i][0]) / (A[i + 1][0] - A[i][0]) * (A[i + 1][1] - A[i][1]);
+            while (A[i + 1][0] < an) i++;
+            return A[i][1] + (an - A[i][0]) / (A[i + 1][0] - A[i][0]) * (A[i + 1][1] - A[i][1]) - A[0][1];
         };
-        return { tropo: (lire(O.TROPO_DU, an) - lire(O.TROPO_DU, O.AN_FORME)) / 1000, strato: (lire(O.STRATO_DU, an) - lire(O.STRATO_DU, O.AN_FORME)) / 1000 };
+        return { tropo: ecart(O.TROPO_DU) / 1000, strato: ecart(O.STRATO_DU) / 1000 };
     }
 
     /** Population MESURÉE des nuages hauts [{ tau, poids }], poids de somme 1 (physics.js, EARTH.NUAGES.HAUTS_GLACE) : une classe

@@ -131,7 +131,8 @@
 //           dV/dt = a A_bande B̄ / ρ_i (plafond : le continent de la bande, le surplus part à la mer), avec le socle. Variable
 //           intégrée q = V^(1/5) : pour N dômes égaux, dq/dt = (π/5) ((8π/15) C)^(−4/5) N^(1/5) B̄ / ρ_i, fini à la naissance et
 //           constant à bilan constant, et l'aire de V est N^(1/5) fois celle d'un dôme de volume V, N pris à l'aire (point fixe en 4
-//           itérations, N^(1/5) varie peu). Heun en sous-pas bornés par τ_b et par le temps propre de la calotte,
+//           itérations, N^(1/5) varie peu). Heun en sous-pas bornés par τ_b / PAS_PAR_REBOND (la ligne d'échouage suit l'écart du
+//           socle, qui relaxe en τ_b : un schéma explicite doit résoudre ce temps) et par le temps propre de la calotte,
 //           ρ_i max(H̄, tolérance) / max(accumulation, fonte), sur les MEMOIRE_ANS derniers ans du clic, jusqu'à sa fin (le
 //           forçage change à chaque sous-pas) ; avant, Euler implicite de la même loi en pas qui doublent sous la MOYENNE DES BILANS
 //           de quatre orbites espacées d'un quart de précession au milieu de cet intervalle (un pas de plusieurs cycles orbitaux ne
@@ -177,12 +178,10 @@
 //       Terre de chaque bande (parts) : le continent (socle > −1 000 m, toutes ses cellules) porte les calottes ; la terre émergée
 //       (cellules de socle > 0) est la terre thermique et d'albédo du bilan méridien et de l'albédo planétaire — une seule source
 //       par bande et par date.
+// Version 1.40.0 — sous-pas de Heun de la fin du clic : τ_b / PAS_PAR_REBOND (la calotte marine et son socle sont résolus ensemble).
 // Version 1.39.0 — air libre barocline : gradient min(Γ_p, Γ_h) par couche (RADIATIVE.gradientBarocline), comme le transfert.
 // Version 1.38.0 — air libre des calottes : stabilité de la zone barocline avec sa part humide (RADIATIVE.stabiliteHumideEtat).
-// Version 1.37.1 — hypsométrie marine sans borne finale vide (0 / 0 au point le plus profond) ; A de Glen borné au point de fusion.
-// Version 1.37.0 — socle sous la mer SANS son eau : la table le donne rechargé d'eau de mer, l'Airy du moteur la compte une seule fois.
-// Version 1.36.0 — perte marine : A de Glen d'Arrhenius (Cuffey & Paterson 2010) sur la colonne qui passe la ligne d'échouage.
-// Date: [December 09, 2026]
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 
@@ -242,6 +241,12 @@
         // ⚠️ λ / largeur de la charge : 3 000 km pour les 1 350 km de la Fennoscandie (Schubert, Turcotte & Olson 2001, ch. 5), un seul cas
         LAMBDA_SUR_LARGEUR: 3000 / 1350,
         MEMOIRE_ANS: 1e5,        // [an] fin d'un clic intégrée en Heun ; avant, Euler implicite en pas doublés (coût borné)
+        // Sous-pas de Heun par temps de rebond τ_b du socle — numérique. La perte à la ligne d'échouage (Schoof 2007, h*^4,75) suit
+        // l'écart du socle sous la marge, qui relaxe en τ_b : la calotte marine et son socle forment un système couplé à ce temps.
+        // Heun rend e^(−x) par 1 − x + x²/2, x = pas / τ_b : 36 % d'erreur par pas à x = 1, 0,3 % à x = 1/4 (Süli & Mayers 2003,
+        // § 12.5). Mesuré sur S_pol de 🛖, climat figé, 30 ka : 1 → la calotte saute de ±0,02 de sa bande d'un pas à l'autre sans
+        // se poser (0,405 à 0,446) ; 4 → 0,4446 ; 16 → 0,4460 (équilibre du bilan : 0,4463).
+        PAS_PAR_REBOND: 4,       // [-]
         QUART_PRECESSION_ANS: 5750,   // [an] quart de la période climatique de la précession, ~23 ka (Berger 1978)
         // Ligne d'échouage (Schoof 2007) : n de Glen ; A de Glen MESURÉ, loi d'Arrhenius de Cuffey & Paterson 2010 (The Physics of
         // Glaciers, 4e éd., éq. 3.35 et table 3.4 : A* = 3,5e-25 Pa⁻³ s⁻¹ à T* = −10 °C homologue ; Q = 60 kJ/mol sous T*, 115 kJ/mol
@@ -1321,7 +1326,7 @@
      * depuis cet état jusqu'à l'âge courant (INTERIEUR.ageCourant ; 0 : l'état lui-même).
      * Calotte et socle avancent ENSEMBLE par la conservation de la masse, dV/dt = a A_bande B̄(a, socle, orbite de la date) / ρ_i,
      * intégrée en q = V^(1/5) (dôme) : Heun (taux au départ du sous-pas, puis à l'état prédit et à la date d'arrivée, calotte ET
-     * socle) sur les MEMOIRE_ANS derniers ans du clic, jusqu'à sa fin, en sous-pas bornés par τ_b et par le temps propre
+     * socle) sur les MEMOIRE_ANS derniers ans du clic, jusqu'à sa fin, en sous-pas bornés par τ_b / PAS_PAR_REBOND et par le temps propre
      * ρ_i max(H̄, tolérance) / max(accumulation, fonte) — la tolérance du point fixe méridien ramenée en altitude,
      * MERIDIEN.TOLERANCE_K / Γ_s (gradient de surface de la colonne du sommet) : une calotte plus mince ne se voit pas, et le pas
      * ne se réduit pas sans fin quand elle fond ;
@@ -1472,6 +1477,8 @@
             const prendre = (s) => { a = s.a; g = s.g; L = s.L; d = s.d; e = s.e; };
             // Sous-pas : τ_b et le temps propre de la calotte, épaisseur comptée au moins à la tolérance ; sans calotte, τ_b.
             const pasPropre = (mb) => Math.min(tauB, a === 0 ? Infinity : CONST.RHO_GLACE * Math.max(mb.H, tolZ) / Math.max(mb.accumulation, mb.fonte));
+            // Sous-pas de Heun (explicite) : il résout en plus le couplage de la marge marine à son socle, τ_b / PAS_PAR_REBOND.
+            const pasHeun = (mb) => Math.min(tauB / K.PAS_PAR_REBOND, pasPropre(mb));
             let t = 0, n = 0;
             // Part ancienne du clic : Euler implicite en q sous le bilan moyen des orbites anciennes, q(a') = q + h dq/dt(a', socle
             // d'arrivée), a' entre a et l'équilibre de ce bilan moyen (socle d'Airy) ; pas doublés.
@@ -1499,7 +1506,7 @@
             // (le forçage change d'un sous-pas à l'autre : rien ne se prolonge au rythme d'un seul).
             while (t < duree) {
                 const mb = bilanCalotte(a, b, gb, c, e, orbite(t), ecart(t));
-                const h = Math.min(pasPropre(mb), duree - t), q0 = Math.pow(g.V, eq), r1 = taux(a, g, mb.B), o = orbite(t + h);
+                const h = Math.min(pasHeun(mb), duree - t), q0 = Math.pow(g.V, eq), r1 = taux(a, g, mb.B), o = orbite(t + h);
                 const p = socleApres(versA(q0 + h * r1), h);
                 prendre(socleApres(versA(q0 + h * (r1 + taux(p.a, p.g, bilanCalotte(p.a, b, gb, c, p.e, o, ecart(t + h)).B)) / 2), h));
                 t += h; n++;

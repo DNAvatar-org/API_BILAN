@@ -1,13 +1,14 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
+// Version 2.28.0 — EARTH.OZONE_DATE : la forme d'ozone est l'état naturel ; écarts anthropiques par année du calendrier (OMI/MLS v2).
 // Version 2.27.0 — EARTH.OZONE_DATE : colonnes d'ozone mesurées (troposphère, stratosphère) de 🚂 et 📱.
 // Version 2.26.0 — GOCCP_2010 lue sans inversion ; seuil d'opacité du lidar retiré.
 // Version 2.25.0
 // - v2.25.0 (2026-12-09): glace de mer concentrée à toute latitude gelée (EARTH.glaceConcentree), avec l'arc gelé par cellule de SAISONS.
 // - v2.24.0 (2026-12-06): manteau neigeux : part pérenne continue de la cellule de chaque latitude (bilan net aux bords).
 // - v2.23.1 (2026-12-06): dLnPSatGlace — pente de p_sat sur la glace, appelable au point triple (pas saturé coupé au gel).
-// Date: [December 9, 2026]
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause. 
 // See https://commonsclause.com/ for full terms.
@@ -137,8 +138,10 @@ CONV.SULFATE_FOND_NATUREL_KG = 4.0e8;  // [kg (de SO₄)]
 //   (McCoy et al. 2017, JGR 122:1779, éq. 6 et fig. 9 : N_d triple sur les régions polluées, reste plat sur presque tout
 //   l'hémisphère sud) ; l'albédo des nuages suit ln N_d (Twomey), donc la colonne unique prend la moyenne des ln locaux.
 //   0,25 = la part qui redonne, avec l'exposant médian 0,22 de McCoy et al. 2018, le Δln N_d global 1850 → 2005-2015 de
-//   Bellouin et al. 2020 (Rev. Geophys. 58:e2019RG000660, §6 et table 4 : 0,05–0,17, centre 0,11) :
-//   0,22 × 0,25 × ln(1 + 0,65/(0,40 × 0,25)) = 0,111. 🛠 Déduite d'une évaluation, pas mesurée sur une carte.
+//   Bellouin et al. 2020 (Rev. Geophys. 58:e2019RG000660, §6 et table 4 : 0,05–0,17 à 16–84 %, soit Δτ_a/τ_a 0,14–0,29 ×
+//   β 0,3–0,8 ; 0,11 est le milieu de la plage, qui contient l'estimation 0,15 de Charlson et al. 1992 et Stevens 2015) :
+//   0,22 × 0,25 × ln(1 + 0,65/(0,40 × 0,25)) = 0,111. 🛠 Déduite d'une évaluation, pas mesurée sur une carte. Exposant et part
+//   sont DÉGÉNÉRÉS sur cette contrainte : elle ne départage pas deux positions de la jauge SUBTIL (l'exposant).
 CONV.CCN_PANACHE_FRACTION = 0.25;  // [m²/m²]
 // CONV.H2O_VAPOR_REF (0,01 kg/kg) SUPPRIMÉE le 2026-09-22 : sans source, et morte. Seule trace
 // restante, un commentaire de calculations_albedo.js:222 qui dit que la formule qui l'utilisait
@@ -492,28 +495,36 @@ EARTH.CONCENTRATION_BANQUISE = { N: 8.94 / 10.76, S: 8.89 / 11.69 };   // [m²/m
 // ❔ Valeurs de la Terre actuelle (océan sur 70 % de la surface) appliquées à toute époque à océan.
 // Réf : Geoffroy et al. 2013, J. Climate 26:1841, table 4 ; Held et al. 2010, J. Climate 23:2418 — doc/equation.html#eq-ocean-profond
 EARTH.OCEAN_PROFOND = { C0_W_AN: 91, GAMMA: 0.74, C_W_AN: 7.3 };   // [W an m⁻² K⁻¹], [W m⁻² K⁻¹], [W an m⁻² K⁻¹]
-// ─── OZONE DE LA DATE (époques à O₂ moderne et à chimie anthropique : 🚂, 📱) ───
-// Colonnes MESURÉES [an, DU], moyennes d'aire ; la forme du moteur (0,30 cm, data/ozone_afgl.js) est celle de 2000 (AN_FORME) :
-// chaque couche prend l'ÉCART de sa colonne à 2000 (SOLAIRE.ozoneDeLaDate), les autres époques n'en prennent aucun.
-// · TROPO (sous la tropopause) : 📡 OMI/MLS (Ziemke et al. 2006, JGR 111:D19303), 60° S–60° N, 2005–2014 = 30,54 DU, +0,142 DU/an
-//   sur 2005–2020 (2000 et 2025 : 5 ans hors des mesures, tendance prolongée). Avant 1950 : la même colonne divisée par la hausse
-//   mesurée de chaque bande (Tarasick et al. 2019, Elementa 7:39, table 7a, surface, sites ruraux, historique 1896–1975 contre
-//   1990–2014 : N 0–30° +43 %, N 30–60° +45 % (moyenne des deux comparaisons ; troposphère libre 0–10 km +47 ± 30 %, § 4),
-//   S 0–30° −7 %, S 30–60° +1 %, ces deux-là non significatifs). La même hausse relative à la surface et dans la troposphère
-//   libre (§ 4) : l'écart suit la forme sous la tropopause. Entre 1950 et 2000, aucune mesure globale lue : droite.
-// · STRATO = colonne totale − TROPO : 📡 Dobson + Brewer + filtres (WOUDC, Fioletov et al. 2002, JGR 107:4647), 90° S–90° N :
-//   1964–1980 297,52, 1998–2002 288,46, 2021–2025 290,68 DU (SBUV MOD v8.7, 60° S–60° N : −2,9 % de 1979–1981 à 1998–2002,
-//   sol −2,5 %) ; la colonne totale reste à son niveau de 1964–1980 jusqu'en 1982 (1979–1981 : 298,25 DU) : l'ancre d'avant les
-//   halocarbures (1964–1980 moins TROPO de 1972) est posée en 1980, où la baisse commence ; aucune mesure avant 1964 : tenue avant.
-//   Répartition verticale de la baisse : ❔ proportionnelle à la forme (même part à toute altitude de la stratosphère).
-// Hors des ancres : la plus proche (aucune mesure).
-// Réf : Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, J. Geophys. Res. 111:D19303 ; Fioletov et al. 2002, J. Geophys. Res. 107:4647 ;
-//       Frith et al. 2014, J. Geophys. Res. 119:9735 (SBUV MOD) — _donnees_brutes/{tarasick2019_toar, omi_mls_tco_ziemke, woudc_zonal_means, sbuv_mod_v87}
+// ─── OZONE DE LA DATE : écarts anthropiques à l'état naturel ───
+// La forme du moteur (0,30 cm à l'O₂ actuel, data/ozone_afgl.js) est l'état NATUREL, sans chimie anthropique : celui de toute
+// date d'avant l'ère industrielle. Colonnes MESURÉES [an, DU], moyennes d'aire : chaque couche prend l'ÉCART de sa colonne à sa
+// première ancre, l'état naturel (SOLAIRE.ozoneDeLaDate). L'écart ne dépend que de l'année du calendrier ; hors des ancres, la
+// plus proche : il est nul avant 1950 (troposphère) et 1980 (stratosphère).
+// · TROPO (sous la tropopause) : 📡 OMI/MLS v2 (OMI Collection 4 ; Ziemke et al. 2006, JGR 111:D19303), 60° S–60° N, droite des
+//   moyennes annuelles 2005–2025 : 29,91 DU en 2005, 32,36 en 2025 (+0,123 ± 0,008 DU/an). Ce produit ne porte pas la dérive
+//   de l'anomalie de rangées d'OMI (note du producteur, NASA GSFC) que Ziemke et al. 2019 (ACP 19:3257, § 2.3 et S1) retranchent
+//   du produit précédent (−1,0 DU/décennie). ⚠️ Sondes ECC : OMI/MLS ≈ 2 DU trop bas (Ziemke 2019, S1), non appliqué.
+//   Avant 1950 : la colonne moderne (moyenne 1990–2014 de cette courbe) divisée par la hausse mesurée de chaque bande
+//   (Tarasick et al. 2019, Elementa 7:39, table 7a, surface, sites ruraux, historique 1896–1975 contre 1990–2014 : N 0–30° +43 %,
+//   N 30–60° +45 % (moyenne des deux comparaisons ; troposphère libre 0–10 km +47 ± 30 %, § 4), S 0–30° −7 %, S 30–60° +1 %, ces
+//   deux-là non significatifs) : 25,54 DU (20,9 à 26,2 selon la variante de hausse). ❔ La même hausse relative à la surface et
+//   dans la troposphère libre (§ 4) : l'écart suit la forme sous la tropopause. ❔ Historique posé en 1950 et tenu avant.
+//   Entre 1950 et 2005, aucune mesure globale lue : droite.
+// · STRATO = colonne totale − TROPO à la même date : 📡 Dobson + Brewer + filtres (WOUDC, Fioletov et al. 2002, JGR 107:4647),
+//   90° S–90° N : 1964–1980 297,52, 1998–2002 288,46, 2021–2025 290,68 DU (SBUV MOD v8.7, 60° S–60° N : −2,9 % de 1979–1981 à
+//   1998–2002, sol −2,5 %) ; la colonne totale reste à son niveau de 1964–1980 jusqu'en 1982 (1979–1981 : 298,25 DU) : l'ancre
+//   d'avant les halocarbures (1964–1980 moins TROPO de 1972) est posée en 1980, où la baisse commence ; aucune mesure avant 1964.
+//   ❔ Troposphère de 60° S–60° N retranchée d'une colonne totale de 90° S–90° N. Répartition verticale de la baisse :
+//   ❔ proportionnelle à la forme (même part à toute altitude de la stratosphère).
+// ⚠️ Niveau : état naturel mesuré 25,54 + 270,23 = 295,8 DU pour 298,3 à la forme ; 2000 : 29,51 + 258,95 = 288,5 DU mesurés pour
+// 291,0 au moteur. ⚠️ Partition : le profil porte ≈ 33 DU sous sa tropopause unique (≈ 150 hPa) et 265 au-dessus, la mesure
+// 25,5 et 270,2 de part et d'autre de la tropopause réelle (variable en latitude) : seuls les ÉCARTS sont ceux de la mesure.
+// Réf : Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, J. Geophys. Res. 111:D19303 ; Ziemke et al. 2019, Atmos. Chem. Phys. 19:3257 ;
+//       Fioletov et al. 2002, J. Geophys. Res. 107:4647 ; Frith et al. 2014, J. Geophys. Res. 119:9735 (SBUV MOD) —
+//       _donnees_brutes/{tarasick2019_toar, omi_mls_tco_v2, woudc_zonal_means, sbuv_mod_v87} — doc/equation.html#eq-ozone-date
 EARTH.OZONE_DATE = {
-    EPOQUES: ['🚂', '📱'],
-    AN_FORME: 2000,
-    TROPO_DU: [[1950, 25.26], [2000, 29.20], [2025, 32.75]],
-    STRATO_DU: [[1980, 270.53], [2000, 259.26], [2023, 258.22]]
+    TROPO_DU: [[1950, 25.54], [2005, 29.91], [2025, 32.36]],
+    STRATO_DU: [[1980, 270.23], [2000, 258.95], [2023, 258.56]]
 };
 EARTH.T_WATER_CYCLE_MIN_C = -10;  // [°C]
 EARTH.T_WATER_CYCLE_MAX_C = 150;  // [°C]

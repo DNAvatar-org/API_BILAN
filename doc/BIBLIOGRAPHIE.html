@@ -957,7 +957,7 @@
     <div class="title">Predicting decadal trends in cloud droplet number concentration using reanalysis and satellite data</div>
     <div class="venue">Atmospheric Chemistry and Physics, 18:2035–2047 (2018)</div>
     <div class="doi"><a href="https://doi.org/10.5194/acp-18-2035-2018">10.5194/acp-18-2035-2018</a></div>
-    <div class="used-in">La même loi de puissance, mais CALÉE SUR MESURES — CDNC de MODIS, masses d'aérosols de MERRA2, 2003-2015, validée contre des campagnes aéroportées. log₁₀CDNC = a₁·log₁₀(SO₄) + a₂·log₁₀(BC) + … + b. <b>Exposant sulfate a₁ mesuré sur 19 régions : médiane 0,22, quartiles [0,11 ; 0,29], plage [−0,02 ; 0,44]</b> (Table 1). Cette plage est la jauge <code>SULFATE_CCN_EXPONENT</code> du barycentre (<code>fine_tuning_bounds.js</code>, quartiles [0,11 ; 0,29]) — le seul paramètre du barycentre dont les bornes viennent d'un tableau de mesures. Loi appliquée localement dans <code>calculations_albedo.js</code> via <code>AEROSOL.sulfateCcnRatioPanache()</code> (fond naturel partout, excès industriel en panache, voir [bellouin2020]). Forçage attendu : <b>−0,97 W/m²</b> (McCoy et al. 2017a) ; au banc, le modèle sort <b>−1,02 W/m²</b> (T figée sur 📱, sulfate 4,0e8 → 1,05e9 kg, doc/CONSTATS.md C39). Aucun calage : les masses viennent de [tsigaridis2006], l'exposant d'ici, la sensibilité de [twomey1977].</div>
+    <div class="used-in">La même loi de puissance, mais CALÉE SUR MESURES — CDNC de MODIS, masses d'aérosols de MERRA2, 2003-2015, validée contre des campagnes aéroportées. log₁₀CDNC = a₁·log₁₀(SO₄) + a₂·log₁₀(BC) + … + b. <b>Exposant sulfate a₁ mesuré sur 19 régions : médiane 0,22, quartiles [0,11 ; 0,29], plage [−0,02 ; 0,44]</b> (Table 1). Cette plage est la jauge <code>SULFATE_CCN_EXPONENT</code> du barycentre (<code>fine_tuning_bounds.js</code>, quartiles [0,11 ; 0,29]), seule cible de la jauge SUBTIL ; son test direct, le Δln N<sub>d</sub> de [bellouin2020], contient toute la jauge (0,11 à 60 %, 0,13 à 80 %) — le seul paramètre du barycentre dont les bornes viennent d'un tableau de mesures. Loi appliquée localement dans <code>calculations_albedo.js</code> via <code>AEROSOL.sulfateCcnRatioPanache()</code> (fond naturel partout, excès industriel en panache, voir [bellouin2020]). Forçage attendu : <b>−0,97 W/m²</b> (McCoy et al. 2017a) ; au banc, le modèle sort <b>−1,02 W/m²</b> (T figée sur 📱, sulfate 4,0e8 → 1,05e9 kg, doc/CONSTATS.md C39). Aucun calage : les masses viennent de [tsigaridis2006], l'exposant d'ici, la sensibilité de [twomey1977].</div>
 </article>
 
 <article class="ref" id="ar6ch7Erfaci" data-tags="aerosol erfaci forcing ipcc assessment">
@@ -2358,7 +2358,16 @@
     <div class="authors">Segura, A. et al.</div>
     <div class="title">Ozone concentrations and ultraviolet fluxes on Earth-like planets around other stars</div>
     <div class="venue">Astrobiology, 3(4):689–708 (2003)</div>
-    <div class="used-in">Colonne d’ozone à 1 % du niveau actuel d’O₂ (124 DU) : loi de puissance de la colonne d’ozone. <code>API_BILAN/radiative/solaire.js</code>.</div>
+    <div class="used-in">Colonne d’ozone du modèle photochimique 1D : 311 DU à l’O₂ actuel, 266 à 0,1, 124 à 0,01 fois (reprises par <a href="#ji2023">[ji2023]</a>, table 1) : un des modèles qui encadrent l’exposant de la colonne d’ozone. <code>API_BILAN/radiative/solaire.js</code>.</div>
+</article>
+
+<article class="ref" id="ji2023" data-tags="ozone oxygen photochemistry 3d-model">
+    <div class="cite-key">[ji2023]</div>
+    <div class="authors">Ji, A., Kasting, J. F., Cooke, G. J., Marsh, D. R. &amp; Tsigaridis, K.</div>
+    <div class="title">Comparison between ozone column depths and methane lifetimes computed by one- and three-dimensional models at different atmospheric O<sub>2</sub> levels</div>
+    <div class="venue">Royal Society Open Science, 10(5):230056 (2023)</div>
+    <div class="doi"><a href="https://doi.org/10.1098/rsos.230056">10.1098/rsos.230056</a> · <a href="https://eprints.whiterose.ac.uk/199124/">copie libre (White Rose eprints, CC BY)</a></div>
+    <div class="used-in">Table 1, colonnes d’ozone [DU] à 1 / 0,1 / 0,01 / 0,001 fois l’O₂ actuel : 1D 298 / 248 / 142 / 33 ; <a href="#segura2003">[segura2003]</a> 311 / 266 / 124 / 25,3 ; WACCM6 <a href="#cooke2022">[cooke2022]</a> 279 / 169 / 66 / 18 ; ROCKE-3D 298 / 247 / 123 / 30. Corde depuis l’O₂ actuel : 0,07 à 0,22 à 0,1 fois, 0,16 à 0,31 à 0,01 fois, 0,32 à 0,40 à 0,001 fois. L’article ne tranche pas (transport absent du 1D, photolyse de l’O₂ dans les bandes de Schumann–Runge). L’exposant du moteur, <code>SOLAIRE.OZONE.EXPOSANT</code> = 0,19, est le milieu déclaré des exposants (0,16 à 0,22) qui gardent la colonne dans l’enveloppe de ces calculs aux niveaux d’O₂ des époques (<code>radiative/solaire.js</code>, colonneOzone) ; hors domaine sous 0,01 fois.</div>
 </article>
 
 <article class="ref" id="elsasser1942" data-tags="radiative-transfer diffusivity">
@@ -2410,7 +2419,52 @@
     <div class="title">A revised lower estimate of ozone columns during Earth’s oxygenated history</div>
     <div class="venue">Royal Society Open Science, 9(1):211165 (2022)</div>
     <div class="doi"><a href="https://doi.org/10.1098/rsos.211165">10.1098/rsos.211165</a></div>
-    <div class="used-in">Colonne d’ozone à 1 % d’O₂ : 66 DU en 3D (WACCM6), contre les 124 DU posés de <a href="#segura2003">[segura2003]</a> — facteur 2 d’incertitude aux faibles O₂ (<code>radiative/solaire.js</code>).</div>
+    <div class="used-in">Colonne d’ozone en 3D (WACCM6) : 279 DU à l’O₂ actuel, 169 à 0,1, 66 à 0,01 fois, contre 311 / 266 / 124 pour <a href="#segura2003">[segura2003]</a> — le bas de l’enveloppe des modèles de la colonne d’ozone, et un facteur 2 d’incertitude aux faibles O₂ (<code>radiative/solaire.js</code> ; table 1 de <a href="#ji2023">[ji2023]</a>).</div>
+</article>
+
+<article class="ref" id="tarasick2019" data-tags="ozone troposphere historical surface">
+    <div class="cite-key">[tarasick2019]</div>
+    <div class="authors">Tarasick, D., Galbally, I. E., Cooper, O. R., et al.</div>
+    <div class="title">Tropospheric Ozone Assessment Report: Tropospheric ozone from 1877 to 2016, observed levels, trends and uncertainties</div>
+    <div class="venue">Elementa: Science of the Anthropocene, 7:39 (2019)</div>
+    <div class="doi"><a href="https://doi.org/10.1525/elementa.376">10.1525/elementa.376</a></div>
+    <div class="used-in">Hausse mesurée de l’ozone de surface de 1896–1975 à 1990–2014 par bande de latitude (table 7a), troposphère libre +47 ± 30 % (§ 4) : état naturel de la colonne troposphérique, 25,54 DU (<code>physics/physics.js</code>, <code>EARTH.OZONE_DATE</code>).</div>
+</article>
+
+<article class="ref" id="ziemke2006" data-tags="ozone troposphere satellite omi mls">
+    <div class="cite-key">[ziemke2006]</div>
+    <div class="authors">Ziemke, J. R., Chandra, S., Duncan, B. N., et al.</div>
+    <div class="title">Tropospheric ozone determined from Aura OMI and MLS</div>
+    <div class="venue">Journal of Geophysical Research, 111:D19303 (2006)</div>
+    <div class="doi"><a href="https://doi.org/10.1029/2006JD007089">10.1029/2006JD007089</a></div>
+    <div class="used-in">Colonne d’ozone troposphérique OMI/MLS, produit v2 (OMI Collection 4, NASA GSFC), 60° S–60° N, 2005–2025 : 29,91 DU en 2005, 32,36 en 2025 (<code>physics/physics.js</code>, <code>EARTH.OZONE_DATE</code>).</div>
+</article>
+
+<article class="ref" id="ziemke2019" data-tags="ozone troposphere satellite trend drift">
+    <div class="cite-key">[ziemke2019]</div>
+    <div class="authors">Ziemke, J. R., Oman, L. D., Strode, S. A., et al.</div>
+    <div class="title">Trends in global tropospheric ozone inferred from a composite record of TOMS/OMI/MLS/OMPS satellite measurements and the MERRA-2 GMI simulation</div>
+    <div class="venue">Atmospheric Chemistry and Physics, 19:3257–3269 (2019)</div>
+    <div class="doi"><a href="https://doi.org/10.5194/acp-19-3257-2019">10.5194/acp-19-3257-2019</a></div>
+    <div class="used-in">Dérive de l’anomalie de rangées d’OMI dans le produit OMI/MLS de la Collection 3 (+0,4 à +1,0 DU/décennie, −1,0 retranché) et décalage aux sondes ECC (≈ 2 DU), supplément S1 : contexte de la colonne troposphérique de <a href="#ziemke2006">[ziemke2006]</a>.</div>
+</article>
+
+<article class="ref" id="fioletov2002" data-tags="ozone total-column ground-based">
+    <div class="cite-key">[fioletov2002]</div>
+    <div class="authors">Fioletov, V. E., Bodeker, G. E., Miller, A. J., McPeters, R. D. &amp; Stolarski, R.</div>
+    <div class="title">Global and zonal total ozone variations estimated from ground-based and satellite measurements: 1964–2000</div>
+    <div class="venue">Journal of Geophysical Research, 107(D22):4647 (2002)</div>
+    <div class="doi"><a href="https://doi.org/10.1029/2001JD001350">10.1029/2001JD001350</a></div>
+    <div class="used-in">Colonne totale d’ozone au sol (WOUDC, mise à jour 1964–2025), 90° S–90° N : 297,52 DU en 1964–1980, 288,46 en 1998–2002, 290,68 en 2021–2025 ; la stratosphère est cette colonne moins la troposphérique (<code>physics/physics.js</code>, <code>EARTH.OZONE_DATE</code>).</div>
+</article>
+
+<article class="ref" id="frith2014" data-tags="ozone total-column satellite sbuv">
+    <div class="cite-key">[frith2014]</div>
+    <div class="authors">Frith, S. M., Kramarova, N. A., Stolarski, R. S., McPeters, R. D., Bhartia, P. K. &amp; Labow, G. J.</div>
+    <div class="title">Recent changes in total column ozone based on the SBUV Version 8.6 Merged Ozone Data Set</div>
+    <div class="venue">Journal of Geophysical Research: Atmospheres, 119:9735 (2014)</div>
+    <div class="doi"><a href="https://doi.org/10.1002/2014JD021889">10.1002/2014JD021889</a></div>
+    <div class="used-in">Contrôle de la baisse de la colonne totale : SBUV MOD v8.7, 60° S–60° N, −2,9 % de 1979–1981 à 1998–2002 contre −2,5 % au sol.</div>
 </article>
 
 <article class="ref" id="alms1975" data-tags="rayleigh depolarization laboratory">

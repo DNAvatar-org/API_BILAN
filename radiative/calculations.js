@@ -1,5 +1,6 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
+// Version 1.30.1 — ozone de la date : sans troposphère, pas de part troposphérique (0/0), un écart troposphérique y est un crash.
 // Version 1.30.0 — ozone de la date : chaque couche (troposphère, stratosphère) prend l'écart mesuré de sa colonne (🚂, 📱).
 // Version 1.29.0 — troposphère barocline : gradient le plus faible de la parcelle et de Held, couche par couche (sans plafond).
 // Version 1.28.0 — stabilité humide de la zone barocline (O'Gorman 2011, λ = 1) : Δ = Δ_h + Δ_ma.
@@ -27,7 +28,7 @@
 //   forçage équilibré est le forçage ajusté ; pas saturé hydrostatique (la vapeur suit p_sat, pas le mélange).
 // - v1.16.0 (2026-10-30): sections efficaces à la pression de la couche (tables σ(λ, T, P), ln σ linéaire en ln P) au lieu de
 //   σ(1 atm)·√(P/P₀).
-// Date: [November 16, 2026]
+// Date: [December 15, 2026]
 // - v1.25.0 (2026-12-01): fractions de nuages par zone (CALIPSO-GOCCP) ; colonne IR aux fractions moyennes d'aire.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -767,9 +768,10 @@ function profilAtmosphere(z_range) {
     // N(au-dessus de p_s) = f·I(p_s·r)/r·N_A/(M̄ g). La troposphère en porte sa part mesurée (AFGL : 8 % sous sa tropopause ;
     // charge troposphérique mesurée par satellite ~300–350 Tg ≈ 28–32 DU, TOAR, Gaudel et al. 2018, Elementa 6:39), l'ozone le
     // plus efficace par DU (Stevenson et al. 2013, Atmos. Chem. Phys. 13:3063 : 42 mW/m²/DU).
-    // Sur 🚂 et 📱, 🛡 porte les écarts mesurés de la date à la forme (🔺🛡🫧 troposphère, 🔺🛡🫧🛩 stratosphère, EARTH.OZONE_DATE) : la forme
-    // est normalisée à la colonne SANS eux, puis chaque couche prend l'écart de la sienne, en part égale à toute altitude
-    // (sous la tropopause de la forme : même hausse relative à la surface et dans la troposphère libre, Tarasick et al. 2019 § 4).
+    // La forme est l'état NATUREL ; 🛡 porte en plus les écarts anthropiques mesurés de la date (🔺🛡🫧 troposphère, 🔺🛡🫧🛩
+    // stratosphère, EARTH.OZONE_DATE ; nuls avant l'ère industrielle) : la forme est normalisée à la colonne SANS eux, puis chaque
+    // couche prend l'écart de la sienne, en part égale à toute altitude (sous la tropopause de la forme : même hausse relative à
+    // la surface et dans la troposphère libre, Tarasick et al. 2019 § 4).
     const N_O3 = (DATA['🫧']['🛡'] - DATA['🫧']['🔺🛡🫧'] - DATA['🫧']['🔺🛡🫧🛩']) * 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS);   // [molécules/m²]
     let strato = Te <= T_strato, x_c_strato = p_c / (p_a + p_c);
     let pTrop = strato ? P_s : NaN;                                 // [Pa] pression de la tropopause (posée en y entrant)
@@ -801,10 +803,13 @@ function profilAtmosphere(z_range) {
     const rO3 = OZONE_FORME.P_TROPOPAUSE_PA / (strato ? P_s : sigmaTrop * P_s);
     const f_O3 = N_O3 * rO3 / (OZONE_FORME.I(P_s * rO3) * (CONST.R_GAS / CONST.BOLTZMANN_KB) / ((p_a * M_a + p_c * M_c) / P_s * g));
     // Écarts de la date : f de chaque couche, la forme plus l'écart de sa colonne réparti sur l'intégrale de la forme de la couche,
-    // I(p_s·r) − I(p_t,AFGL) sous la tropopause de la forme, I(p_t,AFGL) au-dessus (écarts nuls hors de 🚂 et 📱 : f_O3 lui-même).
+    // I(p_s·r) − I(p_t,AFGL) sous la tropopause de la forme, I(p_t,AFGL) au-dessus (écarts nuls : f_O3 lui-même).
+    // Sans troposphère, aucune couche n'est sous la tropopause de la forme (I(p_s·r) = I(p_t,AFGL)) : f_O3_tropo n'a pas d'objet,
+    // et un écart troposphérique n'aurait aucune couche où se poser (la colonne 🛡 ne serait pas conservée) : crash.
     const f_O3_cm = 1e-2 * CONV.STANDARD_ATMOSPHERE_PA / (CONST.BOLTZMANN_KB * CONST.KELVIN_TO_CELSIUS) * rO3 / ((CONST.R_GAS / CONST.BOLTZMANN_KB) / ((p_a * M_a + p_c * M_c) / P_s * g));
     const I_O3_strato = OZONE_FORME.I(OZONE_FORME.P_TROPOPAUSE_PA);
-    const f_O3_tropo = f_O3 + f_O3_cm * DATA['🫧']['🔺🛡🫧'] / (OZONE_FORME.I(P_s * rO3) - I_O3_strato);
+    if (strato && DATA['🫧']['🔺🛡🫧'] !== 0) throw new Error('[profilAtmosphere] écart d\'ozone troposphérique ' + DATA['🫧']['🔺🛡🫧'] + ' cm sans troposphère (T_s ' + T_s + ' K ≤ stratosphère ' + T_strato + ' K)');
+    const f_O3_tropo = strato ? f_O3 : f_O3 + f_O3_cm * DATA['🫧']['🔺🛡🫧'] / (OZONE_FORME.I(P_s * rO3) - I_O3_strato);
     const f_O3_strato = f_O3 + f_O3_cm * DATA['🫧']['🔺🛡🫧🛩'] / I_O3_strato;
     /** Vapeur MOYENNE au niveau courant (fraction molaire), à la température de l'environnement, bornée par la surface (l'air n'a
      *  pas plus d'eau que la surface qui l'alimente). */

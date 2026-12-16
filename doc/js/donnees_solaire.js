@@ -3,8 +3,8 @@
 //       (SOLAIRE.CS99, OPTIQUE, OZONE, O2, AEROSOL, SIGMA_RELATIVE, deltaEddington, aOz) : vapeur de Chou & Suarez, ozone de
 //       Lacis & Hansen, colonne d'ozone selon l'O₂, Rayleigh contre He et al. 2021, δ-Eddington contre le doublement-addition exact,
 //       co-albédo des gouttes et cristaux, aérosol MACv2, absorption de l'O₂.
-// Version 1.0.0
-// Date: [November 28, 2026]
+// Version 1.1.0 — carte de la colonne d'ozone : exposant du moteur (SOLAIRE.OZONE.EXPOSANT) contre la table 1 de Ji et al. 2023.
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 
@@ -59,20 +59,23 @@
     });
 
     T.carte('eq-colonne-ozone-selon-oxygene', () => {
-        const O = S.OZONE, u = (p) => 1000 * O.COLONNE_ACTUELLE_CM * Math.pow(p / O.P_O2_ACTUELLE_ATM, O.EXPOSANT), p1 = O.P_O2_ACTUELLE_ATM / 100;
+        const O = S.OZONE, PAL = O.P_O2_ACTUELLE_ATM, u = (p) => 1000 * O.COLONNE_ACTUELLE_CM * Math.pow(p / PAL, O.EXPOSANT);
+        // Ji et al. 2023, table 1 : colonnes [DU] à 1, 0,1, 0,01 et 0,001 fois l'O₂ actuel.
+        const X = [1, 0.1, 0.01, 0.001], pts = (col, nom) => col.map((y, i) => ({ x: X[i] * PAL, y: y, t: nom + ', ' + fr(X[i], 3) + ' PAL : ' + fr(y, 0) + ' DU' }));
         return {
-            titre: 'Colonne d’ozone : loi de puissance par deux points, et l’écart d’un modèle 3D',
+            titre: 'Colonne d’ozone : la loi de puissance du moteur et les modèles photochimiques',
             panneaux: [{
                 x: { min: 1e-5, max: 1, log: true, titre: 'p_O₂ [atm]' }, y: { min: 10, max: 1000, log: true, titre: 'colonne [DU]' },
                 series: [
-                    { type: 'ligne', c: 1, nom: 'moteur : exposant ' + fr(O.EXPOSANT, 3), pts: T.courbe(u, 1e-5, 1, 60, true) },
-                    { type: 'points', c: 2, forme: 'carre', nom: 'points qui fixent la loi', pts: [
-                        { x: O.P_O2_ACTUELLE_ATM, y: 300, t: 'actuel : 300 DU (mesure)' }, { x: p1, y: 124, t: '1 % de l’O₂ actuel : 124 DU (Segura et al. 2003, 1D)' }] },
-                    { type: 'points', c: 8, forme: 'losange', nom: 'Cooke et al. 2022 (WACCM6, 3D)', pts: [{ x: p1, y: 66, t: '1 % de l’O₂ actuel : 66 DU' }] }
+                    { type: 'ligne', c: 1, nom: 'moteur : exposant ' + fr(O.EXPOSANT, 2), pts: T.courbe(u, 1e-5, 1, 60, true) },
+                    { type: 'points', c: 2, forme: 'carre', nom: 'modèle 1D (Ji et al. 2023)', pts: pts([298, 248, 142, 33], '1D') },
+                    { type: 'points', c: 3, forme: 'carre', nom: 'Segura et al. 2003 (1D)', pts: pts([311, 266, 124, 25.3], 'Segura') },
+                    { type: 'points', c: 5, forme: 'rond', nom: 'ROCKE-3D (Way et al.)', pts: pts([298, 247, 123, 30], 'ROCKE-3D') },
+                    { type: 'points', c: 8, forme: 'losange', nom: 'WACCM6 (Cooke et al. 2022)', pts: pts([279, 169, 66, 18], 'WACCM6') }
                 ]
             }],
-            legende: '<span class="ecart">ÉCART</span> déclaré : à 1 % d’O₂ le modèle 3D donne près de deux fois moins d’ozone que la loi. '
-                + 'Hors des deux points, la puissance est une extrapolation (⚠️).'
+            legende: 'Colonnes de la table 1 de Ji et al. 2023. De 1 à 0,01 fois l’O₂ actuel la loi reste entre les modèles 1D et WACCM6 ; '
+                + '<span class="ecart">ÉCART</span> déclaré : en dessous, tous les modèles tombent plus vite qu’elle (hors domaine, ⚠️).'
         };
     });
 

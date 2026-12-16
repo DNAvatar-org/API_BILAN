@@ -1,8 +1,9 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
+// Version 1.18.0 — 🚂 : quatre clics (1875, 1950, 1975, 2000), sulfate de 1875, 1950 et 1975 par la règle de SULFATE_2025_KG
+//                  (config/clics_cyan.js) ; plancher de tolérance en flux de 🛖 et 🚂 à 0,01 W/m², celui de 📱.
 // Version 1.17.0 — sulfate de 2025 : l'excès industriel de 2000 × émissions de SO₂ au-dessus de 1860, 2022 / 2000 (CEDS), porté par la tranche 2000 de 📱.
-// Version 1.16.0 — N₂O mesuré à la date (carottes, Law Dome) ; 🛖 et 🚂 aux gaz mesurés de config/clics_cyan.js.
-// Date: [December 14, 2026]
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -1376,7 +1377,9 @@ const timeline = [
         '▶': BASE_HOLOCENE_AN, // base de l'Holocène (11 700 b2k = −9700), ICS 2023
         '◀': 1750, // v-2026-09-24 : vraie date — préindustriel GIEC (était 1800)
         '🧲🔬': 0.03,
-        '🧲🔬⌊': 0.10,   // [W/m²] plancher de la tolérance en flux de l'époque (computeToleranceWm2)
+        // Plancher de 📱 : autour de l'actuel le bilan ne varie que de ≈ 1 W/m² par K, et un plancher de 0,10 W/m² arrête le
+        //   calcul jusqu'à 0,1 K de l'équilibre — l'ordre du réchauffement de 1750 à 1875.
+        '🧲🔬⌊': 0.01,   // [W/m²] plancher de la tolérance en flux de l'époque (computeToleranceWm2)
         '📐': 6371,
         '🍎': 9.81,
         //'🗻': { '🍰🗻🌊': 0.71, '🍰🗻🏔': 0.09, '🍰🗻🌍': 0.20 },
@@ -1410,7 +1413,8 @@ const timeline = [
         '▶': 1750, // v-2026-09-24 : vraie date — préindustriel GIEC (était 1800)
         '◀': 2000,
         '🧲🔬': 0.01,
-        '🧲🔬⌊': 0.10,   // [W/m²] plancher de la tolérance en flux de l'époque (computeToleranceWm2)
+        // Plancher de 📱 (voir 🛖) : le forçage de l'ozone sur un clic (0,07 W/m²) est sous un plancher de 0,10 W/m².
+        '🧲🔬⌊': 0.01,   // [W/m²] plancher de la tolérance en flux de l'époque (computeToleranceWm2)
         '📐': 6371,
         '🍎': 9.81,
         '🗻': { '🍰🗻🌊': 0.70, '🍰🗻🏔': 0.13, '🍰🗻🌍': 0.17, '🍰🗻🧊': CALOTTES_ACTUELLES },
@@ -1426,11 +1430,16 @@ const timeline = [
         //   Table 5 : nss-sulfate 0,40 Tg ; dispersion inter-modèles publiée 0,10–0,58 Tg).
         //   Leur « préindustriel » utilise les émissions anthropiques EDGAR-HYDE de 1860 ; cette
         //   fiche est datée 1750, où l'anthropique était encore plus faible — l'écart est très
-        //   inférieur à la dispersion inter-modèles. Le sulfate industriel n'arrive qu'après 1850.
+        //   inférieur à la dispersion inter-modèles. Le sulfate industriel n'arrive qu'après 1850 : les clics de 1875, 1950
+        //   et 1975 le portent (🔺⚖️✈, config/clics_cyan.js : 4,25e8, 7,28e8 et 1,19e9 kg, la règle de SULFATE_2025_KG sur les
+        //   émissions CEDS de l'année — le maximum des émissions de SO₂ est entre 1975 et 1980).
         '⚖️✈': 4.0e8,
         '⚖️💨': N2_1PAL_KG,
         '🕰': {
-            // 125 ans par tic, 1750 → 1875 → 2000, chacun avec l'écart des gaz mesurés à Law Dome : config/clics_cyan.js.
+            // 1750 → 1875 → 1950 → 1975 → 2000, chaque clic avec l'écart des gaz mesurés à Law Dome et du sulfate
+            // (config/clics_cyan.js) ; l'ozone est celui de la date (EARTH.OZONE_DATE). La surface est linéaire en temps sur un clic
+            // (océan profond et couche de mélange, convergence/calculations_flux.js) : les clics suivent les changements de pente du
+            // forçage — un seul clic de 1875 à 2000 laisse 2000 trop chaud de 0,10 à 0,13 K (l'essentiel du réchauffement tombe après 1970).
             'order': window.CLICS_CYAN['🚂'],
             '💫': { '🔺🌡️💫': 0 },
         },

@@ -9,9 +9,11 @@
 //
 //       Temps : DATA['📜']['⏳'] = Ma écoulés dans l'époque courante, somme des 🔺⏳ des clics joués. C'est la
 //       seule horloge : getEpochDateConfig en tire la date (▶ ∓ ⏳), l'interface en fait window.infoTimeMa.
-// Version 1.11.0 — une tranche de 📱 porte aussi l'écart de sulfate (🔺⚖️✈).
-// Version 1.10.0 — un clic porte aussi l'écart de N₂O mesuré (🔺🍰🧪🍳).
-// Date: [December 14, 2026]
+//       📜⏳🌊 = Ma joués depuis la fin du dernier calcul abouti (l'océan ne les a pas encore intégrés) ; 📜🔺⏳ en est la
+//       valeur au dernier clic, le temps que le calcul intègre : la durée du clic, ou la somme de celles des clics joués sans
+//       calcul entre eux.
+// Version 1.12.0 — 📜🔺⏳ cumule les clics joués sans calcul (📜⏳🌊) ; une entrée de séquence porte aussi le sulfate (🔺⚖️✈).
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
 'use strict';
@@ -21,8 +23,8 @@ window.CLICS = (function () {
     /** État propre à une époque : remis à zéro à chaque changement d'époque (frise ou passage). */
     const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️✈', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮'];
     /** Ce qu'une entrée de 🕰.order peut changer en son clic, cumulé dans 📜 depuis l'entrée dans l'époque (getMasses, getEpochDateConfig) :
-     *  écarts de CO₂, de CH₄ et d'O₂ [kg], de N₂O [mol/mol] et de biosphère marine. Une entrée qui n'en porte pas ne les change pas. */
-    const DELTAS_CLIC = ['🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🍰🧪🍳', '🔺🧫'];
+     *  écarts de CO₂, de CH₄, d'O₂ et de sulfate [kg], de N₂O [mol/mol] et de biosphère marine. Une entrée qui n'en porte pas ne les change pas. */
+    const DELTAS_CLIC = ['🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🍰🧪🍳', '🔺⚖️✈', '🔺🧫'];
 
     /** Tics de temps géologique : même effet (📿💫, voile de la racine 🍰⚽), boutons différents selon l'époque — dont les deux
      *  chemins du Quaternaire (🐾 pas à pas, 🦘 le saut). */
@@ -198,14 +200,16 @@ window.CLICS = (function () {
             window.CO2.advanceCarbonSinks(ans, kg);
             H['📿💫'] += 1;
             H['🔘🕰'] = '⛽';             // une émission fossile : le libellé de ⛽
-            H['🔺⏳'] = ans / 1e6;
+            H['⏳🌊'] += ans / 1e6;
+            H['🔺⏳'] = H['⏳🌊'];        // depuis le dernier calcul abouti (une action jouée juste avant, sans calcul, comprise)
             H['📿🕰'] += 1;
             H['⏳'] += ans / 1e6;
             return { passage: null };
         },
 
         /** Passage à l'époque suivante au fil des clics : l'état (T°, glace, voile) est conservé, et la durée du clic qui a fait
-         *  passer (🔺⏳) — le calcul qui suit est la fin de ce clic (l'océan profond, convergence/calculations_flux.js, l'intègre). */
+         *  passer (🔺⏳, comme ⏳🌊 que poserEpoque ne touche pas) — le calcul qui suit est la fin de ce clic (l'océan profond,
+         *  convergence/calculations_flux.js, l'intègre). */
         passer: function (nextId) {
             const H = window.DATA['📜'], duree = H['🔺⏳'];
             poserEpoque(H, nextId);
@@ -263,7 +267,8 @@ window.CLICS = (function () {
             }
             if (tranche === null) DELTAS_CLIC.forEach(function (k) { if (k in entree) H[k] += entree[k]; });
             H['🔘🕰'] = key;
-            H['🔺⏳'] = entree['🔺⏳'];   // durée de ce clic (Ma), lue par l'interface (« ⛽ +25 a »)
+            H['⏳🌊'] += entree['🔺⏳'];
+            H['🔺⏳'] = H['⏳🌊'];        // temps que le calcul intègre (Ma) : la durée de ce clic, plus celle des clics joués sans calcul avant lui
             H['📿🕰'] += 1;               // clics joués dans l'époque (curseur de la séquence ; compte aussi ceux de 📱)
             H['⏳'] += entree['🔺⏳'];
 

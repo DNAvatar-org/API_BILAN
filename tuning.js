@@ -1,12 +1,13 @@
 // File: API_BILAN/tuning.js - Interpolation barycentre fine-tuning
 // Desc: Logique autonome d'interpolation [0-100 %] entre bornes min/max pour chaque paramètre
-//       incertain. Applique les jauges (DATA['🎚️'].baryByGroup : FROID, CHAUD, SUBTIL) aux paramètres CLOUD_SW et H2O de DATA['🎚️'].
+//       incertain. Applique les jauges (DATA['🎚️'].baryByGroup : FROID, CHAUD, SUBTIL) aux paramètres CLOUD_SW, GLACE et H2O de DATA['🎚️'].
 //       Aucune dépendance DOM — utilisable API seule.
 //       ⚠️ Groupe SOLVER retiré : calibration statique via window.TUNING.SOLVER (source unique lue par calculations_flux.js).
-// Version 1.4.2 — une jauge qui change remet la courbe magma de 🔥 (DATA['🌕']['🧲🌕〰️']) à recalculer.
+// Version 1.4.3 — groupe OZONE retiré (l'exposant de l'ozone est une constante de radiative/solaire.js).
+// - v1.4.2: une jauge qui change remet la courbe magma de 🔥 (DATA['🌕']['🧲🌕〰️']) à recalculer.
 // - v1.4.1 (2026-10-30): commentaires : jauges FROID / CHAUD / SUBTIL.
 // - v1.4.0 (2026-10-13): TUNING.sensJauge / sensCible — 🔺 monter la jauge réchauffe, 🔻 refroidit, ↕️ ambigu (lu sur effect + min/max).
-// Date: [October 30, 2026]
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.

@@ -2,7 +2,7 @@
 // File: API_BILAN/convergence/compute.js - Module de calcul de transfert radiatif
 // Desc: En français, dans l'architecture, je suis le module principal de calcul de transfert radiatif
 // Version 1.7.0 — masses = racine + écarts cumulés des clics ; plus d'états 🔁.
-// Date: [November 29, 2026]
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -42,7 +42,7 @@ function getMasses() {
     // consommés : getMasses est rappelé à chaque pas de convergence.
     base['⚖️🏭'] += H['🔺⚖️🏭'] - H['🔺⚖️🌊🏭'] - H['🔺⚖️🌳🏭'];
     base['⚖️🐄'] += H['🔺⚖️🐄'];
-    base['⚖️✈'] += H['🔺⚖️✈'];   // sulfate porté par les tranches de 📱 (la charge de 2025, configTimeline.js)
+    base['⚖️✈'] += H['🔺⚖️✈'];   // sulfate porté par les clics de 🚂 (1950, 1975 : config/clics_cyan.js) et les tranches de 📱 (2025, configTimeline.js)
     base['⚖️🫁'] += H['🔺⚖️🫁'];   // O₂ porté par les clics (🪼 : l'oxygénation ordovicienne, config/clics_cyan.js)
     syncDryAtmosphereMassKg(base);
     DATA['⚖️'] = base;

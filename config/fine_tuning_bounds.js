@@ -1,10 +1,8 @@
 // File: API_BILAN/config/fine_tuning_bounds.js - Bornes de fine-tuning min/max
 // Desc: En français, dans l'architecture, je définis les bornes d'essais (min, moyenne, max) pour calibrer sans sortir des plages visées.
-// Version 1.10.0
+// Version 1.11.0 — jauge SUBTIL : l'exposant du sulfate seul ; l'exposant de l'ozone est une constante déclarée (radiative/solaire.js).
 // - v1.10.0 (2026-12-12): jauge CHAUD TAU_OPAQUE_LIDAR retirée (fractions GOCCP lues sans inversion du masquage).
-// - v1.8.1 (2026-11-29): source de LWP_MER : 4 scènes d'exemple de Wood & Hartmann 2006, aucune moyenne climatologique (❔).
-// Date: [December 12, 2026]
-// - v1.9.0 (2026-12-01): F_BAS / F_HAUT retirés (fractions GOCCP par zone) ; jauge CHAUD TAU_OPAQUE_LIDAR.
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -21,11 +19,12 @@ window.FINE_TUNING_BOUNDS = {
     //            fraction de nuages bas (−5 à −8 ; +3 sur ⛄, nuages au-dessus de la glace) ;
     //   CHAUD  — réchauffe TOUJOURS : fraction de nuages hauts (+2 à +5), humidité de surface (+1 à +1,8 depuis le retrait
     //            du facteur « Iris » ; avant, son signe changeait selon l'époque — artefact) ;
-    //   SUBTIL — le signe dépend de l'époque : exposant sulfate (0 sur 📱, +0,8 à +1,5 avant l'industrie).
+    //   SUBTIL — le signe dépend de la date : exposant du sulfate, rapporté à 2000 (nul en 2000, +0,8 à +1,5 avant l'industrie).
     // Convention (v1.7.0, 2026-10-13, demande de l'utilisateur) : FROID et CHAUD vont dans le même sens que le climat —
     // 100 % = la valeur la plus RÉCHAUFFANTE de chaque plage (🔺). Avant : 100 % = la plus refroidissante. Bornes inversées,
     // valeurs à 50 % inchangées (milieu des plages).
-    // SUBTIL : 100 % = borne haute de chaque plage (pas de sens unique).
+    // SUBTIL : 100 % = borne haute de la plage (pas de sens unique). Une jauge, UN paramètre : elle ne se juge que sur le test
+    // direct de l'exposant (Δln N_d de 1850 à 2005–2015, forçage du sulfate à température fixe), jamais sur une pente de la chaîne.
     // `explication` et `mesure` sont affichées par les pages scientifique et banc (pas par la visu).
     jauges: {
         FROID: { logo: '☁️', titre: 'nuages bas : gouttes, épaisseur, eau, fraction',
@@ -40,11 +39,13 @@ window.FINE_TUNING_BOUNDS = {
                 + 'les plus CHAUDES (0,77 ; 500 m ; 5 m/s) : monter la jauge réchauffe.',
             mesure: 'Bilan net à la graine, borne basse → haute : humidité 0,70 → 0,77 : +1 à +1,8 W/m² ; couche catabatique et vent de '
                 + 'fond : sur les calottes seulement.' },
-        SUBTIL: { logo: '🔀', titre: 'exposants d\'époque (sulfate, ozone) : effet incertain suivant le contexte',
-            explication: 'Deux exposants rapportés à l\'état actuel, donc sans effet sur 📱 : a de la loi gouttes ∝ (masse de sulfate)^a, '
-                + 'qui réchauffe une époque moins chargée en sulfate qu\'aujourd\'hui et refroidirait une époque plus chargée ; k de la '
-                + 'colonne d\'ozone ∝ (pO₂/PAL)^k, qui refroidit une époque pauvre en O₂ et réchauffe une époque riche. 100 % = bornes hautes.',
-            mesure: 'Bilan net à la graine, sulfate 0,11 → 0,29 : 0 sur 📱, +0,8 à +1,5 W/m² avant l\'industrie ; ozone 0,07 → 0,23 : 0 sur 📱.' }
+        SUBTIL: { logo: '🔀', titre: 'exposant du sulfate : effet suivant la charge de l\'époque',
+            explication: 'Exposant a de la loi gouttes ∝ (masse de sulfate)^a, rapportée à la charge de l\'an 2000 : sans effet au clic '
+                + '2000, il réchauffe toute date moins chargée en sulfate (le passé préindustriel, 2025) et refroidirait une date plus '
+                + 'chargée. 100 % = borne haute (0,29). Son test direct ne départage pas la jauge : avec le panache industriel sur un quart '
+                + 'du globe, la hausse du nombre de gouttes de 1850 à 2005–2015 vaut Δln N_d = 0,11 à 60 % (a = 0,218) et 0,13 à 80 % '
+                + '(a = 0,254), pour 0,05 à 0,17 mesurés.',
+            mesure: 'Bilan net à la graine, sulfate 0,11 → 0,29 : 0 en 2000, +0,8 à +1,5 W/m² avant l\'industrie.' }
     },
     targets: [
         // CLOUD_FRACTION_BASE [0,17 ; 0,23], CLOUD_FRACTION_INDEX_GAIN [0,08 ; 0,14], OPTICAL_EFF_BASE [1,00 ; 1,20]
@@ -180,10 +181,16 @@ window.FINE_TUNING_BOUNDS = {
             // Quartiles retenus plutôt que la plage complète : les extrêmes (dont un exposant négatif)
             // sont des régions où le sulfate n'est pas le contrôle dominant du CDNC.
             //
-            // Pas de direction de refroidissement affichable : elle dépend de l'époque. Sur 📱, plus de
-            // sulfate qu'à la référence → a plus grand = plus de CCN = plus froid ; sur toute époque
-            // pré-industrielle, MOINS de sulfate que la référence → a plus grand = moins de CCN = plus
-            // chaud. Un « cools » unique serait faux la moitié du temps.
+            // Pas de direction de refroidissement affichable : elle dépend de la date. La loi est rapportée à la charge de 2000 :
+            // à toute date MOINS chargée (préindustriel, 2025), a plus grand = moins de CCN = plus chaud.
+            //
+            // TEST DIRECT (seul juge de cette jauge). La part du globe sous le panache industriel, CONV.CCN_PANACHE_FRACTION =
+            // 0,25, est DÉDUITE pour que l'exposant médian redonne le milieu du Δln N_d 1850 → 2005–2015 de Bellouin et al. 2020
+            // (0,05–0,17) : a et f sont dégénérés sur cette seule contrainte, déplacer a seul quitte le point où f est posée.
+            // a = 0,218 (60 %) : Δln N_d = 0,110 (fond → 2000) et 0,111 (1850 → 2005–2015, émissions CEDS) ; toute la jauge
+            // reste dans la plage de Bellouin (0,055 à 0,146), qui ne départage donc pas deux positions de la jauge : 60 % est
+            // la médiane MESURÉE de McCoy, celle sur laquelle f est déduite. Forçage du sulfate à température fixe, 1750 → 2000,
+            // à 60 % : nuages −0,81 W/m² (Bellouin, RFaci : −1,10 à −0,33), direct −0,40 (RFari : −0,37 à −0,12).
             min: 0.11,
             max: 0.29,
             default: 0.22,
@@ -192,25 +199,9 @@ window.FINE_TUNING_BOUNDS = {
             source: 'McCoy et al. 2018 ACP 18:2035, Table 1 : médiane 0,22, quartiles [0,11 ; 0,29], plage [−0,02 ; 0,44]. Forme de Boucher & Lohmann 1995 Tellus B 47:281.',
             effect: 'epoch-dependent',
             biblio_ref: 'SULFATE_CCN_EXPONENT'
-        },
-        {
-            group: 'OZONE',
-            key: 'O3_O2_EXPONENT',
-            baryGroup: 'SUBTIL',
-            // Exposant k de la colonne d'ozone (pO₂/PAL)^k (radiative/solaire.js, colonneOzone). Exposants entre 1 et 0,1 PAL,
-            // l'O₂ du Paléozoïque, d'après Ji et al. 2023 (R. Soc. Open Sci. 10:230056, table 1) : 1D 0,080, Segura et al. 2003
-            // 0,068, ROCKE-3D 0,082, WACCM6 (Cooke et al. 2022, R. Soc. Open Sci. 9:211165) 0,218 ; SOCOL-AERv2 (Józefiak et al.
-            // 2023) ≈ 0,07. Trois familles à 0,07–0,08 contre WACCM6 seul à 0,22 : désaccord des modèles, aucune mesure du passé.
-            // Sans effet sur 📱 (pO₂ = PAL) ; plus grand = moins d'ozone sous 1 PAL (plus froid), plus au-dessus (plus chaud).
-            min: 0.07,
-            max: 0.23,
-            default: 0.15,
-            unit: 'exposant',
-            note: 'exposant k de la colonne d\'ozone ∝ (pO₂/PAL)^k — désaccord des modèles 3D publiés',
-            source: 'Ji et al. 2023 R. Soc. Open Sci. 10:230056 table 1, exposants de 1 à 0,1 PAL : 1D 0,080 ; Segura et al. 2003 Astrobiology 3:689 : 0,068 ; ROCKE-3D 0,082 ; Cooke et al. 2022 R. Soc. Open Sci. 9:211165 (WACCM6) : 0,218 ; Józefiak et al. 2023 (SOCOL-AERv2) : ≈ 0,07.',
-            effect: 'epoch-dependent',
-            biblio_ref: 'O3_O2_EXPONENT'
         }
+        // L'exposant de la colonne d'ozone en pO₂ n'est pas une jauge : constante déclarée OZONE.EXPOSANT de radiative/solaire.js
+        // (désaccord de modèles photochimiques, sans lien avec le sulfate).
         // TEMP_FACTOR_REF_K retiré : remplacé dans calculations_albedo.js par la
         // partition de phase Hu & Stamnes (1993). Plus de borne arbitraire sur T.
         // H2O_EDS_SCALE [1,00 ; 0,60] RETIRÉ (v1.5.1, 2026-10-13) : il remplaçait trois physiques absentes — continuum

@@ -1,12 +1,13 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
+// Version 1.23.1 — l'océan avancé remet à zéro le temps joué sans calcul (📜⏳🌊).
 // Version 1.23.0 — couche de mélange en montée : C dT/dt, la surface linéaire en temps sur le clic (comme l'océan profond).
 // Version 1.22.0 — océan profond résolu exactement sur le clic, surface linéaire en temps (remplace l'Euler implicite).
 // Version 1.21.1 — stratosphère : 80 transferts au plus (relaxation lente de 🔥), pas d'Anderson borné à deux fois le pas simple ; grille posée après la vapeur.
 // - v1.21.0 : calcul sans animation : l'océan profond ne joue que s'il est celui de l'état initial de l'époque (EPOCH.🚩, 📱).
 // - v1.20.1 (2026-12-05): intérieur fondu : l'Init ferme son flux sur l'OLR de l'opérateur des évaluations (evaluerBilan).
-// Date: [December 12, 2026]
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -367,12 +368,14 @@ function ecartOceanFin(T) {
     const phi = x === 0 ? 1 : -Math.expm1(-x) / x;
     return (T0 - Td) * Math.exp(-x) - (T - Td) * phi;
 }
-/** Fin du calcul : l'océan profond à la fin du clic (T : la température retenue) */
+/** Fin du calcul : l'océan profond à la fin du clic (T : la température retenue) ; plus aucun temps joué ne lui reste à intégrer
+ *  (📜⏳🌊, d'où CLICS tire 📜🔺⏳ au clic suivant) */
 function avancerOceanProfond(T) {
     const D = window.DATA;
     if (!oceanProfondActif()) D['🧮']['🌡️🌊'] = T;
     else if (window.SYNC_STATE.animEnabled) D['🧮']['🌡️🌊'] = T + ecartOceanFin(T);
     D['🧮']['🌡️⏮'] = T;   // début du clic suivant
+    D['📜']['⏳🌊'] = 0;
 }
 
 async function transfertStratoStable() {

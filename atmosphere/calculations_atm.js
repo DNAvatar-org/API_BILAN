@@ -1,6 +1,7 @@
 // File: API_BILAN/atmosphere/calculations_atm.js - Calculs composition atmosphérique
 // Desc: En français, dans l'architecture, je suis le module de calculs atmosphériques
-// Version 1.5.0
+// Version 1.5.1
+// - v1.5.1 (2026-12-15): 🛡 = forme (état naturel) + écarts anthropiques de la date, à toute époque.
 // - v1.5.0 (2026-12-14): 🛡 = forme + écarts mesurés de la date (🔺🛡🫧, 🔺🛡🫧🛩) sur 🚂 et 📱.
 // - v1.4.1 (2026-12-14): N₂O porté par les clics (carottes, Law Dome, NOAA GML).
 // - v1.4.0 (2026-12-12): sommet de la grille sur la colonne totale (vapeur comprise) et à 1e-4 Pa.
@@ -8,7 +9,7 @@
 // - v1.3.3 (2026-10-29): gravité lue par un seul chemin, DATA['📅']['🍎'] (l'époque courante) ; rayon courant 📜📐.
 // - v1.3.2 (2026-10-13): calculateTropopauseHeight = RT/Mg (limite de la grille fine) ; facteur 1,0261 [CALIB] retiré.
 // - v1.3.1 (2026-10-12): facteur de tropopause = CONFIG_COMPUTE.factorTropopause (constante ; plus de drapeau ni de cible fixe).
-// Date: [December 12, 2026]
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause. 
 // See https://commonsclause.com/ for full terms.
@@ -149,8 +150,9 @@ function calculatePressureAtm() {
     const pressure_pa = (atm_mass_total * gravity) / surface_area;
 
     DATA['🫧']['🎈'] = pressure_pa / CONV.STANDARD_ATMOSPHERE_PA;
-    // Colonne d'ozone [cm STP] : la forme suit la pression et l'O₂ de l'air sec ; sur 🚂 et 📱, plus les écarts mesurés de la date
-    // (troposphère 🔺🛡🫧, stratosphère 🔺🛡🫧🛩), chacun posé dans sa couche par profilAtmosphere.
+    // Colonne d'ozone [cm STP] : la forme (état naturel) suit la pression et l'O₂ de l'air sec ; plus les écarts anthropiques
+    // mesurés de la date (troposphère 🔺🛡🫧, stratosphère 🔺🛡🫧🛩 ; nuls avant l'ère industrielle), chacun posé dans sa couche
+    // par profilAtmosphere.
     const o3Date = window.SOLAIRE.ozoneDeLaDate();
     DATA['🫧']['🔺🛡🫧'] = o3Date.tropo;
     DATA['🫧']['🔺🛡🫧🛩'] = o3Date.strato;
