@@ -216,6 +216,15 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    × 1,55 (30–60°) trop épais : ils n'ont ni gouttes ni phase propres (glace refaite en gouttes, pôles +5,4 W/m²) ; ISCCP-H ne
    mesure pas leur eau. **Prochain geste** : phase des moyens par zone (loi Hu 2010 déjà dans `calculations.js`, contrôle ISCCP-H
    TC ≥ 253 K), r_e des moyens à sourcer (altocumulus in situ), GL à 4 nœuds ; LWP_MER reste dans FROID d'ici là.
+   **Fait en copie (r204, contre-vérifié) : AU REGISTRE** (`_sondes/r204_phase_moyens/PATCH.diff`, 13 fichiers, contient r203).
+   Tropiques : tous critères passés, réfléchi − CERES +10,45 → +2,14 ; 30–60° −1,11 (creLW −0,80 ❌) ; pôles +1,98 ❌ ; coût
+   × 0,855 ; LWP_MER hors de FROID. Pièce chaude +3,67 W/m² (📱 libre 16,16 °C) : PAS DE LOT, 1,7 W/m² de froid sourcé seulement.
+   Profil polaire trop froid confirmé par ISCCP-H (−37,8 °C pour −24,1 au sommet des moyens ; ≈ 2,1 K viennent de ce que chaque
+   zone est lue à l'altitude de la colonne moyenne). **Prochain geste** : les FROIDS — lois de l'IR de ciel clair (vapeur haute
+   HIRS, profil hors tropiques et polaire, lecture par zone à sa propre altitude) ; puis refaire la matrice sur le moteur corrigé.
+   **Matrice appliquée hors barycentre sur le dépôt (r201a)** : à température gardée, −1,15 W/m² de compensation seulement
+   (T_ENCLUME seul levier d'OLR pur), niveau +0,13–0,17 K sans jauge pour le reprendre : non intégrée seule, à refaire sur le
+   moteur corrigé (`_sondes/r201a_application/`).
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
