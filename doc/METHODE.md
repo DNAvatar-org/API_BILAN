@@ -72,6 +72,9 @@ cyan sans décision de l'utilisateur ; tuer `serve_site.py` (port 8001).
   dans sa fourchette mesurée ; on se promène dans les W/m² à rééquilibrer. Si même la somme des froids ne compense pas, on
   s'arrête et on fait un rapport.
 - **Tableaux de synthèse** : distinguer intégré / pas intégré, avec la raison, en logos.
+- **Jauge des fourchettes de nuages (16 décembre)** : l'utilisateur demande une jauge barycentrique qui parcourt les fourchettes
+  mesurées de la brillance des nuages bas (part mince GOCCP-OPAQ, facteurs adiabatiques par régime, couverture vue par le
+  soleil…), une fois ces lois codées ; bornes = fourchettes publiées, 0 % / 100 % = côté froid / chaud comme les autres jauges.
 - **Commits** : chaque modification vérifiée, sans demander, message terminé par la ligne `Co-Authored-By` du modèle qui commite.
   Les commandes `cd … && publish` se donnent une par bloc, sans `git push`.
 
