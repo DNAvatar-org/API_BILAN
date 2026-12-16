@@ -57,7 +57,7 @@ cyan sans décision de l'utilisateur ; tuer `serve_site.py` (port 8001).
 ## 2. Décisions de l'utilisateur en vigueur (16 décembre 2026)
 
 - **Compensations** : à éliminer au maximum ; c'est le chantier principal après l'état livré.
-- **SUBTIL** : « Garder 80 » (15 décembre au soir ; « ça reste de toute façon un flou scientifique »). Son test direct (Δln N_d
+- **SUBTIL** (précisé le 16 décembre : « garder 80 » n'était pas définitif ; il peut bouger si cela règle le sulfate) : « Garder 80 » (15 décembre au soir ; « ça reste de toute façon un flou scientifique »). Son test direct (Δln N_d
   de Bellouin 2020 : 0,05 à 0,17) contient toute la jauge (0,11 à 60, 0,13 à 80) et ne départage pas. Ne pas la baisser pour
   faire passer la porte 3 (règle 4).
 - **Scénarios après 2025** : tout dans les quatre boutons, sans jauge de plus ; chaque bouton suit un scénario publié complet
@@ -146,8 +146,21 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    Klein 2017 ; (b) tests directs en sonde de N1′ et de C1 ; (c) note de conception de G avant tout code ; (d) composition du
    lot sur ces MESURES. La branche atlantique attend une règle d'existence qui ne soit pas un seuil de profondeur. On ne
    réduit pas un paramètre pour faire entrer une pièce : elle reste au registre (règle 2).
-3. Sulfate trop précoce : part du globe sous panache selon la date. Les émissions par pays de CEDS ne suffisent pas (fausse
-   piste mesurée, `_sondes/r197a_so4_1875/RAPPORT.md`) ; il faut des émissions en grille.
+   **Fait le 16 décembre (b, côté chaud) : N1′ passe son test direct** (`_sondes/r199_n1prime/RAPPORT.md`, contre-vérification
+   `CONTRE_VERIF.md` du même dossier) : réfléchi tropical moteur − CERES +10,45 → +2,7 (s = 0,6) / +4,6 (s = 0,45) W/m² ;
+   réflexion propre des bas de l'océan tropical 0,274 → 0,159 pour 0,158 mesuré ; effet IR des nuages inchangé ; coût × 1,04.
+   C'est la moitié chaude de la compensation, trouvée et mesurée : +2,1 à +2,8 K à elle seule. Au registre (`PATCH.diff`) :
+   elle attend s par zone (étape a, GOCCP-OPAQ) et une pièce froide d'≈ 3 W/m². À état répondant, des tropiques justes
+   refroidissent les pôles et étendent la glace (réfléchi clair des calottes +6,5 → +8,5) : le transport vers les pôles est
+   trop faible. Piste pour la moitié froide, à mesurer : le même défaut de transport refroidit la haute troposphère hors
+   tropiques (mid −7 à −10 K, pôle −13 à −16 K à 500–250 hPa, ECHECS r58) et creuse l'OLR ; avec la stratosphère sans
+   proche infrarouge (C1, +2 W/m²) ce sont les ≈ 3 à 4 W/m² d'OLR qui manquent.
+3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
+   chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
+   qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
+   1875 → 1950, mais refroidit 1950 → 1975 de 0,13 K et chauffe 2025 de 0,08 K. Au registre : le maillon est géographique
+   (glissement Europe → Asie). Suite : géométrie de panaches publiée (Stevens et al. 2017, MACv2-SP), test direct N_d MODIS
+   2003–2022 par région. Pas de chargement par pays (l'utilisateur le refuse, et la piste CEDS par pays est fausse).
 
 L'écart d'eau précipitable (18,1 pour 24,7 kg/m²) est pour 4,3 kg/m² un artefact de comparaison (colonne unique contre somme
 des zones) : ne pas le citer comme un défaut de 27 %.
