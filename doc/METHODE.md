@@ -154,6 +154,15 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    les trois régimes de subsidence, sous Schnitt 2024 à s = 0,6) ; aucun s ne passe ensemble part mince, réflexion et eau.
    Au registre (`PATCH.diff`). Prochain geste : la contradiction part mince / eau (un cumulus marin moins brillant à eau
    égale : gouttes, hétérogénéité, f_ad), avant toute composition de lot.
+   **Mesuré le 16 décembre (r200, hors moteur, contre-vérifié)** (`_sondes/r200_brillance_eau/RAPPORT.md`, `CONTRE_VERIF.md`) :
+   Cloud_cci MODIS-Aqua 2010 dit que le τ dans le nuage des bas marins est trop fort × 1,47 aux tropiques et × 1,13 à 30–60°,
+   et que la part mince manque (P(τ < 3,6) 0,26 pour 0,49). Eau et gouttes ne se séparent pas (le biais de r_e du satellite
+   porte les deux : eau tropicale −10 à −37 %) ; RICO in situ met r_e près du moteur. La contradiction d'eau de N1′ n'est plus
+   établie à s = 0,45. Décision de l'utilisateur (16-12) : le facteur adiabatique 1 sur mer est trop brutal, à remplacer par un
+   mélange stratocumulus / cumulus pondéré par les parts mesurées, LWP_MER sorti de la jauge s'il devient redondant ; nombre de
+   gouttes sur terre par type de surface ensuite. Condition (contre-vérification) : f_ad doit PORTER l'eau marine de chaque
+   régime (≈ 43 g/m² tropiques, 59 à 30–60°), sinon il ne gagne rien ou éclaircit dans le mauvais sens ; la part de cumulus
+   (≈ 0,5, 0,4–0,65 aux tropiques) se lit d'abord sur GOCCP-OPAQ (étape a), critères au § 4 de `CONTRE_VERIF.md`.
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
