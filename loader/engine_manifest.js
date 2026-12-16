@@ -4,12 +4,13 @@
 //       le charge par API_BILAN/loader/loader.js, qui lit cette liste. Avant, chaque page recopiait sa propre
 //       liste (7 copies divergentes : event_bus.js manquait au banc, model_tuning.js vide traînait dans CO2…).
 //       Chemins relatifs à API_BILAN/.
-// Version 1.0.11
+// Version 1.0.12
+// - v1.0.12 (2026-12-16): convergence/journal.js (journal des étapes d'un calcul).
 // - v1.0.11 (2026-12-15): config/scenarios_futur.js et chimie/ (émissions des boutons de 📱, bilans de masse du CH₄ et du N₂O).
 // - v1.0.10 (2026-12-10): config/etats_chaine.js (état initial des époques : celui où la chaîne de clics y arrive).
 // - v1.0.9 (2026-10-27): physics/saisons.js (cycle annuel calculé des terres et des mers, diagnostic du bilan méridien).
 // - v1.0.8 (2026-10-26): orbite La2004 (astronomie_la04.js) à la place des tables de Berger & Loutre 1991.
-// Date: [December 10, 2026]
+// Date: [December 16, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
 'use strict';
@@ -33,6 +34,7 @@ window.ENGINE_SCRIPTS = [
     'tuning.js',
     'geology/interieur.js',
     'physics/orbite.js',     // orbite à la date courante (Milankovitch) : ε, e, anomalie d'insolation — après l'intérieur (âges)
+    'convergence/journal.js',
     'convergence/compute.js',
     'convergence/clics.js',
     'data/hitran_lines_CO2.js',

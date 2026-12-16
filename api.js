@@ -1,6 +1,7 @@
 // File: API_BILAN/api.js - Point d'entrée API calcul bilan radiatif
 // Desc: API pure calcul (config + callback), utilisée par les bancs (epoch_bench, headless). Aucun DOM.
-// Version 1.5.0 — run pose la courbe magma de 🔥 avant un clic frise qui en a besoin.
+// Version 1.6.0 — journal du calcul (convergence/journal.js) : run l'ouvre, le ferme, et le ferme en échec si le calcul plante.
+// - v1.5.0: run pose la courbe magma de 🔥 avant un clic frise qui en a besoin.
 // - v1.4.0: config.precisionK (K), précision demandée sur T — obligatoire ; 0 = la plus fine que l'époque permet.
 // - v1.3.0: événement 'respiration' (compteur de cycles, la page reprend la main entre deux étapes lourdes).
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -75,10 +76,27 @@ BilanRadiatifAPI.prototype.run = async function (config) {
     let result = null;
     // Clic frise hors de 🔥 : sa phase magma suit la courbe de 🔥, posée une fois avant de préparer (calculations_flux.js poserMagma).
     poserEpoqueEtReglage(config);
-    if (window.INTERIEUR.courbeMagmaAPoser()) await window.CONVERGE.poserMagma(this.callback);
-    if (this.prepare(config)) {   // false = interrompu
-        result = await window.CONVERGE.computeRadiativeTransfer(this.callback);
+    // Journal du calcul (convergence/journal.js) : ses étapes nommées, pour la page qui l'écoute. Une erreur du calcul ferme le
+    // journal en échec, puis remonte telle quelle.
+    const J = window.JOURNAL, H = DATA['📜'];
+    J.debuter(H['🗿'] + ' · ' + J.date(window.INTERIEUR.ageCourant()) + ' · '
+        + (config.animEnabled ? 'clic ' + H['🔘🕰'] + ' (' + J.duree(H['🔺⏳']) + ')' : 'clic sur la frise'));
+    try {
+        if (window.INTERIEUR.courbeMagmaAPoser()) {
+            J.ouvrir('Refroidissement de l\'océan de magma (courbe de l\'époque 🔥)');
+            await window.CONVERGE.poserMagma(this.callback);
+            J.fermer('');
+        }
+        J.ouvrir('Préparation');
+        const pret = this.prepare(config);   // false = interrompu
+        J.fermer('');
+        if (pret) result = await window.CONVERGE.computeRadiativeTransfer(this.callback);
+    } catch (e) {
+        J.finir(String(e.message), 'echec');
+        throw e;
     }
+    if (result === null) J.finir('interrompu', 'interrompu');
+    else J.finir(J.nb(DATA['🧮']['🧮🌡️'] - window.CONST.KELVIN_TO_CELSIUS, 2) + ' °C', 'fait');
     window.SYNC_STATE.calculationInProgress = false;
     if (debug) {
         console.log('[API_BILAN] ProcessFinished', 'status=', DATA['🧮']['🧮🛑'], 'result=', result);

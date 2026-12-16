@@ -1,13 +1,14 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
+// Version 1.24.0 — journal du calcul : chaque étape du solveur nommée, avec son résultat (window.JOURNAL ; aucun calcul n'en dépend).
 // Version 1.23.1 — l'océan avancé remet à zéro le temps joué sans calcul (📜⏳🌊).
 // Version 1.23.0 — couche de mélange en montée : C dT/dt, la surface linéaire en temps sur le clic (comme l'océan profond).
 // Version 1.22.0 — océan profond résolu exactement sur le clic, surface linéaire en temps (remplace l'Euler implicite).
 // Version 1.21.1 — stratosphère : 80 transferts au plus (relaxation lente de 🔥), pas d'Anderson borné à deux fois le pas simple ; grille posée après la vapeur.
 // - v1.21.0 : calcul sans animation : l'océan profond ne joue que s'il est celui de l'état initial de l'époque (EPOCH.🚩, 📱).
 // - v1.20.1 (2026-12-05): intérieur fondu : l'Init ferme son flux sur l'OLR de l'opérateur des évaluations (evaluerBilan).
-// Date: [December 15, 2026]
+// Date: [December 16, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -269,12 +270,20 @@ function initForConfig() {
     const CONFIG_COMPUTE = window.CONFIG_COMPUTE;
     const H2O = window.H2O;
     // getEpochDateConfig AVANT getSoleil/getNoyau : la date courante (📜📅) et le rayon (📜📐) en sortent.
+    const J = window.JOURNAL;
     COMPUTE.getEpochDateConfig();
     COMPUTE.getSoleil();
     COMPUTE.getNoyau();
+    J.noter('Date, orbite et Soleil', J.date(window.INTERIEUR.ageCourant()) + ' · obliquité ' + J.nb(DATA['📜']['⚾'], 2) + '° · '
+        + J.nb(DATA['☀️']['🧲☀️🎱'], 2) + ' W/m² reçus en moyenne sur le globe');
     calculateT0();
+    J.noter('Température de départ', celsius(DATA['🧮']['🧮🌡️']) + (window.SYNC_STATE.animEnabled ? ' : celle où le clic précédent est arrivé' : ' : l\'état initial de l\'époque'));
     ATM.calculateAtmosphereComposition();
     ATM.calculatePressureAtm();
+    J.noter('Composition de l\'air', 'pression ' + J.nb(DATA['🫧']['🎈'], 3) + ' atm · CO₂ '
+        + Math.round(DATA['🫧']['🍰🫧🏭'] / window.CONST.M_CO2 / (1 / DATA['🫧']['🧪'] - DATA['💧']['🍰🫧💧'] / window.CONST.M_H2O) * 1e6).toLocaleString('fr-FR') + ' ppm · CH₄ '
+        + J.nb(ATM.ch4KgToFraction(DATA['⚖️']['⚖️🐄'], DATA['⚖️']['⚖️🫧'], DATA['🫧']['🧪']) * 1e6, 3) + ' ppm · N₂O ' + Math.round(DATA['🫧']['🍰🧪🍳'] * 1e9)
+        + ' ppb · O₃ ' + Math.round(DATA['🫧']['🛡'] * 1000) + ' DU');
     // CO₂ de l'océan : équilibre de Henry (Van 't Hoff) avec le CO₂ de l'air à la T de départ T₀ (calculateT0 vient de la
     // poser), par la loi du partage (co2/calculations_co2.js) : r = co2OceanRatioRef mesuré à T_ref = INTERIEUR.CONST.T_S0,
     // pente 2 400 K, eau liquide au plus froid au gel de l'eau de mer. Le premier partage trouve l'océan à l'équilibre : il ne
@@ -287,7 +296,9 @@ function initForConfig() {
     const T_ocean0 = Math.max(window.EARTH.T_FREEZE_SEAWATER_K, DATA['🧮']['🧮🌡️']);
     const ratio_T0 = CONFIG_COMPUTE.co2OceanRatioRef * Math.exp(2400.0 * (1.0 / T_ocean0 - 1.0 / window.INTERIEUR.CONST.T_S0));
     DATA['🌊']['⚖️🌊🏭'] = hasOceanWaterGate * epochPumpGate * oceanPartitionFactor01 * ratio_T0 * DATA['⚖️']['⚖️🏭'];
+    J.noter('CO₂ dissous dans l\'océan, à l\'équilibre avec l\'air', Math.round(DATA['🌊']['⚖️🌊🏭'] / 1e12).toLocaleString('fr-FR') + ' Gt');
     ALBEDO.calculateGeologySurfaces();
+    J.ouvrir('Eau, nuages, glace et albédo du départ');
     // Partition eau une fois avec T0 de la config (cache invalidé pour forcer le recalcul)
     // 🔒 WORKAROUND : En Init, calculateH2OParametersWithIteration converge vers 🍰🫧💧=0 (précip sans évap).
     // Utiliser Search (vapeur potentielle) pour avoir nuages/albédo cohérents dès le départ.
@@ -297,6 +308,7 @@ function initForConfig() {
     H2O.calculateH2OParameters();
     DATA['🧮']['🧮⚧'] = 'Init';
     ALBEDO.calculateAlbedo();
+    J.fermer(texteEauAlbedo());
     DATA['🧮']['🔬🌈'] = window.CONFIG_COMPUTE.maxSpectralBinsConvergence;   // la résolution de toutes les évaluations (evaluerBilan)
     COMPUTE._lastCycleRef = { albedo: DATA['🪩']['🍰🪩📿'], vapor: DATA['💧']['🍰🫧💧'] };
     return true;
@@ -404,6 +416,7 @@ async function transfertStratoStable() {
     const X = [], R = [], E = [];   // profils lus, leurs écarts r et |r|∞, dans l'ordre des transferts
     const transfert = async (x) => {
         DATA['🫧']['🌡️🫧🛩'] = x.slice();
+        transfertsN++;
         await window.calculateFluxForT0();
         const r = DATA['🫧']['🌡️🫧🛩'].map((t, i) => t - x[i]);
         return { r: r, e: Math.max(...r.map(Math.abs)) };
@@ -411,6 +424,7 @@ async function transfertStratoStable() {
     const dot = (u, v) => u.reduce((s, t, i) => s + t * v[i], 0);
     for (let k = 0; k < STRATO_EVAL_MAX; k++) {
         const x = DATA['🫧']['🌡️🫧🛩'].slice();
+        transfertsN++;
         await window.calculateFluxForT0();
         const r = DATA['🫧']['🌡️🫧🛩'].map((t, i) => t - x[i]);
         const e = Math.max(...r.map(Math.abs));
@@ -612,6 +626,26 @@ function respirer(callback, phase, etape) {
     return new Promise(function (r) { respirationsEnAttente.push(r); canalRespiration.port2.postMessage(0); });
 }
 
+// ─── JOURNAL DU CALCUL (convergence/journal.js) : les résultats en clair des étapes, lus dans DATA ; rien n'y est écrit. ───
+let transfertsN = 0;   // transferts spectraux de transfertStratoStable depuis le chargement (une étape en lit l'écart)
+/** « vapeur · nuages · glace · albédo » de l'état courant. */
+function texteEauAlbedo() {
+    const D = window.DATA, J = window.JOURNAL;
+    return 'vapeur ' + J.nb(D['💧']['🍰🫧💧'] * D['🫧']['🧪'] / window.CONST.M_H2O * 100, 2) + ' % · nuages ' + J.nb(D['🪩']['🍰🪩⛅'] * 100, 0)
+        + ' % du ciel · glace ' + J.nb(D['🪩']['🍰🪩🧊'] * 100, 1) + ' % de la surface · albédo ' + J.nb(D['🪩']['🍰🪩📿'] * 100, 2) + ' %';
+}
+/** « absorbé + intérieur + océan − émis = Δ » [W/m²] de l'état courant (🧲). */
+function texteBilan() {
+    const F = window.DATA['🧲'], J = window.JOURNAL;
+    return 'Soleil absorbé ' + J.nb(F['🧲☀️🔽'], 2) + ' + intérieur ' + J.nb(F['🧲🌕🔽'], 3) + ' + océan profond ' + J.signe(F['🧲🌊🔽'], 3)
+        + ' − rayonné vers l\'espace ' + J.nb(F['🧲🌈🔼'], 2) + ' = ' + J.signe(F['🔺🧲'], 3) + ' W/m²';
+}
+/** Ce que le bilan Δ [W/m²] demande, à la tolérance du clic. */
+function texteSens(delta, tol) {
+    return Math.abs(delta) <= tol ? 'équilibre' : (delta > 0 ? 'la planète garde de l\'énergie : plus chaud' : 'la planète perd de l\'énergie : plus froid');
+}
+function celsius(T_K) { return window.JOURNAL.nb(T_K - window.CONST.KELVIN_TO_CELSIUS, 2) + ' °C'; }
+
 function logDiag(flag, msg) {
     console.log(msg);
     window.debugMirrorConfigLogToFile(flag, msg);
@@ -647,6 +681,8 @@ async function evaluerBilan(callback) {
     restaurerEtatEval();   // l'état d'entrée du clic (figerEtatEval) : Δ ne dépend que de T̄
     // Résolution spectrale fixe : tirée du Δ de l'évaluation précédente, elle déplaçait l'OLR de ±1 W/m² (±0,5 K sur 📱) selon le chemin.
     DATA['🧮']['🔬🌈'] = CONFIG_COMPUTE.maxSpectralBinsConvergence;
+    const J = window.JOURNAL;
+    J.ouvrir('Eau, nuages, glace et albédo (bilan par latitude)');
     // Eau puis albédo, une fois : calculateAlbedo est la SEULE résolution méridienne de l'évaluation (MERIDIEN.resoudre) ; le solaire
     // absorbé, l'OLR (écarts de zone, MERIDIEN.ecarts) et les calottes du pas lisent tous cet état (B3a). Plusieurs cycles eau/albédo
     // par évaluation en faisaient autant de résolutions, d'entrées différentes : Δ(T̄) dépendait du nombre de cycles.
@@ -655,12 +691,16 @@ async function evaluerBilan(callback) {
     // (ATM.calculateAtmosphereProperties) ; même grille verticale à même T en cold/warm start.
     window.ATM.updateAtmosphereHeightFromCurrentT();
     window.ALBEDO.calculateAlbedo();
+    J.fermer(texteEauAlbedo());
     await respirer(callback, DATA['🧮']['🧮⚧'], 'albédo');
     if (CONFIG_COMPUTE.logEdsDiagnostic) logDiag('logEdsDiagnostic', '[cycle] radiatif @' + (DATA['🧮']['🧮🌡️'] - CONST.KELVIN_TO_CELSIUS).toFixed(1) + '°C CO₂=' + DATA['⚖️']['⚖️🏭'].toExponential(2) + 'kg');
     cycleEauStep(callback, DATA['🧮']['🧮🔄🪩']);
+    J.ouvrir('Transfert infrarouge, la stratosphère à son équilibre radiatif');
+    const transfertsAvant = transfertsN;
     await transfertStratoStable();
-    await respirer(callback, DATA['🧮']['🧮⚧'], 'transfert');
     const spectral_result = window.RADIATIVE.getSpectralResultFromDATA();
+    J.fermer((transfertsN - transfertsAvant) + ' transferts spectraux · ' + J.nb(spectral_result.total_flux, 2) + ' W/m² rayonnés vers l\'espace');
+    await respirer(callback, DATA['🧮']['🧮⚧'], 'transfert');
     // Solaire absorbé à l'albédo du bilan méridien qu'a lu le dernier transfert (transfertStratoStable) : OLR et SW d'un même état
     // méridien, à la même stratosphère d'entrée — Δ est une fonction de T̄.
     DATA['🧲']['🧲☀️🔽'] = DATA['☀️']['🧲☀️🎱'] * (1 - DATA['🪩']['🍰🪩📿']);
@@ -671,6 +711,7 @@ async function evaluerBilan(callback) {
     DATA['🧲']['🧲🪩🔼'] = DATA['☀️']['🧲☀️🎱'] * DATA['🪩']['🍰🪩📿'];
     // 🔺🧲 = entrant − sortant ; équilibre ⇒ ≈ 0. Si |🔺🧲| > tol mais converged, vérifier tol ou état affiché (doc §2.1).
     DATA['🧲']['🔺🧲'] = DATA['🧲']['🧲☀️🔽'] + DATA['🧲']['🧲🌕🔽'] + DATA['🧲']['🧲🌊🔽'] - DATA['🧲']['🧲🌈🔼'];
+    J.noter('Bilan au sommet de l\'atmosphère', texteBilan());
     return spectral_result;
 }
 
@@ -737,6 +778,8 @@ async function computeRadiativeTransfer(callback) {
     if (window.ABORT_COMPUTE) return null;
     callback('convergenceStart', null);
     respirationN = 0;
+    const J = window.JOURNAL;
+    J.ouvrir('État de départ');
     await respirer(callback, 'Init', 'départ');   // le compteur s'affiche avant le premier transfert (tables spectrales à froid : ~10 s)
     dernierPointRecherche = null;
     window.MERIDIEN.figerGraine();   // chaque bilan méridien du clic part de l'état porté (physics/meridien.js)
@@ -746,6 +789,7 @@ async function computeRadiativeTransfer(callback) {
     DATA['🧮']['🧮🔄🪩'] = 0;
     // Intérieur amené à la date courante (bilan d'énergie, geology/interieur.js). Fondu : la surface EST le
     // magma — la T de départ est celle de l'intérieur, et le flux intérieur sortira du radiatif de l'init.
+    J.ouvrir('Intérieur de la Terre, amené à cette date');
     await window.INTERIEUR.avancer(async function (T_K) {
         const net = await olrNetA(T_K);
         await respirer(callback, 'Init', 'intérieur');
@@ -755,6 +799,9 @@ async function computeRadiativeTransfer(callback) {
         const Tm = DATA['🌕']['🌡️🌕'];
         DATA['🧮']['🧮🌡️'] = Tm; DATA['🧮']['🧮🌡️⏮'] = Tm; DATA['🧮']['🧮🌡️🚩'] = Tm;
     }
+    J.fermer(window.INTERIEUR.estFondu() ? 'surface en fusion à ' + celsius(DATA['🌕']['🌡️🌕']) : 'flux de chaleur ' + J.nb(DATA['🌕']['🧲🌕'], 3) + ' W/m²');
+    J.ouvrir('Cycle de l\'eau : vapeur, nuages, glace, albédo, jusqu\'à ce qu\'ils ne bougent plus');
+    let passesEau = 0;
 
     // Spin-up climatologique : cycles et refs confirmés en config (majuscules). Poids = ratio clampé [0,1].
     const spinupWeightAtm = Math.max(0, Math.min(1, DATA['⚖️']['⚖️🫧'] / CONFIG_COMPUTE.climateSpinupAtmMassRefKg));
@@ -766,6 +813,7 @@ async function computeRadiativeTransfer(callback) {
         DATA['🧮']['🧮⚧'] = 'Search';
         for (let w = 0; w < climateSpinupCyclesEffective; w++) {
             const resSpinup = await window.CONVERGE.cycleDeLeau();
+            passesEau++;
             await respirer(callback, 'Init', 'eau');
             if (CONFIG_COMPUTE.logEdsDiagnostic) logDiag('logEdsDiagnostic', '[spinup] CycleEau #' + (w + 1) + ' @' + (DATA['🧮']['🧮🌡️'] - CONST.KELVIN_TO_CELSIUS).toFixed(1) + '°C');
             cycleEauStep(callback, w);
@@ -776,6 +824,7 @@ async function computeRadiativeTransfer(callback) {
     } else {
         for (let w = 0; w < CONFIG_COMPUTE.maxWaterAlbedoCyclesAtInit; w++) {
             const resInit = await window.CONVERGE.cycleDeLeau();
+            passesEau++;
             await respirer(callback, 'Init', 'eau');
             if (CONFIG_COMPUTE.logEdsDiagnostic) logDiag('logEdsDiagnostic', '[cycle] Init @' + (DATA['🧮']['🧮🌡️'] - CONST.KELVIN_TO_CELSIUS).toFixed(1) + '°C');
             cycleEauStep(callback, w);
@@ -786,7 +835,10 @@ async function computeRadiativeTransfer(callback) {
 
     // Même grille verticale qu’aux pas Search (v1.2.47) ; vapeur C–C à T courante sans branche Init
     // (les cycles ci‑dessus peuvent laisser 🍰🫧💧≈0 : itération Init/précip ou précip feedback × 🔺⏳ long).
+    J.fermer(passesEau + (passesEau > 1 ? ' passes · ' : ' passe · ') + texteEauAlbedo());
     window.CALOTTES.predire();   // calottes du clic : prédicteur au climat du départ, figé dès cet état résolu (physics/calottes.js)
+    J.noter('Calottes de glace', 'prédites au climat du départ, sur la durée du clic');
+    J.ouvrir('Eau, nuages, glace et albédo (bilan par latitude)');
     const phaseBeforeFirstFlux = DATA['🧮']['🧮⚧'];
     DATA['🧮']['🧮⚧'] = 'Search';
     H2O._lastH2OParamsCache = null;
@@ -794,14 +846,20 @@ async function computeRadiativeTransfer(callback) {
     window.ATM.updateAtmosphereHeightFromCurrentT();   // après la vapeur (sommet de la grille sur la colonne totale)
     window.ALBEDO.calculateAlbedo();
     DATA['🧮']['🧮⚧'] = phaseBeforeFirstFlux;
+    J.fermer(texteEauAlbedo());
     await respirer(callback, 'Init', 'albédo');
+    J.ouvrir('Stratosphère amenée à son équilibre radiatif');
+    const transfertsInit = transfertsN;
 
     // Stratosphère : la graine grise de peau (calculateT0) n'est pas son équilibre ; le premier Δ la veut à l'équilibre sous l'état de
     // départ (transfertStratoStable, à la tolérance), l'albédo avec elle (sa colonne nuageuse lit la tropopause — doc/CONSTATS.md C32).
     await transfertStratoStable();
     if (window.ABORT_COMPUTE) { DATA['🧮']['🧮🛑'] = 'abort'; return null; }
+    J.fermer((transfertsN - transfertsInit) + ' transferts spectraux');
     await respirer(callback, 'Init', 'stratosphère');
+    J.ouvrir('Albédo sous cette stratosphère');
     window.ALBEDO.calculateAlbedo();
+    J.fermer(texteEauAlbedo());
     await respirer(callback, 'Init', 'albédo');
     // Intérieur fondu : son flux est fermé sur l'OLR de l'Init (ci-dessous), et la première évaluation doit le redonner (☯ = 0 :
     // Δ ≤ tolérance ou crash). L'OLR du dernier transfert de transfertStratoStable est celui de l'état méridien du PREMIER
@@ -809,9 +867,11 @@ async function computeRadiativeTransfer(callback) {
     // et la stabilité Δ des zones de Held : à ~400 000 W/m² (atmosphère de vapeur, 🔥), 0,5 % d'OLR = 2 000 W/m² > tolérance.
     // L'Init lit donc l'OLR de l'opérateur des évaluations (evaluerBilan), parti de l'état que celles-ci figent, puis le rend.
     if (window.INTERIEUR.estFondu()) {
+        J.ouvrir('Rayonnement de la surface en fusion');
         figerEtatEval();
         await evaluerBilan(callback);
         restaurerEtatEval();
+        J.fermer('le flux de l\'intérieur est ce que la surface perd vers l\'espace, moins ce que le Soleil apporte');
     }
     const flux_solaire_absorbe_init = DATA['☀️']['🧲☀️🎱'] * (1 - DATA['🪩']['🍰🪩📿']);
     const spectral_result_init = window.RADIATIVE.getSpectralResultFromDATA();
@@ -859,6 +919,10 @@ async function computeRadiativeTransfer(callback) {
     DATA['📛'] = buildEdsBreakdown(DATA['📊'].eds_breakdown);
     window.H2O.calculateH2OGreenhouseForcing();
     DATA['🧮']['🧲🔬'] = computeToleranceWm2(penteDePlanck(flux_sortant_effectif_init), DATA['📜']['🧲🔬']);
+    J.noter('Premier bilan au sommet de l\'atmosphère', texteBilan() + ' · tolérance ' + J.nb(DATA['🧮']['🧲🔬'], 3) + ' W/m²');
+    J.fermer(celsius(DATA['🧮']['🧮🌡️']) + ' · ' + texteSens(delta_equilibre_init, DATA['🧮']['🧲🔬']));
+    J.ouvrir('Recherche de la température d\'équilibre');
+    let evaluationsN = 0;
 
     DATA['🧮']['🧮☯'] = Math.sign(delta_equilibre_init);
     DATA['🧮']['🧮⚧'] = 'Search';
@@ -913,6 +977,9 @@ async function computeRadiativeTransfer(callback) {
     while (DATA['🧮']['🧮🔄☀️'] < maxInnerIters && !innerConverged) {
         if (apiDbg) console.log('[API_BILAN] radiatif step', DATA['🧮']['🧮🔄☀️'], 'phase', DATA['🧮']['🧮⚧'], 'T_C', (DATA['🧮']['🧮🌡️'] - CONST.KELVIN_TO_CELSIUS).toFixed(2), 'Δ', DATA['🧲']['🔺🧲'].toFixed(4));
         if (window.ABORT_COMPUTE) { DATA['🧮']['🧮🛑'] = 'abort'; return null; }
+        evaluationsN++;
+        J.ouvrir('Évaluation ' + evaluationsN + ' à ' + celsius(DATA['🧮']['🧮🌡️'])
+            + (DATA['🧮']['🧮⚧'] === 'Dicho' ? ' (l\'équilibre est encadré entre ' + celsius(DATA['🧮']['🧮🌡️🔽']) + ' et ' + celsius(DATA['🧮']['🧮🌡️🔼']) + ')' : ''));
         const spectral_result = await evaluerBilan(callback);
         if (spectral_result === null) return null;   // interrompu (🧮🛑 = 'abort')
         T_evalue = DATA['🧮']['🧮🌡️'];
@@ -921,6 +988,7 @@ async function computeRadiativeTransfer(callback) {
         }
         evalPrec = { T: T_evalue, d: DATA['🧲']['🔺🧲'] };
         DATA['🧮']['🧲🔬'] = computeToleranceWm2(penteBilan, DATA['📜']['🧲🔬']);
+        J.fermer('bilan ' + J.signe(DATA['🧲']['🔺🧲'], 3) + ' W/m² pour une tolérance de ' + J.nb(DATA['🧮']['🧲🔬'], 3) + ' · ' + texteSens(DATA['🧲']['🔺🧲'], DATA['🧮']['🧲🔬']));
         const b = DATA['📊'] && DATA['📊'].eds_breakdown;
         DATA['📛'] = buildEdsBreakdown(b);
         if (DATA['📛']) window.H2O.calculateH2OGreenhouseForcing();
@@ -1014,6 +1082,7 @@ async function computeRadiativeTransfer(callback) {
         // Équilibre à la précision du clic : |Δ| ≤ tol, ou racine encadrée plus serré que cette précision (Δ(T̄) saute par-dessus zéro).
         const equilibre = Math.abs(DATA['🧲']['🔺🧲']) <= DATA['🧮']['🧲🔬'] || racineEncadree(T_evalue, DATA['🧲']['🔺🧲'], precisionRacineK());
         if (equilibre && window.CALOTTES.corriger()) {
+            J.noter('Calottes de glace', 'corrigées au climat trouvé : la recherche repart de cette température');
             innerConverged = false;
             DATA['🧮']['🧮🛑'] = null;
             window._convergenceOscTrace = { t: [], d: [], a: [], s: [], x: [] };   // les calottes corrigées font une autre fonction Δ(T̄) : la trace d'avant n'encadre rien
@@ -1035,10 +1104,13 @@ async function computeRadiativeTransfer(callback) {
             if (Math.abs(DATA['🧲']['🔺🧲']) > DATA['🧮']['🧲🔬']) throw new Error(diagnosticBistable(T_evalue, DATA['🧲']['🔺🧲']));
             innerConverged = true;
             DATA['🧮']['🧮🛑'] = 'converged';
+            J.fermer(evaluationsN + (evaluationsN > 1 ? ' évaluations' : ' évaluation') + ' · équilibre à ' + celsius(T_evalue));
+            J.ouvrir('État final');
             // Calottes (physics/calottes.js) : le pas qui vient d'être évalué — T, Δ, albédo et 🧮🍰🗻🧊 à la même température —
             // devient l'état porté, daté de maintenant ; le clic suivant part de là. Ici seulement : une sortie sans
             // convergence n'engage rien.
             window.CALOTTES.engager();
+            J.noter('Calottes de glace', 'celles de cette température deviennent l\'état porté au clic suivant');
             // Sync DATA['📊'] avec 🔬🌈 : si convergence dès la 1re itération, 📊 peut encore être à 100 bins (init)
             const currentBins = DATA['🧮']['🔬🌈'];
             const actualBins = DATA['📊'].lambda_range.length;
@@ -1057,7 +1129,9 @@ async function computeRadiativeTransfer(callback) {
             if (DATA['🧮']['🔬🌈'] < maxBins && !skipFinalPassRAM) {
                 // Passe finale à résolution max pour courbe spectrale et EDS précis
                 DATA['🧮']['🔬🌈'] = maxBins;
+                J.ouvrir('Transfert à la pleine résolution spectrale');
                 await window.calculateFluxForT0();
+                J.fermer(maxBins + ' points de spectre');
                 await respirer(callback, DATA['🧮']['🧮⚧'], 'passe finale');
                 const spectral_final = window.RADIATIVE.getSpectralResultFromDATA();
                 DATA['🧲']['🧲🌈🔼'] = spectral_final.total_flux;
@@ -1070,7 +1144,9 @@ async function computeRadiativeTransfer(callback) {
             }
             // Capacités radiatives par gaz (🍰🫧❀🌈) : diagnostic lu par les bancs seuls, rien dans le bilan ne les lit ; une fois,
             // à l'état convergé (dans la boucle, ≈ 1,5 s par évaluation : un quart d'un clic paléozoïque).
+            J.ouvrir('Capacité de chaque gaz à retenir le rayonnement');
             window.RADIATIVE.calculateRadiativeCapacities();
+            J.fermer('diagnostic, hors bilan');
             // ── ATTRIBUTION EDS PAR RETRAIT ──────────────────────────────────────────────
             // Ici et nulle part ailleurs : l'époque est convergée, à sa température finale et à sa
             // résolution spectrale finale. Sept passes de plus, pas quarante.
@@ -1078,7 +1154,11 @@ async function computeRadiativeTransfer(callback) {
             // qui compte les traversées de couches et pas l'effet de serre : il donnait les nuages
             // à 3 % de l'EDS quand le retrait en mesure 37 %. Voir doc/DIAGNOSTIC_ATTRIBUTION_EDS.md.
             if (CONFIG_COMPUTE.edsAttributionByRemoval && DATA['📛']) {
+                J.ouvrir('Part de chaque absorbant dans l\'effet de serre (chacun retiré à son tour)');
                 const shares = await window.RADIATIVE.computeEdsRemovalShares();
+                J.fermer(shares && shares.pct
+                    ? 'effet de serre ' + J.nb(DATA['📛']['🧲📛'], 1) + ' W/m² · ' + Object.keys(shares.pct).map((g) => window.CHARS_DESC[g].split(' ')[0] + ' ' + J.nb(shares.pct[g] * 100, 0) + ' %').join(' · ')
+                    : 'pas d\'effet de serre à partager');
                 await respirer(callback, DATA['🧮']['🧮⚧'], 'attribution');
                 if (shares && shares.pct) {
                     const E = DATA['📛']['🧲📛'];
@@ -1387,7 +1467,11 @@ async function computeRadiativeTransfer(callback) {
     if (DATA['🧮']['🧮🛑'] !== 'converged') { DATA['🧮']['🧮🌡️'] = T_evalue; throw new Error(diagnosticSansEquilibre()); }
     // Nuages vus d'en haut (simulateur ISCCP, radiative/nuages_isccp.js) : diagnostic de l'état convergé, hors bilan.
     DATA['🪩']['🪩👁'] = window.NUAGES_ISCCP.vusDenHaut(window.RADIATIVE.colonneNuageuse());
+    J.noter('Nuages tels qu\'un satellite les verrait', 'diagnostic, hors bilan');
     avancerOceanProfond(DATA['🧮']['🧮🌡️']);   // l'océan profond à la fin du clic, d'où part le suivant
+    J.noter('Océan profond à la fin du clic', celsius(DATA['🧮']['🌡️🌊']) + ' · il ' + (DATA['🧲']['🧲🌊🔽'] < 0 ? 'prend ' : 'rend ')
+        + J.nb(Math.abs(DATA['🧲']['🧲🌊🔽']), 3) + ' W/m² à la surface');
+    J.fermer(celsius(DATA['🧮']['🧮🌡️']) + ' · bilan ' + J.signe(DATA['🧲']['🔺🧲'], 3) + ' W/m²');
     return true;
     } finally {
         window.CALOTTES.liberer();

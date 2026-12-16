@@ -81,6 +81,10 @@
       "dest": "pages/bilan_radiatif/API_BILAN/convergence/calculations_flux.js"
     },
     {
+      "src": "convergence/journal.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/convergence/journal.js"
+    },
+    {
       "src": "convergence/compute.js",
       "dest": "pages/bilan_radiatif/API_BILAN/convergence/compute.js"
     },
