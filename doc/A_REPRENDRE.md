@@ -8,6 +8,13 @@ dans `ETAT.md` (point d'entrée de la reprise). Lois essayées et rejetées : `E
 
 ## État
 
+**Moteur r197 (2026-12-16)**, jauges FROID 30 / CHAUD 55 / SUBTIL 80 : r196 + lot r197a sans Rayleigh + boutons du futur r197b
+(`ETAT.md` § 0). Orange : score 3,78 sur 140 clics (Cénozoïque 3,28, Quaternaire 0,33), 14 hors bande ; 2000 / 2025 à
+14,07 / 14,90 °C (cyan 14,16 / 14,94) ; chaleur stockée 1,06 W/m² ✅ ; porte 3 ❌ 0,90 °C (§ 2). Orange, états d'époque et
+magenta sont du même moteur. Ordre de la suite : `METHODE.md` § 4 (gaz halogénés, puis plan des compensations).
+
+Ce qui suit dans cette section est le socle r195 (13 décembre), gardé pour ses mesures par étape.
+
 **Moteur r195 (2026-12-13)** : moteur de Fable (9176777) + étapes 1–3 ci-dessous, jauges FROID 30 / CHAUD 45 / SUBTIL 80. La
 dérive chaude des 11–13 déc. venait de deux ajouts chauds d'affilée (stratosphère par zone 73b363f, lot r191 d'un bloc), cachés
 par les jauges jusqu'à leur borne (0 / 7 / 90) : `_sondes/r195_retro/`, lignes r195 d'`ECHECS.md`. Orange (30/45/80) : score
@@ -53,7 +60,7 @@ réchauffe de +1,0 K le socle à 23/45/60 et réduit la plage de FROID (23 → 5
    l'étape 3 cassait 🔥 → 🦠 (droite de Held 31 K au-dessus de la parcelle tropicale dans l'atmosphère de vapeur,
    `_sondes/r195_hadeen/diag.out`) : plafond par la troposphère tropicale (b9eb422), sans effet sur le présent.
 
-**Suite** : (a) l'utilisateur valide l'orange → etats_chaine.py puis frise (magenta) ; (b) excès tropical (sonde OPAQ) ;
+**Suite** (du socle r195 ; (a), la magenta, est faite) : (b) excès tropical (sonde OPAQ) ;
 (c) Cénozoïque trop froid (🐊, 🦤 : 1–2 °C sous la bande) ; (d) amplitude glaciaire −2,5 °C contre −5,2 (cyan).
 
 ## 1. Aujourd'hui est juste par compensation (priorité)
@@ -85,8 +92,10 @@ Priorité confirmée par l'utilisateur. Ce chantier peut tout déplacer : les d�
   là où il y a de la glace et des nuages bas).
 
 **Prochain geste** : l'excès qui reste est TROPICAL et nuageux (réfléchi +12 W/m², effet solaire −12,3 pour −42,8 mesuré) :
-nuages tropicaux trop épais. Ouvert : la convention du diffus de Rayleigh en CIEL CLAIR (R̄* = 0,0685 de Lacis & Hansen, part
-du flux total, appliqué au visible ; la couche nuageuse prend ∫R(μ)2μ dμ = 0,127 du visible) : à trancher sur la source, ≈ 0,5 W/m². Eau des nuages jugée par les micro-ondes (r192, AMSR-E 2010, sans compte) : le moteur a 2 à 3 fois MOINS d'eau liquide que la mesure (tropiques 30 / 83 g/m², 30–60° 45 / 87, pôles 52 / 74) ; l'excès tropical n'est donc pas une quantité d'eau mais sa répartition (tous les nuages bas à τ ≈ 10, forme exponentielle des stratocumulus de Wood & Hartmann appliquée aux alizés). La forme de la distribution n'est pas la sortie non plus : la forme gamma publiée des alizés (Barker 1996, ν 1,7–3) est PLUS homogène que celle du moteur (ν 1,43) et réfléchit plus (ECHECS l. 136) ; il faudrait ν ≈ 0,3 aux tropiques pour effacer l'excès. Toutes les pistes de quantité, de gouttes, de forme et de 3D sont fermées (ECHECS l. 117, 132, 136, 142, 201, 339, r192) ; restent : la séparation des régimes tropicaux (convection profonde, dont l'eau porte la mesure micro-ondes, contre cumulus d'alizé) et l'attribution par étage, à faire avec un juge des étages indépendant d'ISCCP. MAC-LWP (compte NASA) ne ferait que séparer la pluie.
+nuages tropicaux trop épais. Tranché, au REGISTRE : le diffus de Rayleigh en CIEL CLAIR (R̄* = 0,0685 de Lacis & Hansen 1974, p. 131, est la part du flux
+TOTAL ; le moteur l'appliquait au visible). Le diffus réciproque des deux ciels passe son test direct et réchauffe de 0,74 K seul
+(`_sondes/r197a_rayleigh/RAPPORT.md`, `PATCH_registre.diff`) ; sans pièce froide de sa taille il éloigne 17 cases CERES sur 24
+(ECHECS, « r197a LOT ENTIER ») : il entre avec la correction des nuages bas tropicaux, pas avant. Eau des nuages jugée par les micro-ondes (r192, AMSR-E 2010, sans compte) : le moteur a 2 à 3 fois MOINS d'eau liquide que la mesure (tropiques 30 / 83 g/m², 30–60° 45 / 87, pôles 52 / 74) ; l'excès tropical n'est donc pas une quantité d'eau mais sa répartition (tous les nuages bas à τ ≈ 10, forme exponentielle des stratocumulus de Wood & Hartmann appliquée aux alizés). La forme de la distribution n'est pas la sortie non plus : la forme gamma publiée des alizés (Barker 1996, ν 1,7–3) est PLUS homogène que celle du moteur (ν 1,43) et réfléchit plus (ECHECS l. 136) ; il faudrait ν ≈ 0,3 aux tropiques pour effacer l'excès. Toutes les pistes de quantité, de gouttes, de forme et de 3D sont fermées (ECHECS l. 117, 132, 136, 142, 201, 339, r192) ; restent : la séparation des régimes tropicaux (convection profonde, dont l'eau porte la mesure micro-ondes, contre cumulus d'alizé) et l'attribution par étage, à faire avec un juge des étages indépendant d'ISCCP. MAC-LWP (compte NASA) ne ferait que séparer la pluie.
 Avant r191, à surface imposée à la température mesurée (14,26 °C), face à CERES : solaire réfléchi 107,0 pour 99,1 W/m² (+7,9, par les
 nuages à 1–2 W/m² près, car le ciel clair solaire porte 4 W/m² d'incertitude régionale due au masque de nuages, Loeb et
 al. 2018 § 4c ; effet solaire −52,8 pour −45,3), infrarouge sortant 233,1 pour 240,1 (−7,0 : ciel clair −4,7, effet infrarouge
@@ -126,16 +135,38 @@ Tests directs avant tout changement : l'infrarouge sortant par bande spectrale c
 ## 2. Ère industrielle (pèse sur 1850 → 2300)
 
 **Fait (ne pas refaire)** : gaz mesurés à toutes les dates (N₂O des carottes, Law Dome, NOAA) ; océan profond en rampe exacte ;
-couche de mélange en montée ; ozone de la date (troposphère OMI/MLS + Tarasick, stratosphère WOUDC) ; sulfate de 2025 (CEDS).
+couche de mélange en montée ; ozone de la date, forme à l'état naturel et écarts depuis 1750 (troposphère OMI/MLS + Tarasick,
+stratosphère WOUDC) ; sulfate CEDS de 1875, 1950, 1975 et 2025 ; clics 1950 et 1975 dans 🚂 ; plancher du solveur 0,01 W/m²
+sur 🛖 et 🚂 et sous-pas de S_pol (les sauts de la calotte australe à l'Holocène) ; exposants du sulfate et de l'ozone
+séparés ; boutons du futur en émissions (r197b).
 
-Chaîne aux jauges 30/55/80 : 1750 / 1875 / 2000 / 2025 = 13,37 / 13,69 / 14,18 / 14,95 °C (cyan 14,16 et 14,94 en 2000 et
-2025) ; porte 3 (1875 → 2015,5) 0,97 °C pour 1,13 ± 0,20 ✅ ; 2000 → 2025 +0,77 (mesuré 0,70 à 0,90) ; chaleur stockée
-0,97 W/m² (0,56 à 1,25). 1875 dépasse sa bande de 0,02 °C.
-Reste ouvert : 1750 et 1875 dans la zone bistable de la banquise S_mid (pente −0,5 W/m²/K) ; plancher de tolérance du solveur
-de 🚂 (0,10 W/m², ±0,2 K ; ECHECS r196d) ; volcans du XIXᵉ et sulfate de 1875 (PAS PRÊTS) ; après 2025 seul le CO₂ change.
-Après 2025 : décision de l'utilisateur, les quatre boutons portent chacun un jeu cohérent (CO₂, CH₄, N₂O, sulfate, ozone), sans
-jauge de plus. Proposition chiffrée et contre-vérifiée, non codée : `_sondes/r197_futur_proposition/PROPOSITION.md` (scénarios
-SSP1-2.6 / 2-4.5 / 3-7.0 / 5-8.5 de RCMIP v5.1.0, `_donnees_brutes/` ; la tranche mesurée 2000 → 2025 ne change pas).
+Chaîne aux jauges 30/55/80 (`_sondes/r197a_lot/chaine_sansR.js`) : 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,53 / 13,68 /
+13,59 / 13,57 / 14,07 / 14,90 °C (cyan 14,16 et 14,94 en 2000 et 2025) ; 2000 → 2025 +0,83 (mesuré 0,70 à 0,90) ; chaleur
+stockée 1,06 W/m² (0,56 à 1,25) ✅.
+
+Ouvert :
+- **Porte 3 ❌ : 0,90 °C de 1875 à 2015,5 pour 1,13 ± 0,20** (bord bas 0,93). Le moteur refroidit de 0,11 K de 1875 à 1975,
+  la mesure monte de 0,23 à 0,29 K : le sulfate annule l'effet de serre jusqu'en 1975. La porte passait (0,97) par l'erreur du
+  clic unique de 125 ans. Ne pas la rattraper par SUBTIL (son test direct, Δln N_d de Bellouin 2020, ne départage pas 60 de
+  80 ; décision de l'utilisateur : 80). Causes classées, `_sondes/r197a_so4_1875/RAPPORT.md` :
+  1. gaz halogénés absents du moteur : ≈ +0,40 W/m² en 2000, +0,23 à +0,26 K sur la pente. **Prochain geste** : la pièce, en
+     copie du moteur, jugée sur son forçage par gaz mesuré ; elle réchauffe aussi le niveau de 2000 (≈ +0,2 K) ;
+  2. forçage du sulfate trop précoce : 72 % du forçage nuageux de 2000 déjà en 1950, deux fois plus concave que FaIR/AR6
+     (produit de modèle, ≤ 40 %). Piste : part du globe sous panache selon la date ; les émissions CEDS par pays ne suffisent
+     pas (fausse piste mesurée), il faut des émissions en grille ;
+  3. volcans datés et soleil par date absents.
+  Avec l'inventaire actuel du moteur, la pente attendue est de 0,83 à 0,84 K (estimation par produit de modèle, ≤ 40 %).
+- Clic frise de 📱 : 14,18 °C pour 14,07 dans la chaîne (0,11 K, sous le seuil de 0,15 K de la règle 5) ; l'écart était de
+  0,04 K avant les clics 1950 et 1975. Cause non cherchée.
+- 1750 et 1875 dans la zone bistable de la banquise S_mid (pente −0,5 W/m²/K).
+- Boutons du futur, réserves du lot r197b (`_sondes/r197b_boutons/RAPPORT.md`, `CONTRE_VERIF.md`) :
+  R1 précurseurs de l'ozone (NOx, CO, COV) absents des boutons : aucune relation colonne ↔ précurseurs ne passe à la fois le
+  siècle et 2005–2025 (ECHECS r197b) ; R2 durée de vie du CH₄ constante (9,15 ans), le modèle de Holmes 2013 en entier est au
+  registre ; R3 ozone stratosphérique tenu à sa valeur de 2025, la remontée par l'EESC est au registre ; **R4 puits de CO₂
+  trop forts aux fortes émissions** : 2300 à 827 ppm (🛢) et 1 221 ppm (🪾) pour 1 483 et 2 162 publiés, donc réchauffement
+  de ces deux boutons sous-estimé (2100 : +2,2 et +3,0 °C depuis 2025 ; 2300 : +4,4 et +5,5 ; `lot2/boutons_depot.txt`) — à juger sur le puits mesuré
+  (Global Carbon Budget) avant toute loi ; R5 N₂O de 2100 16 à 21 ppb au-dessus de MAGICC7 ; R6 deux bases d'inventaire du
+  soufre ; le dépôt d'azote indexé sur le CO₂ émis pèse 1 116 GtCO₂ sur 🪾 de 2025 à 2300.
 
 ## 3. Paléogène trop froid
 
@@ -440,6 +471,8 @@ Reste à faire : la peau de surface AIRS/MODIS.
 
 ## 9. Interface
 
+- Boutons du futur (r197b) : personne n'a ouvert le navigateur ; liste de ce que l'utilisateur teste,
+  `_sondes/r197b_boutons/RAPPORT.md` § 8 (libellés et infobulles des quatre boutons, onze clics jusqu'à 2300, F5).
 - Organigramme : le logo du CO₂ peut passer derrière la liste des albédos (la déclarer comme obstacle effondre l'éventail).
 - `CO2/static/courbes/plot.js` : 3 300 lignes, à découper ; son échelle suppose un pas de grille tiré du nombre de points tracés,
   pas celui du moteur.

@@ -11,13 +11,24 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 ## 0. Moteur en vigueur (vérifiable dans le code)
 
+- **Moteur r197 (2026-12-16)** : r196 + lot r197a sans Rayleigh (API_BILAN 17853c9, CO2 4143629) + boutons du futur r197b
+  (API_BILAN b2e3526, CO2 59b9219). r197a : ozone à l'état naturel avec ses écarts depuis 1750 (exposant 0,19 constant, hors
+  jauges), plancher du solveur 0,01 W/m² sur 🛖 et 🚂 et sous-pas de S_pol, exposants du sulfate et de l'ozone séparés, clics
+  1950 et 1975 dans 🚂, sulfate CEDS de 1875 / 1950 / 1975. r197b : les quatre boutons posent des émissions (CO₂, CH₄, N₂O,
+  SO₂ de RCMIP), le moteur calcule les concentrations (`chimie/`, `config/scenarios_futur.js`).
+  **Jauges 30/55/80** (SUBTIL : décision de l'utilisateur, « Garder 80 »). Chaîne (`_sondes/r197a_lot/chaine_sansR.js`) :
+  1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,53 / 13,68 / 13,59 / 13,57 / 14,07 / 14,90 °C (cyan 14,16 et 14,94) ; score 3,78
+  sur 140 clics, 14 hors bande ; chaleur 1,06 W/m² ✅ ; **porte 3 ❌ 0,90 °C** (bord bas 0,93 ; elle passait par l'erreur du
+  clic de 125 ans : `A_REPRENDRE.md` § 2). Orange, états d'époque et magenta refaits ensemble : clic frise 📱 14,18 °C.
+  ETAT_VERSION 61. Au registre : diffus de Rayleigh en ciel clair (`_sondes/r197a_rayleigh/PATCH_registre.diff`, +0,74 K seul,
+  attend une pièce froide). Méthode et suite : `doc/METHODE.md` § 3 et § 4.
 - **Moteur r196 (2026-12-14)** : r195 + gaz mesurés à toutes les dates (c43fce8 : N₂O EPICA/Talos, Law Dome, 1875),
   troposphère barocline min(Γ_parcelle, Γ_Held) couche par couche SANS plafond tropical (527b5a5, remplace b9eb422), CO₂ du
   PETM de Tierney 2022 par les clics (6b5b710), océan profond en rampe exacte (9a46cf4), ozone de la date + sulfate 2025 CEDS +
   couche de mélange en montée (0f8b24e). Cyan : Hansen 2013 redaté sur CENOGRID (CO2 35005c6).
   Chaîne r196 c3 (`_sondes/r196_c3/`, jauges 30/45/80) : score 3,82, porte 3 1,01 °C ✅, 2000→2025 +0,78, chaleur 1,00 W/m² ;
   Cénozoïque 3,38 du score (58,25 et 55,45 Ma −2,2/−2,6 K). Orange r196 à 30/45/80 : CO2 83521a7, score 3,82, 2000 / 2025 à 14,03 / 14,81 °C.
-  **Jauges en vigueur 30/55/80** (CHAUD 45 → 55, niveau du présent sur la cyan ; `_sondes/r197_chaud55/`) : 1750 / 1875 / 2000 /
+  Jauges 30/55/80 d'avant r197 (CHAUD 45 → 55, niveau du présent sur la cyan ; `_sondes/r197_chaud55/`) : 1750 / 1875 / 2000 /
   2025 = 13,37 / 13,69 / 14,18 / 14,95 °C (cyan 14,16 et 14,94), porte 3 0,97 °C ✅, chaleur 0,97 W/m² ✅, score 3,86, 12 hors
   bande sur 138 ; Quaternaire 0,46 (874 ka +1,3 K), 1875 à +0,02 °C de sa bande. Orange, états d'époque (`etats_chaine.js`) et
   magenta refaits ensemble : le clic frise 📱 rend 14,22 °C. ETAT_VERSION 60.
@@ -33,7 +44,7 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
   mesurée ; vapeur solaire CS99 ; raies HITRAN, Voigt Humlíček W4. Juges (sans effet sur le moteur) : CERES par zone
   (`data/ceres_zonal.js`), MSU/AMSU (`data/msu_amsu.js`), HIRS 6,7 µm (`data/uth_hirs.js`).
 - Clics : `API_BILAN/config/clics_cyan.js`, engendré depuis la cyan figée (`CO2/scripts/cyan/`). Ordre des scripts :
-  `API_BILAN/loader/engine_manifest.js`. Page : `ETAT_VERSION` 59 de `CO2/static/ui/embarque.js`.
+  `API_BILAN/loader/engine_manifest.js`. Page : `ETAT_VERSION` 61 de `CO2/static/ui/embarque.js`.
 - Orange (CO2 853628d, critère 650a36a) : jauges 30/45/80, score 4,43, quatre portes évaluables passent ; 1875 / 2000 / 2025 à
   13,2 / 14,07 / 14,76 °C, industriel 1,28 °C (1,13 ± 0,20). Magenta `courbe_modele_frise.js` et états `config/etats_chaine.js` :
   encore ceux de Fable, à refaire (etats_chaine.py puis frise) quand l'utilisateur valide l'orange.
