@@ -167,7 +167,11 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    calipso_goccp_opaq_jour_2010/`, le jour + nuit faussait la part mince), f_Sc 0,766 (Braun et al. 2018,
    `_donnees_brutes/braun2018_fad_stratocumulus/`), f_Cu 0,35 (Gerber 2008). s tropiques 0,58–0,73 (accord limite), 30–60°
    0,12–0,57 (désaccord), pôles sans lecture ; l'eau marine qui en découle (41–47 / 57–63 g/m²) tombe sur la demande de r200.
-   Suite : essai en copie sur l'intervalle de s, code décrit au § 5 du rapport.
+   **Essai r200f (f_ad par régime, contre-vérifié) : AU REGISTRE** (`_sondes/r200f_fad_regimes/`, `PATCH.diff`). τ ramené au
+   mesuré, mais réflexion propre des bas tropicaux 0,228 / 0,215 pour 0,158–0,19 : la part mince manque ; réunie à la forme de
+   N1′ (hors moteur, sans paramètre libre) la réflexion passe (0,184) mais l'eau tombe à 35 g/m² (≥ 42). 30–60° est juste par
+   compensation avec le ciel clair (−1,06 W/m²). Prochain geste : refaire la cible de réflexion avec GOCCP de JOUR (la cible
+   0,187 vient du jour + nuit et est peut-être trop basse), puis une distribution mesurée des profondeurs de cumulus d'alizés.
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
