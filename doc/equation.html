@@ -4,12 +4,12 @@ File: API_BILAN/doc/equation.html
 Desc: Les équations du moteur telles qu'elles sont CODÉES, chacune classée : P physique, M mesure, F fourchette
       (jauge), C calage, N numérique, ⚠️ sans source. Ouverte dans la modale « 📐 Équations » de CO2/index.html.
       Écrite en relisant le code (API_BILAN/*), pas la documentation : chaque carte nomme son fichier et sa fonction.
-Version 2.14.1
+Version 2.15.0
+  - v2.15.0 (2026-12-15): émissions du futur (📱 après 2025) : scénarios raccordés, bilans de masse du CH₄ et du N₂O, ozone selon le CH₄.
   - v2.14.1 (2026-12-15): ozone de la date : la forme est l'état naturel, écarts anthropiques par année du calendrier.
   - v2.14.0 (2026-12-14): ozone de la date (🚂, 📱) ; océan profond en rampe exacte, couche de mélange en montée, sulfate de 2025.
   - v2.13.0 (2026-12-14): troposphère barocline, gradient min(Γ_p, Γ_h) couche par couche.
   - v2.12.1 (2026-12-09): banquise par cellule à la concentration de son hémisphère ; carte de la ligne d'échouage des calottes.
-  - v2.12.0 (2026-11-29): cartes recalées sur le code (stratosphère, partition, continuum, phase, bilan méridien).
 Date: [December 15, 2026]
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 Licensed under Apache License 2.0 with Commons Clause.
@@ -627,7 +627,7 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p>La forme d'ozone du moteur (0,30 cm à l'O₂ actuel) est l'état NATUREL, sans chimie anthropique, celui de toute date
             d'avant l'ère industrielle. Chaque couche prend l'écart MESURÉ de sa colonne à l'état
             naturel, réparti sur l'intégrale de la forme sous la tropopause ou au-dessus. L'écart ne dépend que de l'année du
-            calendrier : nul avant 1950 (troposphère) et 1980 (stratosphère), tenu après la dernière mesure.</p>
+            calendrier : nul avant 1950 (troposphère) et 1980 (stratosphère).</p>
         <p>📡 Troposphère : OMI/MLS v2 (OMI Collection 4), 60° S–60° N, droite des moyennes annuelles 2005–2025 : 29,91 DU en 2005,
             32,36 en 2025 (+0,123 ± 0,008 DU/an) ; ce produit ne porte pas la dérive de l'anomalie de rangées d'OMI que Ziemke et
             al. 2019 retranchent du produit précédent (−1,0 DU/décennie). Avant 1950 : la colonne moderne (1990–2014) divisée par la
@@ -643,7 +643,14 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p>🎯 Forçage ajusté à T̄ figée, depuis l'état naturel : 2000 +0,07 W/m² (troposphère +0,15, soit 38 mW m⁻² DU⁻¹ ;
             stratosphère −0,08), 2025 +0,19 W/m². Ozone seul, 1980 → 2000 : basse stratosphère −0,47 K au moteur (MSU LS globe
             −0,83 K mesuré, CO₂ compris). Colonne totale SBUV MOD, 60° S–60° N : −2,9 % de 1979–1981 à 1998–2002 (sol −2,5 %).</p>
-        <p class="src">Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, JGR 111:D19303 ; Ziemke et al. 2019, ACP 19:3257 ; Fioletov et al. 2002, JGR 107:4647 ; Frith et al. 2014, JGR 119:9735</p>
+        <p>Après la dernière mesure (2025, scénarios d'émissions de 📱) : l'ozone troposphérique garde son dernier écart mesuré et
+            suit le CH₄ calculé, \(\Delta u_t = \Delta u_t(2025) + 3{,}5\ \text{DU/ppm} \times [\text{CH}_4 - \text{CH}_4(2025)]\)
+            (💻 réponse à l'équilibre de trois modèles, 3,5 ± 1,0 ; contre la mesure, ce terme seul rend 55 % de la hausse du siècle
+            et 23 % de celle de 2005–2025). ⚠️ Figés à leur dernière mesure : l'ozone stratosphérique (sa remontée avec la baisse du
+            chlore n'est pas calculée : +4 DU en 2050, +7 DU après 2075 d'après la colonne totale mesurée), l'effet direct des NOx,
+            du CO et des COV sur l'ozone troposphérique (−0,4 à −3,9 DU en 2100 selon le scénario : aucune relation publiée ne passe
+            les deux variations mesurées) et la tendance de 2005–2025.</p>
+        <p class="src">Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, JGR 111:D19303 ; Ziemke et al. 2019, ACP 19:3257 ; Fioletov et al. 2002, JGR 107:4647 ; Frith et al. 2014, JGR 119:9735 ; Holmes et al. 2013, Atmos. Chem. Phys. 13:285 (table 5)</p>
         <p class="code">physics/physics.js → EARTH.OZONE_DATE ; radiative/solaire.js → ozoneDeLaDate ; radiative/calculations.js → f_O3_tropo, f_O3_strato</p>
     </div>
     <div class="eq M" id="eq-diffusion-rayleigh">
@@ -1652,7 +1659,67 @@ Licensed under Apache License 2.0 with Commons Clause.
             la T̄ seule, +4,4 %) sur 📱 à 15,4 °C — la zone polaire, à −4,1 °C, prise au plancher du gel de l'eau de mer —, et non ×1 à
             l'état de la mesure — mesurés sur l'océan réel, r et Revelle contiennent déjà
             la dissolution des hautes latitudes : la convexité est peut-être comptée deux fois.</p>
+        <p>Émission négative (un scénario qui retire du CO₂ de l'air) : l'océan et la fertilisation répondent à la concentration et
+            jouent dans les deux sens. Le dépôt d'azote, proportionnel au CO₂ ÉMIS (0,7 GtC pour 38,9 GtCO₂), ne suit que la part
+            positive de l'émission : capter du CO₂ ne retire pas d'azote des sols. ⚠️ Cet indice reste douteux à long terme : le
+            vrai moteur du dépôt est l'azote réactif émis (NOx, NH₃), que le moteur ne porte pas.</p>
         <p class="code">ocean/sinks_ocean.js ; land/sinks_land.js ; CONFIG_COMPUTE.CARBON_SINKS</p>
+    </div>
+</div>
+
+<!-- ═════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+<h2>🛢 Émissions du futur (📱 après 2025)</h2>
+<div class="grille">
+    <div class="eq X" id="eq-scenarios-emissions">
+        <div class="titre"><span class="cl X">⚠️</span> Scénarios d'émissions des boutons (hypothèses d'entrée publiées)</div>
+        <div class="f" data-tex="E_{\text{posée}}(t) = E_{\text{publiée}}(t)\left[1 + (r - 1)\max\!\left(0,\ 1 - \frac{t - 2025}{25}\right)\right],\qquad r = \frac{E_{\text{mesurée}}(2025)}{E_{\text{publiée}}(2025)}"></div>
+        <p>Après 2025, un bouton ne pose QUE des émissions anthropiques : celles d'un scénario publié (🌈 SSP1-2.6, ⛽ SSP2-4.5,
+            🛢 SSP3-7.0, 🪾 SSP5-8.5) pour le CO₂ (fossile, industrie, usage des sols), le CH₄, le N₂O et le SO₂ fossile et industriel,
+            linéaires entre les années publiées. Des hypothèses sur ce que nous émettrons, pas des prévisions ni des mesures. Aucune
+            concentration n'est posée : le CO₂ sort des puits (océan, forêts), le CH₄ et le N₂O de leur bilan de masse, le sulfate de
+            la charge de l'émission de SO₂ (la droite de l'inventaire, jamais sous le fond naturel).</p>
+        <p>Raccord : en 2025 le bouton émet ce qui est MESURÉ (CO₂ 43,3 GtCO₂/an, CH₄ 396 Mt/an, N₂O 11,5 Mt/an, SO₂ 73 Mt/an), et le
+            rapport r revient linéairement à 1 : à partir de 2050 le bouton est le scénario publié. r en 2025, 🌈 / ⛽ / 🛢 / 🪾 :
+            CO₂ 1,16 / 1,03 / 0,89 / 0,88 ; CH₄ 1,25 / 1,01 / 0,89 / 0,93 ; N₂O 1,20 / 0,98 / 0,92 / 0,94 ; SO₂ 1,15 / 0,95 / 0,76 /
+            1,00. ❔ L'année de retour (2050, la fin du premier clic) est un choix. ❔ Le CO₂ émis d'un clic (trapèzes annuels) est
+            versé aux puits à rythme constant sur ses 25 ans. Après 2100 : prolongement conventionnel des scénarios (émissions
+            fossiles de CO₂ nulles en 2250).</p>
+        <p>⚠️ Restent à leur état de 2025 : l'ozone stratosphérique, l'effet direct des NOx, CO et COV sur l'ozone, la durée de vie
+            du CH₄ (constante) ; les gaz halogénés ne sont pas dans le moteur.</p>
+        <p class="src">Gidden et al. 2019, Geosci. Model Dev. 12:1443 ; Meinshausen et al. 2020, Geosci. Model Dev. 13:3571 ; Nicholls et al. 2020, Geosci. Model Dev. 13:5175 (RCMIP v5.1.0) ; Hoesly et al. 2024 (CEDS) ; Global Carbon Budget</p>
+        <p class="code">config/scenarios_futur.js (engendré par CO2/scripts/futur/scenarios_futur.py) ; chimie/emissions.js → EMISSIONS.posee, rapport, co2Tranche ; convergence/clics.js → trancheActive ; config/configTimeline.js → MESURES_2025, chargeSulfate</p>
+    </div>
+    <div class="eq M" id="eq-boite-ch4">
+        <div class="titre"><span class="cl M">M</span> Bilan de masse du CH₄</div>
+        <div class="f" data-tex="\frac{dB}{dt} = \frac{F + E(t)}{k} - \frac{B}{\tau},\qquad \frac{1}{\tau} = \frac{1}{11{,}2} + \frac{1}{200} + \frac{1}{120} + \frac{1}{150}\ \text{an}^{-1},\qquad F = k\left(\frac{dB}{dt} + \frac{B}{\tau}\right)_{2025} - E_{2025}"></div>
+        <p>B : fraction molaire [ppb] ; E : émission anthropique du bouton [Tg/an] ; k = 1 Tg pour 0,364 ppb. Puits : OH
+            troposphérique 11,2 ± 1,3 a (déduite de la décroissance mesurée du méthylchloroforme), chlore 200 a, stratosphère 120 a,
+            sols 150 a : τ = 9,15 a (publiée : 9,1 ± 0,9). F = 204,7 Tg/an : la source que l'inventaire ne porte pas (zones humides,
+            sols, océans…), terme de FERMETURE — ce que l'air mesuré de 2025 (1 936 ppb, +7,25 ppb/an) exige en plus des 396 Mt/an
+            inventoriés ; la tendance au premier clic est donc continue par construction. ❔ F tenu constant : les sources naturelles
+            ne répondent pas au climat. ⚠️ τ constante : sa réponse au climat, au CH₄ lui-même et aux NOx, CO, COV émis (un lot de
+            signes opposés, total publié +12,9 ± 10,8 % en 2100 sous RCP8.5) n'est pas calculée. Intégration : solution exacte par
+            année civile, émission linéaire dans l'année.</p>
+        <p>🎯 Histoire mesurée 1750 → 2025, source et τ constantes : écart quadratique 36 à 50 ppb sur 276 ans (77 à 95 ppb sur
+            1984–2025, mesures NOAA) ; la source exigée reste entre 186 et 237 Tg/an pendant que l'inventaire passe de 19 à 396 ;
+            le palier de 1999–2006 n'est pas reproduit. Valeurs publiées de F : 202 ± 35 et 218 [183–248] Tg/an par inversion
+            (déduites du même air mesuré : non indépendantes) ; 371 [245–488] par inventaires de terrain, seule valeur
+            indépendante : avec elle le bilan dépasse la mesure de 30 %.</p>
+        <p class="src">Holmes et al. 2013, Atmos. Chem. Phys. 13:285 ; Prather et al. 2012, Geophys. Res. Lett. 39:L09803 ; Saunois et al. 2020, Earth Syst. Sci. Data 12:1561 ; NOAA GML</p>
+        <p class="code">physics/physics.js → EARTH.CH4_BOITE ; chimie/sinks_ch4.js → CH4_PUITS ; chimie/boite.js → BOITE.pas, avancer</p>
+    </div>
+    <div class="eq M" id="eq-boite-n2o">
+        <div class="titre"><span class="cl M">M</span> Bilan de masse du N₂O</div>
+        <div class="f" data-tex="\frac{dB}{dt} = \frac{F + E(t)}{k} - \frac{B}{\tau(B)},\qquad \tau(B) = 116\ \text{a} \times \left(\frac{B}{321\ \text{ppb}}\right)^{-0{,}065}"></div>
+        <p>B [ppb] ; E : émission anthropique du bouton [Tg N/an] ; k = 4,79 Tg N par ppb. Durée de vie 116 ± 9 a à 321 ppb
+            (profils MLS, sections efficaces de laboratoire, transfert radiatif), plus courte quand la charge monte (💻 −0,065 ±
+            0,010, modèles seuls ; ❔ extrapolée de 3 % au-delà de 339 ppb). F = 11,91 Tg N/an : source hors inventaire (sols,
+            océans), terme de FERMETURE déduit de l'air mesuré de 2025 (338,86 ppb, +1,08 ppb/an) et des 7,30 Tg N/an inventoriés,
+            tenu constant. Intégration : solution exacte par année civile, prédicteur-correcteur sur τ.</p>
+        <p>🎯 Histoire mesurée 1750 → 2025, source constante : écart quadratique 3,6 à 4,7 ppb ; la source exigée reste entre 9,7 et
+            11,8 Tg N/an. Valeur publiée par inventaires de terrain : 11,8 [7,3–15,9] Tg N/an — fourchette trop large pour juger.</p>
+        <p class="src">Prather et al. 2015, J. Geophys. Res. Atmos. 120:5693 ; Tian et al. 2024, Earth Syst. Sci. Data 16:2543 ; NOAA GML</p>
+        <p class="code">physics/physics.js → EARTH.N2O_BOITE ; chimie/sinks_n2o.js → N2O_PUITS ; chimie/boite.js</p>
     </div>
 </div>
 

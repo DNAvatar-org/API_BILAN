@@ -3,9 +3,9 @@
 // Desc: Trois mécanismes distincts, chacun chiffré par une publication différente :
 //       fertilisation CO₂ pondérée par l'âge des peuplements, dépôt d'azote, repousse forestière.
 //       Séparé du puits océan (ocean/sinks_ocean.js) : deux physiques sans rapport.
-// Version 1.3.0
+// Version 1.4.0 — dépôt d'azote : sur la part positive de l'émission (un captage de CO₂ ne retire pas d'azote des sols).
 // - v1.3.0 (2026-11-04): LAND_SINK.etat / poser — l'état d'un calcul gardé remis tel quel (progression au F5).
-// Date: 2026-11-04
+// Date: 2026-12-15
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // Logs:
@@ -79,7 +79,11 @@ function advanceLandSinkStep(dtYears, C_mid, C0, emitStepKg) {
     //    Indexé sur les émissions : l'azote réactif déposé est un co-produit de la combustion et de
     //    l'agriculture industrielle, il n'existe pas dans une époque sans activité humaine. Une
     //    injection volcanique de CO₂ ne dépose pas d'azote — d'où l'indexation plutôt qu'une constante.
-    landStocksKg.ndep += CS.landNdepGtCPerGtCO2 * (emitStepKg / 1e12) * GTC_TO_KG_CO2;
+    //    ⚠️ DOMAINE : la proportion vaut pour une émission POSITIVE (combustion, agriculture). Un scénario qui retire du CO₂ de
+    //    l'air (émission négative) ne retire pas d'azote déposé : sans la part positive, le stock rendrait à l'air 6,6 % de ce
+    //    qui est capté. Ce n'est pas un équilibre retiré (la règle n'a ni stock d'azote ni temps de retour) ; l'océan et la
+    //    fertilisation, qui répondent à la concentration, jouent dans les deux sens.
+    landStocksKg.ndep += CS.landNdepGtCPerGtCO2 * (Math.max(0, emitStepKg) / 1e12) * GTC_TO_KG_CO2;
 
     // 3. REPOUSSE FORESTIÈRE — flux hérité du XXᵉ siècle, décroissant à mesure que les peuplements
     //    se remplissent. Ne dépend ni du CO₂ ni de l'azote : c'est de la biomasse qui se reconstitue

@@ -3,9 +3,9 @@
 //       quelles clés dedans (KEYS, lu par initDATA.js pour construire DATA), ce que chacune veut dire (DESC)
 //       et par quelle formule elle est obtenue (FORM). Que des définitions : je documente le calcul, donc je
 //       pars avec lui — au même titre que la bibliographie. Le lexique HTML vit dans CO2/static/compute/dico_render.js.
+// Version 2.16.0 — 📱 après 2025 : écarts de CO₂, CH₄, N₂O et sulfate calculés des émissions du bouton ; 📜.🔺⚖️🏭⏮ supprimé.
 // Version 2.15.0 — 📜.⏳🌊 (temps joué que l'océan n'a pas encore intégré) ; 🔺⚖️✈ porté aussi par les clics de 🚂 ;
 //                  🔺🛡🫧, 🔺🛡🫧🛩 : écarts à l'état naturel (la forme), par année du calendrier.
-// Version 2.14.0 — 🔺🛡🫧, 🔺🛡🫧🛩 : écarts mesurés de l'ozone de la date (troposphère, stratosphère) sur 🚂 et 📱.
 // Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -16,7 +16,7 @@
 // ============================================================================
 const KEYS = {
     // Configuration de date / Événements
-    '📜': ['⏳', '⏳🌊', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺🌡️💫', '🔺🍰⚽', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️✈', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮', '⚾', '🖼', '🌙', '🔘🕰', '🔺⏳', '🔘🔬', '🧲🔬', '🌡️🧮', '🧫'],
+    '📜': ['⏳', '⏳🌊', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺🌡️💫', '🔺🍰⚽', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️✈', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '⚾', '🖼', '🌙', '🔘🕰', '🔺⏳', '🔘🔬', '🧲🔬', '🌡️🧮', '🧫'],
     // '📅' : pas un groupe de clés — DATA['📅'] est l'époque courante, TIMELINE[📜👉] (accesseur, data/initDATA.js).
     // Masses
     '⚖️': ['⚖️💧', '⚖️🫧', '⚖️🏭', '⚖️🐄', '⚖️🫁', '⚖️✈', '⚖️💨'],
@@ -57,17 +57,16 @@ const DESC = {
         '🔺⚖️💧': 'Eau apportée par les météores de l’époque, cumulée [kg] (chaque entrée ☄️ de 🕰.order porte sa masse 🔺⚖️💧☄️)',
         '🔺🌡️💫': 'Delta t° / ticTime',
         '📿🕰': 'Clics joués dans l’époque courante (curseur de 🕰.order, dont chaque entrée porte sa durée 🔺⏳ ; compte aussi les clics de 📱)',
-        '🔘🕰': 'Bouton cliqué (☄️ ou 💫)',
+        '🔘🕰': 'Bouton du dernier clic (💫, ☄️… ; sur 📱 le bouton de la tranche, ou 🏭 pour une émission libre de CO₂, CLICS.emettre)',
         '⏳🌊': 'Temps joué depuis la fin du dernier calcul abouti (Ma) : ce que l’océan n’a pas encore intégré — CLICS.jouer et CLICS.emettre y ajoutent la durée de chaque clic, la fin du calcul le remet à 0 (avancerOceanProfond)',
         '🔺⏳': 'Temps que le calcul du dernier clic joué intègre (Ma) : 📜⏳🌊 à ce clic — la durée du clic (le 🔺⏳ de son entrée de 🕰.order, ou de l’action de la tranche sur 📱), plus celle des clics joués sans calcul avant lui ; 0 avant le premier',
         '🔺🍰⚽': 'Cumul voile SW stratosphérique (fraction, 🌋)',
-        '🔺⚖️🏭': 'CO₂ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🏭 de chaque entrée de 🕰.order jouée (l’écart des masses mesurées entre le départ et l’arrivée du clic, config/clics_cyan.js), ou les émissions de 📱 (🌈 ⛽ 🛢 🪾) — getMasses l’ajoute à la racine',
-        '🔺⚖️🐄': 'CH₄ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🐄 de chaque entrée de 🕰.order jouée — getMasses l’ajoute à la racine',
-        '🔺⚖️✈': 'Sulfate ajouté depuis l’entrée dans l’époque, cumulé (kg de SO₄) : le 🔺⚖️✈ des clics de 🚂 arrivant en 1875, 1950 et 1975 (config/clics_cyan.js) et des tranches de 📱 jouées (la charge de 2025) — getMasses l’ajoute à la racine',
+        '🔺⚖️🏭': 'CO₂ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🏭 de chaque entrée de 🕰.order jouée (l’écart des masses mesurées entre le départ et l’arrivée du clic, config/clics_cyan.js), ou le CO₂ ÉMIS des tranches de 📱 — mesuré de 2000 à 2025, puis l’intégrale de l’émission que pose le bouton (🌈 ⛽ 🛢 🪾 : EMISSIONS.co2Tranche, signée) — getMasses l’ajoute à la racine, moins ce qu’ont repris l’océan et les forêts',
+        '🔺⚖️🐄': 'CH₄ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🐄 de chaque entrée de 🕰.order jouée ; sur 📱, l’écart mesuré de 2000 à 2025, puis celui que CALCULE le bilan de masse depuis les émissions du bouton (CH4_PUITS, chimie/sinks_ch4.js) — getMasses l’ajoute à la racine',
+        '🔺⚖️✈': 'Sulfate ajouté depuis l’entrée dans l’époque, cumulé (kg de SO₄) : le 🔺⚖️✈ des clics de 🚂 arrivant en 1875, 1950 et 1975 (config/clics_cyan.js) et des tranches de 📱 jouées — la charge de 2025, puis celle de l’émission de SO₂ que pose le bouton à l’arrivée du clic (chargeSulfate, config/configTimeline.js) — getMasses l’ajoute à la racine',
         '🔺⚖️🫁': 'O₂ ajouté depuis l’entrée dans l’époque, cumulé (kg) : le 🔺⚖️🫁 de chaque entrée de 🕰.order jouée — getMasses l’ajoute à la racine',
-        '🔺🍰🧪🍳': 'N₂O ajouté depuis l’entrée dans l’époque [mol/mol d’air sec], cumulé : l’écart mesuré que portent les clics — carottes sur 🦣 et 🛖, Law Dome sur 🚂, NOAA GML de 2000 à 2025 sur 📱 —, nul ailleurs',
+        '🔺🍰🧪🍳': 'N₂O ajouté depuis l’entrée dans l’époque [mol/mol d’air sec], cumulé : l’écart mesuré que portent les clics — carottes sur 🦣 et 🛖, Law Dome sur 🚂, NOAA GML de 2000 à 2025 sur 📱 —, puis sur 📱 l’écart que CALCULE le bilan de masse depuis les émissions du bouton (N2O_PUITS, chimie/sinks_n2o.js) ; nul ailleurs',
         '🔺🧫': 'Biosphère marine ajoutée depuis l’entrée dans l’époque, cumulée : le 🔺🧫 de chaque entrée de 🕰.order jouée (🦕 : la boucle CLAW moderne au premier clic du Jurassique supérieur)',
-        '🔺⚖️🏭⏮': 'CO₂ émis par la tranche précédente de 📱 (kg), que multiplie le bouton suivant (🌈 ⛽ 🛢 🪾, CLICS.trancheActive) ; après la tranche mesurée de 2000, la référence qu’elle passe',
         '🔺⚖️🌊🏭': 'CO₂ injecté absorbé par l’océan (kg, Henry/Revelle)',
         '🔺⚖️🌳🏭': 'CO₂ injecté stocké par les forêts (kg, fertilisation)',
         '⚾': 'Obliquité ε que le calcul utilise (°) : celle de l’orbite à la date (La2004, de −51 Ma à aujourd’hui), sinon celle que l’époque déclare (EPOCH[⚾]) — lue par le bilan méridien, la glace saisonnière, les boîtes saisonnières et les calottes',
@@ -111,8 +110,8 @@ const DESC = {
         '🌡️🫧🛩': 'Stratosphère : température de chacune de ses couches [K] (équilibre radiatif)',
         '🍰🧪🍳': 'N₂O : rapport MOLAIRE d\'air sec (mol/mol)',
         '🛡': 'Colonne d\'ozone (cm STP ; × 1000 = unités Dobson, DU)',
-        '🔺🛡🫧': 'Ozone troposphérique de la date moins celui de l\'état naturel, la forme [cm STP] : écart anthropique mesuré, nul avant 1950',
-        '🔺🛡🫧🛩': 'Ozone stratosphérique de la date moins celui de l\'état naturel, la forme [cm STP] : écart anthropique mesuré, nul avant 1980',
+        '🔺🛡🫧': 'Ozone troposphérique de la date moins celui de l\'état naturel, la forme [cm STP] : écart anthropique mesuré, nul avant 1950 ; après 2025, sa dernière mesure plus ce qu\'y ajoute le CH₄ calculé',
+        '🔺🛡🫧🛩': 'Ozone stratosphérique de la date moins celui de l\'état naturel, la forme [cm STP] : écart anthropique mesuré, nul avant 1980, tenu à sa dernière mesure après 2023',
         '🍰☀️🫧🛩': 'Stratosphère : part du flux solaire absorbée (ozone)',
         '📐☀️🫧🛩': 'Ozone : par μ₀ de Gauss, M(μ₀), poids 2μ₀w et poids × R̄(μ₀) (répartition Lacis & Hansen 1974 éq. 14)',
         '🍰🫧❀': 'Prop.Rad.EDS<sub>❀∈{🏭, 🐄, 🫁, 💨}</sub>',
@@ -280,8 +279,8 @@ const FORM = {
         '📏🫧🧿': 'Sommet de la grille : H × ln(P₀ / P_limit), H = RT/(Mg), P₀ = pression de la colonne totale (air sec + vapeur), P_limit = 1e-4 Pa (au-dessus de la tropopause d\'une atmosphère saturée de vapeur)',
         '📏🫧🛩': 'RT/(Mg) [équation hydrostatique] - Tropopause (échelle de hauteur atmosphérique)',
         '🛡': 'u = 0,30 cm × (pO₂ / 0,2095 atm)^k, pO₂ depuis les masses ⚖️ de l\'air sec et 🎈, k = SOLAIRE.OZONE.EXPOSANT (0,19 : dans l\'enveloppe des modèles de Ji 2023, table 1, de 1 à 0,01 PAL ; hors domaine en dessous) ; 0 sans atmosphère — posé par ATM.calculatePressureAtm (SOLAIRE.colonneOzone), lu par le solaire, l\'IR et le méridien ; 0,30 cm = état naturel (sans chimie anthropique), plus les écarts de la date 🔺🛡🫧 + 🔺🛡🫧🛩',
-        '🔺🛡🫧': 'EARTH.OZONE_DATE.TROPO_DU à l\'année du calendrier (AN_PRESENT − INTERIEUR.ageCourant) moins sa première ancre (état naturel), /1000 : OMI/MLS v2 2005–2025 (Ziemke 2006), avant 1950 la colonne moderne divisée par la hausse mesurée par bande (Tarasick 2019, table 7a) ; hors des ancres, la plus proche ; posé par ATM.calculatePressureAtm (SOLAIRE.ozoneDeLaDate) ; l\'IR le répartit sous la tropopause de la forme en part égale',
-        '🔺🛡🫧🛩': 'EARTH.OZONE_DATE.STRATO_DU à l\'année du calendrier moins sa première ancre (état naturel, 1964–1980), /1000 : colonne totale WOUDC (Fioletov 2002) moins la troposphérique de la même date ; l\'IR le répartit au-dessus de la tropopause de la forme en part égale',
+        '🔺🛡🫧': 'EARTH.OZONE_DATE.TROPO_DU à l\'année du calendrier (AN_PRESENT − INTERIEUR.ageCourant) moins sa première ancre (état naturel), /1000 : OMI/MLS v2 2005–2025 (Ziemke 2006), avant 1950 la colonne moderne divisée par la hausse mesurée par bande (Tarasick 2019, table 7a) ; hors des ancres, la plus proche ; après la dernière ancre (scénarios de 📱) : son écart + EARTH.OZONE_DATE.CH4_DU_PAR_PPM × (CH₄ du moteur − CH₄ mesuré de 2025) [ppm] (Holmes 2013, table 5) ; posé par ATM.calculatePressureAtm (SOLAIRE.ozoneDeLaDate) ; l\'IR le répartit sous la tropopause de la forme en part égale',
+        '🔺🛡🫧🛩': 'EARTH.OZONE_DATE.STRATO_DU à l\'année du calendrier moins sa première ancre (état naturel, 1964–1980), /1000 : colonne totale WOUDC (Fioletov 2002) moins la troposphérique de la même date ; tenu à la dernière ancre ensuite (⚠️ sa remontée avec la baisse du chlore n\'est pas calculée) ; l\'IR le répartit au-dessus de la tropopause de la forme en part égale',
         '🍰🧪🍳': '📅 🍰🧪🍳 de l\'époque, constant dans l\'époque (calculateAtmosphereComposition) : 316e-9 en 2000 et 275e-9 en 1860 (Collins et al. 2006, table 1, RTMIP) ; 275e-9 pour les époques sans N₂O mesuré (❔) ; 0 pour ⚫ et 🔥 (sources biologiques). Trace hors des sommes de masse et de moles ; lu par le transfert IR (profilAtmosphere : n = 🍰🧪🍳·(1 − x_vapeur)·n_total)',
         '🌡️🫧🛩': 'Tableau de RADIATIVE.N_STRATES températures [K] : couches de la stratosphère en parts égales de ln p de la tropopause à 1 hPa, la dernière au-dessus. Chacune est la racine en T_k de Σ_λ ε_k,λ (F↑_λ(bas de k) + F↓_λ(haut de k) − 2πB_λ(T_k)) + Q_k = 0 : émissivité ε = 1 − t (transfert), flux montant depuis la troposphère et descendant depuis les couches du dessus, Q_k = 🧲☀️🎱 × 🍰☀️🫧🛩 réparti selon Lacis & Hansen 1974 éq. 14 (faisceau direct à M(μ₀) puis réfléchi R̄(μ₀) qui remonte, sur les μ₀ de Gauss, 📐☀️🫧🛩) selon l\'ozone de la couche (forme verticale data/ozone_afgl.js, normalisée à la colonne de l\'époque) — résolues ensemble à 0,005 K par marche en temps implicite depuis la graine grise (F↑/2σ)^¼ du transfert (RADIATIVE.equilibreStratosphere), point fixe entre transferts à 0,05 K (transfertStratoStable) ; graine (🧲☀️🎱(1 − 🍰🪩📿)/2σ)^¼ au début du calcul',
         '🍰☀️🫧🛩': 'Lacis & Hansen 1974 éq. 14, moyennée sur μ₀ : a_oz(M u) + A(μ₀)·[a_oz(M u + M̄ u) − a_oz(M u)] — faisceau direct, puis la lumière renvoyée vers le haut qui retraverse l\'ozone (SOLAIRE.albedo, absOzone)',

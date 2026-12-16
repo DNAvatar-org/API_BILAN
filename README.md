@@ -204,7 +204,7 @@ Quelques secondes par époque. `api.run()` ne remet pas à zéro les compteurs d
 | `'🦣'` | Quaternaire | 2 Ma | 10 ka | 4 | 💫 (3 états `🔁`, Milankovitch) |
 | `'🛖'` | Holocène | −10 ka | 1800 | 3 | 💫 |
 | `'🚂'` | Ère industrielle | 1800 | 2000 | 2 | 💫 |
-| `'📱'` | Aujourd'hui | 2000 | 2100 | 4 tranches | ⛽ 🛢 (par année) |
+| `'📱'` | Aujourd'hui | 2000 | 2100 | 12 tranches de 25 ans, jusqu'à 2300 | 🛢 (2000 → 2025, mesuré), puis 🌈 ⛽ 🛢 🪾 (scénarios d'émissions) |
 
 Le corps noir n'est pas une époque géologique mais le point de départ du raisonnement : une bille de
 roche sans air ni eau, à −18 °C.

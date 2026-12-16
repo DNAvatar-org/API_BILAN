@@ -12,6 +12,7 @@
 //       📜⏳🌊 = Ma joués depuis la fin du dernier calcul abouti (l'océan ne les a pas encore intégrés) ; 📜🔺⏳ en est la
 //       valeur au dernier clic, le temps que le calcul intègre : la durée du clic, ou la somme de celles des clics joués sans
 //       calcul entre eux.
+// Version 1.13.0 — 📱 après 2025 : une tranche de scénario ne porte que des émissions, ses écarts d'état sont calculés au clic (chimie/).
 // Version 1.12.0 — 📜🔺⏳ cumule les clics joués sans calcul (📜⏳🌊) ; une entrée de séquence porte aussi le sulfate (🔺⚖️✈).
 // Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -21,7 +22,7 @@
 window.CLICS = (function () {
 
     /** État propre à une époque : remis à zéro à chaque changement d'époque (frise ou passage). */
-    const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️✈', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '🔺⚖️🏭⏮'];
+    const COMPTEURS_EPOQUE = ['⏳', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺⚖️✈', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭'];
     /** Ce qu'une entrée de 🕰.order peut changer en son clic, cumulé dans 📜 depuis l'entrée dans l'époque (getMasses, getEpochDateConfig) :
      *  écarts de CO₂, de CH₄, d'O₂ et de sulfate [kg], de N₂O [mol/mol] et de biosphère marine. Une entrée qui n'en porte pas ne les change pas. */
     const DELTAS_CLIC = ['🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🍰🧪🍳', '🔺⚖️✈', '🔺🧫'];
@@ -56,26 +57,76 @@ window.CLICS = (function () {
         return Object.keys(W).some(function (k) { return !isNaN(Number(k)); });
     }
 
+    /** Années des blocs d'une 🕰 indexée par année, croissantes. */
+    function anneesDesTranches(W) {
+        return Object.keys(W).filter(function (k) { return !isNaN(Number(k)); }).map(Number).sort(function (a, b) { return a - b; });
+    }
+
     /** 📱 : 🕰 indexé par année. Tranche active = celle du dernier bloc dont l'année est atteinte ; null à la borne de la frise
-     *  (window.TIMELINE_FUTUR ◀, 2300) : les clics continuent après ◀ de 📱 (2100), ses masses 🔀 restant à leur cible.
-     *  Une action par bouton : { 🔺⏳ durée (Ma), 🔺⚖️🏭 émis (kg CO₂), 🔺⚖️🏭⏮ ce que le clic passe au suivant }. Une action à
-     *  facteur (×) multiplie l'émission de la tranche précédente (📜🔺⚖️🏭⏮) et passe la sienne ; une action fixe (mesurée,
-     *  2000) émet la sienne et passe la référence qu'elle déclare. */
+     *  (window.TIMELINE_FUTUR ◀, 2300) : les clics continuent après ◀ de 📱 (2100).
+     *  Une action par bouton : { 🔺⏳ durée (Ma), 📝 récit, et les écarts d'état du clic : 🔺⚖️🏭 CO₂ ÉMIS (kg, signé), 🔺⚖️🐄 CH₄
+     *  (kg), 🔺🍰🧪🍳 N₂O (mol/mol), 🔺⚖️✈ sulfate (kg de SO₄) }.
+     *  · Tranche MESURÉE (son action porte ses écarts : 2000 → 2025) : ils sont lus tels quels.
+     *  · Tranche de SCÉNARIO (son action ne porte que 📝) : le bouton pose les ÉMISSIONS de son scénario (EMISSIONS), et les
+     *    écarts sont CALCULÉS d'ici, depuis l'état du moteur (racine + cumul des clics joués, pas une copie) : CO₂ émis = intégrale de l'émission posée ; CH₄ et N₂O = leur
+     *    bilan de masse (CH4_PUITS, N2O_PUITS) ; sulfate = la charge de l'émission de SO₂ à l'arrivée (chargeSulfate). Aucune
+     *    concentration n'est posée. Sert aussi aux libellés des boutons : aucun état écrit. */
     function trancheActive(EP) {
-        const W = EP['🕰'];
-        const annees = Object.keys(W).filter(function (k) { return !isNaN(Number(k)); }).map(Number).sort(function (a, b) { return a - b; });
-        const date = EP['▶'] + window.DATA['📜']['⏳'] * 1e6;
-        if (date >= window.TIMELINE_FUTUR['◀']) return null;
-        let active = annees[0];
-        annees.forEach(function (a) { if (date >= a) active = a; });
-        const avant = window.DATA['📜']['🔺⚖️🏭⏮'], tranche = {};
+        const W = EP['🕰'], P = window.DATA['📜'];
+        const an = Math.round(EP['▶'] + P['⏳'] * 1e6);
+        if (an >= window.TIMELINE_FUTUR['◀']) return null;
+        let active;
+        anneesDesTranches(W).forEach(function (a) { if (an >= a) active = a; });
+        const tranche = {};
         Object.keys(W[active]).forEach(function (key) {
-            const a = W[active][key], emis = ('×' in a) ? avant * a['×'] : a['🔺⚖️🏭'];
-            // CH₄ [kg] et N₂O [mol/mol] : l'écart MESURÉ que déclare une action fixe ; une action à facteur ne change que le CO₂.
-            tranche[key] = { '🔺⏳': W['🔺⏳'], '🔺⚖️🏭': emis, '🔺⚖️🏭⏮': ('×' in a) ? emis : a['🔺⚖️🏭⏮'],
-                '🔺⚖️🐄': ('×' in a) ? 0 : a['🔺⚖️🐄'], '🔺🍰🧪🍳': ('×' in a) ? 0 : a['🔺🍰🧪🍳'], '🔺⚖️✈': ('×' in a) ? 0 : a['🔺⚖️✈'] };
+            const a = W[active][key];
+            if ('🔺⚖️🏭' in a) {
+                tranche[key] = { '🔺⏳': W['🔺⏳'], '📝': a['📝'], '🔺⚖️🏭': a['🔺⚖️🏭'], '🔺⚖️🐄': a['🔺⚖️🐄'], '🔺🍰🧪🍳': a['🔺🍰🧪🍳'], '🔺⚖️✈': a['🔺⚖️✈'] };
+                return;
+            }
+            const M = window.MESURES_2025, fin = an + Math.round(W['🔺⏳'] * 1e6);
+            const ch4 = EP['⚖️🐄'] + P['🔺⚖️🐄'], n2o = EP['🍰🧪🍳'] + P['🔺🍰🧪🍳'], sulfate = EP['⚖️✈'] + P['🔺⚖️✈'];
+            tranche[key] = { '🔺⏳': W['🔺⏳'], '📝': a['📝'],
+                '🔺⚖️🏭': window.EMISSIONS.co2Tranche(key, an, fin) * 1e12,                                                       // [GtCO₂] → [kg]
+                '🔺⚖️🐄': window.CH4_PUITS.arrivee(ch4 / M.CH4_KG_PAR_PPB, an, fin, key) * M.CH4_KG_PAR_PPB - ch4,               // [ppb] → [kg]
+                '🔺🍰🧪🍳': window.N2O_PUITS.arrivee(n2o * 1e9, an, fin, key) * 1e-9 - n2o,                                         // [ppb] → [mol/mol]
+                '🔺⚖️✈': window.chargeSulfate(window.EMISSIONS.posee(key, 'SO2_MT', fin) * 1000) - sulfate };                    // [Mt] → [kt SO₂] → [kg SO₄]
         });
         return tranche;
+    }
+
+    /**
+     * Au chargement, époque par tranches (📱) : un bloc par pas de 🔺⏳ de ▶ à la borne de la frise ; la tranche mesurée porte
+     * ses quatre écarts, finis ; les tranches de scénario, les boutons des scénarios publiés et rien que leur récit ; toute
+     * action a son récit 📝. Les scénarios partent de l'année de l'inventaire, qui est aussi la dernière ancre de l'ozone
+     * troposphérique (SOLAIRE.ozoneDeLaDate) ; le fond de sulfate de la config est celui du moteur. Sinon : crash.
+     */
+    function controlerTranches(EP) {
+        const W = EP['🕰'], S = window.SCENARIOS_FUTUR, pas = Math.round(W['🔺⏳'] * 1e6);
+        const attendues = [];
+        for (let a = EP['▶']; a < window.TIMELINE_FUTUR['◀']; a += pas) attendues.push(a);
+        if (anneesDesTranches(W).join() !== attendues.join()) throw new Error('[CLICS] ' + EP['📅'] + ' : tranches ' + anneesDesTranches(W).join() + ', attendues ' + attendues.join());
+        const boutons = Object.keys(S.BOUTONS).join();
+        let scenario = false;   // les tranches mesurées d'abord, puis les scénarios : pas de retour
+        attendues.forEach(function (a) {
+            Object.keys(W[a]).forEach(function (key) {
+                const act = W[a][key], mesuree = '🔺⚖️🏭' in act;
+                if (!('📝' in act)) throw new Error('[CLICS] ' + EP['📅'] + ' tranche ' + a + ' ' + key + ' : récit 📝 absent');
+                if (mesuree && (scenario || !['🔺⚖️🏭', '🔺⚖️🐄', '🔺🍰🧪🍳', '🔺⚖️✈'].every(function (k) { return Number.isFinite(act[k]); }))) {
+                    throw new Error('[CLICS] ' + EP['📅'] + ' tranche ' + a + ' ' + key + ' : tranche mesurée après un scénario, ou écart non fini');
+                }
+                if (!mesuree && (Object.keys(act).join() !== '📝' || Object.keys(W[a]).join() !== boutons)) {
+                    throw new Error('[CLICS] ' + EP['📅'] + ' tranche ' + a + ' ' + key + ' : une tranche de scénario porte les boutons ' + boutons + ' et leur seul récit');
+                }
+                if (!mesuree && !scenario) {
+                    scenario = true;
+                    if (a !== S.AN) throw new Error('[CLICS] ' + EP['📅'] + ' : premier scénario en ' + a + ', inventaire de ' + S.AN);
+                }
+            });
+        });
+        const T = window.EARTH.OZONE_DATE.TROPO_DU;
+        if (T[T.length - 1][0] !== S.AN) throw new Error('[CLICS] dernière ancre d\'ozone troposphérique ' + T[T.length - 1][0] + ', scénarios depuis ' + S.AN);
+        if (window.chargeSulfate(0) !== window.CONV.SULFATE_FOND_NATUREL_KG) throw new Error('[CLICS] fond de sulfate : config ' + window.chargeSulfate(0) + ', moteur ' + window.CONV.SULFATE_FOND_NATUREL_KG);
     }
 
     /**
@@ -85,7 +136,7 @@ window.CLICS = (function () {
      */
     window.TIMELINE.forEach(function (EP) {
         const W = EP['🕰'];
-        if (parTranche(W)) return;
+        if (parTranche(W)) { controlerTranches(EP); return; }
         const duree = Math.abs(EP['◀'] - EP['▶']) / 1e6;
         const sequences = ('🛤' in W) ? Object.values(W['🛤']) : [W];   // chaque chemin traverse l'époque
         sequences.forEach(function (S) {
@@ -132,6 +183,14 @@ window.CLICS = (function () {
             const W = epoque()['🕰'];
             if (parTranche(W)) return trancheActive(epoque())[key]['🔺⏳'];
             return sequence(W, key).order[window.DATA['📜']['📿🕰']]['🔺⏳'];
+        },
+
+        /** Ce clic sur `key` est-il le dernier de l'époque ? Séquence : il atteint sa durée ; tranches (📱) : il atteint la borne
+         *  de la frise (window.TIMELINE_FUTUR ◀). Pour les infobulles. */
+        dernierClic: function (key) {
+            const EP = epoque(), P = window.DATA['📜'];
+            if (parTranche(EP['🕰'])) return Math.round(EP['▶'] + (P['⏳'] + this.pas(key)) * 1e6) >= window.TIMELINE_FUTUR['◀'];
+            return P['⏳'] + this.pas(key) >= this.duree() - 1e-9;
         },
 
         /** Date courante [an] de l'époque, tirée de la seule horloge 📜⏳ : ▶ − ⏳ (géologique, âge) ou ▶ + ⏳ (calendaire).
@@ -188,10 +247,11 @@ window.CLICS = (function () {
         },
 
         /**
-         * Émission libre sur 📱 : kg de CO₂ émis, sur `ans` années — même effet qu'une action de tranche (🌈 ⛽ 🛢 🪾) :
-         * masse injectée, puits (océan, forêts) sur la durée, horloge avancée ; sans tranche ni séquence (📜🔺⚖️🏭⏮, ce que
-         * multiplie le bouton suivant, n'en est pas touché). Une page
-         * hôte y met ce qu'elle mesure (CO2 embarqué : les déplacements du joueur). Ne lance aucun calcul.
+         * Émission libre de CO₂ sur 📱 : kg émis, sur `ans` années — masse injectée, puits (océan, forêts) sur la durée,
+         * horloge avancée ; sans tranche ni scénario : le CH₄, le N₂O et le sulfate restent ceux du départ. Une page hôte y
+         * met ce qu'elle mesure (CO2 embarqué : les déplacements du joueur). Ne lance aucun calcul.
+         * ⚠️ Un bouton de scénario joué ensuite part de l'année atteinte, arrondie : elle doit rester dans les années publiées
+         * (EMISSIONS plante au-delà). Le seul appelant (CO2 scenario_hote.js) va d'un coup à la borne de la frise.
          */
         emettre: function (kg, ans) {
             const H = window.DATA['📜'];
@@ -199,7 +259,7 @@ window.CLICS = (function () {
             H['🔺⚖️🏭'] += kg;
             window.CO2.advanceCarbonSinks(ans, kg);
             H['📿💫'] += 1;
-            H['🔘🕰'] = '⛽';             // une émission fossile : le libellé de ⛽
+            H['🔘🕰'] = '🏭';             // une émission de CO₂, aucun scénario : le signe du CO₂
             H['⏳🌊'] += ans / 1e6;
             H['🔺⏳'] = H['⏳🌊'];        // depuis le dernier calcul abouti (une action jouée juste avant, sans calcul, comprise)
             H['📿🕰'] += 1;
@@ -218,7 +278,7 @@ window.CLICS = (function () {
 
         /**
          * Un clic d'action sur l'époque courante.
-         * @param {string} key  action de 🕰 (💫 🏔 ⛰ 🐾 🦘 ☄️ 🗻 🌋 🎇) ou, sur 📱, action de la tranche active (🌈 ⛽ 🛢 🪾)
+         * @param {string} key  action de 🕰 (💫 🏔 ⛰ 🐾 🦘 ☄️ 🗻 🌋 🎇) ou, sur 📱, bouton de la tranche active (🛢 mesuré ; 🌈 ⛽ 🛢 🪾 scénarios)
          * @returns {{passage: string|null}} époque où le clic fait arriver (fin d'époque atteinte, ou ⏩ de 🎇)
          */
         jouer: function (key) {
@@ -240,9 +300,9 @@ window.CLICS = (function () {
             const cfg = (tranche !== null) ? tranche[key] : W[key];
 
             if (tranche !== null) {
-                // 📱 : émission + puits sur la durée du clic (une fois par événement), 📿💫 compte les clics.
+                // 📱 : écarts de la tranche (mesurés, ou calculés des émissions du bouton) + puits de carbone sur la durée du
+                // clic (une fois par événement), 📿💫 compte les clics.
                 H['🔺⚖️🏭'] += cfg['🔺⚖️🏭'];
-                H['🔺⚖️🏭⏮'] = cfg['🔺⚖️🏭⏮'];   // ce que multipliera le clic suivant
                 H['🔺⚖️🐄'] += cfg['🔺⚖️🐄'];
                 H['🔺🍰🧪🍳'] += cfg['🔺🍰🧪🍳'];
                 H['🔺⚖️✈'] += cfg['🔺⚖️✈'];

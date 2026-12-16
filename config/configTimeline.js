@@ -1,8 +1,8 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
+// Version 1.19.0 — 📱 après 2025 : chaque bouton est un scénario publié d'ÉMISSIONS (config/scenarios_futur.js) ; plus de facteurs ×.
 // Version 1.18.0 — 🚂 : quatre clics (1875, 1950, 1975, 2000), sulfate de 1875, 1950 et 1975 par la règle de SULFATE_2025_KG
 //                  (config/clics_cyan.js) ; plancher de tolérance en flux de 🛖 et 🚂 à 0,01 W/m², celui de 📱.
-// Version 1.17.0 — sulfate de 2025 : l'excès industriel de 2000 × émissions de SO₂ au-dessus de 1860, 2022 / 2000 (CEDS), porté par la tranche 2000 de 📱.
 // Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -176,8 +176,8 @@ const BASE_QUATERNAIRE_AGE = 2.58e6;   // [an avant AN_PRESENT]
 const QUATERNAIRE_CH4_KG = 1.9550e12;   // [kg] CH₄ ≈ 0,695 ppm : préindustriel moderne de Beerling et al. 2011 (encadré « CH₄ DES ÉPOQUES »)
 // N₂O (🍰🧪🍳, rapport MOLAIRE d'air sec) : la mesure à la date quand elle existe — carottes sur 🦣 (EPICA Dome C, Schilt et al.
 // 2010) et 🛖, Law Dome sur 🚂 (MacFarling Meure et al. 2006), portées par les clics (🔺🍰🧪🍳, config/clics_cyan.js) ; 2000 :
-// RTMIP (Collins et al. 2006, J. Geophys. Res. 111:D14317, table 1) ; 2025 : NOAA GML (clic 2000 → 2025 de 📱 ; les clics du futur
-// gardent le N₂O de 2025). Règle des époques sans N₂O mesuré : le préindustriel mesuré, Law Dome 1750 (❔). ⚫ et 🔥 : 0 (⚛ sources
+// RTMIP (Collins et al. 2006, J. Geophys. Res. 111:D14317, table 1) ; 2025 : NOAA GML (clic 2000 → 2025 de 📱 ; après 2025 il sort
+// de son bilan de masse, chimie/sinks_n2o.js). Règle des époques sans N₂O mesuré : le préindustriel mesuré, Law Dome 1750 (❔). ⚫ et 🔥 : 0 (⚛ sources
 // biologiques, nitrification et dénitrification ; pas encore de vie) ; 🦠 : 0 (pas de couche d'ozone, N₂O photolysé).
 const N2O_1750 = 271.2e-9;   // [mol/mol] Law Dome, spline annuelle de 1750 (MacFarling Meure et al. 2006, NOAA NCEI law2006.txt)
 const N2O_2000 = 316e-9;   // [mol/mol] Collins et al. 2006, table 1
@@ -195,8 +195,47 @@ const N2O_2025 = 338.86e-9;   // [mol/mol] NOAA GML, moyenne globale 2025 : 338,
 // +0,048 (Hunga Tonga), terres 60° S – 60° N −0,197 — mais les terres ne sont pas le sulfate (Inde : −1,3 W/m² quand ses émissions
 // ont été multipliées par 2,5 ; verdissement, neige, sols). Le moteur tombe entre l'océan nord seul et l'océan nord plus toutes
 // les terres : NON RÉFUTÉ, NON DISCRIMINANT.
+// La règle sert aussi après 2025, sur l'émission de SO₂ du scénario du bouton (CLICS.trancheActive). ⌊ Jamais sous le fond : sous
+// l'émission de 1860 la droite passerait dessous, or le fond est NATUREL (volcans, DMS), l'arrêt de l'industrie ne le touche pas.
 const SULFATE_2000_KG = 1.05e9;   // [kg] 📱 (encadré de 📱 : Tsigaridis et al. 2006, table 5)
-const SULFATE_2025_KG = 4.0e8 + (SULFATE_2000_KG - 4.0e8) * (73466.96 - 3657.56) / (107800.54 - 3657.56);   // [kg] = 8,36e8
+const SULFATE_FOND_KG = 4.0e8;    // [kg de SO₄] fond naturel (Tsigaridis et al. 2006, table 5) — le même que CONV.SULFATE_FOND_NATUREL_KG (égalité contrôlée par clics.js)
+const CEDS_SO2_KT = { 1860: 3657.56, 2000: 107800.54, 2022: 73466.96 };   // [kt SO₂/an] émissions mondiales, CEDS v_2024_07_08
+/** Charge de sulfate [kg de SO₄] d'une émission mondiale de SO₂ [kt/an]. */
+window.chargeSulfate = function (ktSO2) {
+    return Math.max(SULFATE_FOND_KG, SULFATE_FOND_KG + (SULFATE_2000_KG - SULFATE_FOND_KG) * (ktSO2 - CEDS_SO2_KT[1860]) / (CEDS_SO2_KT[2000] - CEDS_SO2_KT[1860]));
+};
+const SULFATE_2025_KG = window.chargeSulfate(CEDS_SO2_KT[2022]);   // [kg] = 8,36e8
+// CH₄ de 📱 [kg] : la racine (2000, 1,741 ppm dans la convention de masse du moteur) et la hausse MESURÉE jusqu'en 2025 (NOAA GML,
+// 1,936 ppm : la masse de la racine × 0,195 / 1,741), que porte la tranche 2000.
+const CH4_2000_KG = 4.8982e+12, CH4_2000_PPM = 1.741;   // 1 PAL N₂ (2026-10-13), ppm inchangés ; avant 4.99e12
+const CH4_HAUSSE_2000_2025_KG = 5.486e11;
+// ÉTAT ET ÉMISSIONS MESURÉS DE 2025, d'où partent les scénarios des boutons de 📱 (chimie/emissions.js, sinks_ch4.js, sinks_n2o.js).
+// CO2_GT_AN : fossile, industrie et usage des sols de 2025, 38,995 + 4,352 GtCO₂ (Global Carbon Budget, série diffusée par Our
+// World in Data — _donnees_brutes/owid_co2_gcb ; un INVENTAIRE, ± 5 % sur le fossile). SO2_MT_AN : CEDS 2022, dernière année, tenu.
+// CH4_KG_PAR_PPB : la convention de masse de la racine (2,8134e9 kg/ppb) — elle ne sert qu'à lire et écrire ⚖️🐄 ; le lien
+// émission ↔ ppb de la boîte est EARTH.CH4_BOITE.TG_PAR_PPB (2,7473e9 kg/ppb, moyenne troposphérique) : ne pas les confondre.
+window.MESURES_2025 = {
+    CO2_GT_AN: 43.347484,                              // [GtCO₂/an]
+    SO2_MT_AN: CEDS_SO2_KT[2022] / 1000,               // [Mt SO₂/an]
+    CH4_KG: CH4_2000_KG + CH4_HAUSSE_2000_2025_KG,     // [kg]
+    CH4_KG_PAR_PPB: CH4_2000_KG / CH4_2000_PPM / 1000, // [kg/ppb]
+    N2O: N2O_2025                                      // [mol/mol]
+};
+// RÉCITS des boutons de 📱 (📝 de leur tranche, lu par les infobulles) : le pourquoi, sans nombre — les nombres sont composés à
+// l'affichage depuis la tranche et depuis EMISSIONS. 📡 : la tranche mesurée ; les quatre autres : leur scénario d'émissions.
+const RECITS_TRANCHES = {
+    '📡': 'Les émissions mesurées, de 2000 à 2025\n\n' +
+        'Ce clic rejoue ce qui est mesuré : le CO₂ émis en vingt-cinq ans (Global Carbon Budget), le méthane et le protoxyde d\'azote de l\'air de 2025 (NOAA), les émissions de soufre de l\'industrie (inventaire CEDS).\n\n' +
+        'L\'océan et les forêts reprennent une part du CO₂ émis ; ce qui reste dans l\'air sort des équations.',
+    '🌈': 'Voie durable — scénario SSP1-2.6\n\n' +
+        'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde qui sort vite des énergies fossiles. Les émissions de CO₂ baissent dès maintenant, puis l\'humanité retire de l\'air plus de CO₂ qu\'elle n\'en émet ; le méthane et le soufre de l\'industrie reculent vite, le protoxyde d\'azote lentement.',
+    '⛽': 'Milieu de route — scénario SSP2-4.5\n\n' +
+        'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde qui prolonge ses habitudes puis réduit lentement. Les émissions de CO₂ restent proches de celles d\'aujourd\'hui jusqu\'en 2050, puis baissent jusqu\'à s\'annuler en 2250 ; le méthane et le soufre de l\'industrie reculent peu à peu.',
+    '🛢': 'Rivalités régionales — scénario SSP3-7.0\n\n' +
+        'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde divisé qui revient au charbon et dépollue peu. Les émissions de CO₂, de méthane et de protoxyde d\'azote croissent jusqu\'en 2100, puis baissent ; celles de CO₂ s\'annulent en 2250. Le soufre de l\'industrie monte encore jusqu\'au milieu du siècle : c\'est le seul des quatre mondes qui garde son voile de pollution.',
+    '🪾': 'Tout fossile — scénario SSP5-8.5\n\n' +
+        'Une hypothèse sur ce que nous émettrons, pas une prévision : une croissance forte portée par les énergies fossiles. Les émissions de CO₂ triplent d\'ici la fin du siècle, puis baissent jusqu\'à s\'annuler en 2250 ; celles de méthane culminent vers 2060. Un monde riche dépollue son air : le soufre de l\'industrie recule, et son voile avec lui.'
+};
 // Sturtien : ☃ (hysteresis 1a, ◀ = 717 Ma) et ⛄ (▶ = 717 Ma) sont la MÊME planète au même instant — même CO₂, même CH₄,
 // deux états (branche chaude / snowball). FRONTIÈRE mesurée le 2026-10-14, CO₂ et CH₄ descendus ENSEMBLE dans leurs fourchettes
 // (CO₂ = 500 + 1 500 s, CH₄ = 10 + 40 s ppm d'air sec), dichotomie bornée à 12 pas, critère « frise = clic » : ☃ chaud au CLIC
@@ -1473,7 +1512,7 @@ const timeline = [
         //    ppm_sec = ppm_humide / (1 − x_H2O). Détail et vérif : atmosphere/calculations_atm.js,
         //    bloc « AIR SEC vs AIR HUMIDE ». Cette masse est juste — ne pas la retoucher pour recoller à 369.
         '⚖️🏭': 2.8555e+15, // 1 PAL N₂ (2026-10-13), ppm inchangés ; avant 2.909e15 // v-2026-09-23 (était 2.887e15) : CO₂ ≈ 370 ppm air sec = NOAA an 2000 (369,7) = milieu de [365,375] ‖ avant : ~369 ppm CO2 an 2000 [OBS] NOAA (air sec)
-        '⚖️🐄': 4.8982e+12, // 1 PAL N₂ (2026-10-13), ppm inchangés ; avant 4.99e12 // ~1750 ppb CH4 an 2000 [OBS] NOAA
+        '⚖️🐄': CH4_2000_KG, // ~1750 ppb CH4 an 2000 [OBS] NOAA
         '🍰🧪🍳': N2O_2000,   // N₂O [mol/mol d'air sec] — 📡 2000
         '⚖️💧': 1.4e21, // h2o_kg (100% de 1.4e21 kg)
         '⚖️🫁': 1.18e18, // O2 ~23% masse air sec
@@ -1525,21 +1564,12 @@ const timeline = [
             // Image NASA « Earth at night » : la seule chose qui distingue visuellement l'ère industrielle vue de l'espace.
             '🌙': 'fonds/_002000n.png',
             '🔺⏳': 0.000025,   // [Ma] 25 ans par clic, toutes les tranches
-            // 2000–2025 : les émissions MESURÉES, 973 GtCO₂ (cumul 2000–2024 du Global Carbon Budget). Le clic passe au suivant
-            // la référence 🔺⚖️🏭⏮ = 1 000 GtCO₂ par tranche, le rythme actuel (≈ 40 GtCO₂/an ; 41,6 mesurés en 2024).
-            // Le même clic pose le CH₄ et le N₂O MESURÉS en 2025 (NOAA GML) : CH₄ 1,741 → 1,936 ppm (🔺⚖️🐄 [kg] = la masse de la
-            // racine × 0,195 / 1,741), N₂O 316 → 338,86 ppb (🔺🍰🧪🍳 [mol/mol]), et le sulfate de 2025 (🔺⚖️✈ [kg], SULFATE_2025_KG en
-            // tête de fichier). Les tranches suivantes ne changent que le CO₂.
-            2000: { '🛢': { '🔺⚖️🏭': 973e12, '🔺⚖️🏭⏮': 1000e12, '🔺⚖️🐄': 5.486e11, '🔺🍰🧪🍳': N2O_2025 - N2O_2000, '🔺⚖️✈': SULFATE_2025_KG - SULFATE_2000_KG } },
-            // À partir de 2025, chaque bouton multiplie l'émission de la tranche précédente (📜🔺⚖️🏭⏮, CLICS.trancheActive) :
-            // 🌈 la moitié, ⛽ les trois quarts, 🛢 la même, 🪾 une fois et demie. Des règles mécaniques, pas des prévisions ; les
-            // facteurs restent à régler. Jusqu'à la borne de la frise (window.TIMELINE_FUTUR ◀ = 2300).
-            2025: { '🌈': { '×': 0.5 }, '⛽': { '×': 0.75 }, '🛢': { '×': 1 }, '🪾': { '×': 1.5 } },
-            '◀': {
-                // ⚖️🏭 volontairement absent : CO₂ géré par accumulation manuelle (🔺⚖️🏭_cum)
-                // ⚠️ TODO ⚖️🐄 CH4 2100 : ~3000 ppb → 8.6e12 kg (à recalibrer)
-                '⚖️': { '⚖️💧': 1.4e21, '⚖️🐄': 8.4419e+12, '⚖️🫁': 1.18e18, '⚖️✈': SULFATE_2000_KG, '⚖️💨': 3.8780e+18 }
-            }
+            // 2000–2025, la tranche MESURÉE : elle porte ses écarts d'état. 973 GtCO₂ émis (cumul 2000–2024 du Global Carbon
+            // Budget), et le CH₄, le N₂O et le sulfate de 2025 : CH₄ 1,741 → 1,936 ppm (NOAA GML ; 🔺⚖️🐄 [kg]), N₂O 316 → 338,86 ppb
+            // (🔺🍰🧪🍳 [mol/mol]), sulfate de 2025 (🔺⚖️✈ [kg], SULFATE_2025_KG en tête de fichier).
+            2000: { '🛢': { '📝': RECITS_TRANCHES['📡'], '🔺⚖️🏭': 973e12, '🔺⚖️🐄': CH4_HAUSSE_2000_2025_KG, '🔺🍰🧪🍳': N2O_2025 - N2O_2000, '🔺⚖️✈': SULFATE_2025_KG - SULFATE_2000_KG } }
+            // Les tranches suivantes, jusqu'à la borne de la frise, sont posées après le tableau (TRANCHES DE SCÉNARIO) : elles ne
+            // portent que le récit de leur bouton, leurs écarts d'état sont CALCULÉS au clic depuis les émissions du scénario.
         },
         // 🧫 : 📱 Aujourd'hui — CLAW moderne + sulfate anthropique (SO₂ industriel → CCN).
         // Réfs : Charlson 1987 (CLAW), Twomey 1977, Quinn & Bates 2011, Woodhouse 2010.
@@ -1553,8 +1583,19 @@ const timeline = [
 
 window.TIMELINE = timeline;
 // FUTUR (2100 → 2300) : un repère de la frise (logo non cliquable) et de l'Histoire, HORS du TIMELINE. Les clics de 📱
-// continuent jusqu'à sa borne ◀ (tranche 2100 : 🌈 ⛽ 🛢 🪾, CLICS.trancheActive) ; ses masses 🔀 restent celles de 2100.
+// continuent jusqu'à sa borne ◀ : ses tranches vont jusque-là.
 window.TIMELINE_FUTUR = { '📅': '🔮', '▶': 2100, '◀': 2300 };
+// TRANCHES DE SCÉNARIO de 📱 : de l'arrivée de la tranche mesurée (2025) à la borne de la frise, un bloc par pas de 🔺⏳ ; chaque
+// bouton y est un scénario publié d'ÉMISSIONS (🌈 SSP1-2.6, ⛽ SSP2-4.5, 🛢 SSP3-7.0, 🪾 SSP5-8.5 : config/scenarios_futur.js). Un
+// bloc ne porte que le récit : les émissions se lisent dans EMISSIONS (chimie/emissions.js, référence unique), et ce qu'elles
+// font à l'air est calculé au clic (CLICS.trancheActive) — CO₂ par ses puits, CH₄ et N₂O par leur bilan de masse (chimie/),
+// sulfate par chargeSulfate. Aucune concentration n'est posée. Des hypothèses d'entrée, pas des prévisions.
+(function () {
+    const W = timeline[timeline.length - 1]['🕰'], pas = Math.round(W['🔺⏳'] * 1e6);
+    for (let an = timeline[timeline.length - 1]['▶'] + pas; an < window.TIMELINE_FUTUR['◀']; an += pas) {
+        W[an] = Object.fromEntries(['🌈', '⛽', '🛢', '🪾'].map((b) => [b, { '📝': RECITS_TRANCHES[b] }]));
+    }
+})();
 
 /**
  * Index des époques : TIMELINE, plus les alias que lisent la géologie et l'interface

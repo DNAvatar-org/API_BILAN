@@ -55,7 +55,8 @@ function updateEpochActions() {
             el.className = 'icon-button btn-events';
             el.textContent = key;
         }
-        el.title = window.CHARS_DESC[key];
+        // 📱 : le récit du bouton dans sa tranche (mesure, ou scénario d'émissions) ; ailleurs le libellé de l'alphabet.
+        el.title = window.CLICS.parTranche() ? window.CLICS.trancheActive()[key]['📝'] : window.CHARS_DESC[key];
         el.addEventListener('click', function () { jouerScie(key); });
         eventsLogos.appendChild(el);
     });

@@ -1,6 +1,7 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
+// Version 2.29.0 — EARTH.CH4_BOITE, EARTH.N2O_BOITE (bilans de masse du CH₄ et du N₂O après 2025) ; OZONE_DATE.CH4_DU_PAR_PPM.
 // Version 2.28.0 — EARTH.OZONE_DATE : la forme d'ozone est l'état naturel ; écarts anthropiques par année du calendrier (OMI/MLS v2).
 // Version 2.27.0 — EARTH.OZONE_DATE : colonnes d'ozone mesurées (troposphère, stratosphère) de 🚂 et 📱.
 // Version 2.26.0 — GOCCP_2010 lue sans inversion ; seuil d'opacité du lidar retiré.
@@ -516,16 +517,45 @@ EARTH.OCEAN_PROFOND = { C0_W_AN: 91, GAMMA: 0.74, C_W_AN: 7.3 };   // [W an m⁻
 //   d'avant les halocarbures (1964–1980 moins TROPO de 1972) est posée en 1980, où la baisse commence ; aucune mesure avant 1964.
 //   ❔ Troposphère de 60° S–60° N retranchée d'une colonne totale de 90° S–90° N. Répartition verticale de la baisse :
 //   ❔ proportionnelle à la forme (même part à toute altitude de la stratosphère).
+// · APRÈS la dernière ancre de TROPO (les scénarios d'émissions de 📱) : son écart plus CH4_DU_PAR_PPM × (CH₄ − CH₄ de l'ancre).
+//   💻 3,5 ± 1,0 DU par ppm de CH₄, réponse à l'équilibre de trois modèles de chimie-transport (4,03 / 5,08 / 2,90 ; Holmes et al.
+//   2013, Atmos. Chem. Phys. 13:285, table 5). Contre la mesure, ce terme seul rend 55 % de la hausse de 1896–1975 à 1990–2014
+//   (+2,32 sur +4,20 DU) et 23 % de celle de 2005–2025 (+0,57 sur +2,45 DU). ⚠️ DÉCLARÉ FIGÉ à la dernière ancre : l'effet direct
+//   des NOx, du CO et des COV sur l'ozone (aucune relation publiée ne passe les deux variations mesurées : −0,4 à −3,9 DU en 2100
+//   selon le scénario), la tendance mesurée de 2005–2025 (non prolongée), et toute la STRATOSPHÈRE (sa remontée avec la baisse du
+//   chlore n'est pas calculée : +4 DU en 2050, +7 DU après 2075 d'après la colonne totale mesurée, les mêmes pour les quatre boutons).
 // ⚠️ Niveau : état naturel mesuré 25,54 + 270,23 = 295,8 DU pour 298,3 à la forme ; 2000 : 29,51 + 258,95 = 288,5 DU mesurés pour
 // 291,0 au moteur. ⚠️ Partition : le profil porte ≈ 33 DU sous sa tropopause unique (≈ 150 hPa) et 265 au-dessus, la mesure
 // 25,5 et 270,2 de part et d'autre de la tropopause réelle (variable en latitude) : seuls les ÉCARTS sont ceux de la mesure.
 // Réf : Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, J. Geophys. Res. 111:D19303 ; Ziemke et al. 2019, Atmos. Chem. Phys. 19:3257 ;
-//       Fioletov et al. 2002, J. Geophys. Res. 107:4647 ; Frith et al. 2014, J. Geophys. Res. 119:9735 (SBUV MOD) —
+//       Fioletov et al. 2002, J. Geophys. Res. 107:4647 ; Frith et al. 2014, J. Geophys. Res. 119:9735 (SBUV MOD) ; Holmes et al. 2013 —
 //       _donnees_brutes/{tarasick2019_toar, omi_mls_tco_v2, woudc_zonal_means, sbuv_mod_v87} — doc/equation.html#eq-ozone-date
 EARTH.OZONE_DATE = {
     TROPO_DU: [[1950, 25.54], [2005, 29.91], [2025, 32.36]],
-    STRATO_DU: [[1980, 270.23], [2000, 258.95], [2023, 258.56]]
+    STRATO_DU: [[1980, 270.23], [2000, 258.95], [2023, 258.56]],
+    CH4_DU_PAR_PPM: 3.5   // [DU/ppm] ozone troposphérique par ppm de CH₄ (Holmes et al. 2013, table 5)
 };
+// ─── BILANS DE MASSE DU CH₄ ET DU N₂O (📱 après 2025 : les boutons posent des ÉMISSIONS, chimie/sinks_ch4.js, sinks_n2o.js) ───
+// dB/dt = (F + E) / k − B / τ : B la fraction molaire [ppb], E l'émission anthropique du scénario, F la source que l'inventaire ne
+// porte pas (zones humides, sols, océans : terme de FERMETURE déclaré, déduit de l'air mesuré de 2025, tenu constant ensuite).
+// · CH₄ — k : 1 Tg ↔ 0,364 ppb, charge ↔ moyenne de la troposphère (Holmes et al. 2013, p. 297 ; Prather et al. 2012, table 1).
+//   Puits : OH troposphérique 11,2 ± 1,3 a (📡 déduite de la décroissance mesurée du méthylchloroforme, Prather et al. 2012), chlore
+//   200 ± 100 a, stratosphère 120 ± 24 a, sols 150 ± 50 a (Holmes et al. 2013, § 5) ; durée de vie totale 9,15 a (publiée :
+//   9,1 ± 0,9). ⚠️ DÉCLARÉ : durée de vie CONSTANTE — sa réponse au climat (−), au CH₄ lui-même (+) et aux NOx, CO et COV émis
+//   (Holmes et al. 2013, table 2 : un lot de signes opposés, total publié +12,9 ± 10,8 % en 2100 sous RCP8.5) n'est pas calculée ;
+//   n'en prendre qu'un membre donnerait le signe contraire du total.
+// · N₂O — durée de vie 116 ± 9 a à 321 ppb (semi-empirique : profils MLS 2005–2010, sections efficaces de laboratoire, transfert
+//   radiatif), qui raccourcit quand la charge monte : τ = 116 × (B / 321)^S, S = −0,065 ± 0,010 (💻 modèles seuls) ; k = 4,79 Tg N
+//   par ppb (charge 1 539 Tg N) — Prather et al. 2015, J. Geophys. Res. Atmos. 120:5693.
+// · TENDANCE_2025_PPB_AN : la pente mesurée de l'air au départ des scénarios, (2025 − 2023) / 2 des moyennes globales NOAA GML
+//   (CH₄ 1 921,46 → 1 935,95 ppb ; N₂O 336,70 → 338,86 ppb) : elle fixe F, donc la continuité de la tendance au premier clic.
+// Tests directs (histoire mesurée 1750 → 2025, source tenue constante) : doc/equation.html#eq-boite-ch4, #eq-boite-n2o.
+// Réf : Holmes et al. 2013, Atmos. Chem. Phys. 13:285 ; Prather et al. 2012, Geophys. Res. Lett. 39:L09803 ; Prather et al. 2015,
+//       J. Geophys. Res. Atmos. 120:5693 — _donnees_brutes/{holmes2013_ch4_lifetime, prather2012_ch4_n2o, prather2015_n2o_lifetime, noaa_gml_ch4_n2o}
+EARTH.CH4_BOITE = { TG_PAR_PPB: 1 / 0.364, TAU_OH_ANS: 11.2, TAU_CHLORE_ANS: 200, TAU_STRATO_ANS: 120, TAU_SOLS_ANS: 150,   // [Tg CH₄/ppb], [an]
+    TENDANCE_2025_PPB_AN: (1935.95 - 1921.46) / 2 };                                                                       // [ppb/an]
+EARTH.N2O_BOITE = { TGN_PAR_PPB: 4.79, TAU_ANS: 116, REF_PPB: 321, S: -0.065,   // [Tg N/ppb], [an], [ppb], [-]
+    TENDANCE_2025_PPB_AN: (338.86 - 336.70) / 2 };                              // [ppb/an]
 EARTH.T_WATER_CYCLE_MIN_C = -10;  // [°C]
 EARTH.T_WATER_CYCLE_MAX_C = 150;  // [°C]
 EARTH.T_WATER_CYCLE_FREEZE_K_PER_ATM = 1;  // [K/atm]

@@ -5,6 +5,7 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
+// Version 1.20.0 — ozoneDeLaDate : après la dernière ancre mesurée, l'ozone troposphérique suit le CH₄ calculé.
 // Version 1.19.0 — ozoneDeLaDate : écarts à l'état naturel (la forme), par année du calendrier, à toute époque ; exposant de
 //                  la colonne d'ozone en pO₂ : constante déclarée OZONE.EXPOSANT, séparée de la jauge du sulfate.
 // Version 1.16.1 — partMoyenAuDela retiré (fractions GOCCP sans inversion).
@@ -380,10 +381,14 @@
         return OZONE.COLONNE_ACTUELLE_CM * Math.pow(pO2 / OZONE.P_O2_ACTUELLE_ATM, OZONE.EXPOSANT);
     }
 
-    /** Écarts MESURÉS de l'ozone de la date à l'état naturel, celui de la forme (EARTH.OZONE_DATE) [cm STP] : { tropo, strato }.
-     *  Année du calendrier = AN_PRESENT − âge courant (INTERIEUR.ageCourant, depuis 📜⏳) ; ancres interpolées en temps, la plus
-     *  proche hors des ancres : la première est l'état naturel, l'écart est nul à toute date qui la précède. */
-    // Réf : Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, J. Geophys. Res. 111:D19303 ; Fioletov et al. 2002, J. Geophys. Res. 107:4647 — doc/equation.html#eq-ozone-date
+    /** Écarts de l'ozone de la date à l'état naturel, celui de la forme (EARTH.OZONE_DATE) [cm STP] : { tropo, strato }.
+     *  Année du calendrier = AN_PRESENT − âge courant (INTERIEUR.ageCourant, depuis 📜⏳). Jusqu'à la dernière ancre de la
+     *  troposphère : écarts MESURÉS, ancres interpolées en temps, la plus proche hors des ancres — la première est l'état
+     *  naturel, l'écart est nul à toute date qui la précède. Au-delà (scénarios d'émissions de 📱) : la troposphère garde l'écart
+     *  de sa dernière ancre et suit le CH₄ du moteur, CH4_DU_PAR_PPM × (CH₄ − CH₄ mesuré de l'ancre) ; la stratosphère reste à
+     *  sa dernière ancre (⚠️ figée, déclaré dans EARTH.OZONE_DATE). */
+    // Réf : Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, J. Geophys. Res. 111:D19303 ; Fioletov et al. 2002, J. Geophys. Res. 107:4647 ;
+    //       Holmes et al. 2013, Atmos. Chem. Phys. 13:285 (table 5) — doc/equation.html#eq-ozone-date
     function ozoneDeLaDate() {
         const O = window.EARTH.OZONE_DATE;
         const an = window.AN_PRESENT - window.INTERIEUR.ageCourant();
@@ -394,6 +399,11 @@
             while (A[i + 1][0] < an) i++;
             return A[i][1] + (an - A[i][0]) / (A[i + 1][0] - A[i][0]) * (A[i + 1][1] - A[i][1]) - A[0][1];
         };
+        if (an > O.TROPO_DU[O.TROPO_DU.length - 1][0]) {
+            const M = window.MESURES_2025;   // l'état mesuré de la dernière ancre (égalité des années contrôlée par convergence/clics.js)
+            const ppmCH4 = (window.DATA['⚖️']['⚖️🐄'] - M.CH4_KG) / M.CH4_KG_PAR_PPB / 1000;
+            return { tropo: (ecart(O.TROPO_DU) + O.CH4_DU_PAR_PPM * ppmCH4) / 1000, strato: ecart(O.STRATO_DU) / 1000 };
+        }
         return { tropo: ecart(O.TROPO_DU) / 1000, strato: ecart(O.STRATO_DU) / 1000 };
     }
 

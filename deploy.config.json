@@ -29,6 +29,22 @@
       "dest": "pages/bilan_radiatif/API_BILAN/land/sinks_land.js"
     },
     {
+      "src": "chimie/emissions.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/chimie/emissions.js"
+    },
+    {
+      "src": "chimie/boite.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/chimie/boite.js"
+    },
+    {
+      "src": "chimie/sinks_ch4.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/chimie/sinks_ch4.js"
+    },
+    {
+      "src": "chimie/sinks_n2o.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/chimie/sinks_n2o.js"
+    },
+    {
       "src": "co2/calculations_co2.js",
       "dest": "pages/bilan_radiatif/API_BILAN/co2/calculations_co2.js"
     },
@@ -39,6 +55,10 @@
     {
       "src": "config/etats_chaine.js",
       "dest": "pages/bilan_radiatif/API_BILAN/config/etats_chaine.js"
+    },
+    {
+      "src": "config/scenarios_futur.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/config/scenarios_futur.js"
     },
     {
       "src": "config/configTimeline.js",

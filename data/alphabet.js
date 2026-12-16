@@ -3,11 +3,12 @@
 //       grandeur, et comment il se dit en clair. Rien que des définitions — aucun DOM, aucune image, aucun
 //       chemin de fichier. C'est ce qui me rend chargeable par n'importe quel hôte de l'API, y compris un
 //       banc sans interface. Le rendu (lexique HTML, pictos PNG, logos) vit dans CO2/static/compute/alphabet_render.js.
-// Version 2.8.2
+// Version 2.8.3
+// - v2.8.3 (2026-12-15): 🛢 ⛽ 🪾 nomment les scénarios d'émissions de 📱 ; × (facteur de tranche) retiré.
 // - v2.8.2 (2026-12-10): 🚩, état initial d'une époque (EPOCH.🚩).
 // - v2.8.1 (2026-12-05): CLOUD_FORMATION retiré (indice ☁️ de Sundqvist, code mort) ; ☁️ = logo des nuages bas.
 // - v2.8.0 (2026-12-02): N2O 🍳 et O3 🛡 (couche d'ozone) dans CHARS : boutons de l'organigramme et parts EDS 📛.
-// Date: [December 10, 2026]
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -51,8 +52,8 @@ const CHARS = {
     DIRECTION: '☯', // Direction : yin-yang (direction du delta)
     BIG_IMPACT: '🎇', // Big impact : feu d'artifice (événement d'impact majeur)
     TIC_TIME: '💫',      // TicTime : étoile (événement d'avancement temporel)
-    EMISSIONS: '🛢',     // Scénario émissions CO₂ (époque moderne, remplace 💫 pour 📱)
-    EMISSIONS_HIGH: '🪾', // Scénario émissions le plus fort (📱) : une fois et demie la tranche précédente
+    EMISSIONS: '🛢',     // 📱 : émissions mesurées de 2000 à 2025, puis scénario d'émissions SSP3-7.0 (remplace 💫 pour 📱)
+    EMISSIONS_HIGH: '🪾', // 📱 : scénario d'émissions le plus fort, SSP5-8.5
     SATELLITE: '🛰', // Satellite : satellite (événement)
     VU_DEN_HAUT: '👁', // Vu d'en haut par un satellite passif (simulateur ISCCP, radiative/nuages_isccp.js)
     FLUX_CN: '🌑', // Flux sortant : lune noire (rayonnement corps noir sortant)
@@ -232,10 +233,9 @@ const CHARS_DESC = {
     '💫': 'TicTime',
     '🐾': 'Pas à pas — suivre les carottes de glace, d\'un extremum de la courbe cyan au suivant',
     '🦘': 'Le saut — jusqu\'au dernier maximum glaciaire, puis l\'Holocène',
-    '🛢': 'Émissions : la même quantité que la tranche précédente (en 2000, les émissions mesurées)',
-    '⛽': 'Émissions : les trois quarts de la tranche précédente',
-    '🪾': 'Émissions : une fois et demie la tranche précédente',
-    '×': 'Facteur d’une tranche à la suivante (sans dimension)',
+    '🛢': 'Émissions mesurées de 2000 à 2025 ; ensuite, scénario d’émissions SSP3-7.0 (rivalités régionales)',
+    '⛽': 'Scénario d’émissions SSP2-4.5 (milieu de route)',
+    '🪾': 'Scénario d’émissions SSP5-8.5 (tout fossile)',
     '☄️': 'Météorite de glace',
     '🗻': 'Volcan — voile atmosphérique',
     '🌋': 'Volcan — CO₂ + noircissement de la glace',

@@ -4,7 +4,8 @@
 //       le charge par API_BILAN/loader/loader.js, qui lit cette liste. Avant, chaque page recopiait sa propre
 //       liste (7 copies divergentes : event_bus.js manquait au banc, model_tuning.js vide traînait dans CO2…).
 //       Chemins relatifs à API_BILAN/.
-// Version 1.0.10
+// Version 1.0.11
+// - v1.0.11 (2026-12-15): config/scenarios_futur.js et chimie/ (émissions des boutons de 📱, bilans de masse du CH₄ et du N₂O).
 // - v1.0.10 (2026-12-10): config/etats_chaine.js (état initial des époques : celui où la chaîne de clics y arrive).
 // - v1.0.9 (2026-10-27): physics/saisons.js (cycle annuel calculé des terres et des mers, diagnostic du bilan méridien).
 // - v1.0.8 (2026-10-26): orbite La2004 (astronomie_la04.js) à la place des tables de Berger & Loutre 1991.
@@ -17,6 +18,7 @@ window.ENGINE_SCRIPTS = [
     'config/model_tuning_biblio.js',
     'config/clics_cyan.js',      // séquences de clics des époques de la courbe cyan (CO2/scripts/histoire/clics_cyan.py)
     'config/etats_chaine.js',    // état initial des époques (graine et 🚩) : l'arrivée de la chaîne de clics (CO2/scripts/bench_headless/etats_chaine.py)
+    'config/scenarios_futur.js', // émissions publiées des scénarios des boutons de 📱 après 2025 (CO2/scripts/futur/scenarios_futur.py)
     'config/configTimeline.js',
     '../CO2/static/histoire/litterature.js',   // la courbe cyan : fourchette tC, graine de ⚫ (accesseurs de configTimeline)
     '../CO2/static/histoire/point_modele.js',  // un point des courbes du modèle d'Histoire (banc headless, banc de l'index)
@@ -55,6 +57,10 @@ window.ENGINE_SCRIPTS = [
     'h2o/calculations_h2o.js',
     'ocean/sinks_ocean.js',
     'land/sinks_land.js',
+    'chimie/emissions.js',      // ce que pose un bouton de 📱 après 2025 : l'émission de son scénario, raccordée à celle de 2025
+    'chimie/boite.js',          // bilan de masse d'un gaz bien mélangé (intégration seule)
+    'chimie/sinks_ch4.js',      // CH₄ : source hors inventaire et durée de vie
+    'chimie/sinks_n2o.js',      // N₂O : idem
     'co2/calculations_co2.js',
     'radiative/calculations.js',
     'radiative/solaire.js',
