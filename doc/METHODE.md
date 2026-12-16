@@ -205,6 +205,11 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    épais : la pièce porte 53,5 g/m² pour 67–80 mesurés) ; 📱 +1,70 K ; coût × 1,19. **Prochain geste** : en sonde, l'eau de
    zone mesurée à 30–60° (≈ 73 g/m² pour 0,273) ; corriger les 3 défauts mineurs du patch ; coût par inverse exact ; attribuer
    les +5,2 tropicaux (moyens, bas continentaux) ; puis composer le lot avec les froids de l'IR clair.
+   **Fait en copie (r202e, contre-vérifié) : AU REGISTRE** (`_sondes/r202e_eau_zone/PATCH.diff`, contient r202 corrigé). Eau
+   des bas par zone mesurée (Cloud_cci 43,7 / 68,2 g/m²) : 30–60° passe sur les bas isolés (τ̄ 8,28, r_bas 0,272, −1,18 W/m²) ;
+   tropiques non (r_bas 0,208, réfléchi −4,47). L'opaque a × 1,17 de τ par gramme de trop dans LES DEUX zones (biais B de r200).
+   Excès tropical restant : nuages moyens d'abord (+3 à +4,5 W/m²). **Prochain geste** : τ par gramme de l'opaque (r_e,
+   dispersion) sourcé ; eau des nuages moyens par zone (ISCCP-H), LWP_MER sorti de FROID ensuite ; nœuds Gauss–Laguerre (coût).
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
