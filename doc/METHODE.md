@@ -195,6 +195,11 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    0,185–0,199 et τ̄ 5,9–6,4 sans nombre libre ; mais 30–60° tombe à 0,22 pour 0,27–0,32 : cette zone est juste par
    compensation et demande une part opaque plus brillante à eau mesurée, à sourcer avant tout essai
    (`_sondes/r200i_forme_cumulus/contre_verif/cv_mince.out`). Le patch r50 de l'ancien essai est introuvable : à réécrire.
+   Balayage des fourchettes (r200j) : aucune combinaison ne passe tropiques ET 30–60°. **Matrice de sensibilité (r201,
+   contre-vérifiée)** : la cause est STRUCTURELLE — `physics/meridien.js` `colonnesZones` donne UNE seule colonne de nuages bas
+   aux trois zones (τ̄ 9,17 partout) ; aucun paramètre ne crée de contraste. **Prochain geste** : une colonne de nuages bas par
+   zone, à τ jugé sur ISCCP-H (4,99 tropiques, 8,08 à 30–60°) et la part mince GOCCP-OPAQ, puis le lot avec les froids de l'IR
+   clair (il manque 1,3 à 3,0 W/m² de froid sourcé, r200j CONTRE_VERIF).
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
