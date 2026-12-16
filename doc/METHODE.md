@@ -146,15 +146,14 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    Klein 2017 ; (b) tests directs en sonde de N1′ et de C1 ; (c) note de conception de G avant tout code ; (d) composition du
    lot sur ces MESURES. La branche atlantique attend une règle d'existence qui ne soit pas un seuil de profondeur. On ne
    réduit pas un paramètre pour faire entrer une pièce : elle reste au registre (règle 2).
-   **Fait le 16 décembre (b, côté chaud) : N1′ passe son test direct** (`_sondes/r199_n1prime/RAPPORT.md`, contre-vérification
-   `CONTRE_VERIF.md` du même dossier) : réfléchi tropical moteur − CERES +10,45 → +2,7 (s = 0,6) / +4,6 (s = 0,45) W/m² ;
-   réflexion propre des bas de l'océan tropical 0,274 → 0,159 pour 0,158 mesuré ; effet IR des nuages inchangé ; coût × 1,04.
-   C'est la moitié chaude de la compensation, trouvée et mesurée : +2,1 à +2,8 K à elle seule. Au registre (`PATCH.diff`) :
-   elle attend s par zone (étape a, GOCCP-OPAQ) et une pièce froide d'≈ 3 W/m². À état répondant, des tropiques justes
-   refroidissent les pôles et étendent la glace (réfléchi clair des calottes +6,5 → +8,5) : le transport vers les pôles est
-   trop faible. Piste pour la moitié froide, à mesurer : le même défaut de transport refroidit la haute troposphère hors
-   tropiques (mid −7 à −10 K, pôle −13 à −16 K à 500–250 hPa, ECHECS r58) et creuse l'OLR ; avec la stratosphère sans
-   proche infrarouge (C1, +2 W/m²) ce sont les ≈ 3 à 4 W/m² d'OLR qui manquent.
+   **Essayé le 16 décembre (b, côté chaud) : N1′ en sonde** (`_sondes/r199_n1prime/RAPPORT.md` et `CONTRE_VERIF.md`).
+   Effet direct mesuré et conforme à l'attendu : réfléchi tropical moteur − CERES +10,45 → +2,7 (s = 0,6) / +4,6 (s = 0,45)
+   W/m², effet IR inchangé, coût × 1,04, +2,1 à +2,8 K à lui seul. **Non validé** : s est libre (il a été tiré de la même
+   réflexion qui le juge ; étape a, GOCCP-OPAQ, d'abord) ; aux critères écrits avant l'essai, les réfléchis hors tropiques
+   bougent de plus de ±0,3 à état répondant ; et l'EAU contredit la loi (eau dans le nuage 68 → 34–42 g/m² ; sous AMSR-E dans
+   les trois régimes de subsidence, sous Schnitt 2024 à s = 0,6) ; aucun s ne passe ensemble part mince, réflexion et eau.
+   Au registre (`PATCH.diff`). Prochain geste : la contradiction part mince / eau (un cumulus marin moins brillant à eau
+   égale : gouttes, hétérogénéité, f_ad), avant toute composition de lot.
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
