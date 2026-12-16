@@ -75,6 +75,11 @@ cyan sans décision de l'utilisateur ; tuer `serve_site.py` (port 8001).
 - **Jauge des fourchettes de nuages (16 décembre)** : l'utilisateur demande une jauge barycentrique qui parcourt les fourchettes
   mesurées de la brillance des nuages bas (part mince GOCCP-OPAQ, facteurs adiabatiques par régime, couverture vue par le
   soleil…), une fois ces lois codées ; bornes = fourchettes publiées, 0 % / 100 % = côté froid / chaud comme les autres jauges.
+- **Matrice de sensibilité (16 décembre, décision de l'utilisateur)** : à terme retirer les jauges barycentriques ; chaque
+  paramètre incertain va dans une matrice (sensibilité de chaque grandeur satellite par zone à chaque paramètre, dans sa
+  fourchette mesurée), analyse en composantes principales et ajustement borné sur les MESURES (CERES par zone, NSIDC, MSU…),
+  jamais sur une température. Paramètre collé à sa borne ou résidu de zone = pièce de physique manquante, pas réglage à forcer.
+  Les jauges restent jusqu'à ce que l'ajustement tienne ; elles prennent alors les valeurs ajustées.
 - **Commits** : chaque modification vérifiée, sans demander, message terminé par la ligne `Co-Authored-By` du modèle qui commite.
   Les commandes `cd … && publish` se donnent une par bloc, sans `git push`.
 
