@@ -2,7 +2,8 @@
 // Desc: ÉTAT INITIAL des époques, lu par config/configTimeline.js (graine EPOCH.🌡️🧮 et EPOCH.🚩) : l'état où la chaîne de clics
 //       ⚫ → 2025 (chemin 🐾) ARRIVE à ▶ de chaque époque. 🌡️🧮 : sa température [K], graine du clic frise ; 🚩 : ce que le clic
 //       frise pose sur l'état vierge, par groupe de DATA (CLICS.frise) — 🗻 : les calottes portées (parts des bandes 🍰🗻🧊, écart
-//       du socle à son équilibre 🔺📏🗻🧊 [km], sommets 📿🗻🧊, masse ⚖️🗻🧊 [kg], climat de leur date 🌡️🗻🧊) ; 🧮.🌡️🌊 : l'océan
+//       du socle à son équilibre 🔺📏🗻🧊 [km], sommets 📿🗻🧊, masse ⚖️🗻🧊 [kg], climat de leur date 🌡️🗻🧊) ; 🌕 : l'intérieur
+//       (🌡️🌕 [K], son âge 📅🌕, sa solidification 📅🧊🌕 : le clic frise n'a pas à refaire l'océan de magma de 🔥) ; 🧮.🌡️🌊 : l'océan
 //       profond [K], là où la chaîne arrive par un clic plus court que 10 C₀/γ (📱 : 0,58 K sous la surface) ; null
 //       ailleurs (retard de 0,09 K au plus : le clic frise y est un équilibre).
 //       ⚫ est le départ de la chaîne : rien dont hériter, sa graine reste la courbe de la littérature. Un clic frise rend ainsi
@@ -18,6 +19,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 2823.15,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 2823.15, "📅🌕": 4510000000, "📅🧊🌕": 0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0, "N_pol": 0, "S_mid": 0, "N_mid": 0, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": null, "N_pol": null, "S_mid": null, "N_mid": null, "S_trop": null, "N_trop": null},
@@ -38,6 +40,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 285.729,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1695.93, "📅🌕": 4031000000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0, "N_pol": 0, "S_mid": 0, "N_mid": 0, "S_trop": 0.000957569, "N_trop": 0.000954316},
                 '📿🗻🧊': {"S_pol": null, "N_pol": null, "S_mid": null, "N_mid": null, "S_trop": 23, "N_trop": 23},
@@ -58,6 +61,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 292.011,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1641.72, "📅🌕": 2500000000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0, "N_pol": 0, "S_mid": 0, "N_mid": 0, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": null, "N_pol": null, "S_mid": null, "N_mid": null, "S_trop": null, "N_trop": null},
@@ -78,6 +82,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 286.234,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1558.24, "📅🌕": 720000000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0, "N_pol": 0, "S_mid": 0.00174349, "N_mid": 0.00157295, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": null, "N_pol": null, "S_mid": 23, "N_mid": 23, "S_trop": null, "N_trop": null},
@@ -98,6 +103,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 223.453,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1558.12, "📅🌕": 717000000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0, "N_pol": 0, "S_mid": 0.0860613, "N_mid": 0.0856751, "S_trop": 0.0856925, "N_trop": 0.0853924},
                 '📿🗻🧊': {"S_pol": null, "N_pol": null, "S_mid": 23, "N_mid": 23, "S_trop": 23, "N_trop": 23},
@@ -118,6 +124,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 309.358,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1555.91, "📅🌕": 659000000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0, "N_pol": 0, "S_mid": 0, "N_mid": 0, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": null, "N_pol": null, "S_mid": null, "N_mid": null, "S_trop": null, "N_trop": null},
@@ -138,6 +145,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 238.086,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1555.15, "📅🌕": 639000000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0, "N_pol": 0, "S_mid": 0.000808624, "N_mid": 0.000112889, "S_trop": 0.00315263, "N_trop": 0.000172273},
                 '📿🗻🧊': {"S_pol": null, "N_pol": null, "S_mid": 23, "N_mid": 23, "S_trop": 23, "N_trop": 23},
@@ -158,6 +166,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 309.339,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1555.01, "📅🌕": 635200000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0, "N_pol": 0, "S_mid": 0, "N_mid": 0, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": null, "N_pol": null, "S_mid": null, "N_mid": null, "S_trop": null, "N_trop": null},
@@ -178,6 +187,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 288.781,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1551.42, "📅🌕": 538800000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.245081, "N_pol": 0, "S_mid": 0.00154014, "N_mid": 0, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": 45, "N_pol": null, "S_mid": 47, "N_mid": null, "S_trop": null, "N_trop": null},
@@ -198,6 +208,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 290.998,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1547.06, "📅🌕": 419200000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.760669, "N_pol": 0, "S_mid": 0, "N_mid": 0.00134666, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": 45, "N_pol": null, "S_mid": null, "N_mid": 23, "S_trop": null, "N_trop": null},
@@ -218,6 +229,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 288.873,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1541.18, "📅🌕": 252200000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.66278, "N_pol": 0.188658, "S_mid": 0.0343289, "N_mid": 0.00128567, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": 45, "N_pol": 6, "S_mid": 37, "N_mid": 46, "S_trop": null, "N_trop": null},
@@ -238,6 +250,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 288.81,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1541.17, "📅🌕": 251902000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.659538, "N_pol": 0.188652, "S_mid": 0.0346521, "N_mid": 0.00138041, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": 45, "N_pol": 6, "S_mid": 37, "N_mid": 46, "S_trop": null, "N_trop": null},
@@ -258,6 +271,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 293.555,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1534.87, "📅🌕": 66000000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.310099, "N_pol": 0, "S_mid": 1.18623e-05, "N_mid": 0, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": 26, "N_pol": null, "S_mid": 23, "N_mid": null, "S_trop": null, "N_trop": null},
@@ -278,6 +292,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 297.134,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1534.54, "📅🌕": 56000000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.286045, "N_pol": 0, "S_mid": 0, "N_mid": 0, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": 26, "N_pol": null, "S_mid": null, "N_mid": null, "S_trop": null, "N_trop": null},
@@ -298,6 +313,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 290.708,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1533.83, "📅🌕": 34400000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.451703, "N_pol": 0, "S_mid": 0, "N_mid": 0, "S_trop": 0, "N_trop": 0.00899811},
                 '📿🗻🧊': {"S_pol": 26, "N_pol": null, "S_mid": null, "N_mid": null, "S_trop": null, "N_trop": 31},
@@ -318,6 +334,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 291.447,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1533.81, "📅🌕": 33900000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.437295, "N_pol": 0, "S_mid": 0, "N_mid": 0, "S_trop": 0, "N_trop": 0.00914996},
                 '📿🗻🧊': {"S_pol": 26, "N_pol": null, "S_mid": null, "N_mid": null, "S_trop": null, "N_trop": 31},
@@ -338,6 +355,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 286.871,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1532.78, "📅🌕": 2580000, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.459376, "N_pol": 0.00820086, "S_mid": 0.000207023, "N_mid": 0, "S_trop": 0, "N_trop": 0},
                 '📿🗻🧊': {"S_pol": 26, "N_pol": 38, "S_mid": 38, "N_mid": null, "S_trop": null, "N_trop": null},
@@ -358,6 +376,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 286.073,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1532.7, "📅🌕": 11725, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.444144, "N_pol": 0.0169914, "S_mid": 0.00015594, "N_mid": 0.00130497, "S_trop": 0.00289621, "N_trop": 0.00467956},
                 '📿🗻🧊': {"S_pol": 26, "N_pol": 38, "S_mid": 38, "N_mid": 46, "S_trop": 47, "N_trop": 47},
@@ -378,6 +397,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 286.682,
         '🚩': {
             '🧮': { '🌡️🌊': null },
+            '🌕': {"🌡️🌕": 1532.7, "📅🌕": 275, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.444949, "N_pol": 0.00890722, "S_mid": 0.000127083, "N_mid": 0.00133495, "S_trop": 0.00145388, "N_trop": 0.00468855},
                 '📿🗻🧊': {"S_pol": 26, "N_pol": 38, "S_mid": 38, "N_mid": 46, "S_trop": 47, "N_trop": 47},
@@ -398,6 +418,7 @@ window.ETATS_CHAINE = {
         '🌡️🧮': 287.395,
         '🚩': {
             '🧮': { '🌡️🌊': 286.82 },
+            '🌕': {"🌡️🌕": 1532.7, "📅🌕": 25, "📅🧊🌕": 4509700000.0},
             '🗻': {
                 '🍰🗻🧊': {"S_pol": 0.445268, "N_pol": 0.00902081, "S_mid": 0.000153248, "N_mid": 0.00133519, "S_trop": 0.00145346, "N_trop": 0.00465287},
                 '📿🗻🧊': {"S_pol": 26, "N_pol": 38, "S_mid": 38, "N_mid": 46, "S_trop": 47, "N_trop": 47},

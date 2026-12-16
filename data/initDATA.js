@@ -105,8 +105,8 @@
     // ============================================================================
     // Création DATA depuis KEYS (dico.js) + clone DEFAULT.TUNING dans DATA['🎚️'].
     // ============================================================================
-    // Les groupes de DATA à leur état VIERGE (KEYS + jauges par défaut) : DATA au chargement, et l'état d'où la courbe magma
-    // de 🔥 est calculée (CONVERGE.poserMagma), pour qu'elle ne dépende d'aucun clic précédent.
+    // Les groupes de DATA à leur état VIERGE (KEYS + jauges par défaut) : DATA au chargement, et l'état d'où part un clic frise
+    // (CLICS.frise), pour qu'il ne dépende d'aucun clic précédent.
     function donneesVierges() {
         var KEYS = window.KEYS;
         var DATA = {};
@@ -146,7 +146,6 @@
         DATA['🧮']['🌊〰️'] = null;         // transport océanique vers le nord aux 121 bords de MERIDIEN.GRILLE [W/m² par unité de x], posé par le profil
         DATA['🧮']['🌡️🌊'] = null;         // T de l'océan profond : celle de l'état initial de l'époque (CLICS.frise, EPOCH.🚩), sinon posée à la fin du premier calcul
         DATA['🧮']['🌡️⏮'] = null;          // T de surface à la fin du calcul précédent (début du clic), posée par avancerOceanProfond
-        DATA['🌕']['🧲🌕〰️'] = null;      // courbe magma de 🔥, posée par CONVERGE.poserMagma (api.run) au premier clic frise qui en a besoin
         DATA['📜']['🔘🔬'] = null;         // précision demandée sur T (K), posée par api.prepare (config.precisionK)
         DATA['📜']['🔺🍰🧯'] = null;      // écart des gaz halogénés à leur mesure, par gaz : posé à l'entrée dans une époque (CLICS, HALOGENES.ecartNul)
         DATA['📜']['🧫'] = null;           // biosphère marine du clic, posée à chaque calcul (getEpochDateConfig, convergence/compute.js)

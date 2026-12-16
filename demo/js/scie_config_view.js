@@ -2,10 +2,10 @@
 // Desc: L'AFFICHAGE DE LA CONFIGURATION : je transforme les objets de config en tableaux lisibles (json2html) et
 //       je développe les formules d'albédo et de flux. Je ne fais que MONTRER — c'est ce découpage qui permet
 //       à API_BILAN d'en dériver une version où les champs deviennent éditables.
-// Version 1.0.4
+// Version 1.0.5 — 📝 (récits des boutons) hors de l'affichage ; grands entiers d'un texte en puissances de dix.
 // - v1.0.4 (2026-12-15): plus de picto pour l'exposant de l'ozone (constante déclarée de radiative/solaire.js, hors jauges).
 // - v1.0.3 (2026-10-30): plus de picto pour la rampe de la mer gelée (jauge HYSTERESIS retirée).
-// Date: [December 15, 2026]
+// Date: [December 16, 2026]
 //   - copie API (2026-09-20) de la page scientifique de CO2. La page de CO2 reste la reference
 //     pour l'affichage ; cette copie-ci vit dans demo/ pour que le depot API se teste seul, et
 //     c'est elle qui gagne la frise horizontale et les champs de configuration modifiables.
@@ -155,12 +155,13 @@ function json2html(obj, title, source, objName = null, categoryKey = null) {
         if (value === undefined) return 'undefined';
         if (typeof value === 'number') return formatNumber(value);
         if (typeof value === 'boolean') return value.toString();
-        if (typeof value === 'string') return `'${value}'`;
+        if (typeof value === 'string') return `'${value.replace(/\d{7,}/g, (n) => Number(n).toExponential(3))}'`;   // un JSON dans un texte : ses grands entiers aussi
         if (Array.isArray(value)) {
             return '[' + value.map(formatValue).join(', ') + ']';
         }
         if (typeof value === 'object') {
-            const entries = Object.entries(value).map(([k, v]) => `'${k}':${formatValue(v)}`);
+            // 📝 : texte d'interface (récits des infobulles, data/alphabet.js), pas une grandeur de la config
+            const entries = Object.entries(value).filter(([k]) => k !== '📝').map(([k, v]) => `'${k}':${formatValue(v)}`);
             return '{' + entries.join(', ') + '}';
         }
         return String(value);

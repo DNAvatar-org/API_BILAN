@@ -1,9 +1,9 @@
 // File: API_BILAN/demo/scie_results_view.js - Affichage des résultats et de la convergence
 // Desc: Les RÉSULTATS : le pas-à-pas de la convergence, le bilan final, les écarts avec le calcul précédent,
 //       et les replis/dépliages de chaque bloc.
-// Version 1.0.1
+// Version 1.0.2 — répartition de l'effet de serre : N₂O et O₃ affichés avec les autres.
 // - v1.0.1 (2026-10-13): ligne « pondération vapeur » retirée avec H2O_EDS_SCALE.
-// Date: [September 19, 2026]
+// Date: [December 16, 2026]
 //   - copie API (2026-09-20) de la page scientifique de CO2. La page de CO2 reste la reference
 //     pour l'affichage ; cette copie-ci vit dans demo/ pour que le depot API se teste seul, et
 //     c'est elle qui gagne la frise horizontale et les champs de configuration modifiables.
@@ -162,10 +162,10 @@ function displayConvergence() {
         html += '<strong>EDS (effet de serre)</strong>: 🧲📛 = ' + fmt(breakdown['🧲📛']) + ' W/m²<br>';
         html += '<em>Attribution</em> : part par τ (τ_X/τ_tot) ; overlap H₂O–CO₂ partagé réaliste (Schmidt 2010 « split the difference »).<br>';
         html += '<strong>Répartition (en W/m² retournés par EDS, normalisé, 🍰📛 ∈ [0, 1])</strong>:<br>';
-        if (breakdown['🍰📛🏭'] != null && breakdown['🍰📛🏭'] > 0) html += `&nbsp;• CO₂: ${fmt(breakdown['🍰📛🏭'])}<br>`;
-        if (breakdown['🍰📛💧'] != null && breakdown['🍰📛💧'] > 0) html += `&nbsp;• H₂O: ${fmt(breakdown['🍰📛💧'])}<br>`;
-        if (breakdown['🍰📛🐄'] != null && breakdown['🍰📛🐄'] > 0) html += `&nbsp;• CH₄: ${fmt(breakdown['🍰📛🐄'])}<br>`;
-        if (breakdown['🍰📛⛅'] != null) { const nv = breakdown['🍰📛⛅']; const nvStr = (nv != null && Number.isFinite(nv)) ? (nv < 0.01 ? '&lt; 0,01' : nv.toFixed(2)) : '—'; html += `&nbsp;• Nuages (⛅): ${nvStr}<br>`; }
+        for (const [k, nom] of [['🏭', 'CO₂'], ['💧', 'H₂O'], ['🐄', 'CH₄'], ['🍳', 'N₂O'], ['🛡', 'O₃'], ['⛅', 'Nuages (⛅)']]) {
+            const v = breakdown['🍰📛' + k];
+            html += `&nbsp;• ${nom}: ${v < 0.01 ? '&lt; 0,01' : fmt(v)}<br>`;
+        }
         html += '</div>';
     }
     const T_final_K = DATA['🧮']['🧮🌡️'] != null ? DATA['🧮']['🧮🌡️'] : null;

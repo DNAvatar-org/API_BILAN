@@ -216,20 +216,18 @@ window.CLICS = (function () {
         },
 
         /** Clic sur la frise : on (re)part de l'époque, sa graine, sans rien hériter du clic précédent (voile, eau des
-         *  météorites, ni l'état de l'intérieur : 🌡️🌕 = 0 → INTERIEUR.avancer repart de la condition initiale de la config et
-         *  intègre jusqu'à la date de l'époque, au lieu de prolonger l'histoire des clics précédents ; ni le gradient méridien :
-         *  T₂ à sa condition initiale). L'état initial est celui de la CONFIG de l'époque : EPOCH.🚩, l'état où la chaîne de
-         *  clics arrive à ▶ (config/etats_chaine.js) — calottes portées, et océan profond là où il n'a pas rejoint la surface
-         *  (📱) : le clic frise rend le point de la chaîne, les clics suivants la continuent. */
+         *  météorites, ni le gradient méridien : T₂ à sa condition initiale). L'état initial est celui de la CONFIG de l'époque :
+         *  EPOCH.🚩, l'état où la chaîne de clics arrive à ▶ (config/etats_chaine.js) — calottes portées, intérieur (🌕 : la
+         *  chaîne l'a intégré depuis l'océan de magma de 🔥, le clic n'a pas à le refaire), et océan profond là où il n'a pas
+         *  rejoint la surface (📱) : le clic frise rend le point de la chaîne, les clics suivants la continuent. */
         frise: function (epochId) {
             // L'état d'où part un clic frise ne dépend que de l'époque : chaque groupe de DATA est remis à son état VIERGE
-            // (window.DONNEES_VIERGES, data/initDATA.js — la même référence que CONVERGE.poserMagma), en place : les objets des
-            // groupes restent ceux que tiennent les pages. Seuls restent la page et ses réglages : les jauges (🎚️), les
-            // drapeaux de page (🔘), et la courbe magma de 🔥 (🌕🧲🌕〰️), fonction de ses seules entrées, signée par elles
-            // (INTERIEUR.courbeMagma) — un cache de calcul, pas un état de clic. Avant : la stratosphère, l'albédo, la
+            // (window.DONNEES_VIERGES, data/initDATA.js), en place : les objets des
+            // groupes restent ceux que tiennent les pages. Seuls restent la page et ses réglages : les jauges (🎚️) et les
+            // drapeaux de page (🔘). Avant : la stratosphère, l'albédo, la
             // glace saisonnière, les nuages, l'océan profond, le profil méridien du clic précédent servaient de graine
             // (📱 frise après 📱 frise : 14,3335 au lieu de 14,3595 °C).
-            const D = window.DATA, V = window.DONNEES_VIERGES(), courbe = D['🌕']['🧲🌕〰️'];
+            const D = window.DATA, V = window.DONNEES_VIERGES();
             for (const g of Object.keys(D)) {
                 if (g === '🎚️' || g === '🔘') continue;
                 if (!(g in V)) { delete D[g]; continue; }   // groupe posé par un calcul (📊…) : absent d'une page neuve
@@ -237,16 +235,14 @@ window.CLICS = (function () {
                 Object.assign(D[g], V[g]);
             }
             for (const g of Object.keys(V)) if (!(g in D)) D[g] = V[g];
-            D['🌕']['🧲🌕〰️'] = courbe;
             const H = D['📜'];
             poserEpoque(H, epochId);
             H['🔺🌡️💫'] = 0;
             H['🔺🍰⚽'] = 0;
             H['_veilTimelinePulseActive'] = false;
-            window.DATA['🌕']['🌡️🌕'] = 0;
             window.CALOTTES.depuisConfig();
             window.MERIDIEN.depuisConfig();
-            const E0 = window.DATA['📅']['🚩'];   // par groupe de DATA ; toute époque porte 🧮.🌡️🌊 (lu par oceanProfondActif) ; ⚫ : null, sans 🗻
+            const E0 = window.DATA['📅']['🚩'];   // par groupe de DATA ; toute époque porte 🧮.🌡️🌊 (lu par oceanProfondActif) ; ⚫ : null, sans 🗻 ni 🌕
             for (const g of Object.keys(E0)) Object.assign(D[g], structuredClone(E0[g]));
         },
 

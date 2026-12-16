@@ -4,7 +4,6 @@
 //       Aucune dépendance DOM — utilisable API seule.
 //       ⚠️ Groupe SOLVER retiré : calibration statique via window.TUNING.SOLVER (source unique lue par calculations_flux.js).
 // Version 1.4.3 — groupe OZONE retiré (l'exposant de l'ozone est une constante de radiative/solaire.js).
-// - v1.4.2: une jauge qui change remet la courbe magma de 🔥 (DATA['🌕']['🧲🌕〰️']) à recalculer.
 // - v1.4.1 (2026-10-30): commentaires : jauges FROID / CHAUD / SUBTIL.
 // - v1.4.0 (2026-10-13): TUNING.sensJauge / sensCible — 🔺 monter la jauge réchauffe, 🔻 refroidit, ↕️ ambigu (lu sur effect + min/max).
 // Date: [December 15, 2026]
@@ -54,7 +53,6 @@
         Object.assign(window.DATA['🎚️'].baryByGroup, payload.baryByGroup);
         fillDataTuningFromBary();
         // Une entrée de la courbe magma de 🔥 a changé : recalcul explicite au prochain clic frise qui la lit (api.run).
-        if (JSON.stringify(window.DATA['🎚️']) !== avant) window.DATA['🌕']['🧲🌕〰️'] = null;
     }
 
     // ── SENS D'UNE JAUGE : que fait la température quand la jauge MONTE ? ─────────────────────────────────────────────

@@ -1519,46 +1519,6 @@ async function olrNetA(T_K) {
 }
 CONVERGE.olrNetA = olrNetA;
 
-// ── COURBE DE L'OCÉAN DE MAGMA SOUS 🔥 (DATA['🌕']['🧲🌕〰️']) ─────────────────────────────────────────────────
-// Il n'y a qu'UNE histoire de l'intérieur : un clic frise hors de 🔥 en repart à 🌡️🌕 de 🔥, et son océan de magma refroidit
-// sous l'atmosphère de 🔥 (composition, eau, albédo de son clic frise), pas sous celle de l'époque cliquée. Les 9 transferts
-// (echantillonnerMagma, olrNetA) se font sur un DATA VIERGE (data/initDATA.js, aux jauges du calcul) mis dans l'état d'un clic
-// frise 🔥 (api.prepare), résolution spectrale fixe ; DATA est ensuite rendu — les mêmes objets, non touchés. Posée une fois, signée par ses entrées
-// (INTERIEUR.signatureMagma) : périmée, elle crashe à la lecture (INTERIEUR.courbeMagma).
-async function poserMagma(callback) {
-    const DATA = window.DATA, E0 = window.INTERIEUR.epoqueInitiale(), signature = window.INTERIEUR.signatureMagma();
-    const cles = Object.keys(DATA), gardes = {}, anim = window.SYNC_STATE.animEnabled, V = window.DONNEES_VIERGES();
-    for (const c of cles) { gardes[c] = DATA[c]; delete DATA[c]; }
-    Object.assign(DATA, V);                                  // aucun héritage d'un clic précédent (stratosphère, albédo, océan profond…)
-    DATA['🎚️'] = structuredClone(gardes['🎚️']);              // les jauges du calcul : une entrée de la courbe (signatureMagma)
-    let courbe;
-    try {
-        window.CLICS.frise(E0['📅']);
-        window.SYNC_STATE.animEnabled = false;
-        window.COMPUTE.getMasses();
-        DATA['🧮']['previous'] = [];
-        DATA['🧮']['🧮🔄🌊'] = 0;
-        DATA['🧮']['🧮🔄🪩'] = 0;
-        initForConfig();
-        const N = DATA['🌕'];   // l'état d'où avancer repart à ▶ de 🔥 (INTERIEUR.avancer)
-        N['🌡️🌕'] = E0['🌡️🌕']; N['📅🌕'] = E0['▶']; N['📅🧊🌕'] = 0;
-        DATA['🧮']['🔬🌈'] = window.CONFIG_COMPUTE.maxSpectralBinsConvergence;
-        const aire = 4 * Math.PI * Math.pow(DATA['📜']['📐'] * 1000, 2);
-        const ech = await window.INTERIEUR.echantillonnerMagma(N['🌡️🌕'], async function (T_K) {
-            const net = await olrNetA(T_K);
-            await respirer(callback, 'Init', 'intérieur');
-            return net;
-        });
-        courbe = { ech: ech, aire: aire, signature: signature };
-    } finally {
-        for (const c of Object.keys(DATA)) if (!(c in gardes)) delete DATA[c];
-        for (const c of cles) DATA[c] = gardes[c];
-        window.SYNC_STATE.animEnabled = anim;
-    }
-    DATA['🌕']['🧲🌕〰️'] = courbe;
-}
-CONVERGE.poserMagma = poserMagma;
-
 // ── SONDE DIAGNOSTIC : OLR(CO₂) à T FIGÉE (v-2026-07-16) ───────────────────────────────────────
 // But : isoler la réponse RADIATIVE PURE de la boucle de convergence. Sur la branche froide, si l'OLR
 // MONTE quand le CO₂ monte (à T fixe), c'est l'anti-serre (inversion) qui empêche le CO₂ de piloter la
