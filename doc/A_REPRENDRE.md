@@ -471,6 +471,12 @@ Reste à faire : la peau de surface AIRS/MODIS.
 
 ## 9. Interface
 
+- **Demande de l'utilisateur (16 décembre) : prolonger l'orange d'Histoire après 2025** par les quatre suites de scénario
+  (SSP1-2.6, 2-4.5, 3-7.0, 5-8.5 : onze tranches chacune jusqu'à 2300), générées et enregistrées comme le reste de la courbe,
+  SANS étiquette sur le tracé ; la bulle immédiate d'un point (alt0sec) précise alors les quantités d'émissions de sa tranche
+  (CO₂, CH₄, N₂O, soufre). À faire : quatre branches dans `courbe_modele.py clics` (départ de l'état de 2025 de la chaîne),
+  émissions de la tranche dans `point_modele.js`, rendu des branches et bulle dans `static/histoire/`. Après le lot des gaz
+  halogénés, qui déplace 2025 et la suite.
 - Boutons du futur (r197b) : personne n'a ouvert le navigateur ; liste de ce que l'utilisateur teste,
   `_sondes/r197b_boutons/RAPPORT.md` § 8 (libellés et infobulles des quatre boutons, onze clics jusqu'à 2300, F5).
 - Organigramme : le logo du CO₂ peut passer derrière la liste des albédos (la déclarer comme obstacle effondre l'éventail).
