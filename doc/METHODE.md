@@ -163,6 +163,11 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    gouttes sur terre par type de surface ensuite. Condition (contre-vérification) : f_ad doit PORTER l'eau marine de chaque
    régime (≈ 43 g/m² tropiques, 59 à 30–60°), sinon il ne gagne rien ou éclaircit dans le mauvais sens ; la part de cumulus
    (≈ 0,5, 0,4–0,65 aux tropiques) se lit d'abord sur GOCCP-OPAQ (étape a), critères au § 4 de `CONTRE_VERIF.md`.
+   **Étape (a) faite (r200b, `_sondes/r200b_part_cumulus/RAPPORT.md`)** : GOCCP-OPAQ de JOUR (`_donnees_brutes/
+   calipso_goccp_opaq_jour_2010/`, le jour + nuit faussait la part mince), f_Sc 0,766 (Braun et al. 2018,
+   `_donnees_brutes/braun2018_fad_stratocumulus/`), f_Cu 0,35 (Gerber 2008). s tropiques 0,58–0,73 (accord limite), 30–60°
+   0,12–0,57 (désaccord), pôles sans lecture ; l'eau marine qui en découle (41–47 / 57–63 g/m²) tombe sur la demande de r200.
+   Suite : essai en copie sur l'intervalle de s, code décrit au § 5 du rapport.
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
