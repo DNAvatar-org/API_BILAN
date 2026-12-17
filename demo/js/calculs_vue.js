@@ -1,7 +1,8 @@
 // File: API_BILAN/demo/js/calculs_vue.js
 // Desc: Vue des calculs des jauges (fenêtre Calculs de l'index) : la compensation face à CERES prévue pour le réglage courant
 //       (matrice de sensibilité, 📱 à T mesurée, par zone et globe), les positions des composantes, les réglages gardés (📌, avec
-//       la température notée), et les derniers résultats de 🧮 compenser et 🧮 ACP (boutons de la fenêtre Tuning).
+//       la température notée), et le dernier résultat de 🧮 compenser (bouton de la fenêtre Tuning).
+// Version 1.2.0 — réglage gardé identique aux jauges courantes entouré d'un halo vert ; 🧮 ACP retiré.
 // Version 1.1.0 — composantes nommées (ACP_JAUGES.nom) à la place de CPn.
 // Version 1.0.0
 // Date: 2026-12-17
@@ -12,7 +13,7 @@
 (function () {
     const f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
     const CLE_GARDES = 'tuning_reglages_gardes';   // localStorage : [{ quand, note, bg }]
-    const resultats = { compenser: null, acp: null };
+    const resultats = { compenser: null };
     /** Logo et nom de la composante de rang n. */
     function etiquette(n) { const N = window.ACP_JAUGES.nom(n); return N.logo + ' ' + N.nom; }
 
@@ -57,29 +58,17 @@
             + '(δT = δF / 1,33). À 📱 toute jauge qui change la température change le réfléchi ou l\'OLR, donc CERES : rien ne la reprend '
             + 'sans rendre la compensation. Cet écart est la pièce froide manquante (METHODE § 4 : 1,3 à 3,0 W/m²), pas un réglage.</p>';
     }
-    function acpHtml(A) {
-        const s = function (x) { return (x > 0 ? '+' : '−') + Math.abs(x).toFixed(2); };
-        let cumul = 0;
-        return '<h3>🧮 ACP des essais (corrélations entre les 12 grandeurs, sans CERES)</h3>'
-            + '<table class="jv-table"><thead><tr><th>Composante</th><th>Part</th><th>Cumul</th><th>Grandeurs qui bougent ensemble</th>'
-            + '<th>Jauges qui la portent</th></tr></thead><tbody>'
-            + A.filter(function (c) { return c.part >= 0.005; }).map(function (c, n) {
-                cumul += c.part;
-                return '<tr><td title="' + window.ACP_JAUGES.nom(n).sens + '">' + etiquette(n) + '</td><td class="jv-num">' + (100 * c.part).toFixed(1) + ' %</td><td class="jv-num">'
-                    + (100 * cumul).toFixed(1) + ' %</td><td>' + c.grandeurs.slice(0, 4).map(function (g) { return s(g.w) + ' ' + g.nom; }).join(', ')
-                    + '</td><td>' + c.jauges.slice(0, 4).map(function (j) { return s(j.score) + ' ' + j.cle; }).join(', ') + '</td></tr>';
-            }).join('') + '</tbody></table>';
-    }
     function gardes() { const g = window.localStorage.getItem(CLE_GARDES); return g === null ? [] : JSON.parse(g); }
     function ecrireGardes(g) { window.localStorage.setItem(CLE_GARDES, JSON.stringify(g)); }
     function gardesHtml() {
-        const g = gardes();
+        const g = gardes(), bg = window.DATA['🎚️'].baryByGroup;
+        const courant = function (r) { return Object.keys(bg).every(function (k) { return k in r.bg && Math.abs(bg[k] - r.bg[k]) < 1e-6; }); };
         return '<h3>📌 Réglages gardés</h3>'
             + (g.length === 0 ? '<p class="jv-note">Aucun : « 📌 garder » note le réglage courant.</p>'
                 : '<table class="jv-table"><thead><tr><th>quand</th><th>note (T de 2000…)</th><th>🪩</th><th>🌑</th><th>🌑🔆</th><th></th></tr></thead><tbody>'
                 + g.map(function (r, n) {
                     const P = prevoir(r.bg);
-                    return '<tr><td>' + r.quand + '</td><td><input class="cv-note" data-garde="' + n + '" value="' + r.note.replace(/"/g, '&quot;') + '"></td>'
+                    return '<tr' + (courant(r) ? ' class="cv-actif" title="Ce réglage est celui des jauges"' : '') + '><td>' + r.quand + '</td><td><input class="cv-note" data-garde="' + n + '" value="' + r.note.replace(/"/g, '&quot;') + '"></td>'
                         + '<td class="jv-num">' + f(P.globe.swTous) + '</td><td class="jv-num">' + f(P.globe.olrTous) + '</td><td class="jv-num">' + f(P.globe.olrClair) + '</td>'
                         + '<td><button type="button" class="cv-rappeler" data-garde="' + n + '" title="Remettre les jauges à ce réglage">↩</button>'
                         + '<button type="button" class="cv-oublier" data-garde="' + n + '" title="Oublier ce réglage">✕</button></td></tr>';
@@ -96,8 +85,7 @@
             + '. Matrice du ' + M.date + ' (moteur ' + M.moteur + ', 📱 à ' + M.T_C + ' °C, ' + M.points + ' points) ; vérifiée par '
             + 'sonde à moins de 0,35 W/m² près.</p>'
             + gardesHtml()
-            + (resultats.compenser === null ? '' : compenserHtml(resultats.compenser))
-            + (resultats.acp === null ? '' : acpHtml(resultats.acp));
+            + (resultats.compenser === null ? '' : compenserHtml(resultats.compenser));
     }
 
     /** Construit la vue ; poser({ clé: % }) applique un réglage (l'hôte). */
@@ -130,7 +118,7 @@
         rafraichir(conteneur);
     }
 
-    /** Un résultat des boutons de la fenêtre Tuning : 'compenser' ou 'acp'. */
+    /** Un résultat des boutons de la fenêtre Tuning : 'compenser'. */
     function resultat(nom, R) {
         if (!(nom in resultats)) throw new Error('[CALCULS_VUE] résultat inconnu : ' + nom);
         resultats[nom] = R;

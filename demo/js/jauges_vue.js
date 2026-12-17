@@ -5,6 +5,7 @@
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
 // Version 1.16.0 — 📡 CERES remet les jauges par défaut (celles du calage) ; la recherche par calculs est retirée.
 // Version 1.15.0 — 📡 calage CERES = calage à la température voulue (calculs réels) ; plus de bouton 🎯 à part.
+// Version 1.15.0 — bouton 🧮 ACP retiré (il ne faisait qu'afficher la table de l'analyse, sans rien régler).
 // Version 1.14.0 — 🎯 convergence : calage CERES le plus proche à la température calculée voulue.
 // Version 1.14.0 — chaque composante porte son nom (acp_jauges.js NOMS) à la place de CPn.
 // Version 1.13.0 — un seul trait (composantes / paramètres), sans sous-titres ; paramètres en petit.
@@ -79,9 +80,6 @@
     const COMPENSER_TITRE = 'Porte les composantes là où la compensation face à CERES est la plus faible (réfléchi et OLR tous ciels, '
         + 'réfléchi de ciel clair gardé juste), bilan net libre. Ce qu\'elle cachait ressort en Δnet : de la chaleur que rien de '
         + 'ce qui échappe à CERES ne peut reprendre en 2000. Résultat dans la fenêtre Calculs.';
-    const ACP_TITRE = 'ACP des essais de jauges, sans mesure : la matrice des effets de chaque jauge, normalisée, fois sa transposée '
-        + '(corrélations entre grandeurs) ; ses valeurs propres disent combien de réglages indépendants les jauges portent, et '
-        + 'lesquelles font la même chose. Résultat dans la fenêtre Calculs.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
     function pct(p) {
@@ -210,7 +208,6 @@
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         composantes = window.ACP_JAUGES.principales();
         conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + CERES_TITRE + '">📡 CERES</button>'
-            + '<button type="button" class="jv-acp" title="' + ACP_TITRE + '">🧮 ACP</button>'
             + '<button type="button" class="jv-compenser" title="' + COMPENSER_TITRE + '">🧮 compenser</button>'
 
             + '<button type="button" class="jv-ouvrir-detail">détail…</button>'
@@ -251,7 +248,6 @@
                 poserEtat();
                 afficher('compenser', R);
             }
-            if (el.classList.contains('jv-acp')) afficher('acp', window.ACP_JAUGES.analyser());
             if (el.classList.contains('jv-mesures')) {
                 poser(Object.assign({}, window.DEFAULT.TUNING.baryByGroup));
                 rafraichir(conteneur);
