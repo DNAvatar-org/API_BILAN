@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.3.0 — bouton 📡 valeurs mesurées (chaque jauge à t.default).
 // Version 1.2.0 — 🩹 à côté du sens : compensation déplacée (🪩 réfléchi, 🌑 OLR) et côté qui la réduit (⏫ / ⏬).
 // Version 1.1.0 — une colonne : valeur et fourchette avec leur unité, équation (LaTeX, MathJax de l'hôte), lien DOI.
 // Date: 2026-12-17
@@ -39,6 +40,15 @@
         const c = t.compensation, f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
         return '🩹 de 0 % à 100 % (matrice, 📱 à T mesurée) : réfléchi 🪩 ' + f(c['🪩']) + ' W/m² (à baisser), OLR 🌑 ' + f(c['🌑'])
             + ' W/m² (à monter), OLR ciel clair 🌑🔆 ' + f(c['🌑🔆']) + ' W/m². ⏫ : monter la jauge réduit cette compensation ; ⏬ : la baisser.';
+    }
+
+    /** 📡 valeurs mesurées : chaque jauge à la valeur centrale de sa source (t.default), son % dans sa fourchette. */
+    const MESURES_TITRE = 'Chaque jauge à la valeur centrale de sa source (mesure satellite ou in situ, ⚠️ milieu de la fourchette '
+        + 'imposée quand il n\'y en a pas) : le point de départ, avant tout réglage vers la compensation 🩹.';
+    function pctMesures() {
+        const r = {};
+        for (const t of window.FINE_TUNING_BOUNDS.targets) r[t.key] = (t.default - t.min) / (t.max - t.min) * 100;
+        return r;
     }
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
@@ -121,7 +131,8 @@
     function monter(conteneur, poser) {
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains, '
-            + 'une jauge chacun</span><button type="button" class="jv-ouvrir-detail">détail…</button></div>'
+            + 'une jauge chacun</span><button type="button" class="jv-mesures" title="' + MESURES_TITRE + '">📡 valeurs mesurées</button>'
+            + '<button type="button" class="jv-ouvrir-detail">détail…</button></div>'
             + '<div class="jv-grille">' + F.targets.map(function (t) { return jauge(t, bg); }).join('') + '</div>'
             + '<dialog class="jv-detail"><div class="jv-detail-tete"><span>🧩 ' + F.targets.length + ' paramètres, '
             + Object.keys(F.jauges).length + ' familles</span><button type="button" class="jv-fermer" title="Fermer (Échap)">✕</button></div>'
@@ -138,6 +149,7 @@
         conteneur.addEventListener('click', function (e) {
             const el = e.target;
             if (el.classList.contains('jv-pas')) changer(el.dataset.jauge, window.DATA['🎚️'].baryByGroup[el.dataset.jauge] + Number(el.dataset.pas));
+            if (el.classList.contains('jv-mesures')) { poser(pctMesures()); rafraichir(conteneur); }
             if (el.classList.contains('jv-ouvrir-detail')) conteneur.querySelector('.jv-detail').showModal();
             if (el.classList.contains('jv-fermer')) conteneur.querySelector('.jv-detail').close();
         });
