@@ -3,7 +3,8 @@
 //       grandeur, et comment il se dit en clair. Rien que des définitions — aucun DOM, aucune image, aucun
 //       chemin de fichier. C'est ce qui me rend chargeable par n'importe quel hôte de l'API, y compris un
 //       banc sans interface. Le rendu (lexique HTML, pictos PNG, logos) vit dans CO2/static/compute/alphabet_render.js.
-// Version 2.8.3
+// Version 2.9.0
+// - v2.9.0 (2026-12-17): 🩹 compensation (réfléchi 🪩 trop fort, OLR 🌑 trop faible), 🔆 ciel clair, ⏫ ⏬ côté de la jauge qui la réduit : jauges de la fenêtre Tuning.
 // - v2.8.3 (2026-12-15): 🛢 ⛽ 🪾 nomment les scénarios d'émissions de 📱 ; × (facteur de tranche) retiré.
 // - v2.8.2 (2026-12-10): 🚩, état initial d'une époque (EPOCH.🚩).
 // - v2.8.1 (2026-12-05): CLOUD_FORMATION retiré (indice ☁️ de Sundqvist, code mort) ; ☁️ = logo des nuages bas.
@@ -228,6 +229,10 @@ const CHARS_DESC = {
     '🌕': 'Géothermie',
     '📛': 'EDS (effet de serre)',
     '🌑': 'Flux sortant (σT⁴)',
+    '🩹': 'Compensation : ce que le moteur ne tient juste que par des erreurs opposées — à la température mesurée de 2000, il réfléchit trop de soleil (🪩 104,2 pour 99,1 W/m²) et émet trop peu d\'infrarouge (🌑 235,6 pour 240,1)',
+    '🔆': 'Ciel clair (sans nuages)',
+    '⏫': 'Monter la jauge (vers 100 %) : réduit la compensation 🩹 qui le précède',
+    '⏬': 'Baisser la jauge (vers 0 %) : réduit la compensation 🩹 qui le précède',
     '☁️': 'Nuages bas (logo des jauges et des fractions de nuages bas)',
     '👁': 'Vu d\'en haut (satellite passif, simulateur ISCCP)',
     // Événements

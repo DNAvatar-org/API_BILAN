@@ -1,6 +1,7 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
+// Version 2.31.0 — EARTH.PROFIL (λ d'O'Gorman 2011, interface σ_I de Stone, latitude de la zone barocline), en jauges.
 // Version 2.30.0 — EARTH.HALOGENES_BOITE (bilan de masse des gaz halogénés après 2025).
 // Version 2.29.0 — EARTH.CH4_BOITE, EARTH.N2O_BOITE (bilans de masse du CH₄ et du N₂O après 2025) ; OZONE_DATE.CH4_DU_PAR_PPM.
 // Version 2.28.0 — EARTH.OZONE_DATE : la forme d'ozone est l'état naturel ; écarts anthropiques par année du calendrier (OMI/MLS v2).
@@ -599,6 +600,17 @@ EARTH.WATER_PARTITION_DELTA_P_ATM = 1;  // [atm]
 // Radiation §2.5 ; Liou 2002). Sans lui, chaque couche est traitée comme si tout le flux montait à la verticale :
 // l'atmosphère paraît 1,66 fois trop transparente. Équation (angle moyen d'un flux isotrope), pas un réglage.
 EARTH.DIFFUSIVITE = 1.66;  // [-]
+
+// ─── PROFIL de la troposphère barocline (radiative/calculations.js temperatureEnvironnement, physics/calottes.js) ────────
+// Trois nombres des lois de Held 1982 / Stone 1978 / O'Gorman 2011 / Schneider & Walker 2006, en jauges (config/fine_tuning_bounds.js) :
+//   · LAMBDA_HUMIDE : asymétrie montée / descente des tourbillons (O'Gorman 2011, J. Atmos. Sci. 68:75) : la stabilité sèche
+//     tenue par la criticité vaut Δ_h + λ·Δ_ma ; λ = 0,5 : symétrie ; λ = 1 : ascendances infiniment étroites ; ≈ 0,55–0,6 aux
+//     latitudes moyennes (NCEP-2, sa fig. 3), 0,64 (énergie des tourbillons de son GCM), 0,74 (cycles de vie baroclines WRF) ;
+//   · SIGMA_INTERFACE : niveau p_I/p_s où Stone (1978) lit le gradient horizontal et Γ_d (modèle à deux niveaux) ;
+//   · LAT_BAROCLINE_DEG : latitude où se lisent tan φ et ∂T/∂φ (Schneider & Walker 2006 : latitude du flux de chaleur des
+//     tourbillons maximal) ; par défaut le milieu en aire de la zone 30–60°.
+EARTH.PROFIL = { LAMBDA_HUMIDE: 0.6, SIGMA_INTERFACE: 0.6,                                  // [-], [Pa/Pa]
+    LAT_BAROCLINE_DEG: Math.asin((Math.sin(Math.PI / 6) + Math.sin(Math.PI / 3)) / 2) * 180 / Math.PI };   // [°] 43,1
 
 // ─── NUAGES : nuage ADIABATIQUE de la parcelle, limité par la pluie ; fraction mesurée ──────────────────────────────
 // La parcelle sature au niveau de condensation (base), son excès d'eau condense en montant ; les gouttes grossissent

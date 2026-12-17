@@ -180,6 +180,7 @@
 //       par bande et par date.
 // Version 1.40.0 — sous-pas de Heun de la fin du clic : τ_b / PAS_PAR_REBOND (la calotte marine et son socle sont résolus ensemble).
 // Version 1.39.0 — air libre barocline : gradient min(Γ_p, Γ_h) par couche (RADIATIVE.gradientBarocline), comme le transfert.
+// Version 1.39.0 — air libre : σ_I de EARTH.PROFIL (jauge).
 // Version 1.38.0 — air libre des calottes : stabilité de la zone barocline avec sa part humide (RADIATIVE.stabiliteHumideEtat).
 // Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -726,8 +727,8 @@
                 }
             };
             let iI = 0;
-            while (P[iI] > 0.6 * p0) { iI++; etendre(iI + 1); }
-            const gSec = c.LOI.gammaSec(T[iI], 0), delta = window.RADIATIVE.stabiliteExtratropicale(gSec, 0.6) + window.RADIATIVE.stabiliteHumideEtat(gSec);
+            while (P[iI] > window.EARTH.PROFIL.SIGMA_INTERFACE * p0) { iI++; etendre(iI + 1); }
+            const gSec = c.LOI.gammaSec(T[iI], 0), delta = window.RADIATIVE.stabiliteExtratropicale(gSec) + window.RADIATIVE.stabiliteHumideEtat(gSec);
             const HT = (T0 - Tstrato + delta) / gSec, nH = Math.max(0, Math.ceil(HT / K.PAS_COLONNE_M));   // [m] (Held 1982 §4)
             etendre(nH + 1);
             const gp = (k) => (T[k] - T[k + 1]) / K.PAS_COLONNE_M;                       // [K/m] gradient de la parcelle, couche k

@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.2.0 — 🩹 à côté du sens : compensation déplacée (🪩 réfléchi, 🌑 OLR) et côté qui la réduit (⏫ / ⏬).
 // Version 1.1.0 — une colonne : valeur et fourchette avec leur unité, équation (LaTeX, MathJax de l'hôte), lien DOI.
 // Date: 2026-12-17
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -21,6 +22,23 @@
     function avecUnite(t, v) {
         if (t.unit === 'm' && Math.abs(t.max) < 1e-3) return valeur(parseFloat((v * 1e6).toPrecision(6))) + ' µm';
         return valeur(v) + (t.unit === '-' ? '' : ' ' + t.unit);
+    }
+
+    /** 🩹 : les compensations que la jauge déplace de plus de 0,3 W/m² sur sa fourchette (t.compensation, matrice de sensibilité,
+     *  tous ciels), chacune avec le côté de la jauge qui la RÉDUIT : 🪩 réfléchi à baisser, 🌑 OLR à monter. */
+    const COMP_SEUIL = 0.3;   // [W/m²] sous la règle 5 (0,15 K ≈ 0,2 W/m²) on ne dit rien
+    function compensation(t) {
+        const c = t.compensation;
+        const bout = function (logo, d, voulu) {
+            if (Math.abs(d) < COMP_SEUIL) return '';
+            return '<span class="jv-comp-un">' + logo + (d * voulu > 0 ? '⏫' : '⏬') + '</span>';
+        };
+        return bout('🪩', c['🪩'], -1) + bout('🌑', c['🌑'], 1);
+    }
+    function compensationTitre(t) {
+        const c = t.compensation, f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
+        return '🩹 de 0 % à 100 % (matrice, 📱 à T mesurée) : réfléchi 🪩 ' + f(c['🪩']) + ' W/m² (à baisser), OLR 🌑 ' + f(c['🌑'])
+            + ' W/m² (à monter), OLR ciel clair 🌑🔆 ' + f(c['🌑🔆']) + ' W/m². ⏫ : monter la jauge réduit cette compensation ; ⏬ : la baisser.';
     }
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
@@ -74,6 +92,7 @@
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="1">+</button>'
             + '<span class="jv-pct" data-jauge-pct="' + t.key + '">' + pct(bg[t.key]) + '%</span>'
             + '<span>' + window.TUNING.sensCible(t).logo + '</span>'
+            + '<span class="jv-comp" title="' + compensationTitre(t) + '">' + compensation(t) + '</span>'
             + '<span class="jv-val" data-jauge-val="' + t.key + '"></span>'
             + '<span class="jv-plage">[' + avecUnite(t, t.min) + ' → ' + avecUnite(t, t.max) + ']</span>'
             + '<span class="jv-eq">\\(' + t.equation + '\\)</span>'

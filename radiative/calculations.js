@@ -1,5 +1,6 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
+// Version 1.32.0 — stabilité barocline : λ·Δ_ma (O'Gorman 2011), σ_I et latitude de EARTH.PROFIL (jauges).
 // Version 1.31.0 — gaz halogénés (CFC, HCFC, HFC, CCl₄, SF₆) : κ_halo du mélange de la date par couche (chimie/halogenes.js), retrait 🧯.
 // Version 1.30.1 — ozone de la date : sans troposphère, pas de part troposphérique (0/0), un écart troposphérique y est un crash.
 // Version 1.30.0 — ozone de la date : chaque couche (troposphère, stratosphère) prend l'écart mesuré de sa colonne (🚂, 📱).
@@ -535,9 +536,9 @@ const OZONE_FORME = (function () {
  * Le gradient méridien est celui de l'état (MERIDIEN.penteSym). Lue par temperatureEnvironnement et par la colonne d'un point
  * des calottes (physics/calottes.js) : une stabilité pour toute la zone barocline.
  */
-function stabiliteExtratropicale(gSec, sigmaI) {
-    const LOI = loiAdiabatique(), ZMID = window.EARTH.ZONES.find((zn) => zn.cle === 'mid');
-    const phi = Math.asin((ZMID.x0 + ZMID.x1) / 2), kappa = window.CONST.R_GAS / (LOI.M_a * LOI.g / gSec);
+function stabiliteExtratropicale(gSec) {
+    const LOI = loiAdiabatique(), P = window.EARTH.PROFIL, sigmaI = P.SIGMA_INTERFACE;
+    const phi = P.LAT_BAROCLINE_DEG * Math.PI / 180, kappa = window.CONST.R_GAS / (LOI.M_a * LOI.g / gSec);
     const dTdPhi = window.MERIDIEN.penteSym(Math.sin(phi)) * Math.cos(phi);   // gradient moyen des deux hémisphères (zone)
     return Math.pow(sigmaI, kappa) * -dTdPhi * Math.tan(phi);
 }
@@ -591,11 +592,11 @@ function gradientBarocline(gp, dz, chute) {
 
 /**
  * Part HUMIDE de la stabilité de la zone barocline, Δ_ma [K] (O'Gorman 2011, J. Atmos. Sci. 68:75, stabilité effective
- * σ_e = σ − λσ*, limite saturée λ = 1 ; Juckes 2000 ; Held 1982 §4) : les tourbillons baroclines ramènent la criticité à ~1 sur la
+ * σ_e = σ − λσ*, λ = EARTH.PROFIL.LAMBDA_HUMIDE, l'asymétrie montée / descente ; Juckes 2000 ; Held 1982 §4) : les tourbillons baroclines ramènent la criticité à ~1 sur la
  * stabilité que ressent leur branche ascendante, qui monte SATURÉE ; la stabilité SÈCHE qui en résulte vaut Δ_h + Δ_ma, où Δ_ma est
  * le gain de θ de la parcelle de surface de la zone mid jusqu'à la tropopause : Δ_ma = T_parcelle(z_ma) + Γ_d z_ma − T_s,mid, z_ma =
  * altitude où la parcelle (même humidité relative de surface que la colonne) atteint T_strato. Sans condensation (parcelle sèche,
- * boule de neige) : Δ_ma ≈ 0, Held sec. Aucun paramètre. Mémorisée sur ses entrées (la parcelle de mid de l'état, relue par la
+ * boule de neige) : Δ_ma ≈ 0, Held sec. Rendue multipliée par λ. Mémorisée sur ses entrées (la parcelle de mid de l'état, relue par la
  * colonne de chaque point des calottes). Contrôle (r195) : à la tropopause observée de 30–60° (≈ 216,5 K), H_T ≈ 12 km et
  * Γ ≈ 5,6 K/km pour ≈ 12 km et 5,8 K/km observés (Held sec : 10,4 km, 6,5 K/km).
  */
@@ -611,7 +612,8 @@ const stabiliteHumideMid = (() => {
             cle = k;
         }
         const TMa = pts.length < 2 ? pts[0].T : T_strato;
-        return { pts: pts, delta: TMa + gSec * zMa - TsMid };
+        // λ (O'Gorman 2011) : la part de la stabilité humide que ressentent les tourbillons (EARTH.PROFIL.LAMBDA_HUMIDE).
+        return { pts: pts, delta: window.EARTH.PROFIL.LAMBDA_HUMIDE * (TMa + gSec * zMa - TsMid) };
     };
 })();
 /** Δ_ma de l'état courant (mêmes entrées que profilAtmosphere) : lue par la colonne d'un point des calottes (physics/calottes.js). */
@@ -647,7 +649,7 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
         for (let k = 0; prof[k].T > T_strato && k < gp.length; k++) prof.push({ z: (k + 1) * PAS, T: prof[k].T - Math.min(gp[k], gammaH) * PAS });
         return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => aZ(prof, z), gammaHeld: gammaH, HT: HT, delta: delta, zStrato: zAtteint(prof) };
     };
-    const pI = 0.6 * P_s;
+    const pI = window.EARTH.PROFIL.SIGMA_INTERFACE * P_s;
     // Γ_d à l'interface p_I, la température de la parcelle interpolée en ln p entre les deux points de 100 m qui l'encadrent. Prise
     // au premier point sous p_I, elle suivait la place de p_I dans son pas : c_p(T) sautait de ~0,7 K de T d'un nœud à l'autre, Γ, H_T
     // et Δ de Held avec lui — toute la troposphère des zones mid et pol bougeait de 0,03 K d'un coup (marche d'OLR de 4e-3 W/m²).
@@ -661,7 +663,7 @@ function temperatureEnvironnement(T_s, x_c0, P_s, T_strato, zMax) {
     const gSecMid = gSecI(ptsMid);
     // [K] stabilité globale des extratropiques : part sèche (gradient horizontal, Held) + part humide (branche ascendante saturée)
     const deltaMa = stabiliteHumideMid(T_s, x_c0, P_s, T_strato, zMax, gSecMid).delta;
-    const deltaExtra = stabiliteExtratropicale(gSecMid, pI / P_s) + deltaMa;
+    const deltaExtra = stabiliteExtratropicale(gSecMid) + deltaMa;
     const zones = window.EARTH.ZONES.map((zn) => {
         const Ts = T_s - dT[zn.cle], pts = zn.cle === 'mid' ? ptsMid : ascension(Ts);
         if (zn.cle === 'trop') return { cle: zn.cle, Ts: Ts, f: zn.f, T: (z) => aZ(pts, z), zStrato: zAtteint(pts) };

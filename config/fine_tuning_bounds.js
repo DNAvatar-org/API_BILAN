@@ -1,5 +1,6 @@
 // File: API_BILAN/config/fine_tuning_bounds.js - Bornes de fine-tuning min/max
 // Desc: En français, dans l'architecture, je définis les bornes d'essais (min, moyenne, max) pour calibrer sans sortir des plages visées.
+// Version 1.14.0 — famille PROFIL : λ (O'Gorman 2011), σ_I, latitude barocline, résidu σ₀ de Manabe ; 🩹 par jauge (compensation).
 // Version 1.13.0 — chaque cible : lien (DOI de la source, vérifié sur Crossref) et equation (LaTeX, la loi qui la lit).
 // Version 1.12.0 — une jauge par paramètre (DATA['🎚️'].baryByGroup[clé]) ; `jauges` = familles (FROID, CHAUD, SUBTIL, NUAGES, SURFACE),
 //   raccourcis qui posent tous leurs paramètres ; 9 paramètres de la matrice r201 ajoutés (EARTH.NUAGES, EARTH['🪩🍰']).
@@ -56,7 +57,13 @@ window.FINE_TUNING_BOUNDS = {
             explication: 'Albédos de la forêt, du sol végétal, de la neige propre et de la forêt enneigée (EARTH[\'🪩🍰\']). '
                 + '100 % = l\'albédo le plus sombre (le plus chaud).',
             mesure: 'Matrice r201, bilan net à 📱 épinglé, borne basse → haute (W/m²) : forêt −0,90 ; sol −0,96 ; neige −1,14 ; '
-                + 'forêt enneigée −0,19.' }
+                + 'forêt enneigée −0,19.' },
+        PROFIL: { logo: '〰️', titre: 'profil de la troposphère et de sa vapeur',
+            explication: 'Nombres des lois du profil hors tropiques (Held 1982, Stone 1978, O\'Gorman 2011, Schneider & Walker 2006) '
+                + 'et de la vapeur en altitude (Manabe & Wetherald 1967). Seul λ a une fourchette mesurée ; les trois autres ont une '
+                + 'fourchette IMPOSÉE, faute de source. 100 % = le côté le plus chaud.',
+            mesure: 'Sonde r206 (_sondes/r206_profil/), 📱 à T mesurée, borne basse → haute (W/m²) : λ net −0,17 ; σ_I −0,19 ; '
+                + 'latitude −1,28 ; résidu −0,93 — tous par l\'OLR.' }
     },
     targets: [
         // CLOUD_FRACTION_BASE [0,17 ; 0,23], CLOUD_FRACTION_INDEX_GAIN [0,08 ; 0,14], OPTICAL_EFF_BASE [1,00 ; 1,20]
@@ -68,6 +75,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'CDNC_OCEAN_CM3',
             lien: 'https://doi.org/10.1029/2006JD007547',
             equation: 'r_e = \\left(\\frac{3\\,\\mathrm{LWC}}{4\\pi\\rho_w k N}\\right)^{1/3}',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -3.89, '🌑': 0.12, '🌑🔆': 0.0 },
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🫧',
             court: 'gouttes mer',
@@ -97,6 +106,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'R_EFF_PLUIE',
             lien: 'https://doi.org/10.5194/acp-21-14079-2021',
             equation: '\\mathrm{LWC}_{pluie} = \\tfrac{4\\pi}{3}\\rho_w k N r_{pluie}^3',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -1.83, '🌑': 0.28, '🌑🔆': 0.01 },
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🌧',
             court: 'seuil pluie',
@@ -119,6 +130,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'LWP_MER',
             lien: 'https://doi.org/10.1175/JCLI3702.1',
             equation: '\\tau = \\frac{3W}{2\\rho_w r_e}',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -2.26, '🌑': 0.16, '🌑🔆': 0.0 },
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🌊',
             court: 'eau mer',
@@ -146,6 +159,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'H_CATABATIQUE_M',
             lien: 'https://doi.org/10.1038/328051a0',
             equation: 'u_{pente} \\propto \\frac{g\\,\\Delta\\theta}{\\theta}\\,\\frac{h\\,\\sin\\alpha}{C_d}',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 },
             objet: function () { return window.DATA['🎚️'].GLACE; },
             logo: '🏔',
             court: 'catabatique',
@@ -166,6 +181,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'VENT_FOND_N_M_S',
             lien: 'https://doi.org/10.1029/2001JD900161',
             equation: 'H = \\rho c_p C_d\\,U\\,(T_a - T_s)',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 },
             objet: function () { return window.DATA['🎚️'].GLACE; },
             logo: '🌬',
             court: 'vent Summit',
@@ -186,6 +203,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'H2O_SURFACE_RH_01',
             lien: 'https://doi.org/10.1175/1520-0469(1967)024<0241:TEOTAW>2.0.CO;2',
             equation: '\\bar r(\\sigma) = RH_s\\,\\frac{\\sigma - 0{,}02}{1 - 0{,}02}',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -1.09, '🌑': -0.05, '🌑🔆': -1.17 },
             objet: function () { return window.DATA['🎚️'].H2O; },
             logo: '💦',
             court: 'humidité',
@@ -206,6 +225,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'SULFATE_CCN_EXPONENT',
             lien: 'https://doi.org/10.5194/acp-18-2035-2018',
             equation: '\\frac{N}{N_{2000}} = \\left(\\frac{m_{SO_4}}{m_{SO_4,2000}}\\right)^{a}',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 },
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🏭',
             court: 'sulfate',
@@ -254,6 +275,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'F_ADIABATIQUE_CONTINENT',
             lien: 'https://doi.org/10.1175/JCLI3342.1',
             equation: '\\mathrm{LWC} = f_{ad}\\,\\mathrm{LWC}_{ad}',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -4.48, '🌑': 0.46, '🌑🔆': 0.01 },
             objet: function () { return window.EARTH.NUAGES; },
             logo: '⛰',
             court: 'f_ad terre',
@@ -273,6 +296,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'R_EFF_GLACE',
             lien: 'https://doi.org/10.1109/TGRS.2012.2227333',
             equation: '\\tau_g = \\frac{3W_g}{2\\rho_g r_g}',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -1.41, '🌑': 0.2, '🌑🔆': 0.0 },
             objet: function () { return window.EARTH.NUAGES; },
             logo: '💎',
             court: 'cristaux',
@@ -292,6 +317,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'T_ENCLUME',
             lien: 'https://doi.org/10.5194/essd-10-583-2018',
             equation: 'T_e(p_{enclume}) = T_{enclume}',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -0.01, '🌑': -2.06, '🌑🔆': -0.02 },
             objet: function () { return window.EARTH.NUAGES; },
             logo: '⛈',
             court: 'T enclume',
@@ -311,6 +338,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'F_POLAIRE_MER',
             lien: 'https://doi.org/10.1029/2000JC000423',
             equation: '1-(1-f_b)(1-f_m)(1-f_h) = N_{pol}',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -0.07, '🌑': -0.01, '🌑🔆': 0.0 },
             objet: function () { return window.EARTH.NUAGES; },
             logo: '🧊',
             court: 'nuages pôles',
@@ -330,6 +359,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'K_MER',
             lien: 'https://doi.org/10.1007/s10712-017-9433-3',
             equation: 'F_{bas} = F_{bas,zone} - K\\,f_{mer}\\,(\\bar T - T_{s0})',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 },
             objet: function () { return window.EARTH.NUAGES; },
             logo: '📉',
             court: 'Klein',
@@ -349,6 +380,8 @@ window.FINE_TUNING_BOUNDS = {
             key: '🪩🍰🌳',
             lien: 'https://doi.org/10.1029/2021JD035987',
             equation: 'A_{sol} = \\textstyle\\sum_i f_i\\,\\alpha_i',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -0.94, '🌑': 0.03, '🌑🔆': 0.01 },
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '🌳',
             court: 'forêt',
@@ -368,6 +401,8 @@ window.FINE_TUNING_BOUNDS = {
             key: '🪩🍰🌍',
             lien: 'https://doi.org/10.1029/2021JD035987',
             equation: 'A_{sol} = \\textstyle\\sum_i f_i\\,\\alpha_i',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -0.98, '🌑': 0.02, '🌑🔆': 0.0 },
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '🌾',
             court: 'sol végétal',
@@ -387,6 +422,8 @@ window.FINE_TUNING_BOUNDS = {
             key: '🪩🍰❄️',
             lien: 'https://doi.org/10.1175/1520-0469(1980)037<2734:AMFTSA>2.0.CO;2',
             equation: 'A_{sol} = \\textstyle\\sum_i f_i\\,\\alpha_i',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -1.0, '🌑': -0.14, '🌑🔆': -0.05 },
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '⛄',
             court: 'neige',
@@ -406,6 +443,8 @@ window.FINE_TUNING_BOUNDS = {
             key: '🪩🍰🌳❄️',
             lien: 'https://doi.org/10.1029/2021JD035987',
             equation: '\\alpha_{neige} = (1-f_F)\\,\\alpha_{sec} + f_F\\,\\alpha_{for\\hat et\\,enneig\\acute ee}',
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -0.17, '🌑': -0.02, '🌑🔆': -0.01 },
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '🌲',
             court: 'forêt neige',
@@ -419,6 +458,93 @@ window.FINE_TUNING_BOUNDS = {
             source: '📡 MODIS (Jia et al. 2022, fig. 8, saison enneigée 50–70° N) : conifères sempervirents ~0,33, conifères caducs ~0,40, feuillus caducs ~0,45.',
             effect: 'negative',
             biblio_ref: 'ALB_FORET_NEIGE'
+        },
+        {
+            group: 'PROFIL',
+            key: 'LAMBDA_HUMIDE',
+            lien: 'https://doi.org/10.1175/2010JAS3537.1',
+            equation: '\\Delta = \\Delta_h + \\lambda\\,\\Delta_{ma}',
+            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': 0.03, '🌑': -0.2, '🌑🔆': -0.08 },
+            objet: function () { return window.EARTH.PROFIL; },
+            logo: '🌀',
+            court: 'λ humide',
+            baryGroup: 'PROFIL',
+            // λ plus grand = troposphère barocline plus stable, plus chaude en altitude, plus d'OLR = plus froid : 100 % = 0,55.
+            min: 0.74,
+            max: 0.55,
+            default: 0.6,
+            unit: '-',
+            note: 'part de la stabilité humide ressentie par les tourbillons baroclines (asymétrie montée / descente)',
+            source: '📡 O\'Gorman 2011 J. Atmos. Sci. 68:75 : 0,55 aux latitudes moyennes (NCEP-2, fig. 3), ≈ 0,6 typique, 0,64 '
+                + '(énergie des tourbillons de son GCM) ; 0,74 dans les cycles de vie baroclines de WRF (page de l\'auteur, pog.mit.edu).',
+            effect: 'negative',
+            biblio_ref: 'LAMBDA_HUMIDE'
+        },
+        {
+            group: 'PROFIL',
+            key: 'SIGMA_INTERFACE',
+            lien: 'https://doi.org/10.1175/1520-0469(1978)035<0561:BA>2.0.CO;2',
+            equation: '\\Delta_h = \\sigma_I^{\\kappa}\\,\\Bigl(-\\frac{\\partial T}{\\partial \\varphi}\\Bigr)\\tan\\varphi',
+            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': 0.02, '🌑': -0.21, '🌑🔆': -0.08 },
+            objet: function () { return window.EARTH.PROFIL; },
+            logo: '📶',
+            court: 'σ interface',
+            baryGroup: 'PROFIL',
+            // σ_I plus haut (interface plus basse) = Δ_h plus grand, troposphère plus chaude en altitude = plus froid : 100 % = 0,5.
+            min: 0.7,
+            max: 0.5,
+            default: 0.6,
+            unit: 'Pa/Pa',
+            note: 'niveau p_I/p_s où se lisent le gradient horizontal et Γ_d (modèle à deux niveaux)',
+            source: '⚠️ Fourchette IMPOSÉE (pas de source) : 0,5 (interface à 500 hPa des modèles à deux niveaux) à 0,7. Stone 1978 '
+                + 'J. Atmos. Sci. 35:561 ; Held 1982 J. Atmos. Sci. 39:412.',
+            effect: 'negative',
+            biblio_ref: 'SIGMA_INTERFACE'
+        },
+        {
+            group: 'PROFIL',
+            key: 'LAT_BAROCLINE_DEG',
+            lien: 'https://doi.org/10.1175/JAS3699.1',
+            equation: 'S_c = -\\frac{f}{\\beta}\\,\\frac{\\partial_y \\bar\\theta_s}{\\Delta_v} \\sim 1,\\quad \\frac{f}{\\beta} = a\\tan\\varphi',
+            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': 0.19, '🌑': -1.47, '🌑🔆': -0.66 },
+            objet: function () { return window.EARTH.PROFIL; },
+            logo: '🧭',
+            court: 'latitude barocline',
+            baryGroup: 'PROFIL',
+            // Plus au nord = tan φ plus grand, Δ plus grand, troposphère plus chaude en altitude = plus froid : 100 % = 40°.
+            min: 50,
+            max: 40,
+            default: 43.06,
+            unit: '°',
+            note: 'latitude où se lisent f/β = a tan φ et ∂T/∂φ de la zone barocline',
+            source: '⚠️ Fourchette IMPOSÉE (pas de source) : 40–50°, autour du flux de chaleur des tourbillons maximal (Schneider & '
+                + 'Walker 2006 J. Atmos. Sci. 63:1569) ; par défaut le milieu en aire de la zone 30–60° (43,1°).',
+            effect: 'negative',
+            biblio_ref: 'LAT_BAROCLINE_DEG'
+        },
+        {
+            group: 'NUAGES',
+            key: 'MW_P_RESIDU',
+            lien: 'https://doi.org/10.1175/1520-0469(1967)024<0241:TEOTAW>2.0.CO;2',
+            equation: '\\bar r(\\sigma) = RH_s\\,\\frac{\\sigma - \\sigma_0}{1 - \\sigma_0}',
+            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
+            compensation: { '🪩': -0.05, '🌑': -0.88, '🌑🔆': -1.01 },
+            objet: function () { return window.EARTH.NUAGES; },
+            logo: '🌫️',
+            court: 'résidu σ₀',
+            baryGroup: 'PROFIL',
+            // σ₀ plus grand = moins de vapeur en altitude, plus d'OLR = plus froid : 100 % = 0.
+            min: 0.05,
+            max: 0,
+            default: 0.02,
+            unit: 'Pa/Pa',
+            note: 'niveau σ₀ où l\'humidité relative de Manabe & Wetherald s\'annule (vapeur de la haute troposphère)',
+            source: '⚠️ Fourchette IMPOSÉE (pas de source) : 0 à 0,05 autour du 0,02 de Manabe & Wetherald 1967 J. Atmos. Sci. 24:241.',
+            effect: 'negative',
+            biblio_ref: 'MW_P_RESIDU'
         }
         // L'exposant de la colonne d'ozone en pO₂ n'est pas une jauge : constante déclarée OZONE.EXPOSANT de radiative/solaire.js
         // (désaccord de modèles photochimiques, sans lien avec le sulfate).

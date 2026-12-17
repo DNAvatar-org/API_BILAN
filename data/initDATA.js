@@ -4,6 +4,7 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
+// Version 1.19.0 — famille PROFIL (λ, σ_I, latitude barocline, résidu σ₀).
 // Version 1.18.0 — humidité de surface 0 %, T des enclumes 0 %, neige 100 % (décision de l'utilisateur).
 // Version 1.17.0 — une jauge par paramètre (16 dans baryByGroup, familles dépliées par tuning.js).
 // Version 1.15.0 — SUBTIL = l'exposant du sulfate seul (groupe OZONE retiré) ; jauges FROID 30 / CHAUD 55 / SUBTIL 80 inchangées.
@@ -72,7 +73,9 @@
         // brillantes, le ciel clair polaire du moteur réfléchit trop).
         baryByGroup: { FROID: 30, CHAUD: 55, SUBTIL: 80, H2O_SURFACE_RH_01: 0,
             F_ADIABATIQUE_CONTINENT: 66.66666666666667, R_EFF_GLACE: 50, T_ENCLUME: 0, F_POLAIRE_MER: 50, K_MER: 50,
-            '🪩🍰🌳': 50, '🪩🍰🌍': 57.142857142857146, '🪩🍰❄️': 100, '🪩🍰🌳❄️': 83.33333333333333 },
+            '🪩🍰🌳': 50, '🪩🍰🌍': 57.142857142857146, '🪩🍰❄️': 100, '🪩🍰🌳❄️': 83.33333333333333,
+            // Profil (r206) : λ 0,6 (O'Gorman 2011), σ_I 0,6, latitude 43,1° (milieu en aire de 30–60°), résidu σ₀ 0,02 (Manabe).
+            LAMBDA_HUMIDE: 73.68421052631582, SIGMA_INTERFACE: 50, LAT_BAROCLINE_DEG: 69.20482858129063, MW_P_RESIDU: 60 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page
