@@ -135,7 +135,7 @@ la porte à −40 °C (sans elle, T des enclumes à 0–37 % plantait la stratos
 aux jauges par défaut (`data/initDATA.js`, ⚖️ 90 %) : 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 12,78 / 12,93 / 12,90 / 12,96 /
 13,65 / 14,61 °C, environ 0,5 K sous la cyan ; score 8,01 (16 clics hors bande sur 140), réchauffement industriel 1,32 °C ✅,
 chaleur stockée 1,34 W/m² ❌ (borne 1,25). Quatre branches de 2025 à 2300 (`HISTOIRE.modele.scenarios`) : 🌐 15,51,
-🏳️‍🌈 16,75, ⛽ 21,84, 🛢 23,83 °C en 2300. États d'époque et magenta refaits (📱 frise 13,79 °C).
+🌈 16,75, ⛽ 21,84, 🛢 23,83 °C en 2300. États d'époque et magenta refaits (📱 frise 13,79 °C).
 
 ## 4. Lots faits, registre, suite
 
