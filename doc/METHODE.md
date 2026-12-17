@@ -226,6 +226,12 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    Dans les fourchettes publiées la compensation ne bouge que de ≈ 0,2 W/m² de chaque côté (T_ENCLUME est une mesure, 40 µm de
    glace n'est pas publié) ; aucun paramètre ne porte l'OLR de ciel clair. À refaire sur le moteur corrigé, avec les candidats
    d'OLR clair (profil d'humidité, MW_P_RESIDU, cirrus, grille) ; les jauges restent d'ici là.
+   **Fait en copie (r205, relu par recalcul, second lecteur dû) : AU REGISTRE** (`_sondes/r205_altitude_zones/`, `PATCH.diff`).
+   Chaque zone lue à sa propre altitude (moyenne d'aire à pression égale, `zn.Tp`) : sur le dépôt OLR −0,10 W/m², net +0,095
+   CHAUD, 📱 libre +0,05 K, coût × 1,085 ; sur r204 la couche polaire des moyens gagne +1,98 K (−35,84 °C pour −24,1), net
+   +0,08 CHAUD. Aucun froid : le manque reste 1,3 à 3,0 W/m². La lecture `zn.Tp` entre avec r204 à son report. La colonne est
+   1 à 2 K sous NCEP à 850–500 hPa dans les deux conventions : le défaut est le PROFIL (physique). **Prochain geste** : profil
+   de la troposphère hors tropiques et polaire contre MSU, vapeur haute contre HIRS.
 3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
