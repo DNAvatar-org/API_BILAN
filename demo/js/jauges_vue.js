@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.11.0 — résultats de 🧮 / 📡 dans la fenêtre Calculs (afficher, hôte).
 // Version 1.10.0 — composantes en position absolue (50 % = valeurs des sources), 🧮 compenser.
 // Version 1.9.0 — une jauge par composante principale (🧮 CP1…), en tête de la fenêtre.
 // Version 1.8.0 — 🧮 ACP à part (acp_jauges.js, corrélations des essais, sans CERES) ; le calage n'a plus de composantes.
@@ -71,54 +72,13 @@
     /** 📡 calage CERES (demo/js/calage_ceres.js) : diagonalisation de la matrice stockée et ajustement borné sur les mesures. */
     const CALAGE_TITRE = 'Calage sur CERES : depuis la matrice de sensibilité stockée (config/matrice_sensibilite.js), chaque jauge '
         + 'part de la valeur de sa source et ne s\'en écarte, dans sa fourchette, que si le réfléchi et l\'OLR mesurés par zone y gagnent. '
-        + 'Jamais une température. Résultat dans « détail… ».';
-    let dernierCalage = null, derniereAcp = null, dernierCompenser = null;
+        + 'Jamais une température. Résultat dans la fenêtre Calculs.';
     const COMPENSER_TITRE = 'Porte les composantes là où la compensation face à CERES est la plus faible (réfléchi et OLR tous ciels, '
         + 'réfléchi de ciel clair gardé juste), bilan net libre. Ce qu\'elle cachait ressort en Δnet : de la chaleur que rien de '
-        + 'ce qui échappe à CERES ne peut reprendre en 2000. Résultat dans « détail… ».';
-    function compenserHtml(R) {
-        const f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); }, e = function (G, k) { return G.moteur[k] - G.ceres[k]; };
-        const ligne = function (nom, k) { return '<tr><td>' + nom + '</td><td class="jv-num">' + f(e(R.avant, k)) + '</td><td class="jv-num">' + f(e(R.apres, k)) + '</td></tr>'; };
-        const dnet = R.apres.net - R.avant.net;
-        return '<h3>🧮 Compenser (' + R.cp.map(function (x, n) { return 'CP' + (n + 1) + ' ' + x + ' %'; }).join(', ') + ')</h3>'
-            + '<table class="jv-table"><thead><tr><th>Globe, moteur − CERES [W/m²]</th><th>avant</th><th>après (prévu)</th></tr></thead><tbody>'
-            + ligne('🪩 réfléchi tous ciels', 'swTous') + ligne('🌑 OLR tous ciels', 'olrTous') + ligne('🪩🔆 réfléchi ciel clair', 'swClair')
-            + ligne('🌑🔆 OLR ciel clair', 'olrClair') + '</tbody></table>'
-            + '<p class="jv-note">Δnet ' + f(dnet) + ' W/m² à T mesurée, soit ≈ ' + f(dnet / 1.33) + ' K une fois le moteur libre '
-            + '(δT = δF / 1,33). À 📱 toute jauge qui change la température change le réfléchi ou l\'OLR, donc CERES : rien ne la reprend '
-            + 'sans rendre la compensation. Cet écart est la pièce froide manquante (METHODE § 4 : 1,3 à 3,0 W/m²), pas un réglage.</p>';
-    }
-    /** 🧮 ACP (demo/js/acp_jauges.js) : importance des composantes, sans cible. */
+        + 'ce qui échappe à CERES ne peut reprendre en 2000. Résultat dans la fenêtre Calculs.';
     const ACP_TITRE = 'ACP des essais de jauges, sans mesure : la matrice des effets de chaque jauge, normalisée, fois sa transposée '
         + '(corrélations entre grandeurs) ; ses valeurs propres disent combien de réglages indépendants les jauges portent, et '
-        + 'lesquelles font la même chose. Résultat dans « détail… ».';
-    function acpHtml(A) {
-        const f = function (x) { return (x > 0 ? '+' : '−') + Math.abs(x).toFixed(2); };
-        let cumul = 0;
-        return '<h3>🧮 ACP des essais (corrélations entre les 12 grandeurs, sans CERES)</h3>'
-            + '<table class="jv-table"><thead><tr><th>Composante</th><th>Part</th><th>Cumul</th><th>Grandeurs qui bougent ensemble</th>'
-            + '<th>Jauges qui la portent</th></tr></thead><tbody>'
-            + A.filter(function (c) { return c.part >= 0.005; }).map(function (c, n) {
-                cumul += c.part;
-                return '<tr><td class="jv-num">' + (n + 1) + '</td><td class="jv-num">' + (100 * c.part).toFixed(1) + ' %</td><td class="jv-num">'
-                    + (100 * cumul).toFixed(1) + ' %</td><td>' + c.grandeurs.slice(0, 4).map(function (g) { return f(g.w) + ' ' + g.nom; }).join(', ')
-                    + '</td><td>' + c.jauges.slice(0, 4).map(function (j) { return f(j.score) + ' ' + j.cle; }).join(', ') + '</td></tr>';
-            }).join('') + '</tbody></table>';
-    }
-    function calageHtml(C) {
-        const f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
-        const M = C.matrice;
-        return '<h3>📡 Calage CERES</h3><p class="jv-note">Matrice du ' + M.date + ' (moteur ' + M.moteur + ', 📱 à ' + M.T_C
-            + ' °C, ' + M.points + ' points) ; σ = ' + window.CALAGE_CERES.SIGMA + ' W/m², μ = ' + window.CALAGE_CERES.MU
-            + ' ; modèle linéaire : à vérifier par la sonde.</p>'
-            + '<table class="jv-table"><thead><tr><th>Grandeur</th><th>CERES</th><th>Moteur − CERES avant</th><th>après (prévu)</th></tr></thead><tbody>'
-            + C.residus.map(function (r) {
-                return '<tr><td>' + r.grandeur + '</td><td class="jv-num">' + r.ceres.toFixed(1) + '</td><td class="jv-num">' + f(r.avant)
-                    + '</td><td class="jv-num">' + f(r.apres) + '</td></tr>';
-            }).join('') + '</tbody></table>'
-            + '<p class="jv-note">Jauges collées à leur borne (pièce de physique manquante, pas un réglage à forcer) : '
-            + (C.bornes.length ? C.bornes.join(', ') : 'aucune') + '.</p>';
-    }
+        + 'lesquelles font la même chose. Résultat dans la fenêtre Calculs.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
     function pct(p) {
@@ -142,8 +102,7 @@
     /** Détail : pour chaque famille, son explication, sa mesure, puis ses paramètres (sens, %, valeur, plage, rôle, source). */
     function detail() {
         const bg = window.DATA['🎚️'].baryByGroup, F = window.FINE_TUNING_BOUNDS;
-        return (dernierCompenser === null ? '' : compenserHtml(dernierCompenser)) + (dernierCalage === null ? '' : calageHtml(dernierCalage)) + (derniereAcp === null ? '' : acpHtml(derniereAcp))
-            + '<p class="jv-note">Une jauge par paramètre, 100 % = sa valeur la plus chaude dans sa fourchette publiée. '
+        return '<p class="jv-note">Une jauge par paramètre, 100 % = sa valeur la plus chaude dans sa fourchette publiée. '
             + 'Familles : sens mesuré (bilan net à la graine, ou matrice de sensibilité r201 à 📱 épinglé).</p>'
             + Object.keys(F.jauges).map(function (j) {
                 const J = F.jauges[j];
@@ -228,8 +187,9 @@
         conteneur.querySelector('.jv-detail-contenu').innerHTML = detail();
     }
 
-    /** Construit la vue dans conteneur ; poser({ clé: % }) applique un réglage (l'hôte). */
-    function monter(conteneur, poser) {
+    /** Construit la vue dans conteneur ; poser({ clé: % }) applique un réglage, afficher(nom, résultat) montre le résultat d'un
+     *  bouton 🧮 / 📡 (l'hôte : fenêtre Calculs). */
+    function monter(conteneur, poser, afficher) {
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         composantes = window.ACP_JAUGES.principales();
         conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + CALAGE_TITRE + '">📡 calage CERES</button>'
@@ -262,21 +222,17 @@
             if (el.classList.contains('jv-pas') && 'cp' in el.dataset) changerCp(Number(el.dataset.cp), Math.round(cpLues()[el.dataset.cp]) + Number(el.dataset.pas));
             if (el.classList.contains('jv-pas') && 'jauge' in el.dataset) changer(el.dataset.jauge, Math.round(window.DATA['🎚️'].baryByGroup[el.dataset.jauge]) + Number(el.dataset.pas));
             if (el.classList.contains('jv-compenser')) {
-                dernierCompenser = window.ACP_JAUGES.compenser(window.DATA['🎚️'].baryByGroup);
-                poser(dernierCompenser.pct);
+                const R = window.ACP_JAUGES.compenser(window.DATA['🎚️'].baryByGroup);
+                poser(R.pct);
                 rafraichir(conteneur);
-                conteneur.querySelector('.jv-detail').showModal();
+                afficher('compenser', R);
             }
-            if (el.classList.contains('jv-acp')) {
-                derniereAcp = window.ACP_JAUGES.analyser();
-                rafraichir(conteneur);
-                conteneur.querySelector('.jv-detail').showModal();
-            }
+            if (el.classList.contains('jv-acp')) afficher('acp', window.ACP_JAUGES.analyser());
             if (el.classList.contains('jv-mesures')) {
-                dernierCalage = window.CALAGE_CERES.caler();
-                poser(dernierCalage.pct);
+                const C = window.CALAGE_CERES.caler();
+                poser(C.pct);
                 rafraichir(conteneur);
-                conteneur.querySelector('.jv-detail').showModal();
+                afficher('calage', C);
             }
             if (el.classList.contains('jv-ouvrir-detail')) conteneur.querySelector('.jv-detail').showModal();
             if (el.classList.contains('jv-fermer')) conteneur.querySelector('.jv-detail').close();
