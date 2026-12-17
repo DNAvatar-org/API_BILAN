@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Ce n'est pas le calage CERES (calage_ceres.js) : aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.2.0 — positions absolues (50 % = valeurs des sources), compenser() (bilan net libre, Δnet rendu).
 // Version 1.1.0 — direction de chaque composante dans l'espace des jauges (orientée chaude), principales() : une jauge chacune.
 // Date: 2026-12-17
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -100,5 +101,68 @@
         return r;
     }
 
-    window.ACP_JAUGES = { analyser: analyser, principales: principales };
+    /** Position ABSOLUE de chaque composante pour un réglage bg : 50 % = les jauges à la valeur de leur source (t.default) le long
+     *  de cette direction ; cp_n = 50 + (bg − m)·d_n / |d_n|². Les directions d_n = X·v_n sont orthogonales dans l'espace des jauges
+     *  (d_iᵀd_j = v_iᵀXᵀXv_j = 0) : bouger une composante ne change pas la lecture des autres (aux butées près). */
+    function centre() {
+        const r = {};
+        for (const t of window.FINE_TUNING_BOUNDS.targets) r[t.key] = (t.default - t.min) / (t.max - t.min) * 100;
+        return r;
+    }
+    function positions(comp, bg) {
+        const m = centre();
+        return comp.map(function (c) {
+            let num = 0, den = 0;
+            for (const k in c.direction) { num += (bg[k] - m[k]) * c.direction[k]; den += c.direction[k] * c.direction[k]; }
+            return 50 + num / den;
+        });
+    }
+    /** Jauges obtenues en portant les composantes de leurs positions actuelles à cp (butées 0–100 % de chaque jauge). */
+    function jaugesPour(comp, bg, cp) {
+        const cur = positions(comp, bg), r = {};
+        for (const k in bg) {
+            let p = bg[k];
+            comp.forEach(function (c, n) { p += (cp[n] - cur[n]) * c.direction[k]; });
+            r[k] = Math.max(0, Math.min(100, p));
+        }
+        return r;
+    }
+
+    /** Flux globaux prévus (modèle linéaire de la matrice) : réfléchi tous ciels / clair, OLR tous ciels / clair, et CERES. */
+    function globaux(bg) {
+        const M = window.MATRICE_SENSIBILITE, aire = {};
+        for (const z of window.EARTH.ZONES) aire[z.cle] = z.f;
+        const r = { swTous: 0, swClair: 0, olrTous: 0, olrClair: 0 }, c = { swTous: 0, swClair: 0, olrTous: 0, olrClair: 0 };
+        M.grandeurs.forEach(function (g, i) {
+            const z = g.split('.')[0], ch = g.split('.')[1];
+            let y = M.ref[i];
+            for (const k in M.y0) y += (bg[k] - M.jauges[k]) / 100 * (M.y100[k][i] - M.y0[k][i]);
+            r[ch] += aire[z] * y; c[ch] += aire[z] * M.ceres[i];
+        });
+        return { moteur: r, ceres: c, net: -r.swTous - r.olrTous };
+    }
+
+    /** 🧮 compenser : les composantes qui défont au mieux la compensation globale face à CERES (réfléchi tous ciels trop fort, OLR
+     *  tous ciels trop faible) sans fausser le réfléchi de ciel clair, déjà juste. Le bilan net est LIBRE : ce que la compensation
+     *  cachait ressort en Δnet (W/m² à T mesurée, > 0 = le moteur se réchauffera). Recherche par coordonnées sur les % entiers,
+     *  butées des jauges comprises. */
+    function compenser(bg) {
+        const comp = principales();
+        const cout = function (cp) {
+            const G = globaux(jaugesPour(comp, bg, cp)), e = function (k) { return G.moteur[k] - G.ceres[k]; };
+            return e('swTous') * e('swTous') + e('olrTous') * e('olrTous') + e('swClair') * e('swClair');
+        };
+        const cp = positions(comp, bg).map(function (x) { return Math.round(Math.max(0, Math.min(100, x))); });
+        for (let s = 0; s < 6; s++) {
+            for (let n = 0; n < cp.length; n++) {
+                let mieux = cp[n], f = cout(cp);
+                for (let x = 0; x <= 100; x++) { cp[n] = x; const fx = cout(cp); if (fx < f) { f = fx; mieux = x; } }
+                cp[n] = mieux;
+            }
+        }
+        const pct = jaugesPour(comp, bg, cp);
+        return { cp: cp, pct: pct, avant: globaux(bg), apres: globaux(pct) };
+    }
+
+    window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, jaugesPour: jaugesPour, compenser: compenser };
 })();
