@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.6.0 — trait : au-dessus les jauges qui touchent la compensation CERES (nuages, infrarouge), dessous les autres.
 // Version 1.5.0 — lignes rangées par leur part sur l'axe de la compensation CERES, |Δ🌑 − Δ🪩| / 2.
 // Version 1.4.0 — lignes rangées par importance dans la compensation (|🪩| + |🌑|).
 // Version 1.3.0 — bouton 📡 valeurs mesurées (chaque jauge à t.default).
@@ -43,13 +44,23 @@
      *  sur sa fourchette, vaut |Δ🌑 − Δ🪩| / 2 [W/m²] ; ce qu'elle déplace le long du bilan net (−Δ🪩 − Δ🌑) n'y compte pas : c'est du
      *  niveau. La plus grande d'abord, fixé au montage. */
     function poids(t) { return Math.abs(t.compensation['🌑'] - t.compensation['🪩']) / 2; }
-    function ordre(targets, bg) {
-        return targets.slice().sort(function (a, b) { return poids(b) - poids(a); });
+    /** Une jauge touche le problème si sa part sur l'axe dépasse COMP_SEUIL ET si elle agit par les nuages ou l'infrarouge, pas
+     *  par le réfléchi de CIEL CLAIR (déjà juste face à CERES : 53,2 pour 53,85 W/m²) — un albédo de surface défait la compensation
+     *  tous ciels en faussant le ciel clair. */
+    function concerne(t) {
+        const c = t.compensation;
+        return poids(t) >= COMP_SEUIL && Math.abs(c['🪩🔆']) < poids(t);   // le ciel clair bouge moins que l'axe
+    }
+    const SEPARATEUR = '<div class="jv-separateur">ci-dessous : ne touchent pas la compensation face à CERES — sans effet à 📱, ou '
+        + 'par le ciel clair, déjà juste (réfléchi clair 53,2 pour 53,85 W/m²)</div>';
+    function ordre(targets) {
+        const tri = function (a, b) { return poids(b) - poids(a); };
+        return { oui: targets.filter(concerne).sort(tri), non: targets.filter(function (t) { return !concerne(t); }).sort(tri) };
     }
     function compensationTitre(t) {
         const c = t.compensation, f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
         return '🩹 ' + poids(t).toFixed(2) + ' W/m² sur l\'axe de la compensation (|Δ🌑 − Δ🪩| / 2). De 0 % à 100 % (matrice, 📱 à T mesurée) : réfléchi 🪩 ' + f(c['🪩']) + ' W/m² (à baisser), OLR 🌑 ' + f(c['🌑'])
-            + ' W/m² (à monter), OLR ciel clair 🌑🔆 ' + f(c['🌑🔆']) + ' W/m². ⏫ : monter la jauge réduit cette compensation ; ⏬ : la baisser.';
+            + ' W/m² (à monter), OLR ciel clair 🌑🔆 ' + f(c['🌑🔆']) + ' W/m², réfléchi ciel clair 🪩🔆 ' + f(c['🪩🔆']) + ' W/m². ⏫ : monter la jauge réduit cette compensation ; ⏬ : la baisser.';
     }
 
     /** 📡 valeurs mesurées : chaque jauge à la valeur centrale de sa source (t.default), son % dans sa fourchette. */
@@ -142,7 +153,8 @@
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + MESURES_TITRE + '">📡 valeurs mesurées</button>'
             + '<button type="button" class="jv-ouvrir-detail">détail…</button></div>'
-            + '<div class="jv-grille">' + ordre(F.targets, bg).map(function (t) { return jauge(t, bg); }).join('') + '</div>'
+            + '<div class="jv-grille">' + ordre(F.targets).oui.map(function (t) { return jauge(t, bg); }).join('') + SEPARATEUR
+            + ordre(F.targets).non.map(function (t) { return jauge(t, bg); }).join('') + '</div>'
             + '<dialog class="jv-detail"><div class="jv-detail-tete"><span>🧩 ' + F.targets.length + ' paramètres, '
             + Object.keys(F.jauges).length + ' familles</span><button type="button" class="jv-fermer" title="Fermer (Échap)">✕</button></div>'
             + '<div class="jv-detail-contenu"></div></dialog>';

@@ -75,8 +75,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'CDNC_OCEAN_CM3',
             lien: 'https://doi.org/10.1029/2006JD007547',
             equation: 'r_e = \\left(\\frac{3\\,\\mathrm{LWC}}{4\\pi\\rho_w k N}\\right)^{1/3}',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -3.89, '🌑': 0.12, '🌑🔆': 0.0 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -3.89, '🌑': 0.12, '🌑🔆': 0.0 , '🪩🔆': 0.05 },
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🫧',
             court: 'gouttes mer',
@@ -106,8 +106,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'R_EFF_PLUIE',
             lien: 'https://doi.org/10.5194/acp-21-14079-2021',
             equation: '\\mathrm{LWC}_{pluie} = \\tfrac{4\\pi}{3}\\rho_w k N r_{pluie}^3',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -1.83, '🌑': 0.28, '🌑🔆': 0.01 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -1.83, '🌑': 0.28, '🌑🔆': 0.01 , '🪩🔆': 0.02 },
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🌧',
             court: 'seuil pluie',
@@ -130,8 +130,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'LWP_MER',
             lien: 'https://doi.org/10.1175/JCLI3702.1',
             equation: '\\tau = \\frac{3W}{2\\rho_w r_e}',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -2.26, '🌑': 0.16, '🌑🔆': 0.0 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -2.26, '🌑': 0.16, '🌑🔆': 0.0 , '🪩🔆': 0.03 },
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🌊',
             court: 'eau mer',
@@ -159,8 +159,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'H_CATABATIQUE_M',
             lien: 'https://doi.org/10.1038/328051a0',
             equation: 'u_{pente} \\propto \\frac{g\\,\\Delta\\theta}{\\theta}\\,\\frac{h\\,\\sin\\alpha}{C_d}',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 , '🪩🔆': 0.0 },
             objet: function () { return window.DATA['🎚️'].GLACE; },
             logo: '🏔',
             court: 'catabatique',
@@ -181,8 +181,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'VENT_FOND_N_M_S',
             lien: 'https://doi.org/10.1029/2001JD900161',
             equation: 'H = \\rho c_p C_d\\,U\\,(T_a - T_s)',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 , '🪩🔆': 0.0 },
             objet: function () { return window.DATA['🎚️'].GLACE; },
             logo: '🌬',
             court: 'vent Summit',
@@ -203,8 +203,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'H2O_SURFACE_RH_01',
             lien: 'https://doi.org/10.1175/1520-0469(1967)024<0241:TEOTAW>2.0.CO;2',
             equation: '\\bar r(\\sigma) = RH_s\\,\\frac{\\sigma - 0{,}02}{1 - 0{,}02}',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -1.09, '🌑': -0.05, '🌑🔆': -1.17 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -1.09, '🌑': -0.05, '🌑🔆': -1.17 , '🪩🔆': -0.3 },
             objet: function () { return window.DATA['🎚️'].H2O; },
             logo: '💦',
             court: 'humidité',
@@ -225,8 +225,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'SULFATE_CCN_EXPONENT',
             lien: 'https://doi.org/10.5194/acp-18-2035-2018',
             equation: '\\frac{N}{N_{2000}} = \\left(\\frac{m_{SO_4}}{m_{SO_4,2000}}\\right)^{a}',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 , '🪩🔆': 0.0 },
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🏭',
             court: 'sulfate',
@@ -275,8 +275,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'F_ADIABATIQUE_CONTINENT',
             lien: 'https://doi.org/10.1175/JCLI3342.1',
             equation: '\\mathrm{LWC} = f_{ad}\\,\\mathrm{LWC}_{ad}',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -4.48, '🌑': 0.46, '🌑🔆': 0.01 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -4.48, '🌑': 0.46, '🌑🔆': 0.01 , '🪩🔆': 0.05 },
             objet: function () { return window.EARTH.NUAGES; },
             logo: '⛰',
             court: 'f_ad terre',
@@ -296,8 +296,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'R_EFF_GLACE',
             lien: 'https://doi.org/10.1109/TGRS.2012.2227333',
             equation: '\\tau_g = \\frac{3W_g}{2\\rho_g r_g}',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -1.41, '🌑': 0.2, '🌑🔆': 0.0 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -1.41, '🌑': 0.2, '🌑🔆': 0.0 , '🪩🔆': 0.05 },
             objet: function () { return window.EARTH.NUAGES; },
             logo: '💎',
             court: 'cristaux',
@@ -317,8 +317,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'T_ENCLUME',
             lien: 'https://doi.org/10.5194/essd-10-583-2018',
             equation: 'T_e(p_{enclume}) = T_{enclume}',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -0.01, '🌑': -2.06, '🌑🔆': -0.02 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -0.01, '🌑': -2.06, '🌑🔆': -0.02 , '🪩🔆': 0.0 },
             objet: function () { return window.EARTH.NUAGES; },
             logo: '⛈',
             court: 'T enclume',
@@ -338,8 +338,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'F_POLAIRE_MER',
             lien: 'https://doi.org/10.1029/2000JC000423',
             equation: '1-(1-f_b)(1-f_m)(1-f_h) = N_{pol}',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -0.07, '🌑': -0.01, '🌑🔆': 0.0 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -0.07, '🌑': -0.01, '🌑🔆': 0.0 , '🪩🔆': -0.11 },
             objet: function () { return window.EARTH.NUAGES; },
             logo: '🧊',
             court: 'nuages pôles',
@@ -359,8 +359,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'K_MER',
             lien: 'https://doi.org/10.1007/s10712-017-9433-3',
             equation: 'F_{bas} = F_{bas,zone} - K\\,f_{mer}\\,(\\bar T - T_{s0})',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': 0.0, '🌑': 0.0, '🌑🔆': 0.0 , '🪩🔆': 0.0 },
             objet: function () { return window.EARTH.NUAGES; },
             logo: '📉',
             court: 'Klein',
@@ -380,8 +380,8 @@ window.FINE_TUNING_BOUNDS = {
             key: '🪩🍰🌳',
             lien: 'https://doi.org/10.1029/2021JD035987',
             equation: 'A_{sol} = \\textstyle\\sum_i f_i\\,\\alpha_i',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -0.94, '🌑': 0.03, '🌑🔆': 0.01 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -0.94, '🌑': 0.03, '🌑🔆': 0.01 , '🪩🔆': -1.43 },
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '🌳',
             court: 'forêt',
@@ -401,8 +401,8 @@ window.FINE_TUNING_BOUNDS = {
             key: '🪩🍰🌍',
             lien: 'https://doi.org/10.1029/2021JD035987',
             equation: 'A_{sol} = \\textstyle\\sum_i f_i\\,\\alpha_i',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -0.98, '🌑': 0.02, '🌑🔆': 0.0 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -0.98, '🌑': 0.02, '🌑🔆': 0.0 , '🪩🔆': -1.52 },
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '🌾',
             court: 'sol végétal',
@@ -422,8 +422,8 @@ window.FINE_TUNING_BOUNDS = {
             key: '🪩🍰❄️',
             lien: 'https://doi.org/10.1175/1520-0469(1980)037<2734:AMFTSA>2.0.CO;2',
             equation: 'A_{sol} = \\textstyle\\sum_i f_i\\,\\alpha_i',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -1.0, '🌑': -0.14, '🌑🔆': -0.05 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -1.0, '🌑': -0.14, '🌑🔆': -0.05 , '🪩🔆': -1.69 },
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '⛄',
             court: 'neige',
@@ -443,8 +443,8 @@ window.FINE_TUNING_BOUNDS = {
             key: '🪩🍰🌳❄️',
             lien: 'https://doi.org/10.1029/2021JD035987',
             equation: '\\alpha_{neige} = (1-f_F)\\,\\alpha_{sec} + f_F\\,\\alpha_{for\\hat et\\,enneig\\acute ee}',
-            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -0.17, '🌑': -0.02, '🌑🔆': -0.01 },
+            // Matrice r201, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -0.17, '🌑': -0.02, '🌑🔆': -0.01 , '🪩🔆': -0.3 },
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '🌲',
             court: 'forêt neige',
@@ -464,8 +464,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'LAMBDA_HUMIDE',
             lien: 'https://doi.org/10.1175/2010JAS3537.1',
             equation: '\\Delta = \\Delta_h + \\lambda\\,\\Delta_{ma}',
-            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': 0.03, '🌑': -0.2, '🌑🔆': -0.08 },
+            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': 0.03, '🌑': -0.2, '🌑🔆': -0.08 , '🪩🔆': 0.01 },
             objet: function () { return window.EARTH.PROFIL; },
             logo: '🌀',
             court: 'λ humide',
@@ -486,8 +486,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'SIGMA_INTERFACE',
             lien: 'https://doi.org/10.1175/1520-0469(1978)035<0561:BA>2.0.CO;2',
             equation: '\\Delta_h = \\sigma_I^{\\kappa}\\,\\Bigl(-\\frac{\\partial T}{\\partial \\varphi}\\Bigr)\\tan\\varphi',
-            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': 0.02, '🌑': -0.21, '🌑🔆': -0.08 },
+            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': 0.02, '🌑': -0.21, '🌑🔆': -0.08 , '🪩🔆': 0.01 },
             objet: function () { return window.EARTH.PROFIL; },
             logo: '📶',
             court: 'σ interface',
@@ -508,8 +508,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'LAT_BAROCLINE_DEG',
             lien: 'https://doi.org/10.1175/JAS3699.1',
             equation: 'S_c = -\\frac{f}{\\beta}\\,\\frac{\\partial_y \\bar\\theta_s}{\\Delta_v} \\sim 1,\\quad \\frac{f}{\\beta} = a\\tan\\varphi',
-            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': 0.19, '🌑': -1.47, '🌑🔆': -0.66 },
+            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': 0.19, '🌑': -1.47, '🌑🔆': -0.66 , '🪩🔆': 0.1 },
             objet: function () { return window.EARTH.PROFIL; },
             logo: '🧭',
             court: 'latitude barocline',
@@ -530,8 +530,8 @@ window.FINE_TUNING_BOUNDS = {
             key: 'MW_P_RESIDU',
             lien: 'https://doi.org/10.1175/1520-0469(1967)024<0241:TEOTAW>2.0.CO;2',
             equation: '\\bar r(\\sigma) = RH_s\\,\\frac{\\sigma - \\sigma_0}{1 - \\sigma_0}',
-            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair.
-            compensation: { '🪩': -0.05, '🌑': -0.88, '🌑🔆': -1.01 },
+            // Sonde r206, 📱 épinglé, de 0 % à 100 % [W/m²] : 🩹 réfléchi tous ciels (à baisser), OLR tous ciels (à monter), OLR ciel clair, réfléchi ciel clair.
+            compensation: { '🪩': -0.05, '🌑': -0.88, '🌑🔆': -1.01 , '🪩🔆': -0.02 },
             objet: function () { return window.EARTH.NUAGES; },
             logo: '🌫️',
             court: 'résidu σ₀',
