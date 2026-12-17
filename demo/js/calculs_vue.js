@@ -1,7 +1,8 @@
 // File: API_BILAN/demo/js/calculs_vue.js
 // Desc: Vue des calculs des jauges (fenêtre Calculs de l'index) : la compensation face à CERES prévue pour le réglage courant
 //       (matrice de sensibilité, 📱 à T mesurée, par zone et globe), les positions des composantes, les réglages gardés (📌, avec
-//       la température notée), et le dernier résultat de 🧮 compenser (bouton de la fenêtre Tuning).
+//       la température notée).
+// Version 1.5.0 — 🧮 compenser retiré (plus de résultat de bouton dans cette fenêtre).
 // Version 1.4.0 — bilan et température lus sur l'ancre du calcul réel (R.ancre).
 // Version 1.3.0 — 🧮 compenser à 14,2 °C : bilan imposé, jauges en butée avant / après.
 // Version 1.2.0 — réglage gardé identique aux jauges courantes entouré d'un halo vert ; 🧮 ACP retiré.
@@ -15,7 +16,6 @@
 (function () {
     const f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
     const CLE_GARDES = 'tuning_reglages_gardes';   // localStorage : [{ quand, note, bg }]
-    const resultats = { compenser: null };
     /** Logo et nom de la composante de rang n. */
     function etiquette(n) { const N = window.ACP_JAUGES.nom(n); return N.logo + ' ' + N.nom; }
 
@@ -49,16 +49,6 @@
             + '</tbody></table>';
     }
 
-    function compenserHtml(R) {
-        const e = function (G, k) { return G.moteur[k] - G.ceres[k]; };
-        return '<h3>🧮 Compenser à ' + R.T.toFixed(2) + ' °C (' + R.cp.map(function (x, n) { return etiquette(n) + ' ' + x + ' %'; }).join(', ') + ')</h3>'
-            + '<table class="jv-table"><thead><tr><th>Globe, moteur − CERES [W/m²]</th><th>avant</th><th>après (prévu)</th></tr></thead><tbody>'
-            + CHAMPS.map(function (c) { return '<tr><td>' + c[1] + '</td><td class="jv-num">' + f(e(R.avant, c[0])) + '</td><td class="jv-num">' + f(e(R.apres, c[0])) + '</td></tr>'; }).join('')
-            + '</tbody></table>'
-            + '<p class="jv-note">Bilan moteur − CERES au globe ' + f(R.dnet) + ' W/m² : celui du réglage validé au calcul réel (' + f(R.ancre.dnet) + ' W/m² '
-            + 'pour ' + R.ancre.T.toFixed(2) + ' °C ; δT = δF / 1,33), donc ' + R.T.toFixed(2) + ' °C en 2000. Jauges à 0 ou 100 % : ' + R.butees.avant + ' avant, ' + R.butees.apres + ' après. '
-            + 'Prévision linéaire de la matrice : le calcul réel du clic 📱 la confirme ou la corrige.</p>';
-    }
     function gardes() { const g = window.localStorage.getItem(CLE_GARDES); return g === null ? [] : JSON.parse(g); }
     function ecrireGardes(g) { window.localStorage.setItem(CLE_GARDES, JSON.stringify(g)); }
     function gardesHtml() {
@@ -85,8 +75,7 @@
             + 'le moteur libre. Composantes : ' + cp.map(function (x, n) { return etiquette(n) + ' ' + Math.round(x) + ' %'; }).join(', ')
             + '. Matrice du ' + M.date + ' (moteur ' + M.moteur + ', 📱 à ' + M.T_C + ' °C, ' + M.points + ' points) ; vérifiée par '
             + 'sonde à moins de 0,35 W/m² près.</p>'
-            + gardesHtml()
-            + (resultats.compenser === null ? '' : compenserHtml(resultats.compenser));
+            + gardesHtml();
     }
 
     /** Construit la vue ; poser({ clé: % }) applique un réglage (l'hôte). */
@@ -119,11 +108,5 @@
         rafraichir(conteneur);
     }
 
-    /** Un résultat des boutons de la fenêtre Tuning : 'compenser'. */
-    function resultat(nom, R) {
-        if (!(nom in resultats)) throw new Error('[CALCULS_VUE] résultat inconnu : ' + nom);
-        resultats[nom] = R;
-    }
-
-    window.CALCULS_VUE = { monter: monter, rafraichir: rafraichir, resultat: resultat, prevoir: prevoir };
+    window.CALCULS_VUE = { monter: monter, rafraichir: rafraichir, prevoir: prevoir };
 })();

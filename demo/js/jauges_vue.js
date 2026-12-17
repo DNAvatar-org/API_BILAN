@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.18.0 — 🧮 compenser retiré ; le réglage par défaut (📡 CERES) a ses composantes posées (⚖️ 93 %).
 // Version 1.17.0 — 🧮 compenser à 14,26 °C.
 // Version 1.16.0 — 📡 CERES remet les jauges par défaut (celles du calage) ; la recherche par calculs est retirée.
 // Version 1.16.0 — 🧮 compenser à 14,2 °C (texte du bouton).
@@ -77,11 +78,7 @@
     }
 
     /** 📡 CERES : les jauges par défaut (data/initDATA.js), celles du calage sur CERES à la température mesurée de 📱. */
-    const CERES_TITRE = 'Remet les jauges du calage sur CERES (par défaut) : les plus près du réfléchi et de l\'OLR mesurés par zone, '
-        + 'à la température mesurée de 2000 (14,26 °C sur 📱, calculée 14,27).';
-    const COMPENSER_TITRE = 'Les jauges les plus près de CERES (réfléchi et OLR par zone, tous ciels et ciel clair) dont le bilan au globe donne '
-        + '14,26 °C en 2000, chacune rappelée vers la valeur de sa source : peu de jauges en butée. Prévision linéaire de la matrice, '
-        + 'instantanée ; résultat dans la fenêtre Calculs.';
+    const CERES_TITRE = 'Remet le réglage par défaut : celui ajusté sur les composantes (⚖️ 93 %…), 14,26 °C en 2000 sur 📱.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
     function pct(p) {
@@ -134,12 +131,13 @@
     let composantes = null, etat = null, attendu = null;
     function etatCourant() {
         const bg = window.DATA['🎚️'].baryByGroup;
-        const differe = function (a) { return Object.keys(bg).some(function (k) { return !(k in a) || Math.abs(bg[k] - a[k]) > 1e-6; }); };
+        const differeDe = function (a) { return Object.keys(bg).some(function (k) { return !(k in a) || Math.abs(bg[k] - a[k]) > 1e-6; }); };
+        const differe = differeDe;
         if (attendu === null) {
             const g = window.localStorage.getItem(CLE_ETAT);
             if (g !== null) { const G = JSON.parse(g); if (G.cp.length === composantes.length && !differe(G.attendu)) { etat = G.etat; attendu = G.attendu; } }
         }
-        if (attendu === null || differe(attendu)) { etat = window.ACP_JAUGES.etatDe(composantes, bg); attendu = Object.assign({}, bg); }
+        if (attendu === null || differe(attendu)) { etat = differeDe(window.DEFAULT.TUNING.baryByGroup) ? window.ACP_JAUGES.etatDe(composantes, bg) : window.ACP_JAUGES.etatDefaut(composantes, bg); attendu = Object.assign({}, bg); }
         return etat;
     }
     function cpLues() { return etatCourant().cp; }
@@ -204,13 +202,11 @@
         conteneur.querySelector('.jv-detail-contenu').innerHTML = detail();
     }
 
-    /** Construit la vue dans conteneur ; poser({ clé: % }) applique un réglage, afficher(nom, résultat) montre le résultat d'un
-     *  bouton 🧮 / 📡 (l'hôte : fenêtre Calculs). */
-    function monter(conteneur, poser, afficher) {
+    /** Construit la vue dans conteneur ; poser({ clé: % }) applique un réglage, */
+    function monter(conteneur, poser) {
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         composantes = window.ACP_JAUGES.principales();
         conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + CERES_TITRE + '">📡 CERES</button>'
-            + '<button type="button" class="jv-compenser" title="' + COMPENSER_TITRE + '">🧮 compenser</button>'
 
             + '<button type="button" class="jv-ouvrir-detail">détail…</button>'
             + '<span class="jv-ecart" title="Écart du réglage aux composantes seules (RMS, en points de jauge) : ce que les jauges bougées une à une '
@@ -244,14 +240,11 @@
             const el = e.target;
             if (el.classList.contains('jv-pas') && 'cp' in el.dataset) changerCp(Number(el.dataset.cp), Math.round(cpLues()[el.dataset.cp]) + Number(el.dataset.pas));
             if (el.classList.contains('jv-pas') && 'jauge' in el.dataset) changer(el.dataset.jauge, Math.round(window.DATA['🎚️'].baryByGroup[el.dataset.jauge]) + Number(el.dataset.pas));
-            if (el.classList.contains('jv-compenser')) {
-                const R = window.ACP_JAUGES.compenser(composantes, etatCourant());
-                etat = { cp: R.cp, r: R.r };
-                poserEtat();
-                afficher('compenser', R);
-            }
             if (el.classList.contains('jv-mesures')) {
-                poser(Object.assign({}, window.DEFAULT.TUNING.baryByGroup));
+                const defaut = Object.assign({}, window.DEFAULT.TUNING.baryByGroup);
+                poser(defaut);
+                etat = window.ACP_JAUGES.etatDefaut(composantes, defaut);
+                poserEtat();
                 rafraichir(conteneur);
             }
             if (el.classList.contains('jv-ouvrir-detail')) conteneur.querySelector('.jv-detail').showModal();

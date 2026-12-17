@@ -4,6 +4,7 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
+// Version 1.23.0 — jauges par défaut : le réglage ajusté à la main par composantes (⚖️ 93 %), 📡 CERES y remet ; 🧮 compenser retiré.
 // Version 1.22.0 — jauges par défaut : le réglage de 📡 calage CERES à 14,26 °C sur 📱.
 // Version 1.21.0 — jauges par défaut : le réglage de l'utilisateur par les composantes (17 décembre, soir).
 // Version 1.20.0 — humidité de surface 100 % (décision de l'utilisateur : côté qui baisse le réfléchi).
@@ -79,11 +80,14 @@
         // calcul réel à 14,27 °C. Sonde à T mesurée (_sondes/r206_profil/compensation_convergence.out), moteur − CERES au globe :
         // réfléchi +2,60, OLR −1,01, OLR clair −2,07, réfléchi clair +0,11 ; 9 jauges en borne (physique manquante, règle 4).
         // Orange, états d'époque et magenta NON refaits : ils sont ceux de FROID 30 / CHAUD 55 / SUBTIL 80.
-        baryByGroup: { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 100, LWP_MER: 27.166601705591972, H_CATABATIQUE_M: 50, VENT_FOND_N_M_S: 50,
-            H2O_SURFACE_RH_01: 0, SULFATE_CCN_EXPONENT: 61.111111111111114, F_ADIABATIQUE_CONTINENT: 100, R_EFF_GLACE: 100,
-            T_ENCLUME: 0, F_POLAIRE_MER: 83.31141399161403, K_MER: 74.81083684641655,
-            '🪩🍰🌳': 100, '🪩🍰🌍': 24.89539566150522, '🪩🍰❄️': 65.96229122053028, '🪩🍰🌳❄️': 0,
-            LAMBDA_HUMIDE: 0, SIGMA_INTERFACE: 0, LAT_BAROCLINE_DEG: 0, MW_P_RESIDU: 0 },
+        // Décision de l'utilisateur (17 décembre, nuit) : le réglage par défaut est celui qu'il a ajusté à la main sur les composantes
+        // (⚖️ 93 / 🧊 54 / 🌍 37 / 💧 36 / 🌩 52 / 🌀 58 %, acp_jauges.js CP_DEFAUT), bilan linéaire de la matrice ≈ −1,55 W/m² pour 14,26 °C
+        // en 2000 ; 📡 CERES y remet les jauges. Il remplace le calage par calculs réels (9 jauges en borne : 2 ici).
+        baryByGroup: { CDNC_OCEAN_CM3: 1.3, R_EFF_PLUIE: 98.1, LWP_MER: 44.3, H_CATABATIQUE_M: 50.5, VENT_FOND_N_M_S: 50.5,
+            H2O_SURFACE_RH_01: 1.7, SULFATE_CCN_EXPONENT: 61.6, F_ADIABATIQUE_CONTINENT: 91.7, R_EFF_GLACE: 98.3,
+            T_ENCLUME: 4.9, F_POLAIRE_MER: 59.7, K_MER: 56.8,
+            '🪩🍰🌳': 83.1, '🪩🍰🌍': 41.9, '🪩🍰❄️': 62.2, '🪩🍰🌳❄️': 0.2,
+            LAMBDA_HUMIDE: 1.3, SIGMA_INTERFACE: 1.1, LAT_BAROCLINE_DEG: 7, MW_P_RESIDU: 4.1 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page
