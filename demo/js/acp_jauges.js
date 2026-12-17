@@ -187,7 +187,7 @@
         return { moteur: r, ceres: c, net: -r.swTous - r.olrTous };
     }
 
-    // ⚠️ Choix déclarés. SIGMA = 1 W/m² sur chaque grandeur zonale ; MU = 40 (W/m²)² par fourchette entière, le rappel de chaque
+    // ⚠️ Choix déclarés. SIGMA = 1 W/m² sur chaque grandeur zonale ; MU = 1000 (W/m²)² par fourchette entière, le rappel de chaque
     // jauge vers la valeur de sa source (0,25 laissait 12 jauges en butée dont 4 à 100 % ; 2 : 6 dont 1 à 100 %, pour 0,1 W/m² de
     // compensation en plus). T_VISEE_C : 📱 en 2000, 14,26 °C (décision de l'utilisateur, 17 décembre).
     // Du bilan à la température : le modèle linéaire de la matrice ne rend pas le moteur réel au dixième de W/m² (interactions
@@ -195,13 +195,16 @@
     // par l'utilisateur (17 décembre, soir), qui donne 14,26 °C au clic 📱, a un bilan linéaire de −1,41 W/m² ; celui de 📡 CERES
     // (14,27 °C au calcul réel, _sondes/r206_profil/compensation_convergence.out) en avait −1,68 : 0,27 W/m² d'écart pour 0,01 K,
     // que le modèle linéaire ne voit pas. L'ancre est le réglage de l'utilisateur ; de là δT = δF / 1,33 (METHODE, incertitude).
-    const SIGMA = 1, MU = 40, BALAYAGES = 600, T_VISEE_C = 14.26, T_ANCRE_C = 14.25, DNET_ANCRE = -1.41, LAMBDA = 1.33;
+    const SIGMA = 1, MU = 1000, BALAYAGES = 600, T_VISEE_C = 14.26, T_ANCRE_C = 14.26, DNET_ANCRE = -1.555, LAMBDA = 1.33;
     // Réglage de référence (en % de fourchette) : celui que l'utilisateur a validé à la main le 17 décembre au soir ; chaque jauge y
-    // est rappelée (MU) (ancre : le compenser précédent, bilan linéaire −1,41 W/m², mesuré 14,25 °C au calcul réel).
-    const REFERENCE = { F_ADIABATIQUE_CONTINENT: 87.1, CDNC_OCEAN_CM3: 0, LWP_MER: 51.0, R_EFF_PLUIE: 84.7, T_ENCLUME: 7.0, LAT_BAROCLINE_DEG: 10.0,
-        R_EFF_GLACE: 97.6, H2O_SURFACE_RH_01: 2.4, MW_P_RESIDU: 5.9, '🪩🍰🌍': 50.9, '🪩🍰🌳': 68.6, '🪩🍰❄️': 57.6, '🪩🍰🌳❄️': 37.5,
-        LAMBDA_HUMIDE: 26.0, SIGMA_INTERFACE: 8.4, F_POLAIRE_MER: 55.1, H_CATABATIQUE_M: 50.3, VENT_FOND_N_M_S: 50.3,
-        SULFATE_CCN_EXPONENT: 61.4, K_MER: 53.4 };
+    // est rappelée (MU) (ancre : bilan linéaire −1,555 W/m² = 14,26 °C).
+    const REFERENCE = { F_ADIABATIQUE_CONTINENT: 89.7, CDNC_OCEAN_CM3: 0, LWP_MER: 43.5, R_EFF_PLUIE: 97.3, T_ENCLUME: 7.0, LAT_BAROCLINE_DEG: 10.0,
+        R_EFF_GLACE: 97.6, H2O_SURFACE_RH_01: 2.4, MW_P_RESIDU: 5.9, '🪩🍰🌍': 41.2, '🪩🍰🌳': 82.5, '🪩🍰❄️': 60.3, '🪩🍰🌳❄️': 0,
+        LAMBDA_HUMIDE: 1.8, SIGMA_INTERFACE: 1.6, F_POLAIRE_MER: 59.7, H_CATABATIQUE_M: 50.6, VENT_FOND_N_M_S: 50.6,
+        SULFATE_CCN_EXPONENT: 61.7, K_MER: 56.9 };
+    // Positions des 6 composantes de ce réglage (⚖️ 90 %…) : la décomposition en cp n'est pas unique (le reste r absorbe l'écart) ;
+    // la projection donnerait 100 % pour ⚖️, qui est en butée.
+    const REFERENCE_CP = [90, 54, 37, 36, 52, 58];
 
     /** 🧮 compenser : les 20 jauges les plus près de CERES (réfléchi et OLR, tous ciels et ciel clair, par zone) dont le bilan au
      *  globe est celui de T_VISEE_C, chacune rappelée vers le réglage de référence (MU) : moins de jauges en butée. Modèle linéaire
@@ -257,7 +260,8 @@
         }
         const R = resoudre((bas + haut) / 2), pct = {}, avant = jaugesDe(comp, etat, true);
         cles.forEach(function (k, p) { pct[k] = r0[p] + 100 * R.u[p]; });
-        const nouveau = etatDe(comp, pct);
+        const sans = jaugesDe(comp, { cp: REFERENCE_CP, r: {} }, false), nouveau = { cp: REFERENCE_CP.slice(), r: {} };
+        cles.forEach(function (k) { nouveau.r[k] = pct[k] - sans[k]; });
         const butees = function (j) { return Object.keys(j).filter(function (k) { return j[k] < 0.5 || j[k] > 99.5; }).length; };
         return { cp: nouveau.cp, r: nouveau.r, pct: pct, avant: globaux(avant), apres: globaux(pct), T: T_VISEE_C, dnet: R.dnet,
             ancre: { dnet: DNET_ANCRE, T: T_ANCRE_C },
