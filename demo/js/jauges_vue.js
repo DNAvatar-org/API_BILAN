@@ -130,8 +130,7 @@
     /** Construit la vue dans conteneur ; poser({ clé: % }) applique un réglage (l'hôte). */
     function monter(conteneur, poser) {
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
-        conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains, '
-            + 'une jauge chacun</span><button type="button" class="jv-mesures" title="' + MESURES_TITRE + '">📡 valeurs mesurées</button>'
+        conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + MESURES_TITRE + '">📡 valeurs mesurées</button>'
             + '<button type="button" class="jv-ouvrir-detail">détail…</button></div>'
             + '<div class="jv-grille">' + F.targets.map(function (t) { return jauge(t, bg); }).join('') + '</div>'
             + '<dialog class="jv-detail"><div class="jv-detail-tete"><span>🧩 ' + F.targets.length + ' paramètres, '
