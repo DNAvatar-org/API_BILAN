@@ -4,6 +4,7 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
+// Version 1.18.0 — humidité de surface 0 %, T des enclumes 0 %, neige 100 % (décision de l'utilisateur).
 // Version 1.17.0 — une jauge par paramètre (16 dans baryByGroup, familles dépliées par tuning.js).
 // Version 1.15.0 — SUBTIL = l'exposant du sulfate seul (groupe OZONE retiré) ; jauges FROID 30 / CHAUD 55 / SUBTIL 80 inchangées.
 // Date: [December 17, 2026]
@@ -65,9 +66,13 @@
         // chaque paramètre de la matrice r201 hors famille à la position de sa valeur publiée (physics.js) dans sa fourchette
         // (config/fine_tuning_bounds.js) : le moteur est le même qu'avec les trois jauges seules. Au chargement, tuning.js déplie
         // les familles : baryByGroup ne porte plus ensuite qu'une clé par paramètre.
-        baryByGroup: { FROID: 30, CHAUD: 55, SUBTIL: 80,
-            F_ADIABATIQUE_CONTINENT: 66.66666666666667, R_EFF_GLACE: 50, T_ENCLUME: 37.68115942028986, F_POLAIRE_MER: 50, K_MER: 50,
-            '🪩🍰🌳': 50, '🪩🍰🌍': 57.142857142857146, '🪩🍰❄️': 50, '🪩🍰🌳❄️': 83.33333333333333 },
+        // Décision de l'utilisateur (17 décembre) : trois jauges à leur borne, dans le sens qui réduit la compensation (moteur à
+        // T mesurée : OLR 235,6 pour 240,1, réfléchi 104,2 pour 99,1 ; matrice r201) — humidité de surface à 0 % (0,70 : plus
+        // d'OLR de ciel clair), T des enclumes à 0 % (228,9 K : plus d'OLR), neige propre à 100 % (0,80 : calottes moins
+        // brillantes, le ciel clair polaire du moteur réfléchit trop).
+        baryByGroup: { FROID: 30, CHAUD: 55, SUBTIL: 80, H2O_SURFACE_RH_01: 0,
+            F_ADIABATIQUE_CONTINENT: 66.66666666666667, R_EFF_GLACE: 50, T_ENCLUME: 0, F_POLAIRE_MER: 50, K_MER: 50,
+            '🪩🍰🌳': 50, '🪩🍰🌍': 57.142857142857146, '🪩🍰❄️': 100, '🪩🍰🌳❄️': 83.33333333333333 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page

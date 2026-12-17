@@ -107,6 +107,11 @@ Relecture contre-vérifiée des commits 9176777 → 30b3351 : `_sondes/revue_opu
 forme d'ozone, le clic de 125 ans, le plancher du solveur de 🚂 et les sauts de la calotte australe. Il en reste le diffus de
 Rayleigh en ciel clair, au registre (§ 4).
 
+**Jauges par paramètre (17 décembre, décision de l'utilisateur)** : 16 jauges, une par paramètre de la matrice r201 (fenêtre
+Tuning de l'index) ; humidité de surface 0 % (0,70), T des enclumes 0 % (228,9 K), neige propre 100 % (0,80), à fond dans le sens
+qui réduit la compensation. Clic frise de 📱 14,36 → 13,96 °C. Orange, états d'époque et magenta NON refaits (consigne « ne rejoue
+pas tout ») : ils sont ceux des jauges d'avant.
+
 ## 4. Lots faits, registre, suite
 
 **Lot r197a (corrections de la relecture) : APPLIQUÉ, sans Rayleigh** (API_BILAN 17853c9, CO2 4143629). Ozone à l'état naturel
