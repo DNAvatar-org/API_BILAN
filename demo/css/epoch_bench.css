@@ -4,6 +4,7 @@
    v1.4.3 — 2026-10-15 : td.col-epoch cliquable en encart, tr.vue = ligne montrée dans l'index.
    v1.4.2 — 2026-10-15 : #bench-cpu (CPU en parallèle, à droite de « détail… »).
    v1.4.1 — 2026-10-15 : .bench-repere (fourchette des sources, en blanc).
+   v1.5.0 — 2026-12-17 : une jauge par paramètre, grille de trois colonnes (.bench-ft-grille), jauges sur 70 % en encart.
    v1.4.0 — 2026-10-15 : boutons −1 / +1 (.bench-ft-pas) ; en encart, jauges jusqu'au milieu.
    v1.3.0 — 2026-10-15 : mise en page « encart » (html.encart) ; .bench-ft-btn sorti de #bench-ft-title-slot.
    v1.2.1 — 2026-10-15 : fond transparent (étoiles de l'index dans l'onglet Bench).
@@ -257,6 +258,20 @@ footer { padding: 10px 20px; color: #444; font-size: 11px; border-top: 1px solid
 }
 .bench-ft-btn:hover { background: #255525; }
 #bench-ft-title-slot input[type="range"] { width: 100px; vertical-align: middle; }
+/* Une jauge par paramètre : trois colonnes, remplies colonne par colonne (6 rangées). */
+.bench-ft-grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(6, auto);
+  grid-auto-flow: column;
+  column-gap: 14px;
+  row-gap: 3px;
+  width: 100%;
+}
+.bench-ft-grille .bench-ft-jauge { display: flex !important; align-items: center; gap: 3px; margin-left: 0 !important; min-width: 0; }
+.bench-ft-grille input[type="range"] { flex: 1 1 auto; width: auto !important; min-width: 40px; }
+.bench-ft-court { width: 6.2em; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: #aaa; }
+.bench-ft-pct { width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; font-size: 11px; }
 .bench-ft-pas {
   background: #1e1e1e;
   color: #9fdf9f;
@@ -328,7 +343,7 @@ footer { padding: 10px 20px; color: #444; font-size: 11px; border-top: 1px solid
    les deux ▶, l'avancement, puis « détail… » en bas — tous hors de la fenêtre des jauges. Fond transparent. */
 html.encart header {
   display: grid;
-  grid-template-columns: 50% 1fr;   /* jauges jusqu'au milieu */
+  grid-template-columns: 70% 1fr;   /* 16 jauges en trois colonnes */
   grid-template-areas:
     "jauges titre"
     "jauges boutons"

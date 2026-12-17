@@ -1,8 +1,8 @@
 // File: API_BILAN/config/fine_tuning_bounds.js - Bornes de fine-tuning min/max
 // Desc: En français, dans l'architecture, je définis les bornes d'essais (min, moyenne, max) pour calibrer sans sortir des plages visées.
-// Version 1.11.0 — jauge SUBTIL : l'exposant du sulfate seul ; l'exposant de l'ozone est une constante déclarée (radiative/solaire.js).
-// - v1.10.0 (2026-12-12): jauge CHAUD TAU_OPAQUE_LIDAR retirée (fractions GOCCP lues sans inversion du masquage).
-// Date: [December 15, 2026]
+// Version 1.12.0 — une jauge par paramètre (DATA['🎚️'].baryByGroup[clé]) ; `jauges` = familles (FROID, CHAUD, SUBTIL, NUAGES, SURFACE),
+//   raccourcis qui posent tous leurs paramètres ; 9 paramètres de la matrice r201 ajoutés (EARTH.NUAGES, EARTH['🪩🍰']).
+// Date: [December 17, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -45,7 +45,17 @@ window.FINE_TUNING_BOUNDS = {
                 + 'chargée. 100 % = borne haute (0,29). Son test direct ne départage pas la jauge : avec le panache industriel sur un quart '
                 + 'du globe, la hausse du nombre de gouttes de 1850 à 2005–2015 vaut Δln N_d = 0,11 à 60 % (a = 0,218) et 0,13 à 80 % '
                 + '(a = 0,254), pour 0,05 à 0,17 mesurés.',
-            mesure: 'Bilan net à la graine, sulfate 0,11 → 0,29 : 0 en 2000, +0,8 à +1,5 W/m² avant l\'industrie.' }
+            mesure: 'Bilan net à la graine, sulfate 0,11 → 0,29 : 0 en 2000, +0,8 à +1,5 W/m² avant l\'industrie.' },
+        NUAGES: { logo: '🌫', titre: 'nuages continentaux, glace, enclumes, pôles, couverture',
+            explication: 'Paramètres de nuages de la matrice de sensibilité qui vivent dans EARTH.NUAGES. Chacun a son sens propre '
+                + '(100 % = valeur la plus chaude) ; la pente de Klein n\'agit pas à 📱.',
+            mesure: 'Matrice r201, bilan net à 📱 épinglé, borne basse → haute (W/m²) : f_ad continental −4,02 ; cristaux +1,22 ; '
+                + 'T enclume −2,08 ; nuages polaires +0,08 ; Klein 0.' },
+        SURFACE: { logo: '🪩', titre: 'albédos de surface mesurés',
+            explication: 'Albédos de la forêt, du sol végétal, de la neige propre et de la forêt enneigée (EARTH[\'🪩🍰\']). '
+                + '100 % = l\'albédo le plus sombre (le plus chaud).',
+            mesure: 'Matrice r201, bilan net à 📱 épinglé, borne basse → haute (W/m²) : forêt −0,90 ; sol −0,96 ; neige −1,14 ; '
+                + 'forêt enneigée −0,19.' }
     },
     targets: [
         // CLOUD_FRACTION_BASE [0,17 ; 0,23], CLOUD_FRACTION_INDEX_GAIN [0,08 ; 0,14], OPTICAL_EFF_BASE [1,00 ; 1,20]
@@ -55,6 +65,9 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'CLOUD_SW',
             key: 'CDNC_OCEAN_CM3',
+            objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
+            logo: '🫧',
+            court: 'gouttes mer',
             baryGroup: 'FROID',
             // Nombre de gouttes des nuages bas sur océan, Terre actuelle. Bennartz 2007 (JGR 112:D02201), MODIS Aqua :
             // 64–89 cm⁻³ (hémisphère nord) et 40–67 cm⁻³ (hémisphère sud) sur les océans éloignés → [40 ; 89].
@@ -79,6 +92,9 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'CLOUD_SW',
             key: 'R_EFF_PLUIE',
+            objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
+            logo: '🌧',
+            court: 'seuil pluie',
             baryGroup: 'FROID',
             // Rayon effectif des gouttes au sommet d'un nuage quand la pluie chaude s'y déclenche : il fixe l'épaisseur
             // des nuages bas (radiative/calculations.js : LWC_pluie = (4π/3) ρ_w k N r³). MESURÉ, dans une fourchette :
@@ -96,6 +112,9 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'CLOUD_SW',
             key: 'LWP_MER',
+            objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
+            logo: '🌊',
+            court: 'eau mer',
             baryGroup: 'FROID',
             // Eau liquide MOYENNE des nuages bas marins (radiative/solaire.js, profondeurs). ❔ Aucune mesure climatologique : la
             // table 2 de Wood & Hartmann 2006 (J. Climate 19:1748, doi:10.1175/JCLI3702.1) décrit les 4 scènes d'exemple MODIS de
@@ -118,6 +137,9 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'GLACE',
             key: 'H_CATABATIQUE_M',
+            objet: function () { return window.DATA['🎚️'].GLACE; },
+            logo: '🏔',
+            court: 'catabatique',
             baryGroup: 'CHAUD',
             // Profondeur h de la couche d'inversion qui porte le vent de pente au-dessus de la glace (Ball 1960 ; physics/calottes.js,
             // colonne) : couche plus profonde = moins de frottement = plus de vent = moins d'inversion = glace plus chaude : 100 % = 500.
@@ -133,6 +155,9 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'GLACE',
             key: 'VENT_FOND_N_M_S',
+            objet: function () { return window.DATA['🎚️'].GLACE; },
+            logo: '🌬',
+            court: 'vent Summit',
             baryGroup: 'CHAUD',
             // Vent de fond (synoptique) au-dessus des calottes du nord, mesuré au sommet du Groenland (Summit, pente nulle : pas de
             // vent de Ball) ; physics/calottes.js, colonne. Plus de vent = moins d'inversion = glace plus chaude : 100 % = 5.
@@ -148,6 +173,9 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'H2O',
             key: 'H2O_SURFACE_RH_01',
+            objet: function () { return window.DATA['🎚️'].H2O; },
+            logo: '💦',
+            court: 'humidité',
             baryGroup: 'CHAUD',
             // Humidité relative de surface, moyenne globale : 0,70–0,75 (ERA5) ; 0,77 dans le profil observé de Manabe &
             // Wetherald 1967. Plus d'humidité = plus chaud sur toutes les époques testées : 100 % (le plus chaud) = 0,77.
@@ -163,6 +191,9 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'CLOUD_SW',
             key: 'SULFATE_CCN_EXPONENT',
+            objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
+            logo: '🏭',
+            court: 'sulfate',
             baryGroup: 'SUBTIL',
             // REMPLACE SULFATE_BOOST_SCALE [300,700] ET SULFATE_BOOST_MAX [0.20,0.45] (v1.3.15).
             // Les deux étaient des nombres inventés : « gain sulfate proxy » et « garde-fou numérique,
@@ -199,6 +230,162 @@ window.FINE_TUNING_BOUNDS = {
             source: 'McCoy et al. 2018 ACP 18:2035, Table 1 : médiane 0,22, quartiles [0,11 ; 0,29], plage [−0,02 ; 0,44]. Forme de Boucher & Lohmann 1995 Tellus B 47:281.',
             effect: 'epoch-dependent',
             biblio_ref: 'SULFATE_CCN_EXPONENT'
+        },
+        // ── Famille NUAGES et SURFACE : paramètres de la matrice de sensibilité (_sondes/r201_matrice/inventaire.md § 1) qui vivent
+        // dans EARTH (leur valeur publiée y est la valeur d'amorce, réécrite ici depuis la jauge). Sens lu sur la matrice : bilan net
+        // à 📱 épinglé, borne basse → haute (matrice.json, globe.net). 100 % = la valeur la plus chaude, comme FROID et CHAUD.
+        {
+            group: 'NUAGES',
+            key: 'F_ADIABATIQUE_CONTINENT',
+            objet: function () { return window.EARTH.NUAGES; },
+            logo: '⛰',
+            court: 'f_ad terre',
+            baryGroup: 'NUAGES',
+            // Matrice : 0,2 → 0,5 : net −4,02 W/m² (plus d'eau dans les nuages continentaux = plus froid) : 100 % = 0,2.
+            min: 0.5,
+            max: 0.2,
+            default: 0.3,
+            unit: '-',
+            note: 'fraction adiabatique des nuages bas continentaux',
+            source: '📡 ARM SGP : cumulus f_ad ≈ 0,2 (Zhang et al. 2017 J. Atmos. Sci. 74:3229), stratus 0,4–0,5 (Dong, Minnis & Xi 2005 J. Climate 18:1391) ; mélange non mesuré.',
+            effect: 'negative',
+            biblio_ref: 'F_ADIABATIQUE_CONTINENT'
+        },
+        {
+            group: 'NUAGES',
+            key: 'R_EFF_GLACE',
+            objet: function () { return window.EARTH.NUAGES; },
+            logo: '💎',
+            court: 'cristaux',
+            baryGroup: 'NUAGES',
+            // Matrice : 20 → 40 µm : net +1,22 W/m² (cristaux plus gros = nuages moins brillants = plus chaud) : 100 % = 40 µm.
+            min: 20e-6,
+            max: 40e-6,
+            default: 30e-6,
+            unit: 'm',
+            note: 'rayon effectif des cristaux des nuages bas et moyens',
+            source: '⚠️ 20–40 µm de mémoire (physics.js). Relu : King et al. 2013 IEEE TGRS 51:3826, MODIS : 23,2–24,0 µm au globe, ≈ 19–28 µm par zone (_sondes/r201a_application/CONTRE_VERIF.md) ; 30 et 40 µm sont hors de cette mesure.',
+            effect: 'positive',
+            biblio_ref: 'R_EFF_GLACE'
+        },
+        {
+            group: 'NUAGES',
+            key: 'T_ENCLUME',
+            objet: function () { return window.EARTH.NUAGES; },
+            logo: '⛈',
+            court: 'T enclume',
+            baryGroup: 'NUAGES',
+            // Matrice : 222,0 → 228,9 K : net −2,08 W/m² (enclume plus chaude = plus d'OLR = plus froid) : 100 % = 222,0 K.
+            min: 228.9,
+            max: 222.0,
+            default: 226.3,
+            unit: 'K',
+            note: 'température des sommets des nuages hauts',
+            source: '📡 ISCCP-H 2010 (Young et al. 2018) : 226,3 K au globe. Les bornes sont l\'écart ENTRE ZONES (pôles 222,0, tropiques 225,1, latitudes moyennes 228,9), pas une incertitude de la moyenne.',
+            effect: 'negative',
+            biblio_ref: 'T_ENCLUME'
+        },
+        {
+            group: 'NUAGES',
+            key: 'F_POLAIRE_MER',
+            objet: function () { return window.EARTH.NUAGES; },
+            logo: '🧊',
+            court: 'nuages pôles',
+            baryGroup: 'NUAGES',
+            // Matrice : 0,80 → 0,90 : net +0,08 W/m² (plus de nuages sur la banquise qui fond = plus chaud) : 100 % = 0,90.
+            min: 0.80,
+            max: 0.90,
+            default: 0.85,
+            unit: 'm²/m²',
+            note: 'couverture totale de la mer polaire en saison de fonte',
+            source: '📡 SHEBA 0,88–0,93 (Intrieri et al. 2002a JGR 107(C10)) ; climatologies de surface et ISCCP-D ≈ 0,80.',
+            effect: 'positive',
+            biblio_ref: 'F_POLAIRE_MER'
+        },
+        {
+            group: 'NUAGES',
+            key: 'K_MER',
+            objet: function () { return window.EARTH.NUAGES; },
+            logo: '📉',
+            court: 'Klein',
+            baryGroup: 'NUAGES',
+            // Pente de couverture des nuages bas marins (Klein 2017) : sans effet à T_S0 (📱), le signe suit T̄ − T_S0.
+            min: 0.0007 / 0.71,
+            max: 0.0043 / 0.71,
+            default: 0.0025 / 0.71,
+            unit: '1/K',
+            note: 'baisse de couverture des nuages bas marins par K de réchauffement',
+            source: '📡 Klein, Hall, Norris & Pincus 2017 Surv. Geophys. 38:1307 : +0,25 ± 0,18 W m⁻² K⁻¹ (90 %), rapportée à l\'océan actuel (0,71).',
+            effect: 'epoch-dependent',
+            biblio_ref: 'K_MER'
+        },
+        {
+            group: 'SURFACE',
+            key: '🪩🍰🌳',
+            objet: function () { return window.EARTH['🪩🍰']; },
+            logo: '🌳',
+            court: 'forêt',
+            baryGroup: 'SURFACE',
+            // Matrice : 0,09 → 0,15 : net −0,90 W/m² : 100 % = 0,09.
+            min: 0.15,
+            max: 0.09,
+            default: 0.12,
+            unit: '-',
+            note: 'albédo de la forêt sans neige',
+            source: '📡 MODIS (Jia et al. 2022 JGR Atmos. 127:e2021JD035987, fig. 8, lu sur la figure) : conifères 0,09–0,12, caducs 0,10–0,15.',
+            effect: 'negative',
+            biblio_ref: 'ALB_FORET'
+        },
+        {
+            group: 'SURFACE',
+            key: '🪩🍰🌍',
+            objet: function () { return window.EARTH['🪩🍰']; },
+            logo: '🌾',
+            court: 'sol végétal',
+            baryGroup: 'SURFACE',
+            // Matrice : 0,15 → 0,22 : net −0,96 W/m² : 100 % = 0,15.
+            min: 0.22,
+            max: 0.15,
+            default: 0.18,
+            unit: '-',
+            note: 'albédo du sol végétal (prairie, arbustes, cultures)',
+            source: '📡 MODIS (Jia et al. 2022, fig. 8) : arbustes 0,18–0,21, prairies 0,15–0,22, cultures 0,15–0,19.',
+            effect: 'negative',
+            biblio_ref: 'ALB_SOL'
+        },
+        {
+            group: 'SURFACE',
+            key: '🪩🍰❄️',
+            objet: function () { return window.EARTH['🪩🍰']; },
+            logo: '⛄',
+            court: 'neige',
+            baryGroup: 'SURFACE',
+            // Matrice : 0,80 → 0,90 : net −1,14 W/m² : 100 % = 0,80.
+            min: 0.90,
+            max: 0.80,
+            default: 0.85,
+            unit: '-',
+            note: 'albédo de la neige propre profonde',
+            source: '📡 Warren & Wiscombe 1980 J. Atmos. Sci. 37:2734 ; Warren 1982 Rev. Geophys. 20:67 : 0,80–0,90.',
+            effect: 'negative',
+            biblio_ref: 'ALB_NEIGE'
+        },
+        {
+            group: 'SURFACE',
+            key: '🪩🍰🌳❄️',
+            objet: function () { return window.EARTH['🪩🍰']; },
+            logo: '🌲',
+            court: 'forêt neige',
+            baryGroup: 'SURFACE',
+            // Matrice : 0,33 → 0,45 : net −0,19 W/m² : 100 % = 0,33.
+            min: 0.45,
+            max: 0.33,
+            default: 0.35,
+            unit: '-',
+            note: 'albédo de la forêt enneigée',
+            source: '📡 MODIS (Jia et al. 2022, fig. 8, saison enneigée 50–70° N) : conifères sempervirents ~0,33, conifères caducs ~0,40, feuillus caducs ~0,45.',
+            effect: 'negative',
+            biblio_ref: 'ALB_FORET_NEIGE'
         }
         // L'exposant de la colonne d'ozone en pO₂ n'est pas une jauge : constante déclarée OZONE.EXPOSANT de radiative/solaire.js
         // (désaccord de modèles photochimiques, sans lien avec le sulfate).

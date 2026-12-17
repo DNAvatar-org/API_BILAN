@@ -269,7 +269,7 @@ function getTuningLineLogo(groupKey, key) {
 }
 
 function getFineTuningValue(target) {
-    return window.DATA['🎚️'][target.group][target.key];
+    return target.objet()[target.key];
 }
 
 function syncSolverConfigFromData() {

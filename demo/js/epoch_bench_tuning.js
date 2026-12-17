@@ -1,12 +1,13 @@
 // File: API_BILAN/demo/epoch_bench_tuning.js
-// Desc: Panneau fine-tuning du banc : jauges séparées (FINE_TUNING_BOUNDS.jauges), détail par jauge avec la valeur
-//       LIVE des cibles, synchronisation avec la page parente.
-// Version 3.4.0
+// Desc: Panneau fine-tuning du banc : une jauge par paramètre (FINE_TUNING_BOUNDS.targets), en trois colonnes ; détail par
+//       famille avec la valeur LIVE des cibles, synchronisation avec la page parente.
+// Version 4.0.0
+// - v4.0.0 (2026-12-17): une jauge par paramètre (16), grille de trois colonnes ; familles dans le détail seulement.
 // - v3.4.0 (2026-10-26): alt0sec / alt2sec de chaque jauge (ce qu'elle règle, son sens, ses paramètres et leur valeur).
 // - v3.3.0 (2026-10-15): boutons −1 / +1 de part et d'autre de chaque curseur.
 // - v3.2.0 (2026-10-15): libellé et jauges en classes (.bench-ft-label, .bench-ft-jauge) ; bouton détail sorti de la fenêtre.
 // - v3.1.0 (2026-10-13): sens de chaque jauge et cible (TUNING.sensJauge / sensCible : 🔺 🔻 ↕️).
-// Date: 2026-10-13
+// Date: 2026-12-17
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
 'use strict';
@@ -18,48 +19,54 @@ function benchFormatTuningValue(value) {
     return parseFloat(value.toFixed(6)).toString();
 }
 
-/** Détail : pour chaque jauge, son sens, son explication, la mesure qui l'a classée, puis ses cibles (valeur lue par la
- *  physique dans DATA['🎚️'], plage 0 % → 100 %, rôle, source). */
+/** % affiché : entier tel quel, sinon un chiffre après la virgule. */
+function benchPct(p) {
+    return Number.isInteger(p) ? String(p) : p.toFixed(1);
+}
+
+/** Détail : pour chaque famille, son explication, la mesure qui l'a classée, puis ses paramètres (sens, % de leur jauge, valeur
+ *  lue par la physique, plage 0 % → 100 %, rôle, source). */
 function benchRenderTargets() {
-    const T = window.DATA['🎚️'];
+    const bg = window.DATA['🎚️'].baryByGroup;
     const F = window.FINE_TUNING_BOUNDS;
-    return '<p class="bench-ft-note">Une jauge par sens d\'effet : les paramètres n\'agissent pas tous dans le même sens. '
-        + 'Classement mesuré : bilan net à la température graine de sept '
-        + 'époques, chaque paramètre de sa borne basse à sa borne haute, les autres à 50 %.</p>'
+    return '<p class="bench-ft-note">Une jauge par paramètre, 100 % = sa valeur la plus chaude dans sa fourchette publiée. '
+        + 'Familles : sens mesuré (bilan net à la graine, ou matrice de sensibilité r201 à 📱 épinglé).</p>'
         + Object.keys(F.jauges).map(function (j) {
             const J = F.jauges[j];
-            const lignes = F.targets.filter(function (t) { return t.baryGroup === j; }).map(function (t) {
+            const lignes = window.TUNING.ciblesDe(j).map(function (t) {
                 return '<tr>'
-                    + '<td class="bench-ft-key" title="' + window.TUNING.sensCible(t).titre + '">' + window.TUNING.sensCible(t).logo + ' ' + t.group + '.<b>' + t.key + '</b></td>'
-                    + '<td class="bench-ft-num">' + benchFormatTuningValue(T[t.group][t.key]) + '</td>'
+                    + '<td class="bench-ft-key" title="' + window.TUNING.sensCible(t).titre + '">' + window.TUNING.sensCible(t).logo + ' ' + t.logo + ' ' + t.group + '.<b>' + t.key + '</b></td>'
+                    + '<td class="bench-ft-num">' + benchPct(bg[t.key]) + ' %</td>'
+                    + '<td class="bench-ft-num">' + benchFormatTuningValue(t.objet()[t.key]) + '</td>'
                     + '<td class="bench-ft-num">' + benchFormatTuningValue(t.min) + ' → ' + benchFormatTuningValue(t.max) + '</td>'
                     + '<td class="bench-ft-note">' + t.note + ' — ' + t.source + '</td>'
                     + '</tr>';
             }).join('');
-            return '<h3>' + J.logo + ' ' + j + ' ' + T.baryByGroup[j] + ' % ' + window.TUNING.sensJauge(j).logo + ' — ' + J.titre + ' (' + window.TUNING.sensJauge(j).titre + ')</h3>'
+            return '<h3>' + J.logo + ' ' + j + ' — ' + J.titre + '</h3>'
                 + '<p class="bench-ft-note">' + J.explication + '</p>'
                 + '<p class="bench-ft-note">📏 ' + J.mesure + '</p>'
-                + '<table class="bench-ft-table"><thead><tr><th>Paramètre</th><th>Valeur</th><th>Plage 0 % → 100 %</th>'
+                + '<table class="bench-ft-table"><thead><tr><th>Paramètre</th><th>Jauge</th><th>Valeur</th><th>Plage 0 % → 100 %</th>'
                 + '<th>Rôle — source</th></tr></thead><tbody>' + lignes + '</tbody></table>';
         }).join('');
 }
 
-/** alt0sec d'une jauge : son nom (la clé de baryByGroup), ce qu'elle règle, sa position, son sens. */
-function benchJaugeAlt0sec(j) {
-    const sens = window.TUNING.sensJauge(j);
-    return window.FINE_TUNING_BOUNDS.jauges[j].logo + ' ' + j + ' — ' + window.FINE_TUNING_BOUNDS.jauges[j].titre + ' — '
-        + window.DATA['🎚️'].baryByGroup[j] + ' % — ' + sens.logo + ' ' + sens.titre;
+/** Cible d'une jauge (sa clé de paramètre). */
+function benchCible(cle) {
+    return window.TUNING.ciblesDe(cle)[0];
 }
 
-/** alt2sec d'une jauge : son explication, la mesure qui l'a classée, puis chaque paramètre qu'elle déplace (valeur lue par
- *  la physique, plage 0 % → 100 %, rôle). */
-function benchJaugeAlt2sec(j) {
-    const J = window.FINE_TUNING_BOUNDS.jauges[j], T = window.DATA['🎚️'];
-    return J.explication + '\n📏 ' + J.mesure + '\n'
-        + window.FINE_TUNING_BOUNDS.targets.filter(function (t) { return t.baryGroup === j; }).map(function (t) {
-            return window.TUNING.sensCible(t).logo + ' <b>' + t.key + '</b> = ' + benchFormatTuningValue(T[t.group][t.key]) + ' ' + t.unit
-                + ' (0 % → 100 % : ' + benchFormatTuningValue(t.min) + ' → ' + benchFormatTuningValue(t.max) + ') — ' + t.note;
-        }).join('\n');
+/** alt0sec d'une jauge : le paramètre, sa position, son sens. */
+function benchJaugeAlt0sec(cle) {
+    const t = benchCible(cle), sens = window.TUNING.sensCible(t);
+    return t.logo + ' ' + t.court + ' — ' + t.note + ' — ' + benchPct(window.DATA['🎚️'].baryByGroup[cle]) + ' % — ' + sens.logo + ' ' + sens.titre;
+}
+
+/** alt2sec d'une jauge : valeur lue par la physique, plage 0 % → 100 %, famille, source. */
+function benchJaugeAlt2sec(cle) {
+    const t = benchCible(cle);
+    return '<b>' + t.key + '</b> = ' + benchFormatTuningValue(t.objet()[t.key]) + ' ' + t.unit
+        + ' (0 % → 100 % : ' + benchFormatTuningValue(t.min) + ' → ' + benchFormatTuningValue(t.max) + ')\n'
+        + 'famille ' + window.FINE_TUNING_BOUNDS.jauges[t.baryGroup].logo + ' ' + t.baryGroup + '\n' + t.source;
 }
 
 /** Bulles des jauges remises à la valeur courante (tooltips.js relit data-tooltip / data-alt2sec à chaque survol). */
@@ -73,7 +80,7 @@ function benchSyncJaugeBulles() {
 /** Titre de la popup : combien de paramètres, sous combien de jauges. */
 function benchDetailTitle() {
     const F = window.FINE_TUNING_BOUNDS;
-    return '🧩 Fine-tuning — ' + F.targets.length + ' paramètres incertains, ' + Object.keys(F.jauges).length + ' jauges';
+    return '🧩 Fine-tuning — ' + F.targets.length + ' paramètres incertains, une jauge chacun, ' + Object.keys(F.jauges).length + ' familles';
 }
 
 /** Construit l'en-tête (une jauge par rangée + bouton détail) et le contenu de la popup. */
@@ -81,16 +88,17 @@ function benchDisplayFineTuning() {
     const F = window.FINE_TUNING_BOUNDS;
     const bg = window.DATA['🎚️'].baryByGroup;
     document.getElementById('bench-ft-title-slot').innerHTML = '<span class="bench-ft-label">🧩 Fine-tuning</span>'
-        + Object.keys(F.jauges).map(function (j) {
+        + '<div class="bench-ft-grille">' + F.targets.map(function (t) {
+            const j = t.key;
             return '<span class="bench-ft-jauge" data-jauge-bulle="' + j + '">'
-                + F.jauges[j].logo
-                + '<button type="button" class="bench-ft-pas" onclick="window.__BENCH_FT__.pas(\'' + j + '\', -1)">−1</button>'
-                + '<input class="bench-ft-curseur" data-jauge="' + j + '" type="range" min="0" max="100" step="1" value="' + bg[j]
+                + '<span class="bench-ft-logo">' + t.logo + '</span><span class="bench-ft-court">' + t.court + '</span>'
+                + '<button type="button" class="bench-ft-pas" data-pas="-1" data-jauge="' + j + '" onclick="window.__BENCH_FT__.pas(this.dataset.jauge, -1)">−</button>'
+                + '<input class="bench-ft-curseur" data-jauge="' + j + '" type="range" min="0" max="100" step="any" value="' + bg[j]
                 + '" oninput="window.__BENCH_FT__.onInput(this.dataset.jauge, this.value)">'
-                + '<button type="button" class="bench-ft-pas" onclick="window.__BENCH_FT__.pas(\'' + j + '\', 1)">+1</button>'
-                + '<span data-jauge-pct="' + j + '">' + bg[j] + '%</span>'
-                + '<span>' + window.TUNING.sensJauge(j).logo + '</span></span>';
-        }).join('');   // le bouton « détail… » est hors de la fenêtre des jauges (#bench-ft-detail, epoch_bench.html)
+                + '<button type="button" class="bench-ft-pas" data-pas="1" data-jauge="' + j + '" onclick="window.__BENCH_FT__.pas(this.dataset.jauge, 1)">+</button>'
+                + '<span class="bench-ft-pct" data-jauge-pct="' + j + '">' + benchPct(bg[j]) + '%</span>'
+                + '<span>' + window.TUNING.sensCible(t).logo + '</span></span>';
+        }).join('') + '</div>';   // le bouton « détail… » est hors de la fenêtre des jauges (#bench-ft-detail, epoch_bench.html)
     // Le sens est dans l'alt0sec de la jauge entière : plus de title sur son logo (deux bulles l'une dans l'autre).
     benchSyncJaugeBulles();
     document.querySelectorAll('[data-jauge-bulle]').forEach(function (el) {
@@ -105,7 +113,7 @@ function benchDisplayFineTuning() {
 function benchSyncFineTuningSlidersFromBary() {
     const bg = window.DATA['🎚️'].baryByGroup;
     document.querySelectorAll('.bench-ft-curseur').forEach(function (el) { el.value = String(bg[el.dataset.jauge]); });
-    document.querySelectorAll('[data-jauge-pct]').forEach(function (el) { el.textContent = bg[el.dataset.jaugePct] + '%'; });
+    document.querySelectorAll('[data-jauge-pct]').forEach(function (el) { el.textContent = benchPct(bg[el.dataset.jaugePct]) + '%'; });
     benchSyncJaugeBulles();
     document.getElementById('bench-ft-dialog-title').textContent = benchDetailTitle();
     document.getElementById('bench-ft-content').innerHTML = benchRenderTargets();

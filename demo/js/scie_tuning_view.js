@@ -1,7 +1,9 @@
 // File: API_BILAN/demo/scie_tuning_view.js - Panneau fine-tuning : bornes, barycentres, curseurs
 // Desc: Le FINE-TUNING : les bornes de FINE_TUNING_BOUNDS, les curseurs de barycentre par groupe, et la
 //       synchronisation avec la page parente. C'est la partie qui rend visible le flou scientifique.
-// Version 1.3.0
+// Version 1.4.0
+//   - v1.4.0 (2026-12-17): une jauge par paramètre (tuning.js) : le curseur d'une famille pose ses paramètres, son % affiché est leur
+//     moyenne ; valeurs lues et écrites dans target.objet() (DATA['🎚️'] ou EARTH).
 //   - v1.3.0 (2026-10-13): sens de chaque jauge et cible (TUNING.sensJauge / sensCible : 🔺 🔻 ↕️).
 // Date: [September 19, 2026]
 //   - copie API (2026-09-20) de la page scientifique de CO2. La page de CO2 reste la reference
@@ -13,9 +15,7 @@
 
 
 function getFineTuningTargets() {
-    return window.FINE_TUNING_BOUNDS.targets.filter(function (target) {
-        return target && target.group && target.key && window.DATA['🎚️'][target.group];
-    });
+    return window.FINE_TUNING_BOUNDS.targets;
 }
 
 function getFineTuningThreeValues(target) {
@@ -30,12 +30,13 @@ function getFineTuningThreeValues(target) {
 }
 
 function setFineTuningValue(target, value) {
-    window.DATA['🎚️'][target.group][target.key] = value;
-    if (target.group === 'SOLVER') syncSolverConfigFromData();
+    target.objet()[target.key] = value;
 }
 
+/** % d'une famille : la moyenne des jauges de ses paramètres (égale à chacune tant qu'on ne règle que la famille). */
 function getFineTuningBaryPercent(jauge) {
-    return Number(window.DATA['🎚️'].baryByGroup[jauge]);
+    const bg = window.DATA['🎚️'].baryByGroup, t = window.TUNING.ciblesDe(jauge);
+    return t.reduce(function (s, x) { return s + bg[x.key]; }, 0) / t.length;
 }
 
 /** Cibles d'une jauge (FINE_TUNING_BOUNDS.jauges) — ou, pour la bibliographie, d'un groupe de stockage. */
@@ -122,7 +123,7 @@ async function runFineTuningTrials() {
     setRunStopButtonRunning(true);
     const originalValues = {};
     targets.forEach(function (target) {
-        originalValues[target.group + '.' + target.key] = window.DATA['🎚️'][target.group][target.key];
+        originalValues[target.group + '.' + target.key] = target.objet()[target.key];
     });
     const DATA = window.DATA;
     const animWasEnabled = DATA['🔘']['🔘🎞'] === true;
@@ -177,8 +178,8 @@ async function runFineTuningTrials() {
 function syncFineTuningSlidersFromBary() {
     var bg = window.DATA['🎚️'].baryByGroup;
     var curseurs = document.querySelectorAll('[data-jauge-curseur]');
-    curseurs.forEach(function (el) { el.value = String(Math.round(bg[el.dataset.jaugeCurseur])); });
-    document.querySelectorAll('[data-jauge-pct]').forEach(function (el) { el.textContent = Math.round(bg[el.dataset.jaugePct]) + '%'; });
+    curseurs.forEach(function (el) { el.value = String(Math.round(getFineTuningBaryPercent(el.dataset.jaugeCurseur))); });
+    document.querySelectorAll('[data-jauge-pct]').forEach(function (el) { el.textContent = Math.round(getFineTuningBaryPercent(el.dataset.jaugePct)) + '%'; });
     return curseurs.length > 0;
 }
 
@@ -204,7 +205,7 @@ function displayFineTuning() {
     fineTitle.style.gap = '8px';
     fineTitle.innerHTML = '🧩 Fine-tuning ' + Object.keys(F.jauges).map(function (j) {
         const sens = window.TUNING.sensJauge(j);
-        return F.jauges[j].logo + ' <span data-jauge-pct="' + j + '">' + Math.round(bg[j]) + '%</span>'
+        return F.jauges[j].logo + ' <span data-jauge-pct="' + j + '">' + Math.round(getFineTuningBaryPercent(j)) + '%</span>'
             + ' <span title="' + sens.titre + '">' + sens.logo + '</span>';
     }).join(' · ')
         + '<button class="toggle-button" id="fine-tuning-toggle" onclick="toggleFineTuning()" style="margin-left:auto">' + (isOpen ? '−' : '+') + '</button>';
@@ -213,7 +214,7 @@ function displayFineTuning() {
         + 'sept époques, chaque paramètre de sa borne basse à sa borne haute, les autres à 50 %.</em></div>';
     Object.keys(F.jauges).forEach(function (j) {
         const J = F.jauges[j];
-        const pct = Math.round(bg[j]);
+        const pct = Math.round(getFineTuningBaryPercent(j));
         html += '<div class="config-section">'
             + '<div class="config-value" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
             + '<strong>' + J.logo + ' ' + j + ' — ' + J.titre + '</strong> '

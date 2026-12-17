@@ -1,12 +1,10 @@
 // File: API_BILAN/tuning.js - Interpolation barycentre fine-tuning
-// Desc: Logique autonome d'interpolation [0-100 %] entre bornes min/max pour chaque paramètre
-//       incertain. Applique les jauges (DATA['🎚️'].baryByGroup : FROID, CHAUD, SUBTIL) aux paramètres CLOUD_SW, GLACE et H2O de DATA['🎚️'].
+// Desc: Logique autonome d'interpolation [0-100 %] entre bornes min/max pour chaque paramètre incertain. Une jauge PAR PARAMÈTRE :
+//       DATA['🎚️'].baryByGroup[clé de la cible] ; une famille (FINE_TUNING_BOUNDS.jauges : FROID, CHAUD, SUBTIL, NUAGES, SURFACE)
+//       nommée dans un réglage pose le même % à tous ses paramètres. La valeur est écrite dans l'objet de la cible (target.objet()).
 //       Aucune dépendance DOM — utilisable API seule.
-//       ⚠️ Groupe SOLVER retiré : calibration statique via window.TUNING.SOLVER (source unique lue par calculations_flux.js).
-// Version 1.4.3 — groupe OZONE retiré (l'exposant de l'ozone est une constante de radiative/solaire.js).
-// - v1.4.1 (2026-10-30): commentaires : jauges FROID / CHAUD / SUBTIL.
-// - v1.4.0 (2026-10-13): TUNING.sensJauge / sensCible — 🔺 monter la jauge réchauffe, 🔻 refroidit, ↕️ ambigu (lu sur effect + min/max).
-// Date: [December 15, 2026]
+// Version 1.5.0 — une jauge par paramètre ; familles = raccourcis ; cibles dans DATA['🎚️'] ou EARTH (target.objet).
+// Date: [December 17, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -29,30 +27,35 @@
         return Math.max(0, Math.min(100, percentRaw));
     }
 
+    /** Cibles nommées par une clé de réglage : une famille → tous ses paramètres ; une clé de paramètre → lui seul. */
+    function ciblesDe(cle) {
+        const t = window.FINE_TUNING_BOUNDS.targets.filter(x => x.baryGroup === cle || x.key === cle);
+        if (t.length === 0) throw new Error('[tuning.js] ni famille ni paramètre de FINE_TUNING_BOUNDS : ' + cle);
+        return t;
+    }
+
     /**
-     * Remplissage complet de DATA['🎚️'] depuis baryByGroup : chaque cible lit SA jauge (target.baryGroup,
-     * FINE_TUNING_BOUNDS.jauges).
+     * Remplissage complet depuis baryByGroup : les familles qu'il nomme sont d'abord dépliées en leurs paramètres (dans l'ordre
+     * des clés : une clé posée après une famille l'emporte), puis chaque cible lit SON % et écrit sa valeur dans target.objet().
      */
     function fillDataTuningFromBary() {
-        const T = window.DATA['🎚️'];
-        const bg = T.baryByGroup;
-        const targets = window.FINE_TUNING_BOUNDS.targets;
-        for (let i = 0; i < targets.length; i++) {
-            const target = targets[i];
-            const pct = requirePercent(bg[target.baryGroup], 'baryByGroup.' + target.baryGroup);
-            T[target.group][target.key] = interpolate(target, pct);
+        const bg = window.DATA['🎚️'].baryByGroup;
+        const parCle = {};
+        for (const k of Object.keys(bg)) for (const t of ciblesDe(k)) parCle[t.key] = requirePercent(bg[k], 'baryByGroup.' + k);
+        for (const k of Object.keys(bg)) delete bg[k];
+        for (const t of window.FINE_TUNING_BOUNDS.targets) {
+            bg[t.key] = requirePercent(parCle[t.key], 'baryByGroup.' + t.key);
+            t.objet()[t.key] = interpolate(t, bg[t.key]);
         }
     }
 
     /**
-     * Point d'entrée : { baryByGroup: { FROID: %, CHAUD: %, SUBTIL: % } } — seules les jauges présentes changent,
-     * puis tout DATA['🎚️'] est réinterpolé.
+     * Point d'entrée : { baryByGroup: { clé de paramètre ou famille : % } } — seules les jauges nommées changent, puis tout est
+     * réinterpolé.
      */
     function applyTuningPayload(payload) {
-        const avant = JSON.stringify(window.DATA['🎚️']);
         Object.assign(window.DATA['🎚️'].baryByGroup, payload.baryByGroup);
         fillDataTuningFromBary();
-        // Une entrée de la courbe magma de 🔥 a changé : recalcul explicite au prochain clic frise qui la lit (api.run).
     }
 
     // ── SENS D'UNE JAUGE : que fait la température quand la jauge MONTE ? ─────────────────────────────────────────────
@@ -74,9 +77,9 @@
         const s = signeCible(target);
         return s > 0 ? SENS.monte : (s < 0 ? SENS.baisse : SENS.ambigu);
     }
-    /** { logo, titre } du sens d'une jauge : celui de ses cibles si elles vont toutes dans le même sens, sinon ambigu. */
+    /** { logo, titre } du sens d'une jauge ou d'une famille : celui de ses cibles si elles vont toutes dans le même sens, sinon ambigu. */
     function sensJauge(jauge) {
-        const signes = window.FINE_TUNING_BOUNDS.targets.filter(t => t.baryGroup === jauge).map(signeCible);
+        const signes = ciblesDe(jauge).map(signeCible);
         const s = signes[0];
         if (s === 0 || !signes.every(x => x === s)) return SENS.ambigu;
         return s > 0 ? SENS.monte : SENS.baisse;
@@ -85,12 +88,13 @@
     window.TUNING = {
         applyTuningPayload: applyTuningPayload,
         fillDataTuningFromBary: fillDataTuningFromBary,
+        ciblesDe: ciblesDe,
         SENS: SENS,
         sensCible: sensCible,
         sensJauge: sensJauge
     };
 
-    // Auto-init : interpole DATA['🎚️'] depuis baryByGroup × FINE_TUNING_BOUNDS dès que le module est chargé.
+    // Auto-init : déplie les familles de baryByGroup et interpole chaque cible dès que le module est chargé.
     // Pré-requis : initDATA.js + fine_tuning_bounds.js + physics.js chargés avant (engine_manifest.js).
     fillDataTuningFromBary();
 

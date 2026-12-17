@@ -4,9 +4,9 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
-// Version 1.16.0 — 📜.🔺🍰🧯 nul d'ici le premier clic frise.
+// Version 1.17.0 — une jauge par paramètre (16 dans baryByGroup, familles dépliées par tuning.js).
 // Version 1.15.0 — SUBTIL = l'exposant du sulfate seul (groupe OZONE retiré) ; jauges FROID 30 / CHAUD 55 / SUBTIL 80 inchangées.
-// Date: [December 16, 2026]
+// Date: [December 17, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -61,7 +61,13 @@
         // 13,53 / 13,68 / 13,60 / 13,62 / 14,24 / 15,10 °C pour 14,16 et 14,94 °C mesurés en 2000 et 2025 ; industriel 1,09 °C pour
         // 1,13 ± 0,20 ; score 3,77. CHAUD 45 essayé avec eux (_sondes/r198_halogenes/chaine_F30C45S80_critere.txt) : score 4,02,
         // niveau 0,14 °C trop bas ; les jauges ne bougent pas.
-        baryByGroup: { FROID: 30, CHAUD: 55, SUBTIL: 80 },
+        // Une jauge par paramètre (tuning.js) : les familles FROID / CHAUD / SUBTIL posent ici leurs paramètres d'un même %, puis
+        // chaque paramètre de la matrice r201 hors famille à la position de sa valeur publiée (physics.js) dans sa fourchette
+        // (config/fine_tuning_bounds.js) : le moteur est le même qu'avec les trois jauges seules. Au chargement, tuning.js déplie
+        // les familles : baryByGroup ne porte plus ensuite qu'une clé par paramètre.
+        baryByGroup: { FROID: 30, CHAUD: 55, SUBTIL: 80,
+            F_ADIABATIQUE_CONTINENT: 66.66666666666667, R_EFF_GLACE: 50, T_ENCLUME: 37.68115942028986, F_POLAIRE_MER: 50, K_MER: 50,
+            '🪩🍰🌳': 50, '🪩🍰🌍': 57.142857142857146, '🪩🍰❄️': 50, '🪩🍰🌳❄️': 83.33333333333333 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page
