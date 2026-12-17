@@ -225,10 +225,6 @@
       "dest": "pages/bilan_radiatif/API_BILAN/demo/js/epoch_bench_table.js"
     },
     {
-      "src": "demo/js/epoch_bench_tuning.js",
-      "dest": "pages/bilan_radiatif/API_BILAN/demo/js/epoch_bench_tuning.js"
-    },
-    {
       "src": "demo/js/scie_actions.js",
       "dest": "pages/bilan_radiatif/API_BILAN/demo/js/scie_actions.js"
     },
@@ -507,6 +503,26 @@
     {
       "src": "demo/js/graphe_memoire.js",
       "dest": "pages/bilan_radiatif/API_BILAN/demo/js/graphe_memoire.js"
+    },
+    {
+      "src": "config/matrice_sensibilite.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/config/matrice_sensibilite.js"
+    },
+    {
+      "src": "demo/css/jauges_vue.css",
+      "dest": "pages/bilan_radiatif/API_BILAN/demo/css/jauges_vue.css"
+    },
+    {
+      "src": "demo/js/acp_jauges.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/demo/js/acp_jauges.js"
+    },
+    {
+      "src": "demo/js/calculs_vue.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/demo/js/calculs_vue.js"
+    },
+    {
+      "src": "demo/js/jauges_vue.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/demo/js/jauges_vue.js"
     }
   ]
 }
