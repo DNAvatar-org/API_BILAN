@@ -278,7 +278,7 @@ window.CLICS = (function () {
 
         /**
          * Un clic d'action sur l'époque courante.
-         * @param {string} key  action de 🕰 (💫 🏔 ⛰ 🐾 🦘 ☄️ 🗻 🌋 🎇) ou, sur 📱, bouton de la tranche active (🛢 mesuré ; 🌐 🌈 ⛽ 🛢 scénarios)
+         * @param {string} key  action de 🕰 (💫 🏔 ⛰ 🐾 🦘 ☄️ 🗻 🌋 🎇) ou, sur 📱, bouton de la tranche active (🛢 mesuré ; 🌐 🌈 🏚️ ⛽ 🛢 scénarios)
          * @returns {{passage: string|null}} époque où le clic fait arriver (fin d'époque atteinte, ou ⏩ de 🎇)
          */
         jouer: function (key) {

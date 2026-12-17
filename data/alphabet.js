@@ -240,6 +240,7 @@ const CHARS_DESC = {
     '🐾': 'Pas à pas — suivre les carottes de glace, d\'un extremum de la courbe cyan au suivant',
     '🦘': 'Le saut — jusqu\'au dernier maximum glaciaire, puis l\'Holocène',
     '🌐': 'Scénario d’émissions SSP1-2.6 (voie durable)',
+    '🏚️': 'Scénario d’émissions SSP4-6.0 (inégalités)',
     '⛽': 'Scénario d’émissions SSP3-7.0 (rivalités régionales)',
     '🛢': 'Émissions mesurées de 2000 à 2025 ; après 2025, scénario d’émissions SSP5-8.5 (tout fossile)',
     '☄️': 'Météorite de glace',
