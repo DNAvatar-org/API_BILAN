@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.16.0 — 📡 CERES remet les jauges par défaut (celles du calage) ; la recherche par calculs est retirée.
 // Version 1.15.0 — 📡 calage CERES = calage à la température voulue (calculs réels) ; plus de bouton 🎯 à part.
 // Version 1.14.0 — 🎯 convergence : calage CERES le plus proche à la température calculée voulue.
 // Version 1.13.0 — un seul trait (composantes / paramètres), sans sous-titres ; paramètres en petit.
@@ -71,11 +72,9 @@
             + ' W/m² (à monter), OLR ciel clair 🌑🔆 ' + f(c['🌑🔆']) + ' W/m², réfléchi ciel clair 🪩🔆 ' + f(c['🪩🔆']) + ' W/m². ⏫ : monter la jauge réduit cette compensation ; ⏬ : la baisser.';
     }
 
-    /** 📡 calage CERES (demo/js/calage_ceres.js, calerANet ; boucle de calculs fournie par l'hôte). */
-    const CALAGE_TITRE = 'Calage sur CERES à la température voulue (case à droite) : les jauges les plus près du réfléchi et de l\'OLR '
-        + 'mesurés par zone (matrice de sensibilité stockée), chacune partant de la valeur de sa source, avec un bilan au globe imposé ; '
-        + 'ce bilan est cherché par des calculs réels de l\'époque affichée (≈ 1 min chacun, sécante puis dichotomie) jusqu\'à la '
-        + 'température voulue, à 0,05 K près. Suivi dans la fenêtre Calculs.';
+    /** 📡 CERES : les jauges par défaut (data/initDATA.js), celles du calage sur CERES à la température mesurée de 📱. */
+    const CERES_TITRE = 'Remet les jauges du calage sur CERES (par défaut) : les plus près du réfléchi et de l\'OLR mesurés par zone, '
+        + 'à la température mesurée de 2000 (14,26 °C sur 📱, calculée 14,27).';
     const COMPENSER_TITRE = 'Porte les composantes là où la compensation face à CERES est la plus faible (réfléchi et OLR tous ciels, '
         + 'réfléchi de ciel clair gardé juste), bilan net libre. Ce qu\'elle cachait ressort en Δnet : de la chaleur que rien de '
         + 'ce qui échappe à CERES ne peut reprendre en 2000. Résultat dans la fenêtre Calculs.';
@@ -205,11 +204,10 @@
 
     /** Construit la vue dans conteneur ; poser({ clé: % }) applique un réglage, afficher(nom, résultat) montre le résultat d'un
      *  bouton 🧮 / 📡 (l'hôte : fenêtre Calculs). */
-    function monter(conteneur, poser, afficher, converger) {
+    function monter(conteneur, poser, afficher) {
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         composantes = window.ACP_JAUGES.principales();
-        conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + CALAGE_TITRE + '">📡 calage CERES</button>'
-            + '<input type="number" class="jv-cible" step="0.01" value="' + window.MATRICE_SENSIBILITE.T_C.toFixed(2) + '" title="Température voulue [°C] pour l\'époque affichée">'
+        conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + CERES_TITRE + '">📡 CERES</button>'
             + '<button type="button" class="jv-acp" title="' + ACP_TITRE + '">🧮 ACP</button>'
             + '<button type="button" class="jv-compenser" title="' + COMPENSER_TITRE + '">🧮 compenser</button>'
 
@@ -253,9 +251,8 @@
             }
             if (el.classList.contains('jv-acp')) afficher('acp', window.ACP_JAUGES.analyser());
             if (el.classList.contains('jv-mesures')) {
-                el.disabled = true;
-                converger(Number(conteneur.querySelector('.jv-cible').value), function () { rafraichir(conteneur); })
-                    .finally(function () { el.disabled = false; });
+                poser(Object.assign({}, window.DEFAULT.TUNING.baryByGroup));
+                rafraichir(conteneur);
             }
             if (el.classList.contains('jv-ouvrir-detail')) conteneur.querySelector('.jv-detail').showModal();
             if (el.classList.contains('jv-fermer')) conteneur.querySelector('.jv-detail').close();

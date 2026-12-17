@@ -1,6 +1,5 @@
 /* File: API_BILAN/demo/css/jauges_vue.css
    Desc: Vue des jauges (js/jauges_vue.js) : une jauge par ligne, détail en fenêtre modale. Thème sombre.
-   Version 1.2.2 — 📡 attend la fin de son calage (bouton grisé).
    Version 1.2.1 — paramètres un peu plus hauts (la fenêtre a la place).
    Version 1.2.0 — un seul trait sans texte ; paramètres plus petits, interligne serré.
    Version 1.1.0 — une jauge par ligne (grille alignée), valeur, fourchette, équation, lien.
@@ -71,5 +70,3 @@
 .jv-cp-tete { grid-column: span 4; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .jv-ecart { margin-left: 10px; font-size: 11px; color: #9aa3b5; cursor: help; }
-.jv-mesures:disabled { opacity: 0.5; cursor: wait; }
-.jv-cible { width: 4.5em; background: #111; color: #ccc; border: 1px solid #333; border-radius: 3px; font-size: 12px; padding: 1px 3px; }

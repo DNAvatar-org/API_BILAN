@@ -4,7 +4,7 @@
 //       zone, 📱 à T mesurée). Chaque grandeur est centrée et réduite (sur les essais), X ; XᵀX/(n − 1) est la matrice des
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
-//       Ce n'est pas le calage CERES (calage_ceres.js) : aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+//       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
 // Version 1.3.0 — état en composantes (cp, r) : les composantes imposent les jauges, une jauge seule ne bouge que son reste.
 // Version 1.2.0 — positions absolues (50 % = valeurs des sources), compenser() (bilan net libre, Δnet rendu).
 // Version 1.1.0 — direction de chaque composante dans l'espace des jauges (orientée chaude), principales() : une jauge chacune.

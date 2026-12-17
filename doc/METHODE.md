@@ -118,8 +118,9 @@ magenta NON refaits (ceux de FROID 30 / CHAUD 55 / SUBTIL 80).
 📡 calage CERES à la température voulue (Tuning, `CO2/static/ui/convergence_tuning.js`) : calage CERES à écart de bilan imposé (`calerANet`, multiplicateur de
 Lagrange), écart cherché par calculs réels de l'époque jusqu'à la T voulue. Sur 📱 depuis les jauges par défaut : 3 calculs, Δbilan
 −1,68 W/m² → 14,27 °C ; sonde (`_sondes/r206_profil/compensation_convergence.out`), globe réfléchi +2,60, OLR −1,01, OLR clair −2,07,
-réfléchi clair +0,11 ; tropiques réfléchi +7,63 ; 9 jauges en borne. Posé par défaut (ETAT_VERSION 69) ; c'est désormais le bouton
-📡 calage CERES lui-même (le calage à bilan libre, qui donnait 16,1 °C, est retiré).
+réfléchi clair +0,11 ; tropiques réfléchi +7,63 ; 9 jauges en borne. Posé par défaut (ETAT_VERSION 69). Le bouton 📡 CERES remet
+ces jauges ; la recherche par calculs réels est retirée du code (CO2 fdd61be : `convergence_tuning.js`, API_BILAN 62ac039 :
+`calage_ceres.js` calerANet), à reprendre de là pour recaler après un changement du moteur.
 
 **Jauges par paramètre (17 décembre, décision de l'utilisateur)** : 16 jauges, une par paramètre de la matrice r201 (fenêtre
 Tuning de l'index) ; humidité de surface 100 % (0,77 ; d'abord 0 %, remise à 100 % : réfléchi −1,09 W/m²), T des enclumes 0 % (228,9 K), neige propre 100 % (0,80), à fond dans le sens
