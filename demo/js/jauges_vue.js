@@ -1,0 +1,124 @@
+// File: API_BILAN/demo/js/jauges_vue.js
+// Desc: Vue des jauges du moteur : une jauge par paramètre (FINE_TUNING_BOUNDS.targets), en trois colonnes, et le détail par
+//       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
+//       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.0.0
+// Date: 2026-12-17
+// Copyright 2026 DNAvatar.org - Arnaud Maignan
+
+'use strict';
+
+(function () {
+    /** Nombre lisible : entier tel quel, très grand / très petit en exposant, sinon 6 chiffres significatifs. */
+    function valeur(v) {
+        if (Number.isInteger(v)) return String(v);
+        if (Math.abs(v) >= 1000 || (Math.abs(v) > 0 && Math.abs(v) < 0.001)) return v.toExponential(3);
+        return parseFloat(v.toFixed(6)).toString();
+    }
+
+    /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
+    function pct(p) {
+        return Number.isInteger(p) ? String(p) : p.toFixed(1);
+    }
+
+    /** Bulle courte d'une jauge : le paramètre, sa position, son sens. */
+    function alt0sec(t) {
+        const sens = window.TUNING.sensCible(t);
+        return t.logo + ' ' + t.court + ' — ' + t.note + ' — ' + pct(window.DATA['🎚️'].baryByGroup[t.key]) + ' % — '
+            + sens.logo + ' ' + sens.titre;
+    }
+
+    /** Bulle longue : valeur lue par la physique, plage 0 % → 100 %, famille, source. */
+    function alt2sec(t) {
+        return '<b>' + t.key + '</b> = ' + valeur(t.objet()[t.key]) + ' ' + t.unit
+            + ' (0 % → 100 % : ' + valeur(t.min) + ' → ' + valeur(t.max) + ')\n'
+            + 'famille ' + window.FINE_TUNING_BOUNDS.jauges[t.baryGroup].logo + ' ' + t.baryGroup + '\n' + t.source;
+    }
+
+    /** Détail : pour chaque famille, son explication, sa mesure, puis ses paramètres (sens, %, valeur, plage, rôle, source). */
+    function detail() {
+        const bg = window.DATA['🎚️'].baryByGroup, F = window.FINE_TUNING_BOUNDS;
+        return '<p class="jv-note">Une jauge par paramètre, 100 % = sa valeur la plus chaude dans sa fourchette publiée. '
+            + 'Familles : sens mesuré (bilan net à la graine, ou matrice de sensibilité r201 à 📱 épinglé).</p>'
+            + Object.keys(F.jauges).map(function (j) {
+                const J = F.jauges[j];
+                const lignes = window.TUNING.ciblesDe(j).map(function (t) {
+                    const sens = window.TUNING.sensCible(t);
+                    return '<tr><td class="jv-cle" title="' + sens.titre + '">' + sens.logo + ' ' + t.logo + ' ' + t.group + '.<b>' + t.key + '</b></td>'
+                        + '<td class="jv-num">' + pct(bg[t.key]) + ' %</td>'
+                        + '<td class="jv-num">' + valeur(t.objet()[t.key]) + '</td>'
+                        + '<td class="jv-num">' + valeur(t.min) + ' → ' + valeur(t.max) + '</td>'
+                        + '<td class="jv-note">' + t.note + ' — ' + t.source + '</td></tr>';
+                }).join('');
+                return '<h3>' + J.logo + ' ' + j + ' — ' + J.titre + '</h3>'
+                    + '<p class="jv-note">' + J.explication + '</p>'
+                    + '<p class="jv-note">📏 ' + J.mesure + '</p>'
+                    + '<table class="jv-table"><thead><tr><th>Paramètre</th><th>Jauge</th><th>Valeur</th><th>Plage 0 % → 100 %</th>'
+                    + '<th>Rôle — source</th></tr></thead><tbody>' + lignes + '</tbody></table>';
+            }).join('');
+    }
+
+    /** Une jauge : logo, nom court, −, curseur, +, %, sens. */
+    function jauge(t, bg) {
+        return '<span class="jv-jauge" data-jauge-bulle="' + t.key + '">'
+            + '<span class="jv-logo">' + t.logo + '</span><span class="jv-court">' + t.court + '</span>'
+            + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="-1">−</button>'
+            + '<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="any" value="' + bg[t.key] + '">'
+            + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="1">+</button>'
+            + '<span class="jv-pct" data-jauge-pct="' + t.key + '">' + pct(bg[t.key]) + '%</span>'
+            + '<span>' + window.TUNING.sensCible(t).logo + '</span></span>';
+    }
+
+    /** Relit DATA['🎚️'] : curseurs, %, bulles et détail (sans reconstruire les jauges : un glissé en cours continue). */
+    function rafraichir(conteneur) {
+        const bg = window.DATA['🎚️'].baryByGroup;
+        conteneur.querySelectorAll('.jv-curseur').forEach(function (el) { el.value = String(bg[el.dataset.jauge]); });
+        conteneur.querySelectorAll('[data-jauge-pct]').forEach(function (el) { el.textContent = pct(bg[el.dataset.jaugePct]) + '%'; });
+        conteneur.querySelectorAll('[data-jauge-bulle]').forEach(function (el) {
+            const t = window.TUNING.ciblesDe(el.dataset.jaugeBulle)[0];
+            el.setAttribute('data-tooltip', alt0sec(t));
+            el.setAttribute('data-alt2sec', alt2sec(t));
+        });
+        conteneur.querySelector('.jv-detail-contenu').innerHTML = detail();
+    }
+
+    /** Construit la vue dans conteneur ; poser({ clé: % }) applique un réglage (l'hôte). */
+    function monter(conteneur, poser) {
+        const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
+        conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains, '
+            + 'une jauge chacun</span><button type="button" class="jv-ouvrir-detail">détail…</button></div>'
+            + '<div class="jv-grille">' + F.targets.map(function (t) { return jauge(t, bg); }).join('') + '</div>'
+            + '<dialog class="jv-detail"><div class="jv-detail-tete"><span>🧩 ' + F.targets.length + ' paramètres, '
+            + Object.keys(F.jauges).length + ' familles</span><button type="button" class="jv-fermer" title="Fermer (Échap)">✕</button></div>'
+            + '<div class="jv-detail-contenu"></div></dialog>';
+        const changer = function (cle, p) {
+            const r = {};
+            r[cle] = Math.max(0, Math.min(100, p));
+            poser(r);
+            rafraichir(conteneur);
+        };
+        conteneur.addEventListener('input', function (e) {
+            if (e.target.classList.contains('jv-curseur')) changer(e.target.dataset.jauge, Number(e.target.value));
+        });
+        conteneur.addEventListener('click', function (e) {
+            const el = e.target;
+            if (el.classList.contains('jv-pas')) changer(el.dataset.jauge, window.DATA['🎚️'].baryByGroup[el.dataset.jauge] + Number(el.dataset.pas));
+            if (el.classList.contains('jv-ouvrir-detail')) conteneur.querySelector('.jv-detail').showModal();
+            if (el.classList.contains('jv-fermer')) conteneur.querySelector('.jv-detail').close();
+        });
+        // Clic sur la piste loin du curseur : pas de saut de valeur (on ne bouge qu'en tirant le curseur).
+        conteneur.addEventListener('mousedown', function (e) {
+            const el = e.target;
+            if (!el.classList.contains('jv-curseur')) return;
+            const r = el.getBoundingClientRect(), x = Number(el.value) / 100;
+            if (Math.abs(e.clientX - (r.left + x * r.width)) > 15) e.preventDefault();
+        }, true);
+        rafraichir(conteneur);
+        conteneur.querySelectorAll('[data-jauge-bulle]').forEach(function (el) {
+            window.addTooltipFromAttribute(el);
+            el.setAttribute('data-tooltip-initialized', 'true');
+        });
+    }
+
+    window.JAUGES_VUE = { monter: monter, rafraichir: rafraichir };
+})();

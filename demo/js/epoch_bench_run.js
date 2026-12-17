@@ -3,7 +3,8 @@
 //       graine 🌡️🧮 (comme un clic sur la frise), remplit la table. Porte aussi ce que les deux modes
 //       partagent : ecoute du solveur, mesure d'une convergence (benchMesurer), debut / fin de run.
 //       Le mode TICTIMES (chaine de clics, T° conservee) est dans epoch_bench_chain.js.
-// Version 2.0.2
+// Version 2.1.0
+// - v2.1.0: durée d'un passage : celle du dernier (localStorage, sur chaque ▶), écoulé et reste pendant le passage.
 // - v2.0.2: convAtmSnap.isccp = 🪩👁 (nuages vus d'en haut).
 //   - v2.0.1: createRow reçoit la date de l'état (▶ pour une frise).
 // Date: 2026-10-10
@@ -24,8 +25,50 @@ var BENCH_RUN = {
     currentStep: null,
     finalStatus: null,
     path: [],
-    api: null            // posé par benchStart
+    api: null,           // posé par benchStart
+    mode: null,          // 'epoque' | 'tictime' : le passage en cours (benchChrono), null hors passage
+    t0: null             // [ms] début du passage en cours
 };
+
+// ── DURÉE D'UN PASSAGE : celle du dernier passage du même mode, gardée dans le navigateur (localStorage), montrée sur son ▶ ;
+// pendant un passage, l'écoulé et le reste (le dernier passage moins l'écoulé, sinon l'écoulé prolongé par l'avancement).
+const BENCH_DUREE_CLE = { epoque: 'bench_duree_epoque', tictime: 'bench_duree_tictime' };
+const BENCH_DUREE_SPAN = { epoque: 'duree-graines', tictime: 'duree-tictimes' };
+
+/** Une durée lisible : secondes, minutes, ou heures et minutes. */
+function benchDuree(ms) {
+    const s = Math.round(ms / 1000);
+    if (s < 90) return s + ' s';
+    const min = Math.round(s / 60);
+    return min < 90 ? min + ' min' : Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0');
+}
+
+/** Durée du dernier passage du mode [ms], null s'il n'a jamais tourné dans ce navigateur. */
+function benchDureeGardee(mode) {
+    const v = window.localStorage.getItem(BENCH_DUREE_CLE[mode]);
+    return v === null ? null : Number(v);
+}
+
+/** Sur chaque ▶ : la durée de son dernier passage. */
+function benchAfficherDurees() {
+    for (const mode of Object.keys(BENCH_DUREE_CLE)) {
+        const d = benchDureeGardee(mode);
+        document.getElementById(BENCH_DUREE_SPAN[mode]).textContent = d === null ? '· durée pas encore mesurée' : '· ≈ ' + benchDuree(d);
+    }
+}
+
+/** Début d'un passage (page autonome ou encart). */
+function benchChrono(mode) {
+    BENCH_RUN.mode = mode;
+    BENCH_RUN.t0 = Date.now();
+}
+
+/** « · écoulé, reste ≈ … » du passage en cours, avance = part faite (0 → 1). */
+function benchTemps(avance) {
+    const ecoule = Date.now() - BENCH_RUN.t0, d = benchDureeGardee(BENCH_RUN.mode);
+    const reste = d !== null ? Math.max(0, d - ecoule) : (avance > 0.02 ? ecoule * (1 - avance) / avance : null);
+    return ' · ' + benchDuree(ecoule) + (reste === null ? '' : ', reste ≈ ' + benchDuree(reste));
+}
 
 function benchOnEvent(event, payload) {
     var R = BENCH_RUN;
@@ -59,6 +102,7 @@ function benchStart(mode, nEpochs) {
 
 /** Erreur du moteur : le run s'arrête, le message est affiché, l'erreur repart vers la console. */
 function benchCrash(err) {
+    BENCH_RUN.mode = null;
     document.getElementById('progress-label').textContent = '\u274c ' + err.message;
     document.getElementById('footer-info').textContent = '\u274c run interrompu \u2014 ' + err.message + ' (pile en console)';
     document.getElementById('btn-run').disabled = false;
@@ -69,8 +113,11 @@ function benchCrash(err) {
 /** Fin de run : boutons ▶ rendus, bilan dans la barre et le pied de page. */
 function benchEnd(resume, t0) {
     var elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+    window.localStorage.setItem(BENCH_DUREE_CLE[BENCH_RUN.mode], String(Date.now() - BENCH_RUN.t0));
+    BENCH_RUN.mode = null;
+    benchAfficherDurees();
     document.getElementById('progress-fill').style.width = '100%';
-    document.getElementById('progress-label').textContent = '✅ ' + resume + ' — ' + elapsed + ' s';
+    document.getElementById('progress-label').textContent = '✅ ' + resume + ' — ' + benchDuree(elapsed * 1000);
     document.getElementById('btn-run').disabled = false;
     document.getElementById('btn-run-tic').disabled = false;
     document.getElementById('footer-info').textContent =
@@ -128,6 +175,7 @@ async function runAllEpochs() {
     var progressLabel = document.getElementById('progress-label');
     var api = benchStart('graines', timeline.length);
     var t0 = Date.now();
+    benchChrono('epoque');
 
     for (var i = 0; i < timeline.length; i++) {
         var epoch = timeline[i];
@@ -135,7 +183,7 @@ async function runAllEpochs() {
         var tSeedC = epoch['\u{1F321}️\u{1F9EE}'] - 273.15;
 
         createRow(epoch, { rowKey: epochId, date: epoch['\u25b6'] });   // frise : l'état est daté de ▶
-        progressLabel.textContent = (i + 1) + ' / ' + timeline.length + ' — ' + window.epochName(epochId);
+        progressLabel.textContent = (i + 1) + ' / ' + timeline.length + ' — ' + window.epochName(epochId) + benchTemps(i / timeline.length);
         progressFill.style.width = ((i / timeline.length) * 100) + '%';
         console.log('[bench] —— Époque ' + (i + 1) + '/' + timeline.length + ' : ' + epochId + ' ——');
 

@@ -25,7 +25,6 @@ document.documentElement.classList.toggle('encart', window.parent !== window);
         after: [
             'js/epoch_bench_format.js',
             'js/epoch_bench_table.js',
-            'js/epoch_bench_tuning.js',
             'js/epoch_bench_run.js',
             'js/epoch_bench_chain.js',
             'js/epoch_bench_encart.js',

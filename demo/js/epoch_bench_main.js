@@ -1,6 +1,7 @@
 // File: API_BILAN/demo/epoch_bench_main.js
 // Desc: Pont vers la page parente, puis cablage de la page (initEpochBenchPage, appele par le loader).
-// Version 2.3.4
+// Version 2.4.0
+//   - v2.4.0: jauges sorties du banc (fenêtre Tuning de l'index) ; durée du dernier passage sur ▶ (benchAfficherDurees).
 //   - v2.3.4: bouton clear → BENCH_ACTIONS.vider.
 //   - v2.3.3: clic sur l'époque d'une ligne → BENCH_ACTIONS.voir (l'index recharge l'état de ce calcul).
 //   - v2.3.2: nombre de CPU en parallèle (#bench-cpu, workers du pool) à droite de « détail… ».
@@ -13,33 +14,14 @@
 
 'use strict';
 
-window.__BENCH_FT__ = {
-    onInput: benchOnFineTuningBaryInput,
-    pas: benchPasJauge,
-    ouvrirDetail: function () {
-        document.getElementById('bench-ft-dialog').showModal();
-    }
-};
-
-// Clic sur la piste d'une jauge loin du curseur : pas de saut de valeur (on ne bouge qu'en tirant le curseur).
-document.addEventListener('mousedown', function (e) {
-    const el = e.target;
-    if (!el.classList.contains('bench-ft-curseur')) return;
-    const r = el.getBoundingClientRect();
-    const pct = (Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min));
-    if (Math.abs(e.clientX - (r.left + pct * r.width)) > 15) e.preventDefault();
-}, true);
-
-// Réception sync:tuning depuis le parent (sync_panels.js → syncTuningToBench) : jauge et valeurs mises à jour
-// sans reconstruire l'en-tête (l'écho de notre propre émission casserait sinon le glissé). Ne relance rien.
+// Réception sync:tuning depuis le parent (sync_panels.js → syncTuningToBench) : les jauges de la fenêtre Tuning. Ne relance rien.
 window.addEventListener('message', function (e) {
     if (e.data.type !== 'sync:tuning') return;
     window.TUNING.applyTuningPayload(e.data.payload);
-    benchSyncFineTuningSlidersFromBary();
 });
 
 function initEpochBenchPage() {
-    benchDisplayFineTuning();
+    benchAfficherDurees();
     const dbgHint = window.UI_STATE.debugAPI
         ? ' — debugAPI : groupes [API_BILAN] calcul'
         : ' — ?debugAPI=true pour logs calcul groupés';

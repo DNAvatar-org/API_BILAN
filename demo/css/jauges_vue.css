@@ -1,0 +1,52 @@
+/* File: API_BILAN/demo/css/jauges_vue.css
+   Desc: Vue des jauges (js/jauges_vue.js) : trois colonnes de jauges, détail en fenêtre modale. Thème sombre.
+   Version 1.0.0
+   Date: 2026-12-17
+   Copyright 2026 DNAvatar.org - Arnaud Maignan */
+
+.jv-tete { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; color: #ccc; font-size: 13px; }
+.jv-titre { flex: 1 1 auto; }
+.jv-ouvrir-detail, .jv-fermer {
+  background: none; color: #9fdf9f; border: 1px solid #2a5a2a; border-radius: 4px;
+  padding: 1px 8px; font-size: 12px; cursor: pointer; font-family: inherit;
+}
+.jv-ouvrir-detail:hover, .jv-fermer:hover { background: #1e3a1e; }
+
+/* Une jauge par paramètre : trois colonnes, remplies colonne par colonne (6 rangées). */
+.jv-grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(6, auto);
+  grid-auto-flow: column;
+  column-gap: 18px;
+  row-gap: 4px;
+}
+.jv-jauge { display: flex; align-items: center; gap: 4px; min-width: 0; color: #999; font-size: 12px; white-space: nowrap; }
+.jv-logo { width: 1.4em; text-align: center; }
+.jv-court { width: 6.6em; overflow: hidden; text-overflow: ellipsis; color: #aaa; }
+.jv-curseur { flex: 1 1 auto; min-width: 50px; accent-color: #66fcf1; }
+.jv-pas {
+  background: none; color: #888; border: 1px solid #333; border-radius: 3px;
+  width: 18px; height: 18px; padding: 0; font-size: 11px; line-height: 1; cursor: pointer;
+}
+.jv-pas:hover { color: #ddd; border-color: #555; }
+.jv-pct { width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; color: #ccc; }
+
+/* Détail : fenêtre modale large, une ligne par paramètre. */
+.jv-detail {
+  width: min(1100px, 92vw); max-height: 85vh; padding: 0; overflow: auto;
+  background: #121212; color: #ccc; border: 1px solid #333; border-radius: 8px;
+}
+.jv-detail::backdrop { background: rgba(0, 0, 0, 0.55); }
+.jv-detail-tete {
+  position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; background: #1a1a1a; border-bottom: 1px solid #333; font-size: 14px;
+}
+.jv-detail-contenu { padding: 4px 14px 14px; font-size: 12px; }
+.jv-detail-contenu h3 { font-size: 13px; color: #ddd; margin: 14px 0 4px; }
+.jv-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+.jv-table th, .jv-table td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #222; vertical-align: top; }
+.jv-table th { color: #888; font-weight: normal; }
+.jv-cle b { color: #ddd; font-weight: 600; }
+.jv-num { color: #9fdf9f; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jv-note { color: #aaa; }

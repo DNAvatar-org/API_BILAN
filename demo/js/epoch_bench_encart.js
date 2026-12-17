@@ -4,7 +4,8 @@
 //         · encart (onglet Bench de l'index) : le banc n'est qu'un flag — ▶ demande à l'index de lancer
 //           (CO2/static/ui/bench_pilote.js, window.BENCH.suite = 'epoque' | 'tictime'), l'index fait de VRAIS clics
 //           (organigramme, frise) et renvoie une ligne par calcul, que la table affiche (createRow / updateRow).
-// Version 1.1.3
+// Version 1.2.0
+// - v1.2.0: chrono du passage (benchChrono), écoulé et reste dans la barre.
 // - v1.1.3: nuages vus d'en haut (🪩👁) lus dans l'état gardé par l'index pour la ligne (BENCH.etats, même origine).
 // - v1.1.2: BENCH_ACTIONS.vider — bouton clear : lignes terminées retirées (la ligne en calcul reste) ; l'index oublie leurs états.
 // - v1.1.1: la date de la ligne vient de l'index (ligne.date).
@@ -20,6 +21,7 @@ function benchDebutEncart(mode) {
     document.getElementById('btn-run-tic').disabled = true;
     document.getElementById('results-body').innerHTML = '';
     document.getElementById('progress-fill').style.width = '0%';
+    benchChrono(mode);
     window.parent.postMessage({ type: 'bench:lancer', mode: mode }, '*');
 }
 
@@ -55,7 +57,7 @@ window.addEventListener('message', function (e) {
     const ep = window.TIMELINE.find(function (x) { return x['📅'] === L.epochId; });
     if (T === 'bench:debut') {
         createRow(ep, { rowKey: L.rowKey, etape: L.etape, tInitC: L.tInitC, date: L.date });
-        document.getElementById('progress-label').textContent = L.rowKey + ' — ' + window.epochName(L.epochId) + ' · ' + L.etape;
+        document.getElementById('progress-label').textContent = L.rowKey + ' — ' + window.epochName(L.epochId) + ' · ' + L.etape + benchTemps(e.data.avance);
         document.getElementById('progress-fill').style.width = (e.data.avance * 100) + '%';
         return;
     }

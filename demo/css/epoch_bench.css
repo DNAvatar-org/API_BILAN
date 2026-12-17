@@ -4,13 +4,72 @@
    v1.4.3 — 2026-10-15 : td.col-epoch cliquable en encart, tr.vue = ligne montrée dans l'index.
    v1.4.2 — 2026-10-15 : #bench-cpu (CPU en parallèle, à droite de « détail… »).
    v1.4.1 — 2026-10-15 : .bench-repere (fourchette des sources, en blanc).
-   v1.5.0 — 2026-12-17 : une jauge par paramètre, grille de trois colonnes (.bench-ft-grille), jauges sur 70 % en encart.
+   v1.6.0 — 2026-12-17 : jauges sorties du banc (fenêtre Tuning de l'index) ; ▶ et clear discrets (.bench-lancer), durée (.bench-duree).
    v1.4.0 — 2026-10-15 : boutons −1 / +1 (.bench-ft-pas) ; en encart, jauges jusqu'au milieu.
    v1.3.0 — 2026-10-15 : mise en page « encart » (html.encart) ; .bench-ft-btn sorti de #bench-ft-title-slot.
    v1.2.1 — 2026-10-15 : fond transparent (étoiles de l'index dans l'onglet Bench).
    v1.2.0 — 2026-10-12 : détail du fine-tuning en popup (.bench-ft-dialog, tableau).
    Date: 2026-10-12
    logs : v1.1.0 — deux gros boutons .btn-play (Époques vert, Tictimes bleu) ; .epoch-etape (clic joué).
+   Copyright 2026 DNAvatar.org - Arnaud Maignan */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Courier New', monospace; background: transparent;   /* étoiles de l'index (onglet Bench) */ color: #d0d0d0; font-size: 13px; }
+
+/* Loader (aligné CO2/index + index-shell) */
+.app-loader {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 2147483647;
+    background: #0a0a0a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: auto;
+}
+.app-loader.hidden { display: none; }
+.app-loader-title {
+    color: #2a8e3e;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+.app-loader-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 720px;
+    width: 100%;
+    font-family: monospace;
+    font-size: 11px;
+    color: #888;
+    column-count: 2;
+    column-gap: 24px;
+}
+.app-loader-list li {
+    padding: 4px 8px;
+    margin: 2px 0;
+    border-radius: 4px;
+    break-inside: avoid;
+}
+.app-loader-list li.loaded {
+    background: rgba(0, 160, 0, 0.35);
+    color: #8fdf8f;
+}
+
+header { padding: 16px 20px 12px; border-bottom: 2px solid #333; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+header h1 { font-size: 18px; color: #eee; flex: 1 0 auto; }
+.bench-actions { display: flex; align-items: center; gap: 6px; }
+/* ▶ Époques, ▶ Tictimes, clear : discrets (texte, bord fin), la durée du dernier passage en gris. */
+.bench-lancer {
+  background: none; color: #9a9a9a; border: 1px solid #2c2c2c; border-radius: 4px;
+  padding: 2px 8px; font-size: 12px; cursor: pointer; font-family: inherit;
+}
+.bench-lancer:hover { color: #ddd; border-color: #555; }
+.bench-lancer:disabled { color: #444; border-color: #222; cursor: not-allowed; }
+.bench-duree { color: #666; font-size: 11px; }
+.epoch-etape (clic joué).
    Copyright 2026 DNAvatar.org - Arnaud Maignan */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -225,147 +284,12 @@ details[open] summary::before { content: '\25be '; }
 
 footer { padding: 10px 20px; color: #444; font-size: 11px; border-top: 1px solid #1e1e1e; margin-top: 8px; }
 
-/* Fine-tuning (miroir CO2/html/scie_compute.html, thème sombre) */
-.bench-ft-wrap {
-  flex: 1 1 280px;
-  min-width: 200px;
-  max-width: 100%;
-  border: 1px solid #333;
-  border-radius: 6px;
-  padding: 8px 10px;
-  background: #121212;
-}
-#bench-ft-title-slot {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 13px;
-  color: #ccc;
-}
-#bench-ft-title-slot .bench-ft-jauge { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; margin-left: 6px; }
-/* Les deux ▶ : un conteneur qui ne change rien à la page autonome (ses enfants restent dans le flex du header). */
-.bench-boutons { display: contents; }
-.bench-ft-btn {
-  background: #1e3a1e;
-  color: #9fdf9f;
-  border: 1px solid #2a8e3e;
-  border-radius: 4px;
-  padding: 2px 8px;
-  font-size: 12px;
-  cursor: pointer;
-  font-family: inherit;
-}
-.bench-ft-btn:hover { background: #255525; }
-#bench-ft-title-slot input[type="range"] { width: 100px; vertical-align: middle; }
-/* Une jauge par paramètre : trois colonnes, remplies colonne par colonne (6 rangées). */
-.bench-ft-grille {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(6, auto);
-  grid-auto-flow: column;
-  column-gap: 14px;
-  row-gap: 3px;
-  width: 100%;
-}
-.bench-ft-grille .bench-ft-jauge { display: flex !important; align-items: center; gap: 3px; margin-left: 0 !important; min-width: 0; }
-.bench-ft-grille input[type="range"] { flex: 1 1 auto; width: auto !important; min-width: 40px; }
-.bench-ft-court { width: 6.2em; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: #aaa; }
-.bench-ft-pct { width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; font-size: 11px; }
-.bench-ft-pas {
-  background: #1e1e1e;
-  color: #9fdf9f;
-  border: 1px solid #2a5e2e;
-  border-radius: 3px;
-  padding: 0 5px;
-  font-size: 11px;
-  line-height: 16px;
-  cursor: pointer;
-  font-family: inherit;
-}
-.bench-ft-pas:hover { background: #255525; }
-/* Détail du fine-tuning : popup large, lignes qui se déroulent */
-.bench-ft-dialog {
-  margin: auto;   /* centrage natif du <dialog>, annulé par le * { margin: 0 } global */
-  width: min(1100px, 94vw);
-  max-height: 86vh;
-  padding: 0;
-  border: 1px solid #2a8e3e;
-  border-radius: 8px;
-  background: #121212;
-  color: #bbb;
-}
-.bench-ft-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
-.bench-ft-dialog-head {
-  position: sticky;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  background: #161f16;
-  border-bottom: 1px solid #2a2a2a;
-  font-size: 14px;
-  color: #ddd;
-}
-.bench-ft-close {
-  background: none;
-  border: 1px solid #444;
-  border-radius: 4px;
-  color: #ccc;
-  font-size: 14px;
-  padding: 2px 8px;
-  cursor: pointer;
-}
-.bench-ft-close:hover { border-color: #2a8e3e; color: #9fdf9f; }
-#bench-ft-content { padding: 6px 14px 14px; overflow-x: auto; }
-.bench-ft-table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.5; }
-.bench-ft-table th {
-  text-align: left;
-  font-weight: normal;
-  color: #888;
-  border-bottom: 1px solid #333;
-  padding: 6px 8px;
-  white-space: nowrap;
-}
-.bench-ft-table td { padding: 7px 8px; border-bottom: 1px solid #222; vertical-align: top; }
-.bench-ft-table tbody tr:hover { background: #181818; }
-.bench-ft-key { color: #999; white-space: nowrap; }
-.bench-ft-key b { color: #ddd; font-weight: 600; }
-.bench-ft-num { color: #9fdf9f; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.bench-ft-jauge { white-space: nowrap; color: #999; }
-.bench-ft-note { color: #aaa; min-width: 260px; }
-.bench-src { cursor: help; font-size: .85em; }   /* statut de la fourchette (src), référence en infobulle */
-
 /* ── Encart : la page est l'onglet Bench de l'index (html.encart, epoch_bench_loader.js) ──────────────────────────────
-   Jauges à gauche (une par ligne, sans libellé) ; à leur droite, en colonne : le titre en haut (aligné sur la 1ʳᵉ jauge),
-   les deux ▶, l'avancement, puis « détail… » en bas — tous hors de la fenêtre des jauges. Fond transparent. */
-html.encart header {
-  display: grid;
-  grid-template-columns: 70% 1fr;   /* 16 jauges en trois colonnes */
-  grid-template-areas:
-    "jauges titre"
-    "jauges boutons"
-    "jauges progres"
-    "jauges detail";
-  align-items: start;
-  column-gap: 16px;
-  row-gap: 6px;
-  padding: 10px 12px;
-}
-html.encart header h1 { grid-area: titre; font-size: 16px; }
+   Une ligne : titre court, ▶ Époques, ▶ Tictimes, clear, avancement. Les jauges sont dans la fenêtre Tuning de l'index. */
+html.encart header { padding: 8px 12px; gap: 12px; border-bottom: 1px solid #333; }
+html.encart header h1 { font-size: 14px; flex: 0 0 auto; }
 html.encart .titre-planete,
-html.encart .titre-suite,
-html.encart .bench-ft-label { display: none; }
-html.encart .bench-ft-wrap { grid-area: jauges; flex: none; min-width: 0; background: rgba(18, 18, 18, 0.55); }
-html.encart #bench-ft-title-slot { flex-direction: column; align-items: stretch; }
-html.encart #bench-ft-title-slot .bench-ft-jauge { display: flex; margin-left: 0; }
-html.encart #bench-ft-title-slot input[type="range"] { flex: 1 1 auto; width: auto; min-width: 60px; }
-html.encart .bench-boutons { grid-area: boutons; display: flex; gap: 10px; }
-html.encart #progress-label { grid-area: progres; }
-html.encart #bench-ft-detail { grid-area: detail; justify-self: start; align-self: end; }
+html.encart .titre-suite { display: none; }
 html.encart td.col-epoch { cursor: pointer; }   /* clic : l'index montre l'état de fin de la ligne */
 html.encart tr.vue td.col-epoch { box-shadow: inset 3px 0 0 #66fcf1; }   /* ligne montrée dans l'index */
-html.encart #btn-clear { grid-area: detail; justify-self: end; align-self: end; }   /* même ligne que « détail… », à droite */
 #bench-cpu { float: right; margin-left: 12px; color: #fff; font-size: 11px; font-weight: normal; cursor: help; }   /* dans le th CONV ATM */
