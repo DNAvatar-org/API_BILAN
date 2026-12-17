@@ -2,6 +2,7 @@
 // Desc: Vue des calculs des jauges (fenêtre Calculs de l'index) : la compensation face à CERES prévue pour le réglage courant
 //       (matrice de sensibilité, 📱 à T mesurée, par zone et globe), les positions des composantes, les réglages gardés (📌, avec
 //       la température notée), et le dernier résultat de 🧮 compenser (bouton de la fenêtre Tuning).
+// Version 1.4.0 — bilan et température lus sur l'ancre du calcul réel (R.ancre).
 // Version 1.3.0 — 🧮 compenser à 14,2 °C : bilan imposé, jauges en butée avant / après.
 // Version 1.2.0 — réglage gardé identique aux jauges courantes entouré d'un halo vert ; 🧮 ACP retiré.
 // Version 1.1.0 — composantes nommées (ACP_JAUGES.nom) à la place de CPn.
@@ -50,12 +51,12 @@
 
     function compenserHtml(R) {
         const e = function (G, k) { return G.moteur[k] - G.ceres[k]; };
-        return '<h3>🧮 Compenser à ' + R.T.toFixed(1) + ' °C (' + R.cp.map(function (x, n) { return etiquette(n) + ' ' + x + ' %'; }).join(', ') + ')</h3>'
+        return '<h3>🧮 Compenser à ' + R.T.toFixed(2) + ' °C (' + R.cp.map(function (x, n) { return etiquette(n) + ' ' + x + ' %'; }).join(', ') + ')</h3>'
             + '<table class="jv-table"><thead><tr><th>Globe, moteur − CERES [W/m²]</th><th>avant</th><th>après (prévu)</th></tr></thead><tbody>'
             + CHAMPS.map(function (c) { return '<tr><td>' + c[1] + '</td><td class="jv-num">' + f(e(R.avant, c[0])) + '</td><td class="jv-num">' + f(e(R.apres, c[0])) + '</td></tr>'; }).join('')
             + '</tbody></table>'
-            + '<p class="jv-note">Bilan moteur − CERES au globe ' + f(R.dnet) + ' W/m² : celui qui donne ' + R.T.toFixed(1) + ' °C en 2000 (le réglage de 📡 CERES, '
-            + '−1,68 W/m², donne 14,27 °C au calcul réel ; δT = δF / 1,33). Jauges à 0 ou 100 % : ' + R.butees.avant + ' avant, ' + R.butees.apres + ' après. '
+            + '<p class="jv-note">Bilan moteur − CERES au globe ' + f(R.dnet) + ' W/m² : celui du réglage validé au calcul réel (' + f(R.ancre.dnet) + ' W/m² '
+            + 'pour ' + R.ancre.T.toFixed(2) + ' °C ; δT = δF / 1,33), donc ' + R.T.toFixed(2) + ' °C en 2000. Jauges à 0 ou 100 % : ' + R.butees.avant + ' avant, ' + R.butees.apres + ' après. '
             + 'Prévision linéaire de la matrice : le calcul réel du clic 📱 la confirme ou la corrige.</p>';
     }
     function gardes() { const g = window.localStorage.getItem(CLE_GARDES); return g === null ? [] : JSON.parse(g); }

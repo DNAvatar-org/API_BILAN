@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.6.0 — compenser : bilan → température calé sur le réglage validé à la main (14,26 °C), delta de 0,27 W/m² face à 📡.
 // Version 1.5.0 — compenser : bilan imposé (📱 à 14,2 °C), jauges rappelées vers leur source (moins de butées), instantané.
 // Version 1.4.0 — NOMS : chaque composante a son logo, son nom et son sens (lus sur la matrice du 2026-12-17), à la place de CPn.
 // Version 1.3.0 — état en composantes (cp, r) : les composantes imposent les jauges, une jauge seule ne bouge que son reste.
@@ -188,10 +189,13 @@
 
     // ⚠️ Choix déclarés. SIGMA = 1 W/m² sur chaque grandeur zonale ; MU = 2 (W/m²)² par fourchette entière, le rappel de chaque
     // jauge vers la valeur de sa source (0,25 laissait 12 jauges en butée dont 4 à 100 % ; 2 : 6 dont 1 à 100 %, pour 0,1 W/m² de
-    // compensation en plus). T_VISEE_C : demande de l'utilisateur (17 décembre), 📱 en 2000. Le bilan qui y mène se lit sur la
-    // seule mesure du moteur réel : le réglage de 📡 CERES (écart au globe moteur − CERES −1,68 W/m²) a donné 14,27 °C en trois
-    // calculs (_sondes/r206_profil/compensation_convergence.out) ; de là δT = δF / 1,33 (METHODE, incertitude du moteur).
-    const SIGMA = 1, MU = 2, BALAYAGES = 600, T_VISEE_C = 14.2, T_ANCRE_C = 14.27, DNET_ANCRE = -1.68, LAMBDA = 1.33;
+    // compensation en plus). T_VISEE_C : 📱 en 2000, 14,26 °C (décision de l'utilisateur, 17 décembre).
+    // Du bilan à la température : le modèle linéaire de la matrice ne rend pas le moteur réel au dixième de W/m² (interactions
+    // entre jauges). On le CALE donc sur un réglage dont le moteur réel est connu, avec son delta : le réglage ajusté à la main
+    // par l'utilisateur (17 décembre, soir), qui donne 14,26 °C au clic 📱, a un bilan linéaire de −1,41 W/m² ; celui de 📡 CERES
+    // (14,27 °C au calcul réel, _sondes/r206_profil/compensation_convergence.out) en avait −1,68 : 0,27 W/m² d'écart pour 0,01 K,
+    // que le modèle linéaire ne voit pas. L'ancre est le réglage de l'utilisateur ; de là δT = δF / 1,33 (METHODE, incertitude).
+    const SIGMA = 1, MU = 2, BALAYAGES = 600, T_VISEE_C = 14.26, T_ANCRE_C = 14.26, DNET_ANCRE = -1.41, LAMBDA = 1.33;
 
     /** 🧮 compenser : les 20 jauges les plus près de CERES (réfléchi et OLR, tous ciels et ciel clair, par zone) dont le bilan au
      *  globe est celui de T_VISEE_C, chacune rappelée vers la valeur de sa source (MU) : moins de jauges en butée. Modèle linéaire
@@ -250,6 +254,7 @@
         const nouveau = etatDe(comp, pct);
         const butees = function (j) { return Object.keys(j).filter(function (k) { return j[k] < 0.5 || j[k] > 99.5; }).length; };
         return { cp: nouveau.cp, r: nouveau.r, pct: pct, avant: globaux(avant), apres: globaux(pct), T: T_VISEE_C, dnet: R.dnet,
+            ancre: { dnet: DNET_ANCRE, T: T_ANCRE_C },
             butees: { avant: butees(avant), apres: butees(pct) } };
     }
 

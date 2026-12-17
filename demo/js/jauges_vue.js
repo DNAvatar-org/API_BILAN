@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.17.0 — 🧮 compenser à 14,26 °C.
 // Version 1.16.0 — 📡 CERES remet les jauges par défaut (celles du calage) ; la recherche par calculs est retirée.
 // Version 1.16.0 — 🧮 compenser à 14,2 °C (texte du bouton).
 // Version 1.15.0 — 📡 calage CERES = calage à la température voulue (calculs réels) ; plus de bouton 🎯 à part.
@@ -79,7 +80,7 @@
     const CERES_TITRE = 'Remet les jauges du calage sur CERES (par défaut) : les plus près du réfléchi et de l\'OLR mesurés par zone, '
         + 'à la température mesurée de 2000 (14,26 °C sur 📱, calculée 14,27).';
     const COMPENSER_TITRE = 'Les jauges les plus près de CERES (réfléchi et OLR par zone, tous ciels et ciel clair) dont le bilan au globe donne '
-        + '14,2 °C en 2000, chacune rappelée vers la valeur de sa source : peu de jauges en butée. Prévision linéaire de la matrice, '
+        + '14,26 °C en 2000, chacune rappelée vers la valeur de sa source : peu de jauges en butée. Prévision linéaire de la matrice, '
         + 'instantanée ; résultat dans la fenêtre Calculs.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
