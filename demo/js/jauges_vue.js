@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.4.0 — lignes rangées par nombre de logos (sens + 🩹), puis par % décroissant.
 // Version 1.3.0 — bouton 📡 valeurs mesurées (chaque jauge à t.default).
 // Version 1.2.0 — 🩹 à côté du sens : compensation déplacée (🪩 réfléchi, 🌑 OLR) et côté qui la réduit (⏫ / ⏬).
 // Version 1.1.0 — une colonne : valeur et fourchette avec leur unité, équation (LaTeX, MathJax de l'hôte), lien DOI.
@@ -35,6 +36,17 @@
             return '<span class="jv-comp-un">' + logo + (d * voulu > 0 ? '⏫' : '⏬') + '</span>';
         };
         return bout('🪩', c['🪩'], -1) + bout('🌑', c['🌑'], 1);
+    }
+    /** Ordre des lignes : d'abord les jauges qui portent le plus de logos (le sens, puis chaque 🩹 déplacée), puis par % décroissant, puis
+     *  par compensation déplacée — fixé une fois au montage (un glissé ne réordonne pas). */
+    function nLogos(t) {
+        const c = t.compensation;
+        return 1 + (Math.abs(c['🪩']) >= COMP_SEUIL ? 1 : 0) + (Math.abs(c['🌑']) >= COMP_SEUIL ? 1 : 0);
+    }
+    /** à égalité : la plus grande compensation déplacée (|🪩| + |🌑|, W/m²) d'abord. */
+    function poids(t) { return Math.abs(t.compensation['🪩']) + Math.abs(t.compensation['🌑']); }
+    function ordre(targets, bg) {
+        return targets.slice().sort(function (a, b) { return nLogos(b) - nLogos(a) || bg[b.key] - bg[a.key] || poids(b) - poids(a); });
     }
     function compensationTitre(t) {
         const c = t.compensation, f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
@@ -132,7 +144,7 @@
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + MESURES_TITRE + '">📡 valeurs mesurées</button>'
             + '<button type="button" class="jv-ouvrir-detail">détail…</button></div>'
-            + '<div class="jv-grille">' + F.targets.map(function (t) { return jauge(t, bg); }).join('') + '</div>'
+            + '<div class="jv-grille">' + ordre(F.targets, bg).map(function (t) { return jauge(t, bg); }).join('') + '</div>'
             + '<dialog class="jv-detail"><div class="jv-detail-tete"><span>🧩 ' + F.targets.length + ' paramètres, '
             + Object.keys(F.jauges).length + ' familles</span><button type="button" class="jv-fermer" title="Fermer (Échap)">✕</button></div>'
             + '<div class="jv-detail-contenu"></div></dialog>';
