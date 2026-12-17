@@ -279,6 +279,8 @@ des zones) : ne pas le citer comme un défaut de 27 %.
    - critère de la page : `node ../histoire/critere_page.js ../../static/histoire/courbe_modele.js out` ;
    - états d'époque : `python3 -I etats_chaine.py --hote m4` (≈ 47 min) ;
    - magenta : `python3 -I courbe_modele.py frise --hote m4`.
+   - état de 2025 montré à la première visite : `python3 -I etat_2025.py --hote m4` (≈ 5 min ; à refaire aussi à chaque
+     `ETAT_VERSION`, sinon la première visite recalcule ⚫).
    Une chaîne déjà jouée aux mêmes jauges par `_sondes/r193_jauges/chaine_bary.py` est la même courbe que l'orange : elle
    s'installe avec l'en-tête du générateur, sans la rejouer.
 4. `ETAT_VERSION` + 1 dans `CO2/static/ui/embarque.js` ; commentaire des jauges dans `data/initDATA.js` ; `ETAT.md` § 0,
