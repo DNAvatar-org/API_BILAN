@@ -108,12 +108,12 @@ forme d'ozone, le clic de 125 ans, le plancher du solveur de 🚂 et les sauts d
 Rayleigh en ciel clair, au registre (§ 4).
 
 **Jauges par paramètre (17 décembre, décision de l'utilisateur)** : 16 jauges, une par paramètre de la matrice r201 (fenêtre
-Tuning de l'index) ; humidité de surface 0 % (0,70), T des enclumes 0 % (228,9 K), neige propre 100 % (0,80), à fond dans le sens
+Tuning de l'index) ; humidité de surface 100 % (0,77 ; d'abord 0 %, remise à 100 % : réfléchi −1,09 W/m²), T des enclumes 0 % (228,9 K), neige propre 100 % (0,80), à fond dans le sens
 qui réduit la compensation. Clic frise de 📱 14,36 → 13,96 °C. Orange, états d'époque et magenta NON refaits (consigne « ne rejoue
 pas tout ») : ils sont ceux des jauges d'avant.
 Famille PROFIL (r206, même jour) : λ d'O'Gorman 2011 (0,55–0,74 mesuré ; le moteur avait 1, hors fourchette, posé à 0,6),
 σ_I, latitude barocline et résidu σ₀ de Manabe (fourchettes IMPOSÉES, sans source) ; chaque jauge porte son 🩹 (compensation
-déplacée, `_sondes/r206_profil/RAPPORT.md`). Clic frise de 📱 13,96 → 14,25 °C.
+déplacée, `_sondes/r206_profil/RAPPORT.md`). Clic frise de 📱 13,96 → 14,25 °C ; humidité à 100 % : 14,74 °C.
 
 ## 4. Lots faits, registre, suite
 

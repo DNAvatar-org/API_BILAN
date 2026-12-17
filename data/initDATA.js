@@ -4,6 +4,7 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
+// Version 1.20.0 — humidité de surface 100 % (décision de l'utilisateur : côté qui baisse le réfléchi).
 // Version 1.19.0 — famille PROFIL (λ, σ_I, latitude barocline, résidu σ₀).
 // Version 1.18.0 — humidité de surface 0 %, T des enclumes 0 %, neige 100 % (décision de l'utilisateur).
 // Version 1.17.0 — une jauge par paramètre (16 dans baryByGroup, familles dépliées par tuning.js).
@@ -68,10 +69,10 @@
         // (config/fine_tuning_bounds.js) : le moteur est le même qu'avec les trois jauges seules. Au chargement, tuning.js déplie
         // les familles : baryByGroup ne porte plus ensuite qu'une clé par paramètre.
         // Décision de l'utilisateur (17 décembre) : trois jauges à leur borne, dans le sens qui réduit la compensation (moteur à
-        // T mesurée : OLR 235,6 pour 240,1, réfléchi 104,2 pour 99,1 ; matrice r201) — humidité de surface à 0 % (0,70 : plus
-        // d'OLR de ciel clair), T des enclumes à 0 % (228,9 K : plus d'OLR), neige propre à 100 % (0,80 : calottes moins
+        // T mesurée : OLR 235,6 pour 240,1, réfléchi 104,2 pour 99,1 ; matrice r201) — humidité de surface à 100 % (0,77 : réfléchi
+        // −1,09 W/m² ; tous ciels l'OLR ne bouge que de 0,05), T des enclumes à 0 % (228,9 K : plus d'OLR), neige propre à 100 % (0,80 : calottes moins
         // brillantes, le ciel clair polaire du moteur réfléchit trop).
-        baryByGroup: { FROID: 30, CHAUD: 55, SUBTIL: 80, H2O_SURFACE_RH_01: 0,
+        baryByGroup: { FROID: 30, CHAUD: 55, SUBTIL: 80, H2O_SURFACE_RH_01: 100,
             F_ADIABATIQUE_CONTINENT: 66.66666666666667, R_EFF_GLACE: 50, T_ENCLUME: 0, F_POLAIRE_MER: 50, K_MER: 50,
             '🪩🍰🌳': 50, '🪩🍰🌍': 57.142857142857146, '🪩🍰❄️': 100, '🪩🍰🌳❄️': 83.33333333333333,
             // Profil (r206) : λ 0,6 (O'Gorman 2011), σ_I 0,6, latitude 43,1° (milieu en aire de 30–60°), résidu σ₀ 0,02 (Manabe).
