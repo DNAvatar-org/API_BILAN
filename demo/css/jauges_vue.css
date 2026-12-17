@@ -8,11 +8,11 @@
 
 .jv-tete { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; color: #ccc; font-size: 13px; }
 .jv-titre { flex: 1 1 auto; }
-.jv-ouvrir-detail, .jv-fermer, .jv-mesures, .jv-acp, .jv-compenser {
+.jv-ouvrir-detail, .jv-fermer, .jv-mesures, .jv-acp, .jv-compenser, .jv-converger {
   background: none; color: #9fdf9f; border: 1px solid #2a5a2a; border-radius: 4px;
   padding: 1px 8px; font-size: 12px; cursor: pointer; font-family: inherit;
 }
-.jv-ouvrir-detail:hover, .jv-fermer:hover, .jv-mesures:hover, .jv-acp:hover, .jv-compenser:hover { background: #1e3a1e; }
+.jv-ouvrir-detail:hover, .jv-fermer:hover, .jv-mesures:hover, .jv-acp:hover, .jv-compenser:hover, .jv-converger:hover { background: #1e3a1e; }
 
 /* Une jauge par ligne, colonnes alignées : logo, nom, −, curseur, +, %, sens, valeur, fourchette, équation, lien. */
 .jv-grille {
@@ -70,3 +70,5 @@
 .jv-cp-tete { grid-column: span 4; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .jv-ecart { margin-left: 10px; font-size: 11px; color: #9aa3b5; cursor: help; }
+.jv-converger:disabled { opacity: 0.5; cursor: wait; }
+.jv-cible { width: 4.5em; background: #111; color: #ccc; border: 1px solid #333; border-radius: 3px; font-size: 12px; padding: 1px 3px; }

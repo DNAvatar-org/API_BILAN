@@ -2,6 +2,7 @@
 // Desc: Vue des calculs des jauges (fenêtre Calculs de l'index) : la compensation face à CERES prévue pour le réglage courant
 //       (matrice de sensibilité, 📱 à T mesurée, par zone et globe), les positions des composantes, les réglages gardés (📌, avec
 //       la température notée), et les derniers résultats de 🧮 compenser, 📡 calage CERES et 🧮 ACP (boutons de la fenêtre Tuning).
+// Version 1.1.0 — résultat 🎯 convergence (calculs réels, un par ligne).
 // Version 1.0.0
 // Date: 2026-12-17
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -11,7 +12,7 @@
 (function () {
     const f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
     const CLE_GARDES = 'tuning_reglages_gardes';   // localStorage : [{ quand, note, bg }]
-    const resultats = { compenser: null, calage: null, acp: null };
+    const resultats = { convergence: null, compenser: null, calage: null, acp: null };
 
     /** Prévision de la matrice pour un réglage : moteur − CERES par grandeur (zone.champ) et au globe, Δnet face aux jauges de la
      *  matrice (W/m² à T mesurée ; > 0 : le moteur libre sera plus chaud). */
@@ -53,6 +54,18 @@
             + '<p class="jv-note">Δnet ' + f(dnet) + ' W/m² à T mesurée, soit ≈ ' + f(dnet / 1.33) + ' K une fois le moteur libre '
             + '(δT = δF / 1,33). À 📱 toute jauge qui change la température change le réfléchi ou l\'OLR, donc CERES : rien ne la reprend '
             + 'sans rendre la compensation. Cet écart est la pièce froide manquante (METHODE § 4 : 1,3 à 3,0 W/m²), pas un réglage.</p>';
+    }
+    function convergenceHtml(R) {
+        return '<h3>🎯 Convergence sur ' + R.cible.toFixed(2) + ' °C (' + R.epoque + ')' + (R.fini ? '' : ' — en cours…') + '</h3>'
+            + '<table class="jv-table"><thead><tr><th>Calcul</th><th>Bilan moteur − CERES à T mesurée [W/m²]</th><th>T calculée</th>'
+            + '<th>Jauges en borne</th></tr></thead><tbody>'
+            + R.pas.map(function (p, n) {
+                return '<tr' + (R.fini && p === R.meilleur ? ' style="color:#9fdf9f"' : '') + '><td class="jv-num">' + (n + 1) + '</td><td class="jv-num">'
+                    + f(p.dnet) + '</td><td class="jv-num">' + (p.T === null ? '…' : p.T.toFixed(2) + ' °C') + '</td><td class="jv-num">' + p.bornes + '</td></tr>';
+            }).join('') + '</tbody></table>'
+            + '<p class="jv-note">Chaque calcul pose le calage 📡 le plus près de CERES à bilan imposé, puis calcule l\'époque pour de vrai. '
+            + 'Le bilan qui donne la température voulue est ce que la physique actuelle laisse : ce qui reste face à CERES ci-dessus est la '
+            + 'compensation que les jauges ne peuvent pas défaire.</p>';
     }
     function acpHtml(A) {
         const s = function (x) { return (x > 0 ? '+' : '−') + Math.abs(x).toFixed(2); };
@@ -104,6 +117,7 @@
             + '. Matrice du ' + M.date + ' (moteur ' + M.moteur + ', 📱 à ' + M.T_C + ' °C, ' + M.points + ' points) ; vérifiée par '
             + 'sonde à moins de 0,35 W/m² près.</p>'
             + gardesHtml()
+            + (resultats.convergence === null ? '' : convergenceHtml(resultats.convergence))
             + (resultats.compenser === null ? '' : compenserHtml(resultats.compenser))
             + (resultats.calage === null ? '' : calageHtml(resultats.calage))
             + (resultats.acp === null ? '' : acpHtml(resultats.acp));

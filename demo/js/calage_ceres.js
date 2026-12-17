@@ -6,6 +6,7 @@
 //       w_i = part d'aire de la zone / σ², m_k = % des valeurs mesurées (t.default) : là où CERES ne dit rien, la jauge reste à la
 //       valeur de sa source. Jamais une température. Une jauge qui finit collée à sa borne, ou un résidu de zone, dit une pièce de
 //       physique manquante, pas un réglage à forcer.
+// Version 1.1.0 — calerANet : le calage le plus près de CERES à bilan net imposé (pour 🎯 convergence).
 // Version 1.0.0
 // Date: 2026-12-17
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -18,7 +19,7 @@
     // que si CERES y gagne plus d'environ 0,5 W/m² par demi-fourchette.
     const SIGMA = 1;      // [W/m²]
     const MU = 0.25;      // [(W/m²)²]
-    const BALAYAGES = 3000;
+    const BALAYAGES = 600;
 
     /** Matrice D (grandeurs × jauges, W/m² par fourchette entière), écart e = CERES − ref, poids w, référence r, cible m. */
     function systeme() {
@@ -34,16 +35,44 @@
         return { M: M, cles: cles, D: D, w: w, e: e, r: r, m: m };
     }
 
+    /** Écart de bilan au globe, moteur − CERES (W/m², > 0 = le moteur garde plus d'énergie que CERES à T mesurée, il se
+     *  réchauffera) : −(réfléchi + OLR) du moteur + (réfléchi + OLR) de CERES ; δ = δ_ref + Σ_k a_k u_k. */
+    function bilan(S) {
+        const aire = {};
+        for (const z of window.EARTH.ZONES) aire[z.cle] = z.f;
+        const tous = S.M.grandeurs.map(function (g) { const ch = g.split('.')[1]; return ch === 'swTous' || ch === 'olrTous' ? aire[g.split('.')[0]] : 0; });
+        let ref = 0, ceres = 0;
+        tous.forEach(function (f, i) { ref -= f * S.M.ref[i]; ceres -= f * S.M.ceres[i]; });
+        const a = S.cles.map(function (k, j) { let x = 0; tous.forEach(function (f, i) { x -= f * S.D[i][j]; }); return x; });
+        return { ref: ref - ceres, a: a };
+    }
+
     /** Le calage : % de chaque jauge, résidus avant / après par grandeur, jauges en borne. */
-    function caler() {
-        const S = systeme(), n = S.cles.length, ng = S.D.length;
+    function caler() { return resoudre(0); }
+    /** Le calage sous contrainte de bilan : le plus près de CERES avec un écart de bilan au globe imposé (W/m² à T mesurée).
+     *  C'est cet écart qui fixe la température où le moteur s'équilibre : 🎯 convergence le cherche par des calculs réels. */
+    // Multiplicateur de Lagrange ν cherché par dichotomie : le bilan du calage à ν donné décroît avec ν (monotone).
+    function calerANet(netCible) {
+        let bas = -1, haut = 1;
+        while (resoudre(bas).dnet < netCible) bas *= 2;
+        while (resoudre(haut).dnet > netCible) haut *= 2;
+        for (let i = 0; i < 40; i++) {
+            const nu = (bas + haut) / 2;
+            if (resoudre(nu).dnet > netCible) bas = nu; else haut = nu;
+        }
+        return resoudre((bas + haut) / 2);
+    }
+
+    /** min ½uᵀHu − (g − ν a)ᵀu sur la boîte : le calage, tiré par ν le long de la direction du bilan. */
+    function resoudre(nu) {
+        const S = systeme(), n = S.cles.length, ng = S.D.length, B = bilan(S);
         // u_k = (p_k − r_k)/100 ; H = DᵀWD + μI, g = DᵀWe + μ(m − r)/100 ; min ½uᵀHu − gᵀu sur la boîte.
         const H = [], g = [];
         for (let a = 0; a < n; a++) {
             H.push([]);
             let ga = 0;
             for (let i = 0; i < ng; i++) ga += S.D[i][a] * S.w[i] * S.e[i];
-            g.push(ga + MU * (S.m[a] - S.r[a]) / 100);
+            g.push(ga + MU * (S.m[a] - S.r[a]) / 100 - nu * B.a[a]);
             for (let b = 0; b < n; b++) {
                 let s = 0;
                 for (let i = 0; i < ng; i++) s += S.D[i][a] * S.w[i] * S.D[i][b];
@@ -67,8 +96,10 @@
             return { grandeur: gr, ceres: S.M.ceres[i], avant: S.M.ref[i] - S.M.ceres[i], apres: y - S.M.ceres[i] };
         });
         const bornes = S.cles.filter(function (k) { return pct[k] < 0.5 || pct[k] > 99.5; });
-        return { pct: pct, residus: residus, bornes: bornes, matrice: S.M };
+        let net = B.ref;
+        B.a.forEach(function (x, a) { net += x * u[a]; });
+        return { pct: pct, residus: residus, bornes: bornes, matrice: S.M, dnet: net };
     }
 
-    window.CALAGE_CERES = { caler: caler, SIGMA: SIGMA, MU: MU };
+    window.CALAGE_CERES = { caler: caler, calerANet: calerANet, SIGMA: SIGMA, MU: MU };
 })();
