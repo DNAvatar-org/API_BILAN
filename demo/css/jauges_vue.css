@@ -64,3 +64,5 @@
 /* Jauges des composantes principales : la description des jauges portées occupe valeur → lien. */
 .jv-cp .jv-court { font-weight: 600; }
 .jv-cp-tete { grid-column: span 4; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.jv-ecart { margin-left: 10px; font-size: 11px; color: #9aa3b5; cursor: help; }

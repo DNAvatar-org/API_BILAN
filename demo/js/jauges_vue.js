@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.12.0 — les composantes imposent les jauges (état cp + r) ; une jauge seule ne bouge pas les composantes ; 📏 écart.
 // Version 1.11.0 — résultats de 🧮 / 📡 dans la fenêtre Calculs (afficher, hôte).
 // Version 1.10.0 — composantes en position absolue (50 % = valeurs des sources), 🧮 compenser.
 // Version 1.9.0 — une jauge par composante principale (🧮 CP1…), en tête de la fenêtre.
@@ -122,11 +123,24 @@
             }).join('');
     }
 
-    /** 🧮 Une jauge par composante principale (acp_jauges.js). Position ABSOLUE : 50 % = les jauges à la valeur de leur source
-     *  (t.default) le long de cette direction ; elle se lit sur le réglage courant (une jauge seule bougée la déplace aussi). Monter
-     *  une composante déplace les 20 jauges le long de sa direction, sans changer la lecture des autres (directions orthogonales). */
-    let composantes = null;
-    function cpLues() { return window.ACP_JAUGES.positions(composantes, window.DATA['🎚️'].baryByGroup); }
+    /** 🧮 Une jauge par composante principale (acp_jauges.js). 50 % = les jauges à la valeur de leur source (t.default) le long de
+     *  cette direction. Les composantes IMPOSENT les jauges (état { cp, r }, ACP_JAUGES.etatDe) : en bouger une ne touche aucune
+     *  autre composante ; bouger une jauge seule ne change que son reste r, jamais les composantes. Un réglage venu d'ailleurs
+     *  (calage, rappel, Science) est relu : composantes = sa projection. 📏 = l'écart du réglage aux composantes seules. */
+    // Gardé au F5 (localStorage) : l'état et les jauges qu'il a posées ; repris si les jauges n'ont pas bougé depuis.
+    const CLE_ETAT = 'tuning_etat_composantes';
+    let composantes = null, etat = null, attendu = null;
+    function etatCourant() {
+        const bg = window.DATA['🎚️'].baryByGroup;
+        const differe = function (a) { return Object.keys(bg).some(function (k) { return !(k in a) || Math.abs(bg[k] - a[k]) > 1e-6; }); };
+        if (attendu === null) {
+            const g = window.localStorage.getItem(CLE_ETAT);
+            if (g !== null) { const G = JSON.parse(g); if (G.cp.length === composantes.length && !differe(G.attendu)) { etat = G.etat; attendu = G.attendu; } }
+        }
+        if (attendu === null || differe(attendu)) { etat = window.ACP_JAUGES.etatDe(composantes, bg); attendu = Object.assign({}, bg); }
+        return etat;
+    }
+    function cpLues() { return etatCourant().cp; }
     function ligneComposante(c, n) {
         const tete = window.FINE_TUNING_BOUNDS.targets.slice().sort(function (a, b) {
             return Math.abs(c.direction[b.key]) - Math.abs(c.direction[a.key]);
@@ -174,6 +188,7 @@
         const cp = cpLues();
         conteneur.querySelectorAll('.jv-curseur[data-cp]').forEach(function (el) { el.value = String(cp[el.dataset.cp]); });
         conteneur.querySelectorAll('[data-cp-pct]').forEach(function (el) { el.textContent = Math.round(cp[el.dataset.cpPct]) + '%'; });
+        conteneur.querySelector('.jv-ecart').textContent = '📏 ' + window.ACP_JAUGES.ecart(etatCourant()).toFixed(1) + ' pts';
         conteneur.querySelectorAll('[data-jauge-pct]').forEach(function (el) { el.textContent = pct(bg[el.dataset.jaugePct]) + '%'; });
         conteneur.querySelectorAll('[data-jauge-val]').forEach(function (el) {
             const t = window.TUNING.ciblesDe(el.dataset.jaugeVal)[0];
@@ -195,23 +210,29 @@
         conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + CALAGE_TITRE + '">📡 calage CERES</button>'
             + '<button type="button" class="jv-acp" title="' + ACP_TITRE + '">🧮 ACP</button>'
             + '<button type="button" class="jv-compenser" title="' + COMPENSER_TITRE + '">🧮 compenser</button>'
-            + '<button type="button" class="jv-ouvrir-detail">détail…</button></div>'
+            + '<button type="button" class="jv-ouvrir-detail">détail…</button>'
+            + '<span class="jv-ecart" title="Écart du réglage aux composantes seules (RMS, en points de jauge) : ce que les jauges bougées une à une '
+            + 'ajoutent hors des composantes. 0 : les composantes disent tout."></span></div>'
             + '<div class="jv-grille">' + composantes.map(ligneComposante).join('') + SEPARATEUR_CP + ordre(F.targets).oui.map(function (t) { return jauge(t, bg); }).join('') + SEPARATEUR
             + ordre(F.targets).non.map(function (t) { return jauge(t, bg); }).join('') + '</div>'
             + '<dialog class="jv-detail"><div class="jv-detail-tete"><span>🧩 ' + F.targets.length + ' paramètres, '
             + Object.keys(F.jauges).length + ' familles</span><button type="button" class="jv-fermer" title="Fermer (Échap)">✕</button></div>'
             + '<div class="jv-detail-contenu"></div></dialog>';
-        const changer = function (cle, p) {
-            const r = {};
-            r[cle] = Math.max(0, Math.min(100, p));
-            poser(r);
+        // Pose les jauges de l'état ; attendu les retient, pour reconnaître ensuite un réglage venu d'ailleurs.
+        const poserEtat = function () {
+            poser(window.ACP_JAUGES.jaugesDe(composantes, etat, true));
+            attendu = Object.assign({}, window.DATA['🎚️'].baryByGroup);
+            window.localStorage.setItem(CLE_ETAT, JSON.stringify({ cp: etat.cp, etat: etat, attendu: attendu }));
             rafraichir(conteneur);
         };
+        const changer = function (cle, p) {
+            const e = etatCourant(), sans = window.ACP_JAUGES.jaugesDe(composantes, e, false);
+            e.r[cle] += Math.max(0, Math.min(100, p)) - sans[cle];   // la jauge seule ; les composantes ne bougent pas
+            poserEtat();
+        };
         const changerCp = function (n, p) {
-            const cp = cpLues();
-            cp[n] = Math.max(0, Math.min(100, p));
-            poser(window.ACP_JAUGES.jaugesPour(composantes, window.DATA['🎚️'].baryByGroup, cp));
-            rafraichir(conteneur);
+            etatCourant().cp[n] = Math.max(0, Math.min(100, p));   // une composante ; ni les autres ni les restes ne bougent
+            poserEtat();
         };
         conteneur.addEventListener('input', function (e) {
             if (e.target.classList.contains('jv-curseur') && 'jauge' in e.target.dataset) changer(e.target.dataset.jauge, Math.round(Number(e.target.value)));
@@ -222,9 +243,9 @@
             if (el.classList.contains('jv-pas') && 'cp' in el.dataset) changerCp(Number(el.dataset.cp), Math.round(cpLues()[el.dataset.cp]) + Number(el.dataset.pas));
             if (el.classList.contains('jv-pas') && 'jauge' in el.dataset) changer(el.dataset.jauge, Math.round(window.DATA['🎚️'].baryByGroup[el.dataset.jauge]) + Number(el.dataset.pas));
             if (el.classList.contains('jv-compenser')) {
-                const R = window.ACP_JAUGES.compenser(window.DATA['🎚️'].baryByGroup);
-                poser(R.pct);
-                rafraichir(conteneur);
+                const R = window.ACP_JAUGES.compenser(composantes, etatCourant());
+                etat = { cp: R.cp, r: R.r };
+                poserEtat();
                 afficher('compenser', R);
             }
             if (el.classList.contains('jv-acp')) afficher('acp', window.ACP_JAUGES.analyser());

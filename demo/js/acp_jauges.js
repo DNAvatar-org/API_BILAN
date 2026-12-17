@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Ce n'est pas le calage CERES (calage_ceres.js) : aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.3.0 — état en composantes (cp, r) : les composantes imposent les jauges, une jauge seule ne bouge que son reste.
 // Version 1.2.0 — positions absolues (50 % = valeurs des sources), compenser() (bilan net libre, Δnet rendu).
 // Version 1.1.0 — direction de chaque composante dans l'espace des jauges (orientée chaude), principales() : une jauge chacune.
 // Date: 2026-12-17
@@ -117,15 +118,30 @@
             return 50 + num / den;
         });
     }
-    /** Jauges obtenues en portant les composantes de leurs positions actuelles à cp (butées 0–100 % de chaque jauge). */
-    function jaugesPour(comp, bg, cp) {
-        const cur = positions(comp, bg), r = {};
-        for (const k in bg) {
-            let p = bg[k];
-            comp.forEach(function (c, n) { p += (cp[n] - cur[n]) * c.direction[k]; });
-            r[k] = Math.max(0, Math.min(100, p));
+    /** L'état des jauges en composantes : cp (0–100 %, ce que l'on règle) et r, le reste de chaque jauge hors des composantes
+     *  (jauge = m + Σ_n (cp_n − 50)·d_n + r, puis ses butées 0–100 %). Les composantes IMPOSENT les jauges : bouger cp_n ne touche
+     *  ni les autres cp ni r ; bouger une jauge seule ne change que son r, jamais les cp. etatDe lit un réglage venu d'ailleurs
+     *  (calage, rappel, Science) : cp = sa projection, bornée à 0–100 %, et r ce qui reste. */
+    function etatDe(comp, bg) {
+        const cp = positions(comp, bg).map(function (x) { return Math.max(0, Math.min(100, x)); });
+        const e = { cp: cp, r: {} }, sans = jaugesDe(comp, { cp: cp, r: {} }, false);
+        for (const k in bg) e.r[k] = bg[k] - sans[k];
+        return e;
+    }
+    /** Les jauges d'un état ; borner = false : avant les butées (pour poser une jauge seule à la valeur voulue). */
+    function jaugesDe(comp, e, borner) {
+        const m = centre(), j = {};
+        for (const k in m) {
+            let p = m[k] + (k in e.r ? e.r[k] : 0);
+            comp.forEach(function (c, n) { p += (e.cp[n] - 50) * c.direction[k]; });
+            j[k] = borner ? Math.max(0, Math.min(100, p)) : p;
         }
-        return r;
+        return j;
+    }
+    /** Écart du réglage aux composantes seules [points de jauge, RMS de r] : 0 = les composantes disent tout. */
+    function ecart(e) {
+        const v = Object.keys(e.r).map(function (k) { return e.r[k] * e.r[k]; });
+        return Math.sqrt(v.reduce(function (a, b) { return a + b; }, 0) / v.length);
     }
 
     /** Flux globaux prévus (modèle linéaire de la matrice) : réfléchi tous ciels / clair, OLR tous ciels / clair, et CERES. */
@@ -146,13 +162,13 @@
      *  tous ciels trop faible) sans fausser le réfléchi de ciel clair, déjà juste. Le bilan net est LIBRE : ce que la compensation
      *  cachait ressort en Δnet (W/m² à T mesurée, > 0 = le moteur se réchauffera). Recherche par coordonnées sur les % entiers,
      *  butées des jauges comprises. */
-    function compenser(bg) {
-        const comp = principales();
+    function compenser(comp, etat) {
+        const r = etat.r, bg = jaugesDe(comp, etat, true);
         const cout = function (cp) {
-            const G = globaux(jaugesPour(comp, bg, cp)), e = function (k) { return G.moteur[k] - G.ceres[k]; };
+            const G = globaux(jaugesDe(comp, { cp: cp, r: r }, true)), e = function (k) { return G.moteur[k] - G.ceres[k]; };
             return e('swTous') * e('swTous') + e('olrTous') * e('olrTous') + e('swClair') * e('swClair');
         };
-        const cp = positions(comp, bg).map(function (x) { return Math.round(Math.max(0, Math.min(100, x))); });
+        const cp = etat.cp.map(Math.round);
         for (let s = 0; s < 6; s++) {
             for (let n = 0; n < cp.length; n++) {
                 let mieux = cp[n], f = cout(cp);
@@ -160,9 +176,10 @@
                 cp[n] = mieux;
             }
         }
-        const pct = jaugesPour(comp, bg, cp);
-        return { cp: cp, pct: pct, avant: globaux(bg), apres: globaux(pct) };
+        const pct = jaugesDe(comp, { cp: cp, r: r }, true);
+        return { cp: cp, r: r, pct: pct, avant: globaux(bg), apres: globaux(pct) };
     }
 
-    window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, jaugesPour: jaugesPour, compenser: compenser };
+    window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, etatDe: etatDe, jaugesDe: jaugesDe, ecart: ecart,
+        compenser: compenser };
 })();
