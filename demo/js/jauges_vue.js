@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.5.0 — lignes rangées par leur part sur l'axe de la compensation CERES, |Δ🌑 − Δ🪩| / 2.
 // Version 1.4.0 — lignes rangées par importance dans la compensation (|🪩| + |🌑|).
 // Version 1.3.0 — bouton 📡 valeurs mesurées (chaque jauge à t.default).
 // Version 1.2.0 — 🩹 à côté du sens : compensation déplacée (🪩 réfléchi, 🌑 OLR) et côté qui la réduit (⏫ / ⏬).
@@ -37,15 +38,17 @@
         };
         return bout('🪩', c['🪩'], -1) + bout('🌑', c['🌑'], 1);
     }
-    /** Ordre des lignes : par importance dans la compensation, |🪩| + |🌑| sur la fourchette (W/m²), la plus grande d'abord — fixé
-     *  au montage. */
-    function poids(t) { return Math.abs(t.compensation['🪩']) + Math.abs(t.compensation['🌑']); }
+    /** Ordre des lignes : par importance pour la compensation face à CERES. Le moteur réfléchit trop (🪩 +) et émet trop peu (🌑 −) :
+     *  défaire la compensation, c'est baisser 🪩 ET monter 🌑 d'autant, sans changer le bilan net. La part d'une jauge sur cet axe,
+     *  sur sa fourchette, vaut |Δ🌑 − Δ🪩| / 2 [W/m²] ; ce qu'elle déplace le long du bilan net (−Δ🪩 − Δ🌑) n'y compte pas : c'est du
+     *  niveau. La plus grande d'abord, fixé au montage. */
+    function poids(t) { return Math.abs(t.compensation['🌑'] - t.compensation['🪩']) / 2; }
     function ordre(targets, bg) {
         return targets.slice().sort(function (a, b) { return poids(b) - poids(a); });
     }
     function compensationTitre(t) {
         const c = t.compensation, f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
-        return '🩹 de 0 % à 100 % (matrice, 📱 à T mesurée) : réfléchi 🪩 ' + f(c['🪩']) + ' W/m² (à baisser), OLR 🌑 ' + f(c['🌑'])
+        return '🩹 ' + poids(t).toFixed(2) + ' W/m² sur l\'axe de la compensation (|Δ🌑 − Δ🪩| / 2). De 0 % à 100 % (matrice, 📱 à T mesurée) : réfléchi 🪩 ' + f(c['🪩']) + ' W/m² (à baisser), OLR 🌑 ' + f(c['🌑'])
             + ' W/m² (à monter), OLR ciel clair 🌑🔆 ' + f(c['🌑🔆']) + ' W/m². ⏫ : monter la jauge réduit cette compensation ; ⏬ : la baisser.';
     }
 
