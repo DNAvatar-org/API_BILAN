@@ -3,7 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
-// Version 1.18.0 — 🧮 compenser retiré ; le réglage par défaut (📡 CERES) a ses composantes posées (⚖️ 93 %).
+// Version 1.18.0 — 🧮 compenser retiré ; le réglage par défaut (📡 CERES) a ses composantes posées (⚖️ 90 %).
 // Version 1.17.0 — 🧮 compenser à 14,26 °C.
 // Version 1.16.0 — 📡 CERES remet les jauges par défaut (celles du calage) ; la recherche par calculs est retirée.
 // Version 1.16.0 — 🧮 compenser à 14,2 °C (texte du bouton).
@@ -78,7 +78,7 @@
     }
 
     /** 📡 CERES : les jauges par défaut (data/initDATA.js), celles du calage sur CERES à la température mesurée de 📱. */
-    const CERES_TITRE = 'Remet le réglage par défaut : celui ajusté sur les composantes (⚖️ 93 %…), 14,26 °C en 2000 sur 📱.';
+    const CERES_TITRE = 'Remet le réglage par défaut : celui ajusté sur les composantes (⚖️ 90 %…), 14,31 °C en 2000 sur 📱.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
     function pct(p) {
