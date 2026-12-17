@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.9.0 — une jauge par composante principale (🧮 CP1…), en tête de la fenêtre.
 // Version 1.8.0 — 🧮 ACP à part (acp_jauges.js, corrélations des essais, sans CERES) ; le calage n'a plus de composantes.
 // Version 1.7.1 — glissé et ± en % entiers.
 // Version 1.7.0 — 📡 calage CERES (calage_ceres.js : matrice stockée, diagonalisée, ajustement borné) ; résultat dans le détail.
@@ -146,6 +147,46 @@
             }).join('');
     }
 
+    /** 🧮 Une jauge par composante principale (acp_jauges.js, principales()). Une composante à x % déplace chaque jauge k de
+     *  (x − 50) · d_k points depuis la BASE (les jauges au dernier réglage qui ne passait pas par les composantes : jauge seule,
+     *  calage, montage) ; 50 % = la base. Les 20 jauges suivent ; une jauge seule touchée remet la base et les composantes à 50 %. */
+    let composantes = null, cpPct = null, base = null;
+    function rebaser() {
+        base = Object.assign({}, window.DATA['🎚️'].baryByGroup);
+        cpPct = composantes.map(function () { return 50; });
+    }
+    function depuisComposantes() {
+        const r = {};
+        for (const k in base) {
+            let p = base[k];
+            composantes.forEach(function (c, n) { p += (cpPct[n] - 50) * c.direction[k]; });
+            r[k] = Math.max(0, Math.min(100, p));
+        }
+        return r;
+    }
+    function ligneComposante(c, n) {
+        const tete = window.FINE_TUNING_BOUNDS.targets.slice().sort(function (a, b) {
+            return Math.abs(c.direction[b.key]) - Math.abs(c.direction[a.key]);
+        }).slice(0, 4);
+        const f = function (x) { return (x > 0 ? '+' : '−') + Math.abs(x).toFixed(2); };
+        const titre = 'Composante ' + (n + 1) + ' : ' + (100 * c.part).toFixed(1) + ' % de la variance des essais. Monter réchauffe. '
+            + 'De 0 % à 100 %, chaque jauge bouge de d × 100 points (' + tete.map(function (t) { return t.court + ' ' + f(c.direction[t.key]); }).join(', ')
+            + ') ; effet prévu, sans butées : réfléchi 🪩 ' + f(c.compensation['🪩']) + ', OLR 🌑 ' + f(c.compensation['🌑'])
+            + ', réfléchi clair 🪩🔆 ' + f(c.compensation['🪩🔆']) + ', OLR clair 🌑🔆 ' + f(c.compensation['🌑🔆']) + ' W/m².';
+        return '<div class="jv-jauge jv-cp">'
+            + '<span class="jv-logo" title="' + titre + '">' + tete.slice(0, 3).map(function (t) { return t.logo; }).join('') + '</span>'
+            + '<span class="jv-court" title="' + titre + '">🧮 CP' + (n + 1) + ' · ' + (100 * c.part).toFixed(0) + ' %</span>'
+            + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="-1">−</button>'
+            + '<input class="jv-curseur" data-cp="' + n + '" type="range" min="0" max="100" step="1" value="50">'
+            + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="1">+</button>'
+            + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span><span>🔺</span>'
+            + '<span class="jv-comp">' + compensation(c) + '</span>'
+            + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
+            + '</div>';
+    }
+    const SEPARATEUR_CP = '<div class="jv-separateur">ci-dessus : une jauge par composante principale (🧮 ACP des essais) ; '
+        + 'ci-dessous : les paramètres un par un</div>';
+
     /** Une ligne : logo, nom court, −, curseur, +, %, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
     function jauge(t, bg) {
         return '<div class="jv-jauge" data-jauge-bulle="' + t.key + '">'
@@ -166,7 +207,9 @@
     /** Relit DATA['🎚️'] : curseurs, %, bulles et détail (sans reconstruire les jauges : un glissé en cours continue). */
     function rafraichir(conteneur) {
         const bg = window.DATA['🎚️'].baryByGroup;
-        conteneur.querySelectorAll('.jv-curseur').forEach(function (el) { el.value = String(bg[el.dataset.jauge]); });
+        conteneur.querySelectorAll('.jv-curseur[data-jauge]').forEach(function (el) { el.value = String(bg[el.dataset.jauge]); });
+        conteneur.querySelectorAll('.jv-curseur[data-cp]').forEach(function (el) { el.value = String(cpPct[el.dataset.cp]); });
+        conteneur.querySelectorAll('[data-cp-pct]').forEach(function (el) { el.textContent = cpPct[el.dataset.cpPct] + '%'; });
         conteneur.querySelectorAll('[data-jauge-pct]').forEach(function (el) { el.textContent = pct(bg[el.dataset.jaugePct]) + '%'; });
         conteneur.querySelectorAll('[data-jauge-val]').forEach(function (el) {
             const t = window.TUNING.ciblesDe(el.dataset.jaugeVal)[0];
@@ -183,10 +226,12 @@
     /** Construit la vue dans conteneur ; poser({ clé: % }) applique un réglage (l'hôte). */
     function monter(conteneur, poser) {
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
+        composantes = window.ACP_JAUGES.principales();
+        rebaser();
         conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + CALAGE_TITRE + '">📡 calage CERES</button>'
             + '<button type="button" class="jv-acp" title="' + ACP_TITRE + '">🧮 ACP</button>'
             + '<button type="button" class="jv-ouvrir-detail">détail…</button></div>'
-            + '<div class="jv-grille">' + ordre(F.targets).oui.map(function (t) { return jauge(t, bg); }).join('') + SEPARATEUR
+            + '<div class="jv-grille">' + composantes.map(ligneComposante).join('') + SEPARATEUR_CP + ordre(F.targets).oui.map(function (t) { return jauge(t, bg); }).join('') + SEPARATEUR
             + ordre(F.targets).non.map(function (t) { return jauge(t, bg); }).join('') + '</div>'
             + '<dialog class="jv-detail"><div class="jv-detail-tete"><span>🧩 ' + F.targets.length + ' paramètres, '
             + Object.keys(F.jauges).length + ' familles</span><button type="button" class="jv-fermer" title="Fermer (Échap)">✕</button></div>'
@@ -195,14 +240,22 @@
             const r = {};
             r[cle] = Math.max(0, Math.min(100, p));
             poser(r);
+            rebaser();
+            rafraichir(conteneur);
+        };
+        const changerCp = function (n, p) {
+            cpPct[n] = Math.max(0, Math.min(100, p));
+            poser(depuisComposantes());
             rafraichir(conteneur);
         };
         conteneur.addEventListener('input', function (e) {
-            if (e.target.classList.contains('jv-curseur')) changer(e.target.dataset.jauge, Math.round(Number(e.target.value)));
+            if (e.target.classList.contains('jv-curseur') && 'jauge' in e.target.dataset) changer(e.target.dataset.jauge, Math.round(Number(e.target.value)));
+            if (e.target.classList.contains('jv-curseur') && 'cp' in e.target.dataset) changerCp(Number(e.target.dataset.cp), Math.round(Number(e.target.value)));
         });
         conteneur.addEventListener('click', function (e) {
             const el = e.target;
-            if (el.classList.contains('jv-pas')) changer(el.dataset.jauge, Math.round(window.DATA['🎚️'].baryByGroup[el.dataset.jauge]) + Number(el.dataset.pas));
+            if (el.classList.contains('jv-pas') && 'cp' in el.dataset) changerCp(Number(el.dataset.cp), cpPct[el.dataset.cp] + Number(el.dataset.pas));
+            if (el.classList.contains('jv-pas') && 'jauge' in el.dataset) changer(el.dataset.jauge, Math.round(window.DATA['🎚️'].baryByGroup[el.dataset.jauge]) + Number(el.dataset.pas));
             if (el.classList.contains('jv-acp')) {
                 derniereAcp = window.ACP_JAUGES.analyser();
                 rafraichir(conteneur);
@@ -211,6 +264,7 @@
             if (el.classList.contains('jv-mesures')) {
                 dernierCalage = window.CALAGE_CERES.caler();
                 poser(dernierCalage.pct);
+                rebaser();
                 rafraichir(conteneur);
                 conteneur.querySelector('.jv-detail').showModal();
             }

@@ -5,7 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Ce n'est pas le calage CERES (calage_ceres.js) : aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
-// Version 1.0.0
+// Version 1.1.0 — direction de chaque composante dans l'espace des jauges (orientée chaude), principales() : une jauge chacune.
 // Date: 2026-12-17
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
@@ -60,6 +60,13 @@
             }
         }
         const total = R.reduce(function (s, l, i) { return s + l[i]; }, 0);
+        // Bilan net de chaque jauge sur sa fourchette [W/m²] (réchauffe > 0) : −Σ_zone f (Δ réfléchi + Δ OLR), tous ciels.
+        const aire = {};
+        for (const z of window.EARTH.ZONES) aire[z.cle] = z.f;
+        const effet = function (champ) {
+            return E.map(function (l) { return M.grandeurs.reduce(function (s, g, i) { return g.split('.')[1] === champ ? s + aire[g.split('.')[0]] * l[i] : s; }, 0); });
+        };
+        const sw = effet('swTous'), olr = effet('olrTous'), swC = effet('swClair'), olrC = effet('olrClair');
         return jacobi(R).map(function (c) {
             const grandeurs = c.vecteur.map(function (w, i) { return { nom: M.grandeurs[i], w: w }; })
                 .sort(function (x, y) { return Math.abs(y.w) - Math.abs(x.w); });
@@ -68,9 +75,30 @@
                 for (let i = 0; i < ng; i++) s += l[i] * c.vecteur[i];
                 return { cle: cles[a], score: s };
             }).sort(function (x, y) { return Math.abs(y.score) - Math.abs(x.score); });
-            return { part: c.valeur / total, valeur: c.valeur, grandeurs: grandeurs, jauges: jauges };
+            // Direction dans l'espace des jauges : les scores X·v (= s·u de la décomposition de X), ramenés à max |d| = 1, orientés
+            // pour que la monter RÉCHAUFFE (comme les autres jauges, 100 % = côté chaud).
+            const sc = X.map(function (l) { let s = 0; for (let i = 0; i < ng; i++) s += l[i] * c.vecteur[i]; return s; });
+            const amax = Math.max.apply(null, sc.map(Math.abs));
+            let d = sc.map(function (x) { return x / amax; });
+            const net = function (dd) { return dd.reduce(function (s, x, a) { return s - x * (sw[a] + olr[a]); }, 0); };
+            if (net(d) < 0) d = d.map(function (x) { return -x; });
+            const somme = function (v) { return d.reduce(function (s, x, a) { return s + x * v[a]; }, 0); };
+            const direction = {};
+            cles.forEach(function (k, a) { direction[k] = d[a]; });
+            return { part: c.valeur / total, valeur: c.valeur, grandeurs: grandeurs, jauges: jauges, direction: direction,
+                // effet de sa jauge de 0 % à 100 % (chaque jauge k parcourt d_k fourchettes entières) [W/m²], sans les butées
+                compensation: { '🪩': somme(sw), '🌑': somme(olr), '🪩🔆': somme(swC), '🌑🔆': somme(olrC) } };
         });
     }
 
-    window.ACP_JAUGES = { analyser: analyser };
+    /** Les composantes qui portent ensemble PART_PRINCIPALE de la variance : une jauge chacune (fenêtre Tuning). */
+    const PART_PRINCIPALE = 0.99;
+    function principales() {
+        const A = analyser(), r = [];
+        let cumul = 0;
+        for (const c of A) { if (cumul >= PART_PRINCIPALE) break; r.push(c); cumul += c.part; }
+        return r;
+    }
+
+    window.ACP_JAUGES = { analyser: analyser, principales: principales };
 })();

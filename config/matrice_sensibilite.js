@@ -2,7 +2,7 @@
 // Desc: Matrice de sensibilité des jauges, ENGENDRÉE par CO2/scripts/reglage/matrice_vers_js.py depuis la sonde
 //       CO2/scripts/bench_headless/sondes/matrice_jauges.js : 📱 épinglé à la température mesurée de 2000, réfléchi (sw) et
 //       infrarouge (olr), tous ciels et ciel clair, par zone [W/m²] ; ref = jauges du dépôt, y0 / y100 = une jauge à 0 % / 100 %.
-//       Lue par le calage 📡 de la fenêtre Tuning (demo/js/calage_ceres.js). Ne pas éditer à la main : relancer la sonde.
+//       Lue par 📡 calage et 🧮 ACP (fenêtre Tuning). Ne pas éditer à la main. Recalcul (≈ 14 min) : vérification finale avant une publication, pas à chaque changement du moteur.
 // Version 1.0.0
 // Date: 2026-12-17
 // Copyright 2026 DNAvatar.org - Arnaud Maignan

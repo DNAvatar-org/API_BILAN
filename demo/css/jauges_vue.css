@@ -60,3 +60,7 @@
 .jv-cle b { color: #ddd; font-weight: 600; }
 .jv-num { color: #9fdf9f; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .jv-note { color: #aaa; }
+
+/* Jauges des composantes principales : la description des jauges portées occupe valeur → lien. */
+.jv-cp .jv-court { font-weight: 600; }
+.jv-cp-tete { grid-column: span 4; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
