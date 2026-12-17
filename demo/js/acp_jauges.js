@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.4.0 — NOMS : chaque composante a son logo, son nom et son sens (lus sur la matrice du 2026-12-17), à la place de CPn.
 // Version 1.3.0 — état en composantes (cp, r) : les composantes imposent les jauges, une jauge seule ne bouge que son reste.
 // Version 1.2.0 — positions absolues (50 % = valeurs des sources), compenser() (bilan net libre, Δnet rendu).
 // Version 1.1.0 — direction de chaque composante dans l'espace des jauges (orientée chaude), principales() : une jauge chacune.
@@ -14,6 +15,32 @@
 'use strict';
 
 (function () {
+    /** Nom de chaque composante, par rang de part de variance, lu sur les directions et les effets par zone de la matrice du
+     *  2026-12-17 (W/m² de 0 % à 100 %, sens chaud). Le rang dépend de la matrice : à sa régénération, relire les directions
+     *  (fenêtre Calculs, 🧮 ACP) puis refaire ce tableau et NOMS_MATRICE. */
+    const NOMS_MATRICE = '2026-12-17';
+    const NOMS = [
+        { logo: '⚖️', court: 'soleil/IR', nom: 'Bascule soleil ↔ infrarouge',
+            sens: 'réfléchi −7 W/m² dans les trois zones et OLR +2,5 à +5,8 : l\'axe de la compensation elle-même. Latitude barocline, T des enclumes et résidu de Manabe vers le bas, nuages bas et neige vers le sombre.' },
+        { logo: '🧊', court: 'pôle/trop.', nom: 'Pôle contre tropiques',
+            sens: 'réfléchi −5 / −4 aux tropiques et à 30–60° mais +4 aux pôles (ciel clair polaire +10 W/m²). Neige propre contre nuages bas.' },
+        { logo: '🌍', court: 'sol/nuage', nom: 'Sol contre nuages',
+            sens: 'réfléchi de ciel clair +3,6 / +2,6 (tropiques, 30–60°) pour un réfléchi total plus bas. Albédos de la forêt et du sol contre nuages bas.' },
+        { logo: '💧', court: 'vapeur', nom: 'Vapeur',
+            sens: 'tout baisse ensemble : réfléchi −3 à −4,5 W/m², OLR clair −1,8 à −2,1 dans les trois zones. Humidité de surface.' },
+        { logo: '🌩', court: 'enclume', nom: 'Enclumes contre vapeur',
+            sens: 'l\'OLR total baisse de 1,7 à 2,4 W/m² pendant que l\'OLR clair monte aux tropiques (+1,5). T des enclumes contre humidité.' },
+        { logo: '🌀', court: 'émission', nom: 'Où la Terre émet',
+            sens: 'OLR −2,2 W/m² aux tropiques, +0,5 et +1,5 ailleurs : le transport vers les pôles. Latitude barocline contre résidu de Manabe et enclumes.' },
+        { logo: '❄️', court: 'cristaux', nom: 'Cristaux de glace',
+            sens: 'taille des cristaux de glace seule, ±0,8 W/m² d\'OLR : négligeable.' }
+    ];
+    /** Le nom de la composante de rang n (0 = la plus importante). */
+    function nom(n) {
+        if (window.MATRICE_SENSIBILITE.date !== NOMS_MATRICE) throw new Error('[ACP_JAUGES] les noms des composantes datent de la matrice du ' + NOMS_MATRICE + ', pas de celle du ' + window.MATRICE_SENSIBILITE.date + ' : relire les directions et refaire NOMS');
+        return NOMS[n];
+    }
+
     /** Valeurs et vecteurs propres d'une matrice symétrique (Jacobi cyclique), triés par valeur décroissante. */
     function jacobi(A0) {
         const n = A0.length, A = A0.map(function (l) { return l.slice(); });
@@ -181,5 +208,5 @@
     }
 
     window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, etatDe: etatDe, jaugesDe: jaugesDe, ecart: ecart,
-        compenser: compenser };
+        compenser: compenser, nom: nom };
 })();

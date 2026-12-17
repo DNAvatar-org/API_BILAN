@@ -6,6 +6,7 @@
 // Version 1.16.0 — 📡 CERES remet les jauges par défaut (celles du calage) ; la recherche par calculs est retirée.
 // Version 1.15.0 — 📡 calage CERES = calage à la température voulue (calculs réels) ; plus de bouton 🎯 à part.
 // Version 1.14.0 — 🎯 convergence : calage CERES le plus proche à la température calculée voulue.
+// Version 1.14.0 — chaque composante porte son nom (acp_jauges.js NOMS) à la place de CPn.
 // Version 1.13.0 — un seul trait (composantes / paramètres), sans sous-titres ; paramètres en petit.
 // Version 1.12.0 — les composantes imposent les jauges (état cp + r) ; une jauge seule ne bouge pas les composantes ; 📏 écart.
 // Version 1.11.0 — résultats de 🧮 / 📡 dans la fenêtre Calculs (afficher, hôte).
@@ -147,13 +148,14 @@
             return Math.abs(c.direction[b.key]) - Math.abs(c.direction[a.key]);
         }).slice(0, 4);
         const f = function (x) { return (x > 0 ? '+' : '−') + Math.abs(x).toFixed(2); };
-        const titre = 'Composante ' + (n + 1) + ' : ' + (100 * c.part).toFixed(1) + ' % de la variance des essais. Monter réchauffe. '
+        const N = window.ACP_JAUGES.nom(n);
+        const titre = N.logo + ' ' + N.nom + ' (composante ' + (n + 1) + ') : ' + N.sens + ' ' + (100 * c.part).toFixed(1) + ' % de la variance des essais. Monter réchauffe. '
             + 'De 0 % à 100 %, chaque jauge bouge de d × 100 points (' + tete.map(function (t) { return t.court + ' ' + f(c.direction[t.key]); }).join(', ')
             + ') ; effet prévu, sans butées : réfléchi 🪩 ' + f(c.compensation['🪩']) + ', OLR 🌑 ' + f(c.compensation['🌑'])
             + ', réfléchi clair 🪩🔆 ' + f(c.compensation['🪩🔆']) + ', OLR clair 🌑🔆 ' + f(c.compensation['🌑🔆']) + ' W/m².';
         return '<div class="jv-jauge jv-cp">'
-            + '<span class="jv-logo" title="' + titre + '">' + tete.slice(0, 3).map(function (t) { return t.logo; }).join('') + '</span>'
-            + '<span class="jv-court" title="' + titre + '">🧮 CP' + (n + 1) + ' · ' + (100 * c.part).toFixed(0) + ' %</span>'
+            + '<span class="jv-logo" title="' + titre + '">' + N.logo + '</span>'
+            + '<span class="jv-court" title="' + titre + '">' + N.court + '</span>'
             + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="-1">−</button>'
             + '<input class="jv-curseur" data-cp="' + n + '" type="range" min="0" max="100" step="1" value="50">'
             + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="1">+</button>'

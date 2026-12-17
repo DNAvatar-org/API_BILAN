@@ -2,6 +2,7 @@
 // Desc: Vue des calculs des jauges (fenêtre Calculs de l'index) : la compensation face à CERES prévue pour le réglage courant
 //       (matrice de sensibilité, 📱 à T mesurée, par zone et globe), les positions des composantes, les réglages gardés (📌, avec
 //       la température notée), et les derniers résultats de 🧮 compenser et 🧮 ACP (boutons de la fenêtre Tuning).
+// Version 1.1.0 — composantes nommées (ACP_JAUGES.nom) à la place de CPn.
 // Version 1.0.0
 // Date: 2026-12-17
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -12,6 +13,8 @@
     const f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
     const CLE_GARDES = 'tuning_reglages_gardes';   // localStorage : [{ quand, note, bg }]
     const resultats = { compenser: null, acp: null };
+    /** Logo et nom de la composante de rang n. */
+    function etiquette(n) { const N = window.ACP_JAUGES.nom(n); return N.logo + ' ' + N.nom; }
 
     /** Prévision de la matrice pour un réglage : moteur − CERES par grandeur (zone.champ) et au globe, Δnet face aux jauges de la
      *  matrice (W/m² à T mesurée ; > 0 : le moteur libre sera plus chaud). */
@@ -46,7 +49,7 @@
     function compenserHtml(R) {
         const e = function (G, k) { return G.moteur[k] - G.ceres[k]; };
         const dnet = R.apres.net - R.avant.net;
-        return '<h3>🧮 Compenser (' + R.cp.map(function (x, n) { return 'CP' + (n + 1) + ' ' + x + ' %'; }).join(', ') + ')</h3>'
+        return '<h3>🧮 Compenser (' + R.cp.map(function (x, n) { return etiquette(n) + ' ' + x + ' %'; }).join(', ') + ')</h3>'
             + '<table class="jv-table"><thead><tr><th>Globe, moteur − CERES [W/m²]</th><th>avant</th><th>après (prévu)</th></tr></thead><tbody>'
             + CHAMPS.map(function (c) { return '<tr><td>' + c[1] + '</td><td class="jv-num">' + f(e(R.avant, c[0])) + '</td><td class="jv-num">' + f(e(R.apres, c[0])) + '</td></tr>'; }).join('')
             + '</tbody></table>'
@@ -62,7 +65,7 @@
             + '<th>Jauges qui la portent</th></tr></thead><tbody>'
             + A.filter(function (c) { return c.part >= 0.005; }).map(function (c, n) {
                 cumul += c.part;
-                return '<tr><td class="jv-num">' + (n + 1) + '</td><td class="jv-num">' + (100 * c.part).toFixed(1) + ' %</td><td class="jv-num">'
+                return '<tr><td title="' + window.ACP_JAUGES.nom(n).sens + '">' + etiquette(n) + '</td><td class="jv-num">' + (100 * c.part).toFixed(1) + ' %</td><td class="jv-num">'
                     + (100 * cumul).toFixed(1) + ' %</td><td>' + c.grandeurs.slice(0, 4).map(function (g) { return s(g.w) + ' ' + g.nom; }).join(', ')
                     + '</td><td>' + c.jauges.slice(0, 4).map(function (j) { return s(j.score) + ' ' + j.cle; }).join(', ') + '</td></tr>';
             }).join('') + '</tbody></table>';
@@ -89,7 +92,7 @@
         conteneur.querySelector('.cv-contenu').innerHTML = '<h3>🩹 Ce réglage, face à CERES (prévision de la matrice)</h3>'
             + tableReglage(P)
             + '<p class="jv-note">Δnet ' + f(P.dnet) + ' W/m² face aux jauges de référence de la matrice, soit ≈ ' + f(P.dnet / 1.33) + ' K de plus une fois '
-            + 'le moteur libre. Composantes : ' + cp.map(function (x, n) { return 'CP' + (n + 1) + ' ' + Math.round(x) + ' %'; }).join(', ')
+            + 'le moteur libre. Composantes : ' + cp.map(function (x, n) { return etiquette(n) + ' ' + Math.round(x) + ' %'; }).join(', ')
             + '. Matrice du ' + M.date + ' (moteur ' + M.moteur + ', 📱 à ' + M.T_C + ' °C, ' + M.points + ' points) ; vérifiée par '
             + 'sonde à moins de 0,35 W/m² près.</p>'
             + gardesHtml()
