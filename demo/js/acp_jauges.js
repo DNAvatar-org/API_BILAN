@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.5.0 — compenser : bilan imposé (📱 à 14,2 °C), jauges rappelées vers leur source (moins de butées), instantané.
 // Version 1.4.0 — NOMS : chaque composante a son logo, son nom et son sens (lus sur la matrice du 2026-12-17), à la place de CPn.
 // Version 1.3.0 — état en composantes (cp, r) : les composantes imposent les jauges, une jauge seule ne bouge que son reste.
 // Version 1.2.0 — positions absolues (50 % = valeurs des sources), compenser() (bilan net libre, Δnet rendu).
@@ -185,26 +186,71 @@
         return { moteur: r, ceres: c, net: -r.swTous - r.olrTous };
     }
 
-    /** 🧮 compenser : les composantes qui défont au mieux la compensation globale face à CERES (réfléchi tous ciels trop fort, OLR
-     *  tous ciels trop faible) sans fausser le réfléchi de ciel clair, déjà juste. Le bilan net est LIBRE : ce que la compensation
-     *  cachait ressort en Δnet (W/m² à T mesurée, > 0 = le moteur se réchauffera). Recherche par coordonnées sur les % entiers,
-     *  butées des jauges comprises. */
+    // ⚠️ Choix déclarés. SIGMA = 1 W/m² sur chaque grandeur zonale ; MU = 2 (W/m²)² par fourchette entière, le rappel de chaque
+    // jauge vers la valeur de sa source (0,25 laissait 12 jauges en butée dont 4 à 100 % ; 2 : 6 dont 1 à 100 %, pour 0,1 W/m² de
+    // compensation en plus). T_VISEE_C : demande de l'utilisateur (17 décembre), 📱 en 2000. Le bilan qui y mène se lit sur la
+    // seule mesure du moteur réel : le réglage de 📡 CERES (écart au globe moteur − CERES −1,68 W/m²) a donné 14,27 °C en trois
+    // calculs (_sondes/r206_profil/compensation_convergence.out) ; de là δT = δF / 1,33 (METHODE, incertitude du moteur).
+    const SIGMA = 1, MU = 2, BALAYAGES = 600, T_VISEE_C = 14.2, T_ANCRE_C = 14.27, DNET_ANCRE = -1.68, LAMBDA = 1.33;
+
+    /** 🧮 compenser : les 20 jauges les plus près de CERES (réfléchi et OLR, tous ciels et ciel clair, par zone) dont le bilan au
+     *  globe est celui de T_VISEE_C, chacune rappelée vers la valeur de sa source (MU) : moins de jauges en butée. Modèle linéaire
+     *  de la matrice (instantané, sans calcul du moteur) :
+     *    min Σ_i w_i (y_i(u) − CERES_i)² + MU Σ_k ((p_k − m_k)/100)²   sous 0 ≤ p ≤ 100 et dnet(u) = dnet_visé,
+     *  u_k = (p_k − r_k)/100, w_i = part d'aire de la zone / σ², m_k = % de la valeur de la source. Le bilan est imposé par un
+     *  multiplicateur de Lagrange ν (dichotomie). Rend l'état en composantes (cp, r) du réglage trouvé. */
     function compenser(comp, etat) {
-        const r = etat.r, bg = jaugesDe(comp, etat, true);
-        const cout = function (cp) {
-            const G = globaux(jaugesDe(comp, { cp: cp, r: r }, true)), e = function (k) { return G.moteur[k] - G.ceres[k]; };
-            return e('swTous') * e('swTous') + e('olrTous') * e('olrTous') + e('swClair') * e('swClair');
-        };
-        const cp = etat.cp.map(Math.round);
-        for (let s = 0; s < 6; s++) {
-            for (let n = 0; n < cp.length; n++) {
-                let mieux = cp[n], f = cout(cp);
-                for (let x = 0; x <= 100; x++) { cp[n] = x; const fx = cout(cp); if (fx < f) { f = fx; mieux = x; } }
-                cp[n] = mieux;
+        const M = window.MATRICE_SENSIBILITE, F = window.FINE_TUNING_BOUNDS, aire = {};
+        for (const z of window.EARTH.ZONES) aire[z.cle] = z.f;
+        const cles = F.targets.map(function (t) { return t.key; }), n = cles.length, ng = M.grandeurs.length;
+        const D = M.grandeurs.map(function (g, i) { return cles.map(function (k) { return M.y100[k][i] - M.y0[k][i]; }); });
+        const w = M.grandeurs.map(function (g) { return aire[g.split('.')[0]] / (SIGMA * SIGMA); });
+        const e = M.grandeurs.map(function (g, i) { return M.ceres[i] - M.ref[i]; });
+        const r0 = cles.map(function (k) { return M.jauges[k]; });
+        const m = F.targets.map(function (t) { return (t.default - t.min) / (t.max - t.min) * 100; });
+        // Bilan au globe moteur − CERES (tous ciels) : dnet(u) = dnet0 + Σ_k a_k u_k.
+        const tous = M.grandeurs.map(function (g) { const ch = g.split('.')[1]; return ch === 'swTous' || ch === 'olrTous' ? aire[g.split('.')[0]] : 0; });
+        let dnet0 = 0;
+        tous.forEach(function (f, i) { dnet0 -= f * (M.ref[i] - M.ceres[i]); });
+        const a = cles.map(function (k, j) { let x = 0; tous.forEach(function (f, i) { x -= f * D[i][j]; }); return x; });
+        const H = [], g0 = [];
+        for (let p = 0; p < n; p++) {
+            H.push([]);
+            let s = 0;
+            for (let i = 0; i < ng; i++) s += D[i][p] * w[i] * e[i];
+            g0.push(s + MU * (m[p] - r0[p]) / 100);
+            for (let q = 0; q < n; q++) {
+                let h = 0;
+                for (let i = 0; i < ng; i++) h += D[i][p] * w[i] * D[i][q];
+                H[p].push(h + (p === q ? MU : 0));
             }
         }
-        const pct = jaugesDe(comp, { cp: cp, r: r }, true);
-        return { cp: cp, r: r, pct: pct, avant: globaux(bg), apres: globaux(pct) };
+        const lo = r0.map(function (x) { return -x / 100; }), hi = r0.map(function (x) { return (100 - x) / 100; });
+        const resoudre = function (nu) {
+            const u = r0.map(function () { return 0; });
+            for (let s = 0; s < BALAYAGES; s++) {
+                for (let p = 0; p < n; p++) {
+                    let reste = g0[p] - nu * a[p];
+                    for (let q = 0; q < n; q++) if (q !== p) reste -= H[p][q] * u[q];
+                    u[p] = Math.min(hi[p], Math.max(lo[p], reste / H[p][p]));
+                }
+            }
+            return { u: u, dnet: u.reduce(function (s, x, p) { return s + a[p] * x; }, dnet0) };
+        };
+        const dnetVise = DNET_ANCRE + LAMBDA * (T_VISEE_C - T_ANCRE_C);
+        let bas = -1, haut = 1;
+        for (let d = 0; resoudre(bas).dnet < dnetVise; d++) { bas *= 2; if (d > 20) throw new Error('[ACP_JAUGES] compenser : le bilan ' + dnetVise.toFixed(2) + ' W/m² est hors de portée des jauges'); }
+        for (let d = 0; resoudre(haut).dnet > dnetVise; d++) { haut *= 2; if (d > 20) throw new Error('[ACP_JAUGES] compenser : le bilan ' + dnetVise.toFixed(2) + ' W/m² est hors de portée des jauges'); }
+        for (let i = 0; i < 40; i++) {
+            const nu = (bas + haut) / 2;
+            if (resoudre(nu).dnet > dnetVise) bas = nu; else haut = nu;
+        }
+        const R = resoudre((bas + haut) / 2), pct = {}, avant = jaugesDe(comp, etat, true);
+        cles.forEach(function (k, p) { pct[k] = r0[p] + 100 * R.u[p]; });
+        const nouveau = etatDe(comp, pct);
+        const butees = function (j) { return Object.keys(j).filter(function (k) { return j[k] < 0.5 || j[k] > 99.5; }).length; };
+        return { cp: nouveau.cp, r: nouveau.r, pct: pct, avant: globaux(avant), apres: globaux(pct), T: T_VISEE_C, dnet: R.dnet,
+            butees: { avant: butees(avant), apres: butees(pct) } };
     }
 
     window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, etatDe: etatDe, jaugesDe: jaugesDe, ecart: ecart,
