@@ -227,13 +227,13 @@ const RECITS_TRANCHES = {
     '📡': 'Les émissions mesurées, de 2000 à 2025\n\n' +
         'Ce clic rejoue ce qui est mesuré : le CO₂ émis en vingt-cinq ans (Global Carbon Budget), le méthane, le protoxyde d\'azote et les gaz halogénés (CFC, HFC) de l\'air de 2025 (NOAA), les émissions de soufre de l\'industrie (inventaire CEDS).\n\n' +
         'L\'océan et les forêts reprennent une part du CO₂ émis ; ce qui reste dans l\'air sort des équations.',
-    '🌈': 'Voie durable — scénario SSP1-2.6\n\n' +
+    '🌐': 'Voie durable — scénario SSP1-2.6\n\n' +
         'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde qui sort vite des énergies fossiles. Les émissions de CO₂ baissent dès maintenant, puis l\'humanité retire de l\'air plus de CO₂ qu\'elle n\'en émet ; le méthane et le soufre de l\'industrie reculent vite, le protoxyde d\'azote lentement.',
-    '⛽': 'Milieu de route — scénario SSP2-4.5\n\n' +
+    '🏳️‍🌈': 'Milieu de route — scénario SSP2-4.5\n\n' +
         'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde qui prolonge ses habitudes puis réduit lentement. Les émissions de CO₂ restent proches de celles d\'aujourd\'hui jusqu\'en 2050, puis baissent jusqu\'à s\'annuler en 2250 ; le méthane et le soufre de l\'industrie reculent peu à peu.',
-    '🛢': 'Rivalités régionales — scénario SSP3-7.0\n\n' +
+    '⛽': 'Rivalités régionales — scénario SSP3-7.0\n\n' +
         'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde divisé qui revient au charbon et dépollue peu. Les émissions de CO₂, de méthane et de protoxyde d\'azote croissent jusqu\'en 2100, puis baissent ; celles de CO₂ s\'annulent en 2250. Le soufre de l\'industrie monte encore jusqu\'au milieu du siècle : c\'est le seul des quatre mondes qui garde son voile de pollution.',
-    '🪾': 'Tout fossile — scénario SSP5-8.5\n\n' +
+    '🛢': 'Tout fossile — scénario SSP5-8.5\n\n' +
         'Une hypothèse sur ce que nous émettrons, pas une prévision : une croissance forte portée par les énergies fossiles. Les émissions de CO₂ triplent d\'ici la fin du siècle, puis baissent jusqu\'à s\'annuler en 2250 ; celles de méthane culminent vers 2060. Un monde riche dépollue son air : le soufre de l\'industrie recule, et son voile avec lui.'
 };
 // Sturtien : ☃ (hysteresis 1a, ◀ = 717 Ma) et ⛄ (▶ = 717 Ma) sont la MÊME planète au même instant — même CO₂, même CH₄,
@@ -1586,14 +1586,14 @@ window.TIMELINE = timeline;
 // continuent jusqu'à sa borne ◀ : ses tranches vont jusque-là.
 window.TIMELINE_FUTUR = { '📅': '🔮', '▶': 2100, '◀': 2300 };
 // TRANCHES DE SCÉNARIO de 📱 : de l'arrivée de la tranche mesurée (2025) à la borne de la frise, un bloc par pas de 🔺⏳ ; chaque
-// bouton y est un scénario publié d'ÉMISSIONS (🌈 SSP1-2.6, ⛽ SSP2-4.5, 🛢 SSP3-7.0, 🪾 SSP5-8.5 : config/scenarios_futur.js). Un
+// bouton y est un scénario publié d'ÉMISSIONS (🌐 SSP1-2.6, 🏳️‍🌈 SSP2-4.5, ⛽ SSP3-7.0, 🛢 SSP5-8.5 : config/scenarios_futur.js). Un
 // bloc ne porte que le récit : les émissions se lisent dans EMISSIONS (chimie/emissions.js, référence unique), et ce qu'elles
 // font à l'air est calculé au clic (CLICS.trancheActive) — CO₂ par ses puits, CH₄, N₂O et gaz halogénés par leur bilan de masse (chimie/),
 // sulfate par chargeSulfate. Aucune concentration n'est posée. Des hypothèses d'entrée, pas des prévisions.
 (function () {
     const W = timeline[timeline.length - 1]['🕰'], pas = Math.round(W['🔺⏳'] * 1e6);
     for (let an = timeline[timeline.length - 1]['▶'] + pas; an < window.TIMELINE_FUTUR['◀']; an += pas) {
-        W[an] = Object.fromEntries(['🌈', '⛽', '🛢', '🪾'].map((b) => [b, { '📝': RECITS_TRANCHES[b] }]));
+        W[an] = Object.fromEntries(['🌐', '🏳️‍🌈', '⛽', '🛢'].map((b) => [b, { '📝': RECITS_TRANCHES[b] }]));
     }
 })();
 

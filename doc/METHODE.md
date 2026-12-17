@@ -130,6 +130,13 @@ Famille PROFIL (r206, même jour) : λ d'O'Gorman 2011 (0,55–0,74 mesuré ; le
 σ_I, latitude barocline et résidu σ₀ de Manabe (fourchettes IMPOSÉES, sans source) ; chaque jauge porte son 🩹 (compensation
 déplacée, `_sondes/r206_profil/RAPPORT.md`). Clic frise de 📱 13,96 → 14,25 °C ; humidité à 100 % : 14,74 °C.
 
+**Chaîne aux jauges par défaut et scénarios (17 décembre au soir)** : nuages hauts à part de glace 1 − fLiquide(tHaut) au lieu de
+la porte à −40 °C (sans elle, T des enclumes à 0–37 % plantait la stratosphère de 🔥, ECHECS r207 ; 📱 −0,03 K). Orange refaite
+aux jauges par défaut (`data/initDATA.js`, ⚖️ 90 %) : 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 12,78 / 12,93 / 12,90 / 12,96 /
+13,65 / 14,61 °C, environ 0,5 K sous la cyan ; score 8,01 (16 clics hors bande sur 140), réchauffement industriel 1,32 °C ✅,
+chaleur stockée 1,34 W/m² ❌ (borne 1,25). Quatre branches de 2025 à 2300 (`HISTOIRE.modele.scenarios`) : 🌐 15,51,
+🏳️‍🌈 16,75, ⛽ 21,84, 🛢 23,83 °C en 2300. États d'époque et magenta refaits (📱 frise 13,79 °C).
+
 ## 4. Lots faits, registre, suite
 
 **Lot r197a (corrections de la relecture) : APPLIQUÉ, sans Rayleigh** (API_BILAN 17853c9, CO2 4143629). Ozone à l'état naturel
@@ -168,10 +175,7 @@ scénario publié en 2050 ; l'écart est porté par les clics dans 📜🔺🍰�
 et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`boutons_complet.txt`).
 
 **Suite, dans l'ordre.**
-1. Demande de l'utilisateur : prolonger l'orange d'Histoire après 2025 par les quatre suites de scénario, sans étiquette, la
-   bulle immédiate d'un point donnant les émissions de sa tranche (`A_REPRENDRE.md` § 9). C'est de l'interface et du
-   générateur (`courbe_modele.py`), pas de la physique.
-2. Plan des compensations, `_sondes/r197_comp_plan/PLAN.md` (rapports de lecture dans `_sondes/r197_comp_nuages/`,
+1. Plan des compensations, `_sondes/r197_comp_plan/PLAN.md` (rapports de lecture dans `_sondes/r197_comp_nuages/`,
    `r197_comp_poles/`, `r197_comp_profil/`). Ce qu'il établit : à la température mesurée le moteur réfléchit 5,0 W/m² de trop
    et émet 3,4 à 4,0 de trop peu ; par zone la compensation n'existe pas (les tropiques perdent 6,4 W/m² de trop, 30–60° en
    gardent 2,6 de trop, les calottes 5,4 ; ≈ 0,62 PW de transport manquant à 30° par hémisphère) ; la grille spectrale de
@@ -255,7 +259,7 @@ et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`bouto
    +0,08 CHAUD. Aucun froid : le manque reste 1,3 à 3,0 W/m². La lecture `zn.Tp` entre avec r204 à son report. La colonne est
    1 à 2 K sous NCEP à 850–500 hPa dans les deux conventions : le défaut est le PROFIL (physique). **Prochain geste** : profil
    de la troposphère hors tropiques et polaire contre MSU, vapeur haute contre HIRS.
-3. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
+2. Sulfate trop précoce : la part du globe sous panache est fixe (0,25) à toute date ; c'est elle, pas SUBTIL, qui fait la
    chronologie (SUBTIL ne change que la taille du forçage). Essai r199 (`_sondes/r199_sulfate_panache/RAPPORT.md`) : panaches
    qui se recouvrent, surface qui croît avec l'émission, aucun nombre nouveau : rend FaIR à 4 points près, gagne +0,09 K sur
    1875 → 1950, mais refroidit 1950 → 1975 de 0,13 K et chauffe 2025 de 0,08 K. Au registre : le maillon est géographique

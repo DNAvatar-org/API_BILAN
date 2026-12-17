@@ -1,5 +1,6 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
+// Version 1.33.0 — nuages hauts : leur part de glace à tHaut (1 − fLiquide) au lieu de la porte « tout glace » à −40 °C.
 // Version 1.32.0 — stabilité barocline : λ·Δ_ma (O'Gorman 2011), σ_I et latitude de EARTH.PROFIL (jauges).
 // Version 1.31.0 — gaz halogénés (CFC, HCFC, HFC, CCl₄, SF₆) : κ_halo du mélange de la date par couche (chimie/halogenes.js), retrait 🧯.
 // Version 1.30.1 — ozone de la date : sans troposphère, pas de part troposphérique (0/0), un écart troposphérique y est un crash.
@@ -1061,10 +1062,16 @@ function profilAtmosphere(z_range) {
     // Au niveau T_ENCLUME, Te interpolée dans son pas vaut T_ENCLUME (prise en fin de pas, elle suivait le nœud de 100 m) ; une
     // colonne partie sous T_ENCLUME a son nuage dans la première couche, où tHaut ne sert qu'au seuil de la glace (< T_TOUT_GLACE).
     const tHaut = iEnclume >= 0 ? N.T_ENCLUME : T_strato;
-    const hautPossible = (iEnclume >= 0 || strato) && iHaut >= 0 && tHaut < N.T_TOUT_GLACE;
+    // Glace des nuages hauts : leur part de glace à tHaut (1 − fLiquide, Hu et al. 2010), et non une porte « tout glace » à
+    // T_TOUT_GLACE. La porte allumait ou éteignait TOUTE la couverture haute quand la tropopause d'un climat chaud passait −40 °C
+    // (🔥 vers 1480 °C, T_ENCLUME à 228,9 K : r du profil stratosphérique saute de +120 / −64 K, aucun point fixe). Sous −40 °C
+    // la part vaut 1 (polynôme à 1e−9) : un climat dont les nuages hauts sont à T_ENCLUME (📱, tHaut = 222–229 K) est inchangé.
+    const glaceHaut = 1 - fLiquide(tHaut);
+    const hautPossible = (iEnclume >= 0 || strato) && iHaut >= 0 && glaceHaut > 0;
     const avecMoyen = avecEau && iMoyen >= 0;
     const fLiqMoyen = avecMoyen ? fLiquide(tMoyen) : 0;   // au pas fin de l'intégration (les couches de l'appelant peuvent être 2)
     const fZones = window.MERIDIEN.fractionsZones({ dBas: dBas, bas: avecEau, moyen: avecMoyen, haut: avecEau && hautPossible });
+    for (const z of window.EARTH.ZONES) fZones[z.cle].fHaut *= glaceHaut;
     const moyZ = (cle) => window.EARTH.ZONES.reduce((a, z) => a + z.f * fZones[z.cle][cle], 0);
     const fBas = moyZ('fBas'), fHaut = moyZ('fHaut'), fMoyen = moyZ('fMoyen');
     const epsBas = window.SOLAIRE.moyennePopulation(populations, (c) => 1 - Math.exp(-D * c.tauIR));
