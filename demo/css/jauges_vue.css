@@ -1,5 +1,6 @@
 /* File: API_BILAN/demo/css/jauges_vue.css
    Desc: Vue des jauges (js/jauges_vue.js) : une jauge par ligne, détail en fenêtre modale. Thème sombre.
+   Version 1.2.0 — un seul trait sans texte ; paramètres plus petits, interligne serré.
    Version 1.1.0 — une jauge par ligne (grille alignée), valeur, fourchette, équation, lien.
    Date: 2026-12-17
    Copyright 2026 DNAvatar.org - Arnaud Maignan */
@@ -17,15 +18,17 @@
   display: grid;
   grid-template-columns: auto auto auto minmax(90px, 1fr) auto auto auto auto auto auto minmax(0, 2fr) auto;
   column-gap: 6px;
-  row-gap: 2px;
+  row-gap: 0;
   align-items: center;
 }
 .jv-jauge { display: contents; color: #999; font-size: 12px; white-space: nowrap; }
-.jv-jauge > * { color: #999; font-size: 12px; white-space: nowrap; padding: 3px 0; border-bottom: 1px solid #1c1c1c; }
-.jv-separateur {
-  grid-column: 1 / -1; margin: 8px 0 4px; padding-top: 4px; border-top: 1px solid #555;
-  color: #777; font-size: 11px; font-style: italic;
-}
+.jv-jauge > * { color: #999; font-size: 12px; white-space: nowrap; padding: 1px 0; border-bottom: 1px solid #1c1c1c; }
+.jv-separateur { grid-column: 1 / -1; margin: 4px 0 2px; border-top: 1px solid #555; }
+/* Paramètres un par un (sous le trait) : plus petits, curseur fin, interligne serré. */
+.jv-param > * { font-size: 10px; line-height: 1.2; padding: 0; }
+.jv-param .jv-curseur { height: 8px; margin: 0; }
+.jv-param .jv-pas { width: 14px; height: 13px; font-size: 9px; }
+.jv-param .jv-eq mjx-container { font-size: 80% !important; margin: 0 !important; }
 .jv-comp { min-width: 4.2em; cursor: help; }
 .jv-comp-un { margin-right: 3px; }
 .jv-val { color: #9fdf9f; text-align: right; font-variant-numeric: tabular-nums; padding-left: 8px !important; }

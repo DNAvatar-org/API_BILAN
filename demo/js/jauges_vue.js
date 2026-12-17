@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.13.0 — un seul trait (composantes / paramètres), sans sous-titres ; paramètres en petit.
 // Version 1.12.0 — les composantes imposent les jauges (état cp + r) ; une jauge seule ne bouge pas les composantes ; 📏 écart.
 // Version 1.11.0 — résultats de 🧮 / 📡 dans la fenêtre Calculs (afficher, hôte).
 // Version 1.10.0 — composantes en position absolue (50 % = valeurs des sources), 🧮 compenser.
@@ -58,8 +59,6 @@
         const c = t.compensation;
         return poids(t) >= COMP_SEUIL && Math.abs(c['🪩🔆']) < poids(t);   // le ciel clair bouge moins que l'axe
     }
-    const SEPARATEUR = '<div class="jv-separateur">ci-dessous : ne touchent pas la compensation face à CERES — sans effet à 📱, ou '
-        + 'par le ciel clair, déjà juste (réfléchi clair 53,2 pour 53,85 W/m²)</div>';
     function ordre(targets) {
         const tri = function (a, b) { return poids(b) - poids(a); };
         return { oui: targets.filter(concerne).sort(tri), non: targets.filter(function (t) { return !concerne(t); }).sort(tri) };
@@ -161,12 +160,11 @@
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
             + '</div>';
     }
-    const SEPARATEUR_CP = '<div class="jv-separateur">ci-dessus : une jauge par composante principale (🧮 ACP des essais) ; '
-        + 'ci-dessous : les paramètres un par un</div>';
+    const SEPARATEUR_CP = '<div class="jv-separateur"></div>';   // composantes au-dessus, paramètres un par un dessous
 
     /** Une ligne : logo, nom court, −, curseur, +, %, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
     function jauge(t, bg) {
-        return '<div class="jv-jauge" data-jauge-bulle="' + t.key + '">'
+        return '<div class="jv-jauge jv-param" data-jauge-bulle="' + t.key + '">'
             + '<span class="jv-logo">' + t.logo + '</span><span class="jv-court">' + t.court + '</span>'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="-1">−</button>'
             + '<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="1" value="' + bg[t.key] + '">'
@@ -213,7 +211,7 @@
             + '<button type="button" class="jv-ouvrir-detail">détail…</button>'
             + '<span class="jv-ecart" title="Écart du réglage aux composantes seules (RMS, en points de jauge) : ce que les jauges bougées une à une '
             + 'ajoutent hors des composantes. 0 : les composantes disent tout."></span></div>'
-            + '<div class="jv-grille">' + composantes.map(ligneComposante).join('') + SEPARATEUR_CP + ordre(F.targets).oui.map(function (t) { return jauge(t, bg); }).join('') + SEPARATEUR
+            + '<div class="jv-grille">' + composantes.map(ligneComposante).join('') + SEPARATEUR_CP + ordre(F.targets).oui.map(function (t) { return jauge(t, bg); }).join('')
             + ordre(F.targets).non.map(function (t) { return jauge(t, bg); }).join('') + '</div>'
             + '<dialog class="jv-detail"><div class="jv-detail-tete"><span>🧩 ' + F.targets.length + ' paramètres, '
             + Object.keys(F.jauges).length + ' familles</span><button type="button" class="jv-fermer" title="Fermer (Échap)">✕</button></div>'
