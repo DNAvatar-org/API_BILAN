@@ -3,6 +3,9 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.8.0 — 🧮 ACP à part (acp_jauges.js, corrélations des essais, sans CERES) ; le calage n'a plus de composantes.
+// Version 1.7.1 — glissé et ± en % entiers.
+// Version 1.7.0 — 📡 calage CERES (calage_ceres.js : matrice stockée, diagonalisée, ajustement borné) ; résultat dans le détail.
 // Version 1.6.0 — trait : au-dessus les jauges qui touchent la compensation CERES (nuages, infrarouge), dessous les autres.
 // Version 1.5.0 — lignes rangées par leur part sur l'axe de la compensation CERES, |Δ🌑 − Δ🪩| / 2.
 // Version 1.4.0 — lignes rangées par importance dans la compensation (|🪩| + |🌑|).
@@ -63,13 +66,41 @@
             + ' W/m² (à monter), OLR ciel clair 🌑🔆 ' + f(c['🌑🔆']) + ' W/m², réfléchi ciel clair 🪩🔆 ' + f(c['🪩🔆']) + ' W/m². ⏫ : monter la jauge réduit cette compensation ; ⏬ : la baisser.';
     }
 
-    /** 📡 valeurs mesurées : chaque jauge à la valeur centrale de sa source (t.default), son % dans sa fourchette. */
-    const MESURES_TITRE = 'Chaque jauge à la valeur centrale de sa source (mesure satellite ou in situ, ⚠️ milieu de la fourchette '
-        + 'imposée quand il n\'y en a pas) : le point de départ, avant tout réglage vers la compensation 🩹.';
-    function pctMesures() {
-        const r = {};
-        for (const t of window.FINE_TUNING_BOUNDS.targets) r[t.key] = (t.default - t.min) / (t.max - t.min) * 100;
-        return r;
+    /** 📡 calage CERES (demo/js/calage_ceres.js) : diagonalisation de la matrice stockée et ajustement borné sur les mesures. */
+    const CALAGE_TITRE = 'Calage sur CERES : depuis la matrice de sensibilité stockée (config/matrice_sensibilite.js), chaque jauge '
+        + 'part de la valeur de sa source et ne s\'en écarte, dans sa fourchette, que si le réfléchi et l\'OLR mesurés par zone y gagnent. '
+        + 'Jamais une température. Résultat dans « détail… ».';
+    let dernierCalage = null, derniereAcp = null;
+    /** 🧮 ACP (demo/js/acp_jauges.js) : importance des composantes, sans cible. */
+    const ACP_TITRE = 'ACP des essais de jauges, sans mesure : la matrice des effets de chaque jauge, normalisée, fois sa transposée '
+        + '(corrélations entre grandeurs) ; ses valeurs propres disent combien de réglages indépendants les jauges portent, et '
+        + 'lesquelles font la même chose. Résultat dans « détail… ».';
+    function acpHtml(A) {
+        const f = function (x) { return (x > 0 ? '+' : '−') + Math.abs(x).toFixed(2); };
+        let cumul = 0;
+        return '<h3>🧮 ACP des essais (corrélations entre les 12 grandeurs, sans CERES)</h3>'
+            + '<table class="jv-table"><thead><tr><th>Composante</th><th>Part</th><th>Cumul</th><th>Grandeurs qui bougent ensemble</th>'
+            + '<th>Jauges qui la portent</th></tr></thead><tbody>'
+            + A.filter(function (c) { return c.part >= 0.005; }).map(function (c, n) {
+                cumul += c.part;
+                return '<tr><td class="jv-num">' + (n + 1) + '</td><td class="jv-num">' + (100 * c.part).toFixed(1) + ' %</td><td class="jv-num">'
+                    + (100 * cumul).toFixed(1) + ' %</td><td>' + c.grandeurs.slice(0, 4).map(function (g) { return f(g.w) + ' ' + g.nom; }).join(', ')
+                    + '</td><td>' + c.jauges.slice(0, 4).map(function (j) { return f(j.score) + ' ' + j.cle; }).join(', ') + '</td></tr>';
+            }).join('') + '</tbody></table>';
+    }
+    function calageHtml(C) {
+        const f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
+        const M = C.matrice;
+        return '<h3>📡 Calage CERES</h3><p class="jv-note">Matrice du ' + M.date + ' (moteur ' + M.moteur + ', 📱 à ' + M.T_C
+            + ' °C, ' + M.points + ' points) ; σ = ' + window.CALAGE_CERES.SIGMA + ' W/m², μ = ' + window.CALAGE_CERES.MU
+            + ' ; modèle linéaire : à vérifier par la sonde.</p>'
+            + '<table class="jv-table"><thead><tr><th>Grandeur</th><th>CERES</th><th>Moteur − CERES avant</th><th>après (prévu)</th></tr></thead><tbody>'
+            + C.residus.map(function (r) {
+                return '<tr><td>' + r.grandeur + '</td><td class="jv-num">' + r.ceres.toFixed(1) + '</td><td class="jv-num">' + f(r.avant)
+                    + '</td><td class="jv-num">' + f(r.apres) + '</td></tr>';
+            }).join('') + '</tbody></table>'
+            + '<p class="jv-note">Jauges collées à leur borne (pièce de physique manquante, pas un réglage à forcer) : '
+            + (C.bornes.length ? C.bornes.join(', ') : 'aucune') + '.</p>';
     }
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
@@ -94,7 +125,8 @@
     /** Détail : pour chaque famille, son explication, sa mesure, puis ses paramètres (sens, %, valeur, plage, rôle, source). */
     function detail() {
         const bg = window.DATA['🎚️'].baryByGroup, F = window.FINE_TUNING_BOUNDS;
-        return '<p class="jv-note">Une jauge par paramètre, 100 % = sa valeur la plus chaude dans sa fourchette publiée. '
+        return (dernierCalage === null ? '' : calageHtml(dernierCalage)) + (derniereAcp === null ? '' : acpHtml(derniereAcp))
+            + '<p class="jv-note">Une jauge par paramètre, 100 % = sa valeur la plus chaude dans sa fourchette publiée. '
             + 'Familles : sens mesuré (bilan net à la graine, ou matrice de sensibilité r201 à 📱 épinglé).</p>'
             + Object.keys(F.jauges).map(function (j) {
                 const J = F.jauges[j];
@@ -119,7 +151,7 @@
         return '<div class="jv-jauge" data-jauge-bulle="' + t.key + '">'
             + '<span class="jv-logo">' + t.logo + '</span><span class="jv-court">' + t.court + '</span>'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="-1">−</button>'
-            + '<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="any" value="' + bg[t.key] + '">'
+            + '<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="1" value="' + bg[t.key] + '">'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="1">+</button>'
             + '<span class="jv-pct" data-jauge-pct="' + t.key + '">' + pct(bg[t.key]) + '%</span>'
             + '<span>' + window.TUNING.sensCible(t).logo + '</span>'
@@ -151,7 +183,8 @@
     /** Construit la vue dans conteneur ; poser({ clé: % }) applique un réglage (l'hôte). */
     function monter(conteneur, poser) {
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
-        conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + MESURES_TITRE + '">📡 valeurs mesurées</button>'
+        conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + CALAGE_TITRE + '">📡 calage CERES</button>'
+            + '<button type="button" class="jv-acp" title="' + ACP_TITRE + '">🧮 ACP</button>'
             + '<button type="button" class="jv-ouvrir-detail">détail…</button></div>'
             + '<div class="jv-grille">' + ordre(F.targets).oui.map(function (t) { return jauge(t, bg); }).join('') + SEPARATEUR
             + ordre(F.targets).non.map(function (t) { return jauge(t, bg); }).join('') + '</div>'
@@ -165,12 +198,22 @@
             rafraichir(conteneur);
         };
         conteneur.addEventListener('input', function (e) {
-            if (e.target.classList.contains('jv-curseur')) changer(e.target.dataset.jauge, Number(e.target.value));
+            if (e.target.classList.contains('jv-curseur')) changer(e.target.dataset.jauge, Math.round(Number(e.target.value)));
         });
         conteneur.addEventListener('click', function (e) {
             const el = e.target;
-            if (el.classList.contains('jv-pas')) changer(el.dataset.jauge, window.DATA['🎚️'].baryByGroup[el.dataset.jauge] + Number(el.dataset.pas));
-            if (el.classList.contains('jv-mesures')) { poser(pctMesures()); rafraichir(conteneur); }
+            if (el.classList.contains('jv-pas')) changer(el.dataset.jauge, Math.round(window.DATA['🎚️'].baryByGroup[el.dataset.jauge]) + Number(el.dataset.pas));
+            if (el.classList.contains('jv-acp')) {
+                derniereAcp = window.ACP_JAUGES.analyser();
+                rafraichir(conteneur);
+                conteneur.querySelector('.jv-detail').showModal();
+            }
+            if (el.classList.contains('jv-mesures')) {
+                dernierCalage = window.CALAGE_CERES.caler();
+                poser(dernierCalage.pct);
+                rafraichir(conteneur);
+                conteneur.querySelector('.jv-detail').showModal();
+            }
             if (el.classList.contains('jv-ouvrir-detail')) conteneur.querySelector('.jv-detail').showModal();
             if (el.classList.contains('jv-fermer')) conteneur.querySelector('.jv-detail').close();
         });
