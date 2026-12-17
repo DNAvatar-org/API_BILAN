@@ -107,6 +107,15 @@ Relecture contre-vérifiée des commits 9176777 → 30b3351 : `_sondes/revue_opu
 forme d'ozone, le clic de 125 ans, le plancher du solveur de 🚂 et les sauts de la calotte australe. Il en reste le diffus de
 Rayleigh en ciel clair, au registre (§ 4).
 
+**Réglage par composantes (17 décembre au soir, décision de l'utilisateur)** : matrice des 20 jauges recalculée et stockée
+(`config/matrice_sensibilite.js`, sonde `CO2/scripts/bench_headless/sondes/matrice_jauges.js`, ≈ 14 min : à refaire en
+vérification avant une publication seulement), fenêtre Tuning avec une jauge par composante principale (6 composantes = 99 % de
+la variance) qui imposent les jauges ; fenêtre Calculs (étapes du calcul, compensation prévue du réglage). Le réglage trouvé par
+l'utilisateur dans l'interface est devenu les jauges par défaut (`data/initDATA.js`, une clé par paramètre, ETAT_VERSION 68).
+Sonde à T mesurée (`_sondes/r206_profil/compensation_reglage_defaut.out`), moteur − CERES au globe : réfléchi +4,68 (+4,11 avant),
+OLR −3,10 (−3,63), OLR clair −3,18 (−4,70), réfléchi clair +0,18 (−0,62) ; tropiques réfléchi +9,98. Orange, états d'époque et
+magenta NON refaits (ceux de FROID 30 / CHAUD 55 / SUBTIL 80).
+
 **Jauges par paramètre (17 décembre, décision de l'utilisateur)** : 16 jauges, une par paramètre de la matrice r201 (fenêtre
 Tuning de l'index) ; humidité de surface 100 % (0,77 ; d'abord 0 %, remise à 100 % : réfléchi −1,09 W/m²), T des enclumes 0 % (228,9 K), neige propre 100 % (0,80), à fond dans le sens
 qui réduit la compensation. Clic frise de 📱 14,36 → 13,96 °C. Orange, états d'époque et magenta NON refaits (consigne « ne rejoue
