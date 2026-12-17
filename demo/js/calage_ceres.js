@@ -6,6 +6,7 @@
 //       w_i = part d'aire de la zone / σ², m_k = % des valeurs mesurées (t.default) : là où CERES ne dit rien, la jauge reste à la
 //       valeur de sa source. Jamais une température. Une jauge qui finit collée à sa borne, ou un résidu de zone, dit une pièce de
 //       physique manquante, pas un réglage à forcer.
+// Version 1.2.0 — seul le calage à bilan imposé reste (📡 cherche le bilan de la température voulue).
 // Version 1.1.0 — calerANet : le calage le plus près de CERES à bilan net imposé (pour 🎯 convergence).
 // Version 1.0.0
 // Date: 2026-12-17
@@ -47,10 +48,8 @@
         return { ref: ref - ceres, a: a };
     }
 
-    /** Le calage : % de chaque jauge, résidus avant / après par grandeur, jauges en borne. */
-    function caler() { return resoudre(0); }
     /** Le calage sous contrainte de bilan : le plus près de CERES avec un écart de bilan au globe imposé (W/m² à T mesurée).
-     *  C'est cet écart qui fixe la température où le moteur s'équilibre : 🎯 convergence le cherche par des calculs réels. */
+     *  C'est cet écart qui fixe la température où le moteur s'équilibre : 📡 le cherche par des calculs réels. */
     // Multiplicateur de Lagrange ν cherché par dichotomie : le bilan du calage à ν donné décroît avec ν (monotone).
     function calerANet(netCible) {
         let bas = -1, haut = 1;
@@ -101,5 +100,5 @@
         return { pct: pct, residus: residus, bornes: bornes, matrice: S.M, dnet: net };
     }
 
-    window.CALAGE_CERES = { caler: caler, calerANet: calerANet, SIGMA: SIGMA, MU: MU };
+    window.CALAGE_CERES = { calerANet: calerANet, SIGMA: SIGMA, MU: MU };
 })();

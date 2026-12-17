@@ -4,6 +4,7 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
+// Version 1.22.0 — jauges par défaut : le réglage de 📡 calage CERES à 14,26 °C sur 📱.
 // Version 1.21.0 — jauges par défaut : le réglage de l'utilisateur par les composantes (17 décembre, soir).
 // Version 1.20.0 — humidité de surface 100 % (décision de l'utilisateur : côté qui baisse le réfléchi).
 // Version 1.19.0 — famille PROFIL (λ, σ_I, latitude barocline, résidu σ₀).
@@ -73,15 +74,16 @@
         // T mesurée : OLR 235,6 pour 240,1, réfléchi 104,2 pour 99,1 ; matrice r201) — humidité de surface à 100 % (0,77 : réfléchi
         // −1,09 W/m² ; tous ciels l'OLR ne bouge que de 0,05), T des enclumes à 0 % (228,9 K : plus d'OLR), neige propre à 100 % (0,80 : calottes moins
         // brillantes, le ciel clair polaire du moteur réfléchit trop).
-        // Décision de l'utilisateur (17 décembre, soir) : le réglage trouvé dans la fenêtre Tuning par les composantes principales
-        // (🧮 CP1–CP6 à 75 / 42 / 18 / 11 / 8 / 7 %) et quelques jauges seules, une clé par paramètre (plus de famille). Orange,
-        // états d'époque et magenta NON refaits : ils sont ceux de FROID 30 / CHAUD 55 / SUBTIL 80.
-        baryByGroup: { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 94, LWP_MER: 87.61493632403275, H_CATABATIQUE_M: 91, VENT_FOND_N_M_S: 92,
-            SULFATE_CCN_EXPONENT: 94, H2O_SURFACE_RH_01: 20.438487661543522, F_ADIABATIQUE_CONTINENT: 32.55378156119218,
-            R_EFF_GLACE: 91.34438542937536, T_ENCLUME: 13, F_POLAIRE_MER: 84, K_MER: 94,
-            '🪩🍰🌳': 75.00000000000001, '🪩🍰🌍': 41.232484211362475, '🪩🍰❄️': 63.77925718858508, '🪩🍰🌳❄️': 36.92667874617888,
-            LAMBDA_HUMIDE: 47.100964424776656, SIGMA_INTERFACE: 47.20737727871395, LAT_BAROCLINE_DEG: 65.94546207059103,
-            MW_P_RESIDU: 7.821213779995986 },
+        // Décision de l'utilisateur (17 décembre, soir) : le réglage de 📡 calage CERES (fenêtre Tuning) sur 📱 à 14,26 °C — les jauges
+        // les plus près de CERES par zone, à l'écart de bilan au globe (−1,68 W/m² moteur − CERES à T mesurée) qui fait arriver le
+        // calcul réel à 14,27 °C. Sonde à T mesurée (_sondes/r206_profil/compensation_convergence.out), moteur − CERES au globe :
+        // réfléchi +2,60, OLR −1,01, OLR clair −2,07, réfléchi clair +0,11 ; 9 jauges en borne (physique manquante, règle 4).
+        // Orange, états d'époque et magenta NON refaits : ils sont ceux de FROID 30 / CHAUD 55 / SUBTIL 80.
+        baryByGroup: { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 100, LWP_MER: 27.166601705591972, H_CATABATIQUE_M: 50, VENT_FOND_N_M_S: 50,
+            H2O_SURFACE_RH_01: 0, SULFATE_CCN_EXPONENT: 61.111111111111114, F_ADIABATIQUE_CONTINENT: 100, R_EFF_GLACE: 100,
+            T_ENCLUME: 0, F_POLAIRE_MER: 83.31141399161403, K_MER: 74.81083684641655,
+            '🪩🍰🌳': 100, '🪩🍰🌍': 24.89539566150522, '🪩🍰❄️': 65.96229122053028, '🪩🍰🌳❄️': 0,
+            LAMBDA_HUMIDE: 0, SIGMA_INTERFACE: 0, LAT_BAROCLINE_DEG: 0, MW_P_RESIDU: 0 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page

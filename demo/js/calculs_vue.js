@@ -1,7 +1,8 @@
 // File: API_BILAN/demo/js/calculs_vue.js
 // Desc: Vue des calculs des jauges (fenêtre Calculs de l'index) : la compensation face à CERES prévue pour le réglage courant
 //       (matrice de sensibilité, 📱 à T mesurée, par zone et globe), les positions des composantes, les réglages gardés (📌, avec
-//       la température notée), et les derniers résultats de 🧮 compenser, 📡 calage CERES et 🧮 ACP (boutons de la fenêtre Tuning).
+//       la température notée), et les derniers résultats de 📡 calage CERES, 🧮 compenser et 🧮 ACP (boutons de la fenêtre Tuning).
+// Version 1.2.0 — 📡 calage CERES = la convergence (le calage libre retiré).
 // Version 1.1.0 — résultat 🎯 convergence (calculs réels, un par ligne).
 // Version 1.0.0
 // Date: 2026-12-17
@@ -12,7 +13,7 @@
 (function () {
     const f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
     const CLE_GARDES = 'tuning_reglages_gardes';   // localStorage : [{ quand, note, bg }]
-    const resultats = { convergence: null, compenser: null, calage: null, acp: null };
+    const resultats = { convergence: null, compenser: null, acp: null };
 
     /** Prévision de la matrice pour un réglage : moteur − CERES par grandeur (zone.champ) et au globe, Δnet face aux jauges de la
      *  matrice (W/m² à T mesurée ; > 0 : le moteur libre sera plus chaud). */
@@ -56,14 +57,17 @@
             + 'sans rendre la compensation. Cet écart est la pièce froide manquante (METHODE § 4 : 1,3 à 3,0 W/m²), pas un réglage.</p>';
     }
     function convergenceHtml(R) {
-        return '<h3>🎯 Convergence sur ' + R.cible.toFixed(2) + ' °C (' + R.epoque + ')' + (R.fini ? '' : ' — en cours…') + '</h3>'
+        return '<h3>📡 Calage CERES à ' + R.cible.toFixed(2) + ' °C (' + R.epoque + ')' + (R.fini ? '' : ' — en cours…') + '</h3>'
             + '<table class="jv-table"><thead><tr><th>Calcul</th><th>Bilan moteur − CERES à T mesurée [W/m²]</th><th>T calculée</th>'
             + '<th>Jauges en borne</th></tr></thead><tbody>'
             + R.pas.map(function (p, n) {
                 return '<tr' + (R.fini && p === R.meilleur ? ' style="color:#9fdf9f"' : '') + '><td class="jv-num">' + (n + 1) + '</td><td class="jv-num">'
                     + f(p.dnet) + '</td><td class="jv-num">' + (p.T === null ? '…' : p.T.toFixed(2) + ' °C') + '</td><td class="jv-num">' + p.bornes + '</td></tr>';
             }).join('') + '</tbody></table>'
-            + '<p class="jv-note">Chaque calcul pose le calage 📡 le plus près de CERES à bilan imposé, puis calcule l\'époque pour de vrai. '
+            + (R.fini ? '<p class="jv-note">Jauges collées à leur borne (pièce de physique manquante, pas un réglage à forcer) : '
+                + (R.meilleur.bornesNoms.length ? R.meilleur.bornesNoms.join(', ') : 'aucune') + '.</p>' : '')
+            + '<p class="jv-note">Chaque calcul pose les jauges les plus près de CERES (σ = ' + window.CALAGE_CERES.SIGMA + ' W/m², μ = '
+            + window.CALAGE_CERES.MU + ') à bilan imposé, puis calcule l\'époque pour de vrai. '
             + 'Le bilan qui donne la température voulue est ce que la physique actuelle laisse : ce qui reste face à CERES ci-dessus est la '
             + 'compensation que les jauges ne peuvent pas défaire.</p>';
     }
@@ -80,17 +84,6 @@
                     + '</td><td>' + c.jauges.slice(0, 4).map(function (j) { return s(j.score) + ' ' + j.cle; }).join(', ') + '</td></tr>';
             }).join('') + '</tbody></table>';
     }
-    function calageHtml(C) {
-        return '<h3>📡 Calage CERES</h3><p class="jv-note">σ = ' + window.CALAGE_CERES.SIGMA + ' W/m², μ = ' + window.CALAGE_CERES.MU + '.</p>'
-            + '<table class="jv-table"><thead><tr><th>Grandeur</th><th>CERES</th><th>Moteur − CERES avant</th><th>après (prévu)</th></tr></thead><tbody>'
-            + C.residus.map(function (r) {
-                return '<tr><td>' + r.grandeur + '</td><td class="jv-num">' + r.ceres.toFixed(1) + '</td><td class="jv-num">' + f(r.avant)
-                    + '</td><td class="jv-num">' + f(r.apres) + '</td></tr>';
-            }).join('') + '</tbody></table>'
-            + '<p class="jv-note">Jauges collées à leur borne (pièce de physique manquante, pas un réglage à forcer) : '
-            + (C.bornes.length ? C.bornes.join(', ') : 'aucune') + '.</p>';
-    }
-
     function gardes() { const g = window.localStorage.getItem(CLE_GARDES); return g === null ? [] : JSON.parse(g); }
     function ecrireGardes(g) { window.localStorage.setItem(CLE_GARDES, JSON.stringify(g)); }
     function gardesHtml() {
@@ -112,14 +105,13 @@
         const cp = window.ACP_JAUGES.positions(window.ACP_JAUGES.principales(), bg);
         conteneur.querySelector('.cv-contenu').innerHTML = '<h3>🩹 Ce réglage, face à CERES (prévision de la matrice)</h3>'
             + tableReglage(P)
-            + '<p class="jv-note">Δnet ' + f(P.dnet) + ' W/m² face aux jauges du dépôt, soit ≈ ' + f(P.dnet / 1.33) + ' K de plus une fois '
+            + '<p class="jv-note">Δnet ' + f(P.dnet) + ' W/m² face aux jauges de référence de la matrice, soit ≈ ' + f(P.dnet / 1.33) + ' K de plus une fois '
             + 'le moteur libre. Composantes : ' + cp.map(function (x, n) { return 'CP' + (n + 1) + ' ' + Math.round(x) + ' %'; }).join(', ')
             + '. Matrice du ' + M.date + ' (moteur ' + M.moteur + ', 📱 à ' + M.T_C + ' °C, ' + M.points + ' points) ; vérifiée par '
             + 'sonde à moins de 0,35 W/m² près.</p>'
             + gardesHtml()
             + (resultats.convergence === null ? '' : convergenceHtml(resultats.convergence))
             + (resultats.compenser === null ? '' : compenserHtml(resultats.compenser))
-            + (resultats.calage === null ? '' : calageHtml(resultats.calage))
             + (resultats.acp === null ? '' : acpHtml(resultats.acp));
     }
 
@@ -153,7 +145,7 @@
         rafraichir(conteneur);
     }
 
-    /** Un résultat des boutons de la fenêtre Tuning : 'compenser', 'calage' ou 'acp'. */
+    /** Un résultat des boutons de la fenêtre Tuning : 'convergence', 'compenser' ou 'acp'. */
     function resultat(nom, R) {
         if (!(nom in resultats)) throw new Error('[CALCULS_VUE] résultat inconnu : ' + nom);
         resultats[nom] = R;

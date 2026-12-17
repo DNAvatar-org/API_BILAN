@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.15.0 — 📡 calage CERES = calage à la température voulue (calculs réels) ; plus de bouton 🎯 à part.
 // Version 1.14.0 — 🎯 convergence : calage CERES le plus proche à la température calculée voulue.
 // Version 1.13.0 — un seul trait (composantes / paramètres), sans sous-titres ; paramètres en petit.
 // Version 1.12.0 — les composantes imposent les jauges (état cp + r) ; une jauge seule ne bouge pas les composantes ; 📏 écart.
@@ -70,12 +71,11 @@
             + ' W/m² (à monter), OLR ciel clair 🌑🔆 ' + f(c['🌑🔆']) + ' W/m², réfléchi ciel clair 🪩🔆 ' + f(c['🪩🔆']) + ' W/m². ⏫ : monter la jauge réduit cette compensation ; ⏬ : la baisser.';
     }
 
-    /** 📡 calage CERES (demo/js/calage_ceres.js) : diagonalisation de la matrice stockée et ajustement borné sur les mesures. */
-    const CALAGE_TITRE = 'Calage sur CERES : depuis la matrice de sensibilité stockée (config/matrice_sensibilite.js), chaque jauge '
-        + 'part de la valeur de sa source et ne s\'en écarte, dans sa fourchette, que si le réfléchi et l\'OLR mesurés par zone y gagnent. '
-        + 'Jamais une température. Résultat dans la fenêtre Calculs.';
-    const CONVERGER_TITRE = 'Calcule l\'époque affichée pour de vrai, plusieurs fois (≈ 1 min chacune), avec à chaque fois les jauges les plus près '
-        + 'de CERES à un bilan au globe imposé ; ce bilan est cherché (sécante puis dichotomie) jusqu\'à la température voulue, à 0,05 K près.';
+    /** 📡 calage CERES (demo/js/calage_ceres.js, calerANet ; boucle de calculs fournie par l'hôte). */
+    const CALAGE_TITRE = 'Calage sur CERES à la température voulue (case à droite) : les jauges les plus près du réfléchi et de l\'OLR '
+        + 'mesurés par zone (matrice de sensibilité stockée), chacune partant de la valeur de sa source, avec un bilan au globe imposé ; '
+        + 'ce bilan est cherché par des calculs réels de l\'époque affichée (≈ 1 min chacun, sécante puis dichotomie) jusqu\'à la '
+        + 'température voulue, à 0,05 K près. Suivi dans la fenêtre Calculs.';
     const COMPENSER_TITRE = 'Porte les composantes là où la compensation face à CERES est la plus faible (réfléchi et OLR tous ciels, '
         + 'réfléchi de ciel clair gardé juste), bilan net libre. Ce qu\'elle cachait ressort en Δnet : de la chaleur que rien de '
         + 'ce qui échappe à CERES ne peut reprendre en 2000. Résultat dans la fenêtre Calculs.';
@@ -209,10 +209,10 @@
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         composantes = window.ACP_JAUGES.principales();
         conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + CALAGE_TITRE + '">📡 calage CERES</button>'
+            + '<input type="number" class="jv-cible" step="0.01" value="' + window.MATRICE_SENSIBILITE.T_C.toFixed(2) + '" title="Température voulue [°C] pour l\'époque affichée">'
             + '<button type="button" class="jv-acp" title="' + ACP_TITRE + '">🧮 ACP</button>'
             + '<button type="button" class="jv-compenser" title="' + COMPENSER_TITRE + '">🧮 compenser</button>'
-            + '<button type="button" class="jv-converger" title="' + CONVERGER_TITRE + '">🎯 convergence</button>'
-            + '<input type="number" class="jv-cible" step="0.01" value="' + window.MATRICE_SENSIBILITE.T_C.toFixed(2) + '" title="Température voulue [°C] pour l\'époque affichée">'
+
             + '<button type="button" class="jv-ouvrir-detail">détail…</button>'
             + '<span class="jv-ecart" title="Écart du réglage aux composantes seules (RMS, en points de jauge) : ce que les jauges bougées une à une '
             + 'ajoutent hors des composantes. 0 : les composantes disent tout."></span></div>'
@@ -252,16 +252,10 @@
                 afficher('compenser', R);
             }
             if (el.classList.contains('jv-acp')) afficher('acp', window.ACP_JAUGES.analyser());
-            if (el.classList.contains('jv-converger')) {
+            if (el.classList.contains('jv-mesures')) {
                 el.disabled = true;
                 converger(Number(conteneur.querySelector('.jv-cible').value), function () { rafraichir(conteneur); })
                     .finally(function () { el.disabled = false; });
-            }
-            if (el.classList.contains('jv-mesures')) {
-                const C = window.CALAGE_CERES.caler();
-                poser(C.pct);
-                rafraichir(conteneur);
-                afficher('calage', C);
             }
             if (el.classList.contains('jv-ouvrir-detail')) conteneur.querySelector('.jv-detail').showModal();
             if (el.classList.contains('jv-fermer')) conteneur.querySelector('.jv-detail').close();
