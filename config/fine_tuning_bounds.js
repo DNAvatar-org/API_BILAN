@@ -1,5 +1,6 @@
 // File: API_BILAN/config/fine_tuning_bounds.js - Bornes de fine-tuning min/max
 // Desc: En français, dans l'architecture, je définis les bornes d'essais (min, moyenne, max) pour calibrer sans sortir des plages visées.
+// Version 1.13.0 — chaque cible : lien (DOI de la source, vérifié sur Crossref) et equation (LaTeX, la loi qui la lit).
 // Version 1.12.0 — une jauge par paramètre (DATA['🎚️'].baryByGroup[clé]) ; `jauges` = familles (FROID, CHAUD, SUBTIL, NUAGES, SURFACE),
 //   raccourcis qui posent tous leurs paramètres ; 9 paramètres de la matrice r201 ajoutés (EARTH.NUAGES, EARTH['🪩🍰']).
 // Date: [December 17, 2026]
@@ -65,6 +66,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'CLOUD_SW',
             key: 'CDNC_OCEAN_CM3',
+            lien: 'https://doi.org/10.1029/2006JD007547',
+            equation: 'r_e = \\left(\\frac{3\\,\\mathrm{LWC}}{4\\pi\\rho_w k N}\\right)^{1/3}',
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🫧',
             court: 'gouttes mer',
@@ -92,6 +95,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'CLOUD_SW',
             key: 'R_EFF_PLUIE',
+            lien: 'https://doi.org/10.5194/acp-21-14079-2021',
+            equation: '\\mathrm{LWC}_{pluie} = \\tfrac{4\\pi}{3}\\rho_w k N r_{pluie}^3',
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🌧',
             court: 'seuil pluie',
@@ -112,6 +117,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'CLOUD_SW',
             key: 'LWP_MER',
+            lien: 'https://doi.org/10.1175/JCLI3702.1',
+            equation: '\\tau = \\frac{3W}{2\\rho_w r_e}',
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🌊',
             court: 'eau mer',
@@ -137,6 +144,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'GLACE',
             key: 'H_CATABATIQUE_M',
+            lien: 'https://doi.org/10.1038/328051a0',
+            equation: 'u_{pente} \\propto \\frac{g\\,\\Delta\\theta}{\\theta}\\,\\frac{h\\,\\sin\\alpha}{C_d}',
             objet: function () { return window.DATA['🎚️'].GLACE; },
             logo: '🏔',
             court: 'catabatique',
@@ -155,6 +164,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'GLACE',
             key: 'VENT_FOND_N_M_S',
+            lien: 'https://doi.org/10.1029/2001JD900161',
+            equation: 'H = \\rho c_p C_d\\,U\\,(T_a - T_s)',
             objet: function () { return window.DATA['🎚️'].GLACE; },
             logo: '🌬',
             court: 'vent Summit',
@@ -173,6 +184,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'H2O',
             key: 'H2O_SURFACE_RH_01',
+            lien: 'https://doi.org/10.1175/1520-0469(1967)024<0241:TEOTAW>2.0.CO;2',
+            equation: '\\bar r(\\sigma) = RH_s\\,\\frac{\\sigma - 0{,}02}{1 - 0{,}02}',
             objet: function () { return window.DATA['🎚️'].H2O; },
             logo: '💦',
             court: 'humidité',
@@ -191,6 +204,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'CLOUD_SW',
             key: 'SULFATE_CCN_EXPONENT',
+            lien: 'https://doi.org/10.5194/acp-18-2035-2018',
+            equation: '\\frac{N}{N_{2000}} = \\left(\\frac{m_{SO_4}}{m_{SO_4,2000}}\\right)^{a}',
             objet: function () { return window.DATA['🎚️'].CLOUD_SW; },
             logo: '🏭',
             court: 'sulfate',
@@ -237,6 +252,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'NUAGES',
             key: 'F_ADIABATIQUE_CONTINENT',
+            lien: 'https://doi.org/10.1175/JCLI3342.1',
+            equation: '\\mathrm{LWC} = f_{ad}\\,\\mathrm{LWC}_{ad}',
             objet: function () { return window.EARTH.NUAGES; },
             logo: '⛰',
             court: 'f_ad terre',
@@ -254,6 +271,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'NUAGES',
             key: 'R_EFF_GLACE',
+            lien: 'https://doi.org/10.1109/TGRS.2012.2227333',
+            equation: '\\tau_g = \\frac{3W_g}{2\\rho_g r_g}',
             objet: function () { return window.EARTH.NUAGES; },
             logo: '💎',
             court: 'cristaux',
@@ -271,6 +290,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'NUAGES',
             key: 'T_ENCLUME',
+            lien: 'https://doi.org/10.5194/essd-10-583-2018',
+            equation: 'T_e(p_{enclume}) = T_{enclume}',
             objet: function () { return window.EARTH.NUAGES; },
             logo: '⛈',
             court: 'T enclume',
@@ -288,6 +309,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'NUAGES',
             key: 'F_POLAIRE_MER',
+            lien: 'https://doi.org/10.1029/2000JC000423',
+            equation: '1-(1-f_b)(1-f_m)(1-f_h) = N_{pol}',
             objet: function () { return window.EARTH.NUAGES; },
             logo: '🧊',
             court: 'nuages pôles',
@@ -305,6 +328,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'NUAGES',
             key: 'K_MER',
+            lien: 'https://doi.org/10.1007/s10712-017-9433-3',
+            equation: 'F_{bas} = F_{bas,zone} - K\\,f_{mer}\\,(\\bar T - T_{s0})',
             objet: function () { return window.EARTH.NUAGES; },
             logo: '📉',
             court: 'Klein',
@@ -322,6 +347,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'SURFACE',
             key: '🪩🍰🌳',
+            lien: 'https://doi.org/10.1029/2021JD035987',
+            equation: 'A_{sol} = \\textstyle\\sum_i f_i\\,\\alpha_i',
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '🌳',
             court: 'forêt',
@@ -339,6 +366,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'SURFACE',
             key: '🪩🍰🌍',
+            lien: 'https://doi.org/10.1029/2021JD035987',
+            equation: 'A_{sol} = \\textstyle\\sum_i f_i\\,\\alpha_i',
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '🌾',
             court: 'sol végétal',
@@ -356,6 +385,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'SURFACE',
             key: '🪩🍰❄️',
+            lien: 'https://doi.org/10.1175/1520-0469(1980)037<2734:AMFTSA>2.0.CO;2',
+            equation: 'A_{sol} = \\textstyle\\sum_i f_i\\,\\alpha_i',
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '⛄',
             court: 'neige',
@@ -373,6 +404,8 @@ window.FINE_TUNING_BOUNDS = {
         {
             group: 'SURFACE',
             key: '🪩🍰🌳❄️',
+            lien: 'https://doi.org/10.1029/2021JD035987',
+            equation: '\\alpha_{neige} = (1-f_F)\\,\\alpha_{sec} + f_F\\,\\alpha_{for\\hat et\\,enneig\\acute ee}',
             objet: function () { return window.EARTH['🪩🍰']; },
             logo: '🌲',
             court: 'forêt neige',

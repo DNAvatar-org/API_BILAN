@@ -1,8 +1,9 @@
 // File: API_BILAN/demo/js/jauges_vue.js
-// Desc: Vue des jauges du moteur : une jauge par paramètre (FINE_TUNING_BOUNDS.targets), en trois colonnes, et le détail par
+// Desc: Vue des jauges du moteur : une jauge par paramètre (FINE_TUNING_BOUNDS.targets), une par ligne (valeur, fourchette,
+//       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
-// Version 1.0.0
+// Version 1.1.0 — une colonne : valeur et fourchette avec leur unité, équation (LaTeX, MathJax de l'hôte), lien DOI.
 // Date: 2026-12-17
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
@@ -14,6 +15,12 @@
         if (Number.isInteger(v)) return String(v);
         if (Math.abs(v) >= 1000 || (Math.abs(v) > 0 && Math.abs(v) < 0.001)) return v.toExponential(3);
         return parseFloat(v.toFixed(6)).toString();
+    }
+
+    /** Valeur avec son unité d'affichage : rayons en µm (le moteur les tient en m), sans unité pour les fractions sans dimension. */
+    function avecUnite(t, v) {
+        if (t.unit === 'm' && Math.abs(t.max) < 1e-3) return valeur(parseFloat((v * 1e6).toPrecision(6))) + ' µm';
+        return valeur(v) + (t.unit === '-' ? '' : ' ' + t.unit);
     }
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
@@ -58,15 +65,20 @@
             }).join('');
     }
 
-    /** Une jauge : logo, nom court, −, curseur, +, %, sens. */
+    /** Une ligne : logo, nom court, −, curseur, +, %, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
     function jauge(t, bg) {
-        return '<span class="jv-jauge" data-jauge-bulle="' + t.key + '">'
+        return '<div class="jv-jauge" data-jauge-bulle="' + t.key + '">'
             + '<span class="jv-logo">' + t.logo + '</span><span class="jv-court">' + t.court + '</span>'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="-1">−</button>'
             + '<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="any" value="' + bg[t.key] + '">'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="1">+</button>'
             + '<span class="jv-pct" data-jauge-pct="' + t.key + '">' + pct(bg[t.key]) + '%</span>'
-            + '<span>' + window.TUNING.sensCible(t).logo + '</span></span>';
+            + '<span>' + window.TUNING.sensCible(t).logo + '</span>'
+            + '<span class="jv-val" data-jauge-val="' + t.key + '"></span>'
+            + '<span class="jv-plage">[' + avecUnite(t, t.min) + ' → ' + avecUnite(t, t.max) + ']</span>'
+            + '<span class="jv-eq">\\(' + t.equation + '\\)</span>'
+            + '<a class="jv-lien" href="' + t.lien + '" target="_blank" rel="noopener" title="' + t.source.replace(/"/g, '&quot;') + '">📄</a>'
+            + '</div>';
     }
 
     /** Relit DATA['🎚️'] : curseurs, %, bulles et détail (sans reconstruire les jauges : un glissé en cours continue). */
@@ -74,6 +86,10 @@
         const bg = window.DATA['🎚️'].baryByGroup;
         conteneur.querySelectorAll('.jv-curseur').forEach(function (el) { el.value = String(bg[el.dataset.jauge]); });
         conteneur.querySelectorAll('[data-jauge-pct]').forEach(function (el) { el.textContent = pct(bg[el.dataset.jaugePct]) + '%'; });
+        conteneur.querySelectorAll('[data-jauge-val]').forEach(function (el) {
+            const t = window.TUNING.ciblesDe(el.dataset.jaugeVal)[0];
+            el.textContent = avecUnite(t, t.objet()[t.key]);
+        });
         conteneur.querySelectorAll('[data-jauge-bulle]').forEach(function (el) {
             const t = window.TUNING.ciblesDe(el.dataset.jaugeBulle)[0];
             el.setAttribute('data-tooltip', alt0sec(t));

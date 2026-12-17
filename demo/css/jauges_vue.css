@@ -1,6 +1,6 @@
 /* File: API_BILAN/demo/css/jauges_vue.css
-   Desc: Vue des jauges (js/jauges_vue.js) : trois colonnes de jauges, détail en fenêtre modale. Thème sombre.
-   Version 1.0.0
+   Desc: Vue des jauges (js/jauges_vue.js) : une jauge par ligne, détail en fenêtre modale. Thème sombre.
+   Version 1.1.0 — une jauge par ligne (grille alignée), valeur, fourchette, équation, lien.
    Date: 2026-12-17
    Copyright 2026 DNAvatar.org - Arnaud Maignan */
 
@@ -12,16 +12,20 @@
 }
 .jv-ouvrir-detail:hover, .jv-fermer:hover { background: #1e3a1e; }
 
-/* Une jauge par paramètre : trois colonnes, remplies colonne par colonne (6 rangées). */
+/* Une jauge par ligne, colonnes alignées : logo, nom, −, curseur, +, %, sens, valeur, fourchette, équation, lien. */
 .jv-grille {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(6, auto);
-  grid-auto-flow: column;
-  column-gap: 18px;
-  row-gap: 4px;
+  grid-template-columns: auto auto auto minmax(90px, 1fr) auto auto auto auto auto minmax(0, 2fr) auto;
+  column-gap: 6px;
+  row-gap: 2px;
+  align-items: center;
 }
-.jv-jauge { display: flex; align-items: center; gap: 4px; min-width: 0; color: #999; font-size: 12px; white-space: nowrap; }
+.jv-jauge { display: contents; color: #999; font-size: 12px; white-space: nowrap; }
+.jv-jauge > * { color: #999; font-size: 12px; white-space: nowrap; padding: 3px 0; border-bottom: 1px solid #1c1c1c; }
+.jv-val { color: #9fdf9f; text-align: right; font-variant-numeric: tabular-nums; padding-left: 8px !important; }
+.jv-plage { color: #777; font-variant-numeric: tabular-nums; }
+.jv-eq { color: #bbb; overflow: hidden; text-overflow: ellipsis; padding-left: 10px !important; }
+.jv-lien { text-decoration: none; }
 .jv-logo { width: 1.4em; text-align: center; }
 .jv-court { width: 6.6em; overflow: hidden; text-overflow: ellipsis; color: #aaa; }
 .jv-curseur { flex: 1 1 auto; min-width: 50px; accent-color: #66fcf1; }
