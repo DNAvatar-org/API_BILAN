@@ -3,7 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
-// Version 1.19.0 — à droite de chaque composante, sa position pour 📡 calage CERES et 🧮 compensation.
+// Version 1.19.0 — 📡 CERES remet le réglage de 🧮 compensation (le défaut).
 // Version 1.18.0 — 🧮 compenser retiré ; le réglage par défaut (📡 CERES) a ses composantes posées (⚖️ 90 %).
 // Version 1.17.0 — 🧮 compenser à 14,26 °C.
 // Version 1.16.0 — 📡 CERES remet les jauges par défaut (celles du calage) ; la recherche par calculs est retirée.
@@ -79,7 +79,7 @@
     }
 
     /** 📡 CERES : les jauges par défaut (data/initDATA.js), celles du calage sur CERES à la température mesurée de 📱. */
-    const CERES_TITRE = 'Remet le réglage par défaut : celui ajusté sur les composantes (⚖️ 90 %…), 14,31 °C en 2000 sur 📱.';
+    const CERES_TITRE = 'Remet le réglage par défaut : celui de la compensation au plus près de CERES (⚖️ 90 %…), 14,26 °C visés en 2000 sur 📱.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
     function pct(p) {
@@ -161,9 +161,6 @@
             + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span><span>🔺</span>'
             + '<span class="jv-comp">' + compensation(c) + '</span>'
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
-            + window.ACP_JAUGES.reperes(composantes).map(function (R) {
-                return '<span class="jv-repere" title="' + R.nom + ' : ' + R.cp[n].toFixed(1) + ' % sur ' + N.nom + '">' + R.logo + ' ' + Math.round(R.cp[n]) + '%</span>';
-            }).join('')
             + '</div>';
     }
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';   // composantes au-dessus, paramètres un par un dessous
