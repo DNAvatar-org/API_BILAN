@@ -1,5 +1,6 @@
 /* File: API_BILAN/demo/css/jauges_vue.css
    Desc: Vue des jauges (js/jauges_vue.js) : une jauge par ligne, détail en fenêtre modale. Thème sombre.
+   Version 1.7.0 — en-tête dans la grille : 📡 et 📐 au-dessus de leurs colonnes de %.
    Version 1.6.0 — deux colonnes grises (🧮 compensation, 📐 pente) : direction sur 2 colonnes.
    Version 1.5.0 — sous-titre des paramètres sous le trait.
    Version 1.4.0 — % de 🧮 compensation en gris à droite des composantes.
@@ -12,6 +13,9 @@
 
 .jv-tete { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; color: #ccc; font-size: 13px; }
 .jv-titre { flex: 1 1 auto; }
+.jv-grille > .jv-tete { grid-column: 1 / 11; }
+.jv-grille > .jv-tete .jv-titre { flex: 0 0 auto; }
+.jv-grille > .jv-mesures, .jv-grille > .jv-pente { justify-self: start; align-self: center; margin: 0 0 8px; }
 .jv-ouvrir-detail, .jv-fermer, .jv-mesures, .jv-pente, .jv-acp, .jv-compenser {
   background: none; color: #9fdf9f; border: 1px solid #2a5a2a; border-radius: 4px;
   padding: 1px 8px; font-size: 12px; cursor: pointer; font-family: inherit;
@@ -76,7 +80,7 @@
 
 .jv-repere { font-size: 11px; color: #666; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: help; }
 
-.jv-ecart { margin-left: 10px; font-size: 11px; color: #9aa3b5; cursor: help; }
+.jv-ecart { font-size: 11px; color: #9aa3b5; cursor: help; }
 
 /* Réglage gardé identique aux jauges courantes : contour vert lumineux (halo porté par chaque cellule, le tableau est en
    border-collapse : une ombre sur la ligne ne s'afficherait pas). */
