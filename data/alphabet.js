@@ -54,7 +54,7 @@ const CHARS = {
     DIRECTION: '☯', // Direction : yin-yang (direction du delta)
     BIG_IMPACT: '🎇', // Big impact : feu d'artifice (événement d'impact majeur)
     TIC_TIME: '💫',      // TicTime : étoile (événement d'avancement temporel)
-    EMISSIONS: '🛢',     // 📱 : émissions mesurées de 2000 à 2025, (remplace 💫 pour 📱)
+    EMISSIONS: '⛽',     // 📱 : émissions mesurées de 2000 à 2025, (remplace 💫 pour 📱)
     SATELLITE: '🛰', // Satellite : satellite (événement)
     VU_DEN_HAUT: '👁', // Vu d'en haut par un satellite passif (simulateur ISCCP, radiative/nuages_isccp.js)
     FLUX_CN: '🌑', // Flux sortant : lune noire (rayonnement corps noir sortant)
@@ -241,8 +241,9 @@ const CHARS_DESC = {
     '🦘': 'Le saut — jusqu\'au dernier maximum glaciaire, puis l\'Holocène',
     '🌐': 'Scénario d’émissions SSP1-2.6 (voie durable)',
     '🏚️': 'Scénario d’émissions SSP4-6.0 (inégalités)',
-    '⛽': 'Scénario d’émissions SSP3-7.0 (rivalités régionales)',
-    '🛢': 'Émissions mesurées de 2000 à 2025 ; après 2025, scénario d’émissions SSP5-8.5 (tout fossile)',
+    '🧱': 'Scénario d’émissions SSP3-7.0 (rivalités régionales)',
+    '⛽': 'Émissions mesurées de 2000 à 2025',
+    '🛢': 'Scénario d’émissions SSP5-8.5 (tout fossile)',
     '☄️': 'Météorite de glace',
     '🗻': 'Volcan — voile atmosphérique',
     '🌋': 'Volcan — CO₂ + noircissement de la glace',

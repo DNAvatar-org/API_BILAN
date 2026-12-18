@@ -233,7 +233,7 @@ const RECITS_TRANCHES = {
         'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde qui prolonge ses habitudes puis réduit lentement. Les émissions de CO₂ restent proches de celles d\'aujourd\'hui jusqu\'en 2050, puis baissent jusqu\'en 2100 et restent ensuite à ce niveau ; le méthane et le soufre de l\'industrie reculent peu à peu.',
     '🏚️': 'Inégalités — scénario SSP4-6.0\n\n' +
         'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde à deux vitesses, où les pays riches passent aux énergies bas carbone pendant que les autres restent au charbon. Les émissions de CO₂ restent hautes jusqu\'en 2060, puis baissent de moitié d\'ici 2100 et remontent un peu ensuite ; le soufre de l\'industrie recule, le protoxyde d\'azote monte encore jusqu\'en 2100.',
-    '⛽': 'Rivalités régionales — scénario SSP3-7.0\n\n' +
+    '🧱': 'Rivalités régionales — scénario SSP3-7.0\n\n' +
         'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde divisé qui revient au charbon et dépollue peu. Les émissions de CO₂, de méthane et de protoxyde d\'azote croissent jusqu\'en 2100, puis celles de CO₂ croissent encore un peu. Le soufre de l\'industrie monte encore jusqu\'au milieu du siècle : c\'est le seul des cinq mondes qui garde son voile de pollution.',
     '🛢': 'Tout fossile — scénario SSP5-8.5\n\n' +
         'Une hypothèse sur ce que nous émettrons, pas une prévision : une croissance forte portée par les énergies fossiles. Les émissions de CO₂ triplent d\'ici la fin du siècle, puis croissent encore un peu ; celles de méthane culminent vers 2060. Un monde riche dépollue son air : le soufre de l\'industrie recule, et son voile avec lui.'
@@ -1569,7 +1569,7 @@ const timeline = [
             // 2000–2025, la tranche MESURÉE : elle porte ses écarts d'état. 973 GtCO₂ émis (cumul 2000–2024 du Global Carbon
             // Budget), et le CH₄, le N₂O et le sulfate de 2025 : CH₄ 1,741 → 1,936 ppm (NOAA GML ; 🔺⚖️🐄 [kg]), N₂O 316 → 338,86 ppb
             // (🔺🍰🧪🍳 [mol/mol]), sulfate de 2025 (🔺⚖️✈ [kg], SULFATE_2025_KG en tête de fichier).
-            2000: { '🛢': { '📝': RECITS_TRANCHES['📡'], '🔺⚖️🏭': 973e12, '🔺⚖️🐄': CH4_HAUSSE_2000_2025_KG, '🔺🍰🧪🍳': N2O_2025 - N2O_2000, '🔺⚖️✈': SULFATE_2025_KG - SULFATE_2000_KG } }
+            2000: { '⛽': { '📝': RECITS_TRANCHES['📡'], '🔺⚖️🏭': 973e12, '🔺⚖️🐄': CH4_HAUSSE_2000_2025_KG, '🔺🍰🧪🍳': N2O_2025 - N2O_2000, '🔺⚖️✈': SULFATE_2025_KG - SULFATE_2000_KG } }
             // Les tranches suivantes, jusqu'à la borne de la frise, sont posées après le tableau (TRANCHES DE SCÉNARIO) : elles ne
             // portent que le récit de leur bouton, leurs écarts d'état sont CALCULÉS au clic depuis les émissions du scénario.
         },
@@ -1588,14 +1588,14 @@ window.TIMELINE = timeline;
 // continuent jusqu'à sa borne ◀ : ses tranches vont jusque-là.
 window.TIMELINE_FUTUR = { '📅': '🔮', '▶': 2100, '◀': 2300 };
 // TRANCHES DE SCÉNARIO de 📱 : de l'arrivée de la tranche mesurée (2025) à la borne de la frise, un bloc par pas de 🔺⏳ ; chaque
-// bouton y est un scénario publié d'ÉMISSIONS (🌐 SSP1-2.6, 🌈 SSP2-4.5, 🏚️ SSP4-6.0, ⛽ SSP3-7.0, 🛢 SSP5-8.5 : config/scenarios_futur.js). Un
+// bouton y est un scénario publié d'ÉMISSIONS (🌐 SSP1-2.6, 🌈 SSP2-4.5, 🏚️ SSP4-6.0, 🧱 SSP3-7.0, 🛢 SSP5-8.5 : config/scenarios_futur.js). Un
 // bloc ne porte que le récit : les émissions se lisent dans EMISSIONS (chimie/emissions.js, référence unique), et ce qu'elles
 // font à l'air est calculé au clic (CLICS.trancheActive) — CO₂ par ses puits, CH₄, N₂O et gaz halogénés par leur bilan de masse (chimie/),
 // sulfate par chargeSulfate. Aucune concentration n'est posée. Des hypothèses d'entrée, pas des prévisions.
 (function () {
     const W = timeline[timeline.length - 1]['🕰'], pas = Math.round(W['🔺⏳'] * 1e6);
     for (let an = timeline[timeline.length - 1]['▶'] + pas; an < window.TIMELINE_FUTUR['◀']; an += pas) {
-        W[an] = Object.fromEntries(['🌐', '🌈', '🏚️', '⛽', '🛢'].map((b) => [b, { '📝': RECITS_TRANCHES[b] }]));
+        W[an] = Object.fromEntries(['🌐', '🌈', '🏚️', '🧱', '🛢'].map((b) => [b, { '📝': RECITS_TRANCHES[b] }]));
     }
 })();
 
@@ -1757,7 +1757,7 @@ window.epochIndex = function () {
 //   🐧 hystérésis 2 (prélude glaciaire, 35 Ma) — absente du tableau jusqu'au 2026-09-23, d'où le « — » au banc.
 //   🚂 1800 — tC v-2026-09-23 : [13 ; 15] → [13,0 ; 14,0]. Centre = 13,5 °C, le préindustriel
 //   1850-1900 (Copernicus ESOTC 2024 : 0,88 °C sous 1991-2020 = 14,4 °C). Largeur ±0,5 comme 📱.
-//   📱 ▶ = 2000 : repères = OBSERVATIONS an 2000 (NOAA : CO₂ 369,7 ppm Mauna Loa ; CH₄ 1,77 ppm global). 2025 (424 ppm) = résultat du clic 🛢 de 2000.
+//   📱 ▶ = 2000 : repères = OBSERVATIONS an 2000 (NOAA : CO₂ 369,7 ppm Mauna Loa ; CH₄ 1,77 ppm global). 2025 (424 ppm) = résultat du clic ⛽ de 2000.
 //   co2 [365, 375] : NOAA an 2000 = 369,7 ppm en AIR SEC. Le banc affiche l'air sec depuis le 2026-09-23
 //   (demo/js/epoch_bench_format.js v1.1.0) ; avant, il sortait l'air humide et 📱 tombait à 363.
 //   tC v-2026-09-23 : [14,5 ; 15,5] → [13,9 ; 14,9]. Centre = 14,4 °C (GISTEMP v4, anomalie 2000
@@ -1910,7 +1910,7 @@ window.CONFIG_COMPUTE.co2OceanPartitionFactor01 = 1;
 // même nom, jamais lue, est retirée). 0,1 = la valeur que la physique utilisait (calculations_co2.js < v1.4.0).
 window.CONFIG_COMPUTE.co2OceanEffPump01 = 0.1;
 
-// ─── PUITS DE CARBONE (CO₂ injecté par événements, ex. 📱 ⛽/🛢/🪾) — v1.4.92 ────────────────
+// ─── PUITS DE CARBONE (CO₂ injecté par événements, ex. 📱 ⛽ puis 🌐 🌈 🏚️ 🧱 🛢) — v1.4.92 ────────────────
 // Modèle de PERTURBATION : la composition de chaque époque (config) est un équilibre ; seul le CO₂ injecté E
 // (📜🔺⚖️🏭) est partagé entre atmosphère, océan (O = 📜🔺⚖️🌊🏭) et forêts (L = 📜🔺⚖️🌳🏭).
 // Atmosphère = ⚖️🏭 époque + E − O − L (conservation, compute.js getMasses). CO2.advanceCarbonSinks intègre
@@ -1921,7 +1921,7 @@ window.CONFIG_COMPUTE.co2OceanEffPump01 = 0.1;
 //    de l'océan est inchangée (Σratio = co2OceanRatioRef = 50, Sarmiento & Gruber 2006). Seuls les TEMPS
 //    diffèrent — et c'était là l'erreur : une boîte unique à τ = 50 ans faisait ventiler l'océan ENTIER
 //    (38 000 GtC) en un demi-siècle. Sur 100 ans elle avalait presque tout l'émis (fraction aéroportée
-//    tombée à 1 % en 2100 sur ⛽) alors que la mesure la donne stable à 0,44 ± 0,06 depuis 65 ans
+//    tombée à 1 % en 2100 sur 🧱) alors que la mesure la donne stable à 0,44 ± 0,06 depuis 65 ans
 //    (Friedlingstein et al. 2023 ESSD 15:5301).
 //      • couche de mélange 0–100 m — ~900 GtC de CID, soit ratio ≈ 1,2 ; équilibre gazeux air-mer en
 //        ~1 an (Broecker & Peng 1982, Tracers in the Sea).
