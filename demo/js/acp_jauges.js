@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.12.0 — CP_DEFAUT 100/55/38,5/38,5/53,5/59,5.
 // Version 1.11.0 — CP_DEFAUT 100/55/35/35/50/58 ; JAUGES_PENTE figées.
 // Version 1.10.0 — CP_PENTE : réglage 📐 de pente minimale (r208).
 // Version 1.9.0 — CP_DEFAUT 100/55/40/40/55/60 (défaut, 14,2 °C) ; CP_COMPENSATION pour la colonne grise.
@@ -181,7 +182,7 @@
     /** Positions des composantes du réglage par défaut (🧮 compensation, 📡 CERES y remet : ⚖️ 90 %…). La décomposition en composantes n'est pas unique (le
      *  reste r absorbe l'écart) : la projection du réglage par défaut donnerait ⚖️ en butée, d'où ces positions posées. */
     const CP_COMPENSATION = [100, 54.8, 37.2, 36.5, 52.3, 57.6];   // projection du réglage de 🧮 compenser (⚖️ 100,9 en butée), colonne grise
-    const CP_DEFAUT = [100, 55, 35, 35, 50, 58];   // réglage par défaut (📡 CERES) : 14,2 °C en 2000 sur les états d'époque refaits (initDATA.js)
+    const CP_DEFAUT = [100, 55, 38.5, 38.5, 53.5, 59.5];   // réglage par défaut (📡 CERES) : orange ≈ 14,25 °C en 2000, entre deux chaînes (initDATA.js)
     const CP_PENTE = [100, 0, 62.3, 62.3, 77.3, 0];   // 📐 Impact minimal : pente 2000 → 2025 la plus faible à 2000 tenu à 14,25 °C (_sondes/r208_pente)
     // ses jauges, figées (mesurées dans r208 ; elles ne suivent pas un changement du défaut)
     const JAUGES_PENTE = { CDNC_OCEAN_CM3: 3.4, R_EFF_PLUIE: 85.09, LWP_MER: 35.86, H_CATABATIQUE_M: 34.88, VENT_FOND_N_M_S: 34.88, H2O_SURFACE_RH_01: 17.67, SULFATE_CCN_EXPONENT: 45.98, F_ADIABATIQUE_CONTINENT: 84.93, R_EFF_GLACE: 73.78, T_ENCLUME: 0, F_POLAIRE_MER: 51.07, K_MER: 43.61, '🪩🍰🌳': 69.38, '🪩🍰🌍': 34.18, '🪩🍰❄️': 100, '🪩🍰🌳❄️': 0, LAMBDA_HUMIDE: 0, SIGMA_INTERFACE: 0, LAT_BAROCLINE_DEG: 82.63, MW_P_RESIDU: 0 };

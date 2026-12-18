@@ -88,7 +88,7 @@
     /** 📡 CERES : les jauges par défaut (data/initDATA.js), celles du calage sur CERES à la température mesurée de 📱. */
     const PENTE_TITRE = '📐 Impact minimal : composantes 100 / 0 / 62 / 62 / 77 / 0 %, la pente 2000 → 2025 la plus faible (0,775 K ; '
         + '0,832 au défaut, 0,78 mesurés), 2000 tenu à 14,25 °C ; T des enclumes, résidu σ₀ et neige en butée.';
-    const CERES_TITRE = 'Remet le réglage par défaut : composantes 100 / 55 / 35 / 35 / 50 / 58 %, 14,2 °C en 2000 sur 📱.';
+    const CERES_TITRE = 'Remet le réglage par défaut : composantes 100 / 55 / 38,5 / 38,5 / 53,5 / 59,5 %, l'orange à ≈ 14,25 °C en 2000.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
     function pct(p) {
