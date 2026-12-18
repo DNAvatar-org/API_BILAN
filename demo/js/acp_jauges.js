@@ -5,7 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
-// Version 1.8.0 — CP_DEFAUT : les composantes de 🧮 compensation (le réglage par défaut).
+// Version 1.8.0 — CP_DEFAUT : les composantes de 🧮 compensation (le réglage par défaut), lues par la vue.
 // Version 1.7.0 — compenser retiré ; CP_DEFAUT / etatDefaut : positions des composantes du réglage par défaut (⚖️ 90 %).
 // Version 1.6.0 — compenser : bilan → température calé sur le réglage validé à la main (14,26 °C), delta de 0,27 W/m² face à 📡.
 // Version 1.5.0 — compenser : bilan imposé (📱 à 14,2 °C), jauges rappelées vers leur source (moins de butées), instantané.
@@ -186,5 +186,5 @@
     }
 
     window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, etatDe: etatDe, etatDefaut: etatDefaut,
-        jaugesDe: jaugesDe, ecart: ecart, nom: nom };
+        jaugesDe: jaugesDe, ecart: ecart, nom: nom, CP_DEFAUT: CP_DEFAUT };
 })();

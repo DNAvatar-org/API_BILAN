@@ -3,7 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
-// Version 1.19.0 — 📡 CERES remet le réglage de 🧮 compensation (le défaut).
+// Version 1.19.0 — 📡 CERES remet le réglage de 🧮 compensation (le défaut) ; ses % en gris à droite de chaque composante.
 // Version 1.18.0 — 🧮 compenser retiré ; le réglage par défaut (📡 CERES) a ses composantes posées (⚖️ 90 %).
 // Version 1.17.0 — 🧮 compenser à 14,26 °C.
 // Version 1.16.0 — 📡 CERES remet les jauges par défaut (celles du calage) ; la recherche par calculs est retirée.
@@ -161,6 +161,8 @@
             + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span><span>🔺</span>'
             + '<span class="jv-comp">' + compensation(c) + '</span>'
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
+            + '<span class="jv-repere" title="🧮 compensation (le réglage par défaut, 📡 CERES y remet) : ' + N.nom + ' à '
+            + window.ACP_JAUGES.CP_DEFAUT[n] + ' %">' + window.ACP_JAUGES.CP_DEFAUT[n] + '%</span>'
             + '</div>';
     }
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';   // composantes au-dessus, paramètres un par un dessous
