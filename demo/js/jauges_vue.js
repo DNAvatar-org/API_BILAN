@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.20.0 — titre « 6 composantes principales » en tête, « 20 paramètres incertains » sous le trait.
 // Version 1.19.0 — 📡 CERES remet le réglage de 🧮 compensation (le défaut) ; ses % en gris à droite de chaque composante.
 // Version 1.18.0 — 🧮 compenser retiré ; le réglage par défaut (📡 CERES) a ses composantes posées (⚖️ 90 %).
 // Version 1.17.0 — 🧮 compenser à 14,26 °C.
@@ -165,7 +166,8 @@
             + window.ACP_JAUGES.CP_DEFAUT[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_DEFAUT[n]) + '%</span>'
             + '</div>';
     }
-    const SEPARATEUR_CP = '<div class="jv-separateur"></div>';   // composantes au-dessus, paramètres un par un dessous
+    const SEPARATEUR_CP = '<div class="jv-separateur"></div>';
+    const SOUS_TITRE = function (texte) { return '<div class="jv-sous-titre">' + texte + '</div>'; };   // composantes au-dessus, paramètres un par un dessous
 
     /** Une ligne : logo, nom court, −, curseur, +, %, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
     function jauge(t, bg) {
@@ -209,12 +211,12 @@
     function monter(conteneur, poser) {
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         composantes = window.ACP_JAUGES.principales();
-        conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + F.targets.length + ' paramètres incertains</span><button type="button" class="jv-mesures" title="' + CERES_TITRE + '">📡 CERES</button>'
+        conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + composantes.length + ' composantes principales</span><button type="button" class="jv-mesures" title="' + CERES_TITRE + '">📡 CERES</button>'
 
             + '<button type="button" class="jv-ouvrir-detail">détail…</button>'
             + '<span class="jv-ecart" title="Écart du réglage aux composantes seules (RMS, en points de jauge) : ce que les jauges bougées une à une '
             + 'ajoutent hors des composantes. 0 : les composantes disent tout."></span></div>'
-            + '<div class="jv-grille">' + composantes.map(ligneComposante).join('') + SEPARATEUR_CP + ordre(F.targets).oui.map(function (t) { return jauge(t, bg); }).join('')
+            + '<div class="jv-grille">' + composantes.map(ligneComposante).join('') + SEPARATEUR_CP + SOUS_TITRE('🧩 ' + F.targets.length + ' paramètres incertains') + ordre(F.targets).oui.map(function (t) { return jauge(t, bg); }).join('')
             + ordre(F.targets).non.map(function (t) { return jauge(t, bg); }).join('') + '</div>'
             + '<dialog class="jv-detail"><div class="jv-detail-tete"><span>🧩 ' + F.targets.length + ' paramètres, '
             + Object.keys(F.jauges).length + ' familles</span><button type="button" class="jv-fermer" title="Fermer (Échap)">✕</button></div>'
