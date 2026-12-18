@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.25.0 — la colonne grise sous 📡 montre les % de 📡 CERES (le défaut), plus ceux de 🧮 compensation.
 // Version 1.24.0 — 📡 / 📐 lumineux quand les jauges sont leur réglage, éteints sinon.
 // Version 1.23.0 — en-tête dans la grille : écart puis détail à droite du titre, 📡 et 📐 au-dessus de leurs %.
 // Version 1.22.0 — bouton 📐 (pente minimale, r208) et sa colonne grise à côté de celle de 🧮 compensation.
@@ -168,8 +169,8 @@
             + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span><span>🔺</span>'
             + '<span class="jv-comp">' + compensation(c) + '</span>'
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
-            + '<span class="jv-repere" title="🧮 compensation (au plus près de CERES, 13,8 °C en 2000) : ' + N.nom + ' à '
-            + window.ACP_JAUGES.CP_COMPENSATION[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_COMPENSATION[n]) + '%</span>'
+            + '<span class="jv-repere" title="📡 CERES (le réglage par défaut) : ' + N.nom + ' à '
+            + window.ACP_JAUGES.CP_DEFAUT[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_DEFAUT[n]) + '%</span>'
             + '<span class="jv-repere" title="📐 Impact minimal (pente 2000 → 2025 la plus faible, 2000 tenu à 14,25 °C) : ' + N.nom + ' à '
             + window.ACP_JAUGES.CP_PENTE[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_PENTE[n]) + '%</span>'
             + '</div>';
