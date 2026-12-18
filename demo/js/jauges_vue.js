@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.22.0 — bouton 📐 (pente minimale, r208) et sa colonne grise à côté de celle de 🧮 compensation.
 // Version 1.21.0 — colonne grise = CP_COMPENSATION (le défaut est ailleurs : 100/55/40/40/55/60).
 // Version 1.20.0 — titre « 6 composantes principales » en tête, « 20 paramètres incertains » sous le trait.
 // Version 1.19.0 — 📡 CERES remet le réglage de 🧮 compensation (le défaut) ; ses % en gris à droite de chaque composante.
@@ -81,6 +82,8 @@
     }
 
     /** 📡 CERES : les jauges par défaut (data/initDATA.js), celles du calage sur CERES à la température mesurée de 📱. */
+    const PENTE_TITRE = 'Réglage de pente minimale : composantes 100 / 0 / 62 / 62 / 77 / 0 %, 14,25 °C en 2000, pente 2000 → 2025 de 0,775 K '
+        + '(0,832 au défaut, 0,78 mesurés) ; T des enclumes, résidu σ₀ et neige en butée.';
     const CERES_TITRE = 'Remet le réglage par défaut : composantes 100 / 55 / 40 / 40 / 55 / 60 %, posées depuis la compensation au plus près de CERES (colonne grise), 14,2 °C en 2000 sur 📱.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
@@ -165,6 +168,8 @@
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
             + '<span class="jv-repere" title="🧮 compensation (au plus près de CERES, 13,8 °C en 2000) : ' + N.nom + ' à '
             + window.ACP_JAUGES.CP_COMPENSATION[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_COMPENSATION[n]) + '%</span>'
+            + '<span class="jv-repere" title="📐 pente 2000 → 2025 la plus faible, 2000 tenu à 14,25 °C : ' + N.nom + ' à '
+            + window.ACP_JAUGES.CP_PENTE[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_PENTE[n]) + '%</span>'
             + '</div>';
     }
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';
@@ -213,6 +218,7 @@
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         composantes = window.ACP_JAUGES.principales();
         conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🧩 ' + composantes.length + ' composantes principales</span><button type="button" class="jv-mesures" title="' + CERES_TITRE + '">📡 CERES</button>'
+            + '<button type="button" class="jv-pente" title="' + PENTE_TITRE + '">📐</button>'
 
             + '<button type="button" class="jv-ouvrir-detail">détail…</button>'
             + '<span class="jv-ecart" title="Écart du réglage aux composantes seules (RMS, en points de jauge) : ce que les jauges bougées une à une '
@@ -252,6 +258,10 @@
                 etat = window.ACP_JAUGES.etatDefaut(composantes, defaut);
                 poserEtat();
                 rafraichir(conteneur);
+            }
+            if (el.classList.contains('jv-pente')) {
+                etat = { cp: window.ACP_JAUGES.CP_PENTE.slice(), r: window.ACP_JAUGES.etatDefaut(composantes, window.DEFAULT.TUNING.baryByGroup).r };
+                poserEtat();
             }
             if (el.classList.contains('jv-ouvrir-detail')) conteneur.querySelector('.jv-detail').showModal();
             if (el.classList.contains('jv-fermer')) conteneur.querySelector('.jv-detail').close();

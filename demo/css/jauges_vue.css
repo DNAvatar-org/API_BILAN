@@ -1,5 +1,6 @@
 /* File: API_BILAN/demo/css/jauges_vue.css
    Desc: Vue des jauges (js/jauges_vue.js) : une jauge par ligne, détail en fenêtre modale. Thème sombre.
+   Version 1.6.0 — deux colonnes grises (🧮 compensation, 📐 pente) : direction sur 2 colonnes.
    Version 1.5.0 — sous-titre des paramètres sous le trait.
    Version 1.4.0 — % de 🧮 compensation en gris à droite des composantes.
    Version 1.3.0 — réglage gardé en cours (cv-actif) : halo vert.
@@ -11,11 +12,11 @@
 
 .jv-tete { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; color: #ccc; font-size: 13px; }
 .jv-titre { flex: 1 1 auto; }
-.jv-ouvrir-detail, .jv-fermer, .jv-mesures, .jv-acp, .jv-compenser {
+.jv-ouvrir-detail, .jv-fermer, .jv-mesures, .jv-pente, .jv-acp, .jv-compenser {
   background: none; color: #9fdf9f; border: 1px solid #2a5a2a; border-radius: 4px;
   padding: 1px 8px; font-size: 12px; cursor: pointer; font-family: inherit;
 }
-.jv-ouvrir-detail:hover, .jv-fermer:hover, .jv-mesures:hover, .jv-acp:hover, .jv-compenser:hover { background: #1e3a1e; }
+.jv-ouvrir-detail:hover, .jv-fermer:hover, .jv-mesures:hover, .jv-pente:hover, .jv-acp:hover, .jv-compenser:hover { background: #1e3a1e; }
 
 /* Une jauge par ligne, colonnes alignées : logo, nom, −, curseur, +, %, sens, valeur, fourchette, équation, lien. */
 .jv-grille {
@@ -71,7 +72,7 @@
 
 /* Jauges des composantes principales : la description des jauges portées occupe valeur → lien. */
 .jv-cp .jv-court { font-weight: 600; }
-.jv-cp-tete { grid-column: span 3; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jv-cp-tete { grid-column: span 2; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .jv-repere { font-size: 11px; color: #666; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: help; }
 
