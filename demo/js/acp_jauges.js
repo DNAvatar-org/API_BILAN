@@ -177,7 +177,7 @@
 
     /** Positions des composantes du réglage par défaut (🧮 compensation, 📡 CERES y remet : ⚖️ 90 %…). La décomposition en composantes n'est pas unique (le
      *  reste r absorbe l'écart) : la projection du réglage par défaut donnerait ⚖️ en butée, d'où ces positions posées. */
-    const CP_DEFAUT = [90, 54, 37, 36, 52, 58];
+    const CP_DEFAUT = [100, 54.8, 37.2, 36.5, 52.3, 57.6];   // projection du réglage de 🧮 compenser (⚖️ 100,9 en butée)
     /** L'état du réglage par défaut bg : les positions CP_DEFAUT, et r ce qu'elles ne disent pas. */
     function etatDefaut(comp, bg) {
         const sans = jaugesDe(comp, { cp: CP_DEFAUT, r: {} }, false), e = { cp: CP_DEFAUT.slice(), r: {} };

@@ -79,7 +79,7 @@
     }
 
     /** 📡 CERES : les jauges par défaut (data/initDATA.js), celles du calage sur CERES à la température mesurée de 📱. */
-    const CERES_TITRE = 'Remet le réglage par défaut : celui de la compensation au plus près de CERES (⚖️ 90 %…), 14,26 °C visés en 2000 sur 📱.';
+    const CERES_TITRE = 'Remet le réglage par défaut : celui de la compensation au plus près de CERES (⚖️ 100 %…), 14,26 °C visés en 2000 sur 📱.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
     function pct(p) {
@@ -162,7 +162,7 @@
             + '<span class="jv-comp">' + compensation(c) + '</span>'
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
             + '<span class="jv-repere" title="🧮 compensation (le réglage par défaut, 📡 CERES y remet) : ' + N.nom + ' à '
-            + window.ACP_JAUGES.CP_DEFAUT[n] + ' %">' + window.ACP_JAUGES.CP_DEFAUT[n] + '%</span>'
+            + window.ACP_JAUGES.CP_DEFAUT[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_DEFAUT[n]) + '%</span>'
             + '</div>';
     }
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';   // composantes au-dessus, paramètres un par un dessous
