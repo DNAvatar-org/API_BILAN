@@ -181,7 +181,7 @@
      *  reste r absorbe l'écart) : la projection du réglage par défaut donnerait ⚖️ en butée, d'où ces positions posées. */
     const CP_COMPENSATION = [100, 54.8, 37.2, 36.5, 52.3, 57.6];   // projection du réglage de 🧮 compenser (⚖️ 100,9 en butée), colonne grise
     const CP_DEFAUT = [100, 55, 40, 40, 55, 60];   // réglage par défaut : posé depuis 🧮 compensation, 14,2 °C en 2000 (initDATA.js)
-    const CP_PENTE = [100, 0, 62.3, 62.3, 77.3, 0];   // 📐 pente 2000 → 2025 la plus faible à 2000 tenu à 14,25 °C (_sondes/r208_pente)
+    const CP_PENTE = [100, 0, 62.3, 62.3, 77.3, 0];   // 📐 Impact minimal : pente 2000 → 2025 la plus faible à 2000 tenu à 14,25 °C (_sondes/r208_pente)
     /** L'état du réglage par défaut bg : les positions CP_DEFAUT, et r ce qu'elles ne disent pas. */
     function etatDefaut(comp, bg) {
         const sans = jaugesDe(comp, { cp: CP_DEFAUT, r: {} }, false), e = { cp: CP_DEFAUT.slice(), r: {} };

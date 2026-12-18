@@ -84,8 +84,8 @@
     }
 
     /** 📡 CERES : les jauges par défaut (data/initDATA.js), celles du calage sur CERES à la température mesurée de 📱. */
-    const PENTE_TITRE = 'Réglage de pente minimale : composantes 100 / 0 / 62 / 62 / 77 / 0 %, 14,25 °C en 2000, pente 2000 → 2025 de 0,775 K '
-        + '(0,832 au défaut, 0,78 mesurés) ; T des enclumes, résidu σ₀ et neige en butée.';
+    const PENTE_TITRE = '📐 Impact minimal : composantes 100 / 0 / 62 / 62 / 77 / 0 %, la pente 2000 → 2025 la plus faible (0,775 K ; '
+        + '0,832 au défaut, 0,78 mesurés), 2000 tenu à 14,25 °C ; T des enclumes, résidu σ₀ et neige en butée.';
     const CERES_TITRE = 'Remet le réglage par défaut : composantes 100 / 55 / 40 / 40 / 55 / 60 %, posées depuis la compensation au plus près de CERES (colonne grise), 14,2 °C en 2000 sur 📱.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
@@ -170,10 +170,11 @@
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
             + '<span class="jv-repere" title="🧮 compensation (au plus près de CERES, 13,8 °C en 2000) : ' + N.nom + ' à '
             + window.ACP_JAUGES.CP_COMPENSATION[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_COMPENSATION[n]) + '%</span>'
-            + '<span class="jv-repere" title="📐 pente 2000 → 2025 la plus faible, 2000 tenu à 14,25 °C : ' + N.nom + ' à '
+            + '<span class="jv-repere" title="📐 Impact minimal (pente 2000 → 2025 la plus faible, 2000 tenu à 14,25 °C) : ' + N.nom + ' à '
             + window.ACP_JAUGES.CP_PENTE[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_PENTE[n]) + '%</span>'
             + '</div>';
     }
+    let reglage = null;   // réglage en cours : '📡', '📐' ou null (rafraichir)
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';
     const SOUS_TITRE = function (texte) { return '<div class="jv-sous-titre">' + texte + '</div>'; };   // composantes au-dessus, paramètres un par un dessous
 
@@ -219,6 +220,9 @@
         const egal = function (j) { return Object.keys(j).every(function (k) { return Math.abs(bg[k] - j[k]) < 0.05; }); };
         conteneur.querySelector('.jv-mesures').classList.toggle('jv-allume', egal(defaut));
         conteneur.querySelector('.jv-pente').classList.toggle('jv-allume', egal(pente));
+        // Le réglage en cours (📡, 📐 ou null), pour qui l'écoute (CO2 tuning_fenetre.js : branches des scénarios d'Histoire).
+        reglage = egal(defaut) ? '📡' : (egal(pente) ? '📐' : null);
+        window.dispatchEvent(new CustomEvent('jauges:reglage', { detail: reglage }));
     }
 
     /** Construit la vue dans conteneur ; poser({ clé: % }) applique un réglage, */
@@ -289,5 +293,5 @@
         });
     }
 
-    window.JAUGES_VUE = { monter: monter, rafraichir: rafraichir };
+    window.JAUGES_VUE = { monter: monter, rafraichir: rafraichir, reglage: function () { return reglage; } };
 })();
