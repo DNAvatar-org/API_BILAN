@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.21.0 — colonne grise = CP_COMPENSATION (le défaut est ailleurs : 100/55/40/40/55/60).
 // Version 1.20.0 — titre « 6 composantes principales » en tête, « 20 paramètres incertains » sous le trait.
 // Version 1.19.0 — 📡 CERES remet le réglage de 🧮 compensation (le défaut) ; ses % en gris à droite de chaque composante.
 // Version 1.18.0 — 🧮 compenser retiré ; le réglage par défaut (📡 CERES) a ses composantes posées (⚖️ 90 %).
@@ -80,7 +81,7 @@
     }
 
     /** 📡 CERES : les jauges par défaut (data/initDATA.js), celles du calage sur CERES à la température mesurée de 📱. */
-    const CERES_TITRE = 'Remet le réglage par défaut : celui de la compensation au plus près de CERES (⚖️ 100 %…), 14,26 °C visés en 2000 sur 📱.';
+    const CERES_TITRE = 'Remet le réglage par défaut : composantes 100 / 55 / 40 / 40 / 55 / 60 %, posées depuis la compensation au plus près de CERES (colonne grise), 14,2 °C en 2000 sur 📱.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
     function pct(p) {
@@ -162,8 +163,8 @@
             + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span><span>🔺</span>'
             + '<span class="jv-comp">' + compensation(c) + '</span>'
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
-            + '<span class="jv-repere" title="🧮 compensation (le réglage par défaut, 📡 CERES y remet) : ' + N.nom + ' à '
-            + window.ACP_JAUGES.CP_DEFAUT[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_DEFAUT[n]) + '%</span>'
+            + '<span class="jv-repere" title="🧮 compensation (au plus près de CERES, 13,8 °C en 2000) : ' + N.nom + ' à '
+            + window.ACP_JAUGES.CP_COMPENSATION[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_COMPENSATION[n]) + '%</span>'
             + '</div>';
     }
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';

@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.9.0 — CP_DEFAUT 100/55/40/40/55/60 (défaut, 14,2 °C) ; CP_COMPENSATION pour la colonne grise.
 // Version 1.8.0 — CP_DEFAUT : les composantes de 🧮 compensation (le réglage par défaut), lues par la vue.
 // Version 1.7.0 — compenser retiré ; CP_DEFAUT / etatDefaut : positions des composantes du réglage par défaut (⚖️ 90 %).
 // Version 1.6.0 — compenser : bilan → température calé sur le réglage validé à la main (14,26 °C), delta de 0,27 W/m² face à 📡.
@@ -177,7 +178,8 @@
 
     /** Positions des composantes du réglage par défaut (🧮 compensation, 📡 CERES y remet : ⚖️ 90 %…). La décomposition en composantes n'est pas unique (le
      *  reste r absorbe l'écart) : la projection du réglage par défaut donnerait ⚖️ en butée, d'où ces positions posées. */
-    const CP_DEFAUT = [100, 54.8, 37.2, 36.5, 52.3, 57.6];   // projection du réglage de 🧮 compenser (⚖️ 100,9 en butée)
+    const CP_COMPENSATION = [100, 54.8, 37.2, 36.5, 52.3, 57.6];   // projection du réglage de 🧮 compenser (⚖️ 100,9 en butée), colonne grise
+    const CP_DEFAUT = [100, 55, 40, 40, 55, 60];   // réglage par défaut : posé depuis 🧮 compensation, 14,2 °C en 2000 (initDATA.js)
     /** L'état du réglage par défaut bg : les positions CP_DEFAUT, et r ce qu'elles ne disent pas. */
     function etatDefaut(comp, bg) {
         const sans = jaugesDe(comp, { cp: CP_DEFAUT, r: {} }, false), e = { cp: CP_DEFAUT.slice(), r: {} };
@@ -186,5 +188,5 @@
     }
 
     window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, etatDe: etatDe, etatDefaut: etatDefaut,
-        jaugesDe: jaugesDe, ecart: ecart, nom: nom, CP_DEFAUT: CP_DEFAUT };
+        jaugesDe: jaugesDe, ecart: ecart, nom: nom, CP_DEFAUT: CP_DEFAUT, CP_COMPENSATION: CP_COMPENSATION };
 })();

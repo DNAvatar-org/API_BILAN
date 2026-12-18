@@ -4,6 +4,7 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
+// Version 1.25.0 — jauges par défaut : composantes 100/55/40/40/55/60 (14,2 °C en 2000) ; 🧮 compensation en commentaire.
 // Version 1.24.0 — jauges par défaut : le réglage de 🧮 compensation, 📡 CERES y remet ; les réglages remplacés en commentaire.
 // Version 1.23.0 — jauges par défaut : le réglage ajusté à la main par composantes (⚖️ 90 %), 📡 CERES y remet ; 🧮 compenser retiré.
 // Version 1.22.0 — jauges par défaut : le réglage de 📡 calage CERES à 14,26 °C sur 📱.
@@ -88,7 +89,14 @@
         // réglage validé à la main) ; ses composantes projetées ⚖️ 100 / 🧊 54,8 / 🌍 37,2 / 💧 36,5 / 🌩 52,3 / 🌀 57,6 %
         // (acp_jauges.js CP_DEFAUT ; ⚖️ projeté à 100,9, en butée) ; 📡 CERES y remet. Le calage CERES par calculs réels y disait la
         // même chose mais demandait ⚖️ à 108 % (au-delà de la butée).
+        // Décision de l'utilisateur (18 décembre, soir) : le défaut de 🧮 compensation donnait 13,8 °C au clic 📱 ; le réglage par
+        // défaut devient les composantes ⚖️ 100 / 🧊 55 / 🌍 40 / 💧 40 / 🌩 55 / 🌀 60 % posées depuis lui (reste r gardé), 14,2 °C
+        // à l'écran (acp_jauges.js CP_DEFAUT) ; 📡 CERES y remet. La colonne grise de Tuning garde les % de 🧮 compensation.
         // Réglages remplacés, gardés pour y revenir :
+        //  - 🧮 compensation (18 décembre), 13,8 °C au clic 📱 : CDNC_OCEAN_CM3 0.2, R_EFF_PLUIE 97.5, LWP_MER 43.7,
+        //    H_CATABATIQUE_M 50.6, VENT_FOND_N_M_S 50.6, H2O_SURFACE_RH_01 2.1, SULFATE_CCN_EXPONENT 61.7, F_ADIABATIQUE_CONTINENT 90.1,
+        //    R_EFF_GLACE 97.8, T_ENCLUME 5.9, F_POLAIRE_MER 59.7, K_MER 56.9, 🪩🍰🌳 82.6, 🪩🍰🌍 41.3, 🪩🍰❄️ 60.5, 🪩🍰🌳❄️ 0,
+        //    LAMBDA_HUMIDE 1.7, SIGMA_INTERFACE 1.5, LAT_BAROCLINE_DEG 9.3, MW_P_RESIDU 5.1 (composantes 100/54,8/37,2/36,5/52,3/57,6) ;
         //  - défaut du 17 décembre (nuit), relevé à l'écran, 14,31 °C au clic 📱 : CDNC_OCEAN_CM3 0, R_EFF_PLUIE 97.0, LWP_MER 42.8,
         //    H_CATABATIQUE_M 51.2, VENT_FOND_N_M_S 51.2, H2O_SURFACE_RH_01 3.8, SULFATE_CCN_EXPONENT 62.3, F_ADIABATIQUE_CONTINENT 87.9,
         //    R_EFF_GLACE 97.2, T_ENCLUME 3.1, F_POLAIRE_MER 60.4, K_MER 57.6, 🪩🍰🌳 82.0, 🪩🍰🌍 40.8, 🪩🍰❄️ 62.6, 🪩🍰🌳❄️ 0.6,
@@ -97,11 +105,11 @@
         //    H_CATABATIQUE_M 50, VENT_FOND_N_M_S 50, H2O_SURFACE_RH_01 0, SULFATE_CCN_EXPONENT 61.11, F_ADIABATIQUE_CONTINENT 100,
         //    R_EFF_GLACE 100, T_ENCLUME 0, F_POLAIRE_MER 83.31, K_MER 74.81, 🪩🍰🌳 100, 🪩🍰🌍 24.90, 🪩🍰❄️ 65.96, 🪩🍰🌳❄️ 0,
         //    LAMBDA_HUMIDE 0, SIGMA_INTERFACE 0, LAT_BAROCLINE_DEG 0, MW_P_RESIDU 0 (projection 108/52/36/32/48/57).
-        baryByGroup: { CDNC_OCEAN_CM3: 0.2, R_EFF_PLUIE: 97.5, LWP_MER: 43.7, H_CATABATIQUE_M: 50.6, VENT_FOND_N_M_S: 50.6,
-            H2O_SURFACE_RH_01: 2.1, SULFATE_CCN_EXPONENT: 61.7, F_ADIABATIQUE_CONTINENT: 90.1, R_EFF_GLACE: 97.8,
-            T_ENCLUME: 5.9, F_POLAIRE_MER: 59.7, K_MER: 56.9,
-            '🪩🍰🌳': 82.6, '🪩🍰🌍': 41.3, '🪩🍰❄️': 60.5, '🪩🍰🌳❄️': 0,
-            LAMBDA_HUMIDE: 1.7, SIGMA_INTERFACE: 1.5, LAT_BAROCLINE_DEG: 9.3, MW_P_RESIDU: 5.1 },
+        baryByGroup: { CDNC_OCEAN_CM3: 3.5, R_EFF_PLUIE: 97.2, LWP_MER: 44.4, H_CATABATIQUE_M: 48.1, VENT_FOND_N_M_S: 48.1,
+            H2O_SURFACE_RH_01: 4.9, SULFATE_CCN_EXPONENT: 59.2, F_ADIABATIQUE_CONTINENT: 93.7, R_EFF_GLACE: 97,
+            T_ENCLUME: 9.4, F_POLAIRE_MER: 57.4, K_MER: 54.3,
+            '🪩🍰🌳': 82.4, '🪩🍰🌍': 41.3, '🪩🍰❄️': 62.5, '🪩🍰🌳❄️': 0,
+            LAMBDA_HUMIDE: 0, SIGMA_INTERFACE: 0, LAT_BAROCLINE_DEG: 10.1, MW_P_RESIDU: 8.5 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page
