@@ -909,7 +909,9 @@ const timeline = [
     },
     // CO₂ = FRONTIÈRE D'ENTRÉE du Marinoen (1b fait glisser ses masses vers celles-ci pendant ses 💫) —
     //   à MESURER sur la chaîne de clics (encadré « ÉPOQUES D'HYSTÉRÉSIS »). Valeur provisoire = ⛄.
-    "⚖️🏭": 1.56713e+16, // v-2026-10-14 : N₂ 1 PAL, ppm inchangés (2 556,7 ppm, frontière mesurée le 2026-09-24) ; avant 2.0725589e16
+    "⚖️🏭": 1.565563e+16, // 2 554,1 ppm : frontière F3 baissée de 0,1 % (18-12, jauges 100/55/35/35/50/58) — à 2 556,7 le 3ᵉ 💫 de 1b,
+    //   qui tourne déjà à ce CO₂, ne convergeait pas (méridien 0,0106 K pour 0,01) ; à −0,1 / −0,5 / −1 / −2 % il passe et 🏂 gèle
+    //   (−34,4 °C), reprise de l'état de la chaîne avant ce clic. Avant : 1.56713e+16 (2 556,7 ppm, frontière mesurée le 2026-09-24).
     "⚖️🐄": 1.1259e+13, // v-2026-10-14 : N₂ 1 PAL, CH₄ ≈ 5 ppm inchangé ; avant 1.489e13
     "⚖️💧": 1.2e21,
     "⚖️🫁": 15000000000000000,
