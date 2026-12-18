@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.11.0 — CP_DEFAUT 100/55/35/35/50/58 ; JAUGES_PENTE figées.
 // Version 1.10.0 — CP_PENTE : réglage 📐 de pente minimale (r208).
 // Version 1.9.0 — CP_DEFAUT 100/55/40/40/55/60 (défaut, 14,2 °C) ; CP_COMPENSATION pour la colonne grise.
 // Version 1.8.0 — CP_DEFAUT : les composantes de 🧮 compensation (le réglage par défaut), lues par la vue.
@@ -180,15 +181,21 @@
     /** Positions des composantes du réglage par défaut (🧮 compensation, 📡 CERES y remet : ⚖️ 90 %…). La décomposition en composantes n'est pas unique (le
      *  reste r absorbe l'écart) : la projection du réglage par défaut donnerait ⚖️ en butée, d'où ces positions posées. */
     const CP_COMPENSATION = [100, 54.8, 37.2, 36.5, 52.3, 57.6];   // projection du réglage de 🧮 compenser (⚖️ 100,9 en butée), colonne grise
-    const CP_DEFAUT = [100, 55, 40, 40, 55, 60];   // réglage par défaut : posé depuis 🧮 compensation, 14,2 °C en 2000 (initDATA.js)
+    const CP_DEFAUT = [100, 55, 35, 35, 50, 58];   // réglage par défaut (📡 CERES) : 14,2 °C en 2000 sur les états d'époque refaits (initDATA.js)
     const CP_PENTE = [100, 0, 62.3, 62.3, 77.3, 0];   // 📐 Impact minimal : pente 2000 → 2025 la plus faible à 2000 tenu à 14,25 °C (_sondes/r208_pente)
+    // ses jauges, figées (mesurées dans r208 ; elles ne suivent pas un changement du défaut)
+    const JAUGES_PENTE = { CDNC_OCEAN_CM3: 3.4, R_EFF_PLUIE: 85.09, LWP_MER: 35.86, H_CATABATIQUE_M: 34.88, VENT_FOND_N_M_S: 34.88, H2O_SURFACE_RH_01: 17.67, SULFATE_CCN_EXPONENT: 45.98, F_ADIABATIQUE_CONTINENT: 84.93, R_EFF_GLACE: 73.78, T_ENCLUME: 0, F_POLAIRE_MER: 51.07, K_MER: 43.61, '🪩🍰🌳': 69.38, '🪩🍰🌍': 34.18, '🪩🍰❄️': 100, '🪩🍰🌳❄️': 0, LAMBDA_HUMIDE: 0, SIGMA_INTERFACE: 0, LAT_BAROCLINE_DEG: 82.63, MW_P_RESIDU: 0 };
     /** L'état du réglage par défaut bg : les positions CP_DEFAUT, et r ce qu'elles ne disent pas. */
-    function etatDefaut(comp, bg) {
-        const sans = jaugesDe(comp, { cp: CP_DEFAUT, r: {} }, false), e = { cp: CP_DEFAUT.slice(), r: {} };
+    function etatDefaut(comp, bg) { return etatPose(comp, CP_DEFAUT, bg); }
+    /** L'état des jauges figées de 📐 : les positions CP_PENTE, et r ce qu'elles ne disent pas. */
+    function etatPente(comp) { return etatPose(comp, CP_PENTE, JAUGES_PENTE); }
+    /** L'état d'un réglage bg posé aux positions cp : r = bg moins les composantes seules (avant les butées). */
+    function etatPose(comp, cp, bg) {
+        const sans = jaugesDe(comp, { cp: cp, r: {} }, false), e = { cp: cp.slice(), r: {} };
         for (const k in bg) e.r[k] = bg[k] - sans[k];
         return e;
     }
 
-    window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, etatDe: etatDe, etatDefaut: etatDefaut,
-        jaugesDe: jaugesDe, ecart: ecart, nom: nom, CP_DEFAUT: CP_DEFAUT, CP_COMPENSATION: CP_COMPENSATION, CP_PENTE: CP_PENTE };
+    window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, etatDe: etatDe, etatDefaut: etatDefaut, etatPente: etatPente,
+        jaugesDe: jaugesDe, ecart: ecart, nom: nom, CP_DEFAUT: CP_DEFAUT, CP_COMPENSATION: CP_COMPENSATION, CP_PENTE: CP_PENTE, JAUGES_PENTE: JAUGES_PENTE };
 })();
