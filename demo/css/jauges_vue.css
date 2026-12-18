@@ -1,5 +1,6 @@
 /* File: API_BILAN/demo/css/jauges_vue.css
    Desc: Vue des jauges (js/jauges_vue.js) : une jauge par ligne, détail en fenêtre modale. Thème sombre.
+   Version 1.8.0 — 📡 / 📐 allumés (jv-allume) quand leur réglage est en cours.
    Version 1.7.0 — en-tête dans la grille : 📡 et 📐 au-dessus de leurs colonnes de %.
    Version 1.6.0 — deux colonnes grises (🧮 compensation, 📐 pente) : direction sur 2 colonnes.
    Version 1.5.0 — sous-titre des paramètres sous le trait.
@@ -15,6 +16,8 @@
 .jv-titre { flex: 1 1 auto; }
 .jv-grille > .jv-tete { grid-column: 1 / 11; }
 .jv-grille > .jv-tete .jv-titre { flex: 0 0 auto; }
+.jv-mesures.jv-allume, .jv-pente.jv-allume { color: #eaffef; border-color: #3cff7a; background: #1e3a1e;
+  box-shadow: 0 0 10px 2px rgba(60, 255, 122, 0.75), inset 0 0 6px rgba(60, 255, 122, 0.35); text-shadow: 0 0 6px #3cff7a; }
 .jv-grille > .jv-mesures, .jv-grille > .jv-pente { justify-self: start; align-self: center; margin: 0 0 8px; }
 .jv-ouvrir-detail, .jv-fermer, .jv-mesures, .jv-pente, .jv-acp, .jv-compenser {
   background: none; color: #9fdf9f; border: 1px solid #2a5a2a; border-radius: 4px;

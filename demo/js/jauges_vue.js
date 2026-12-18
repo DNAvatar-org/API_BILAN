@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.24.0 — 📡 / 📐 lumineux quand les jauges sont leur réglage, éteints sinon.
 // Version 1.23.0 — en-tête dans la grille : écart puis détail à droite du titre, 📡 et 📐 au-dessus de leurs %.
 // Version 1.22.0 — bouton 📐 (pente minimale, r208) et sa colonne grise à côté de celle de 🧮 compensation.
 // Version 1.21.0 — colonne grise = CP_COMPENSATION (le défaut est ailleurs : 100/55/40/40/55/60).
@@ -212,6 +213,12 @@
             el.setAttribute('data-alt2sec', alt2sec(t));
         });
         conteneur.querySelector('.jv-detail-contenu').innerHTML = detail();
+        // 📡 et 📐 s'allument quand les jauges en cours sont leur réglage (à 0,05 point près), sinon s'éteignent.
+        const defaut = window.DEFAULT.TUNING.baryByGroup, A = window.ACP_JAUGES;
+        const pente = A.jaugesDe(composantes, { cp: A.CP_PENTE, r: A.etatDefaut(composantes, defaut).r }, true);
+        const egal = function (j) { return Object.keys(j).every(function (k) { return Math.abs(bg[k] - j[k]) < 0.05; }); };
+        conteneur.querySelector('.jv-mesures').classList.toggle('jv-allume', egal(defaut));
+        conteneur.querySelector('.jv-pente').classList.toggle('jv-allume', egal(pente));
     }
 
     /** Construit la vue dans conteneur ; poser({ clé: % }) applique un réglage, */
