@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.8.0 — REPERES / reperes() : positions des composantes de 📡 calage CERES et de 🧮 compensation.
 // Version 1.7.0 — compenser retiré ; CP_DEFAUT / etatDefaut : positions des composantes du réglage par défaut (⚖️ 90 %).
 // Version 1.6.0 — compenser : bilan → température calé sur le réglage validé à la main (14,26 °C), delta de 0,27 W/m² face à 📡.
 // Version 1.5.0 — compenser : bilan imposé (📱 à 14,2 °C), jauges rappelées vers leur source (moins de butées), instantané.
@@ -184,6 +185,26 @@
         return e;
     }
 
+    /** Deux réglages de repère, montrés à droite de chaque composante (jauges_vue.js) : leurs jauges projetées (positions, sans
+     *  butée : au-delà de 100 %, la composante ne suffit pas à les rendre). 📡 calage CERES : les jauges les plus près du réfléchi et
+     *  de l'OLR mesurés par zone, à 14,27 °C au calcul réel de 📱 (API_BILAN fdd61be). 🧮 compensation : les jauges les plus près de
+     *  CERES dont le bilan linéaire donne 14,26 °C en 2000, rappelées vers le réglage validé à la main (c3a115b, prévision seule). */
+    const REPERES = [
+        { logo: '📡', nom: 'calage CERES', jauges: { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 100, LWP_MER: 27.166601705591972, H_CATABATIQUE_M: 50,
+            VENT_FOND_N_M_S: 50, H2O_SURFACE_RH_01: 0, SULFATE_CCN_EXPONENT: 61.111111111111114, F_ADIABATIQUE_CONTINENT: 100,
+            R_EFF_GLACE: 100, T_ENCLUME: 0, F_POLAIRE_MER: 83.31141399161403, K_MER: 74.81083684641655, '🪩🍰🌳': 100,
+            '🪩🍰🌍': 24.89539566150522, '🪩🍰❄️': 65.96229122053028, '🪩🍰🌳❄️': 0, LAMBDA_HUMIDE: 0, SIGMA_INTERFACE: 0,
+            LAT_BAROCLINE_DEG: 0, MW_P_RESIDU: 0 } },
+        { logo: '🧮', nom: 'compensation', jauges: { F_ADIABATIQUE_CONTINENT: 89.7, CDNC_OCEAN_CM3: 0, LWP_MER: 43.5, R_EFF_PLUIE: 97.3,
+            T_ENCLUME: 7.0, LAT_BAROCLINE_DEG: 10.0, R_EFF_GLACE: 97.6, H2O_SURFACE_RH_01: 2.4, MW_P_RESIDU: 5.9, '🪩🍰🌍': 41.2,
+            '🪩🍰🌳': 82.5, '🪩🍰❄️': 60.3, '🪩🍰🌳❄️': 0, LAMBDA_HUMIDE: 1.8, SIGMA_INTERFACE: 1.6, F_POLAIRE_MER: 59.7,
+            H_CATABATIQUE_M: 50.6, VENT_FOND_N_M_S: 50.6, SULFATE_CCN_EXPONENT: 61.7, K_MER: 56.9 } }
+    ];
+    /** Les repères et leurs positions sur les composantes comp [%]. */
+    function reperes(comp) {
+        return REPERES.map(function (R) { return { logo: R.logo, nom: R.nom, cp: positions(comp, R.jauges) }; });
+    }
+
     window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, etatDe: etatDe, etatDefaut: etatDefaut,
-        jaugesDe: jaugesDe, ecart: ecart, nom: nom };
+        jaugesDe: jaugesDe, ecart: ecart, nom: nom, reperes: reperes };
 })();

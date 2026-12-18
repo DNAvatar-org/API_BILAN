@@ -1,5 +1,6 @@
 /* File: API_BILAN/demo/css/jauges_vue.css
    Desc: Vue des jauges (js/jauges_vue.js) : une jauge par ligne, détail en fenêtre modale. Thème sombre.
+   Version 1.4.0 — repères 📡 / 🧮 à droite des composantes (deux colonnes prises sur leur description).
    Version 1.3.0 — réglage gardé en cours (cv-actif) : halo vert.
    Version 1.2.1 — paramètres un peu plus hauts (la fenêtre a la place).
    Version 1.2.0 — un seul trait sans texte ; paramètres plus petits, interligne serré.
@@ -68,7 +69,9 @@
 
 /* Jauges des composantes principales : la description des jauges portées occupe valeur → lien. */
 .jv-cp .jv-court { font-weight: 600; }
-.jv-cp-tete { grid-column: span 4; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jv-cp-tete { grid-column: span 2; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.jv-repere { font-size: 11px; color: #9aa3b5; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: help; }
 
 .jv-ecart { margin-left: 10px; font-size: 11px; color: #9aa3b5; cursor: help; }
 
