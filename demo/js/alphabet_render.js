@@ -4,7 +4,7 @@
 //       définitions (CHARS, CHARS_DESC) ne sont pas ici : elles vivent dans API_BILAN/data/alphabet.js,
 //       que je lis par window — je dois donc être chargé APRÈS lui. Je vis dans demo/ et non dans CO2 :
 //       dessiner l'alphabet de l'API fait partie de ce qui illustre l'API, et l'application m'y lit.
-// Version 1.1.0
+// Version 1.2.0 — logos des boutons de scénario (SSPn.png).
 // Date: [September 19, 2026]
 // logs :
 //   - v1.1.0: déplacé de CO2/static/compute/ vers API_BILAN/demo/. resolveImagePath connaît les pages
@@ -35,6 +35,11 @@ const charsImages = {
     '☄️': 'fonts/pics/ice_meteorite.png', // Météorite de glace
     //'🔥': 'fonts/pics/hadeen.png',           // Feu
     '🐄': 'fonts/pics/CH4.png',           // CH4 (picto texte ; spectre + organigramme)
+    '🌐': 'fonts/pics/SSP1.png',          // Scénario SSP1-2.6 (bouton de 📱)
+    '🌈': 'fonts/pics/SSP2.png',          // Scénario SSP2-4.5
+    '🧱': 'fonts/pics/SSP3.png',          // Scénario SSP3-7.0
+    //'🏡': 'fonts/pics/SSP4.png',        // Scénario SSP4-6.0 (pas de logo : l'emoji)
+    '🛢': 'fonts/pics/SSP5.png',          // Scénario SSP5-8.5
 };
 
 // ============================================================================
