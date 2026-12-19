@@ -28,8 +28,8 @@ window.EMISSIONS = (function () {
 
     // ❔ CO₂ après 2100 : les SSP s'arrêtent en 2100 et l'extension publiée (Meinshausen 2020) n'est qu'une convention, qui ramène
     // l'émission à 0 en 2250 : un choix de l'utilisateur la remplace (17 décembre). 🌐 : 1 GtCO₂/an ; 🌈 : l'émission de 2100 tenue ;
-    // 🏡 : celle de 2100 + 5 % ; 🧱 : celle de 2100 + 10 % ; 🛢 : celle de 2100 + 20 %. Constant de 2100 à 2300 ; les autres gaz gardent l'extension publiée.
-    const APRES_2100 = { '🌐': { GT: 1 }, '🌈': { FACTEUR: 1 }, '🏡': { FACTEUR: 1.05 }, '🧱': { FACTEUR: 1.1 }, '🛢': { FACTEUR: 1.2 } };
+    // 🏡 : celle de 2100 + 5 % ; ⛽ : celle de 2100 + 10 % ; 🛢 : celle de 2100 + 20 %. Constant de 2100 à 2300 ; les autres gaz gardent l'extension publiée.
+    const APRES_2100 = { '🌐': { GT: 1 }, '🌈': { FACTEUR: 1 }, '🏡': { FACTEUR: 1.05 }, '⛽': { FACTEUR: 1.1 }, '🛢': { FACTEUR: 1.2 } };
     const AN_FIN_SSP = 2100;   // [an]
 
     /** Émission publiée du scénario de `bouton` à l'année `an` (réelle), dans l'unité publiée : linéaire entre les NOEUDS. */

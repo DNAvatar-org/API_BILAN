@@ -37,7 +37,7 @@ const charsImages = {
     '🐄': 'fonts/pics/CH4.png',           // CH4 (picto texte ; spectre + organigramme)
     '🌐': 'fonts/pics/SSP1.png',          // Scénario SSP1-2.6 (bouton de 📱)
     '🌈': 'fonts/pics/SSP2.png',          // Scénario SSP2-4.5
-    '🧱': 'fonts/pics/SSP3.png',          // Scénario SSP3-7.0
+    '⛽': 'fonts/pics/SSP3.png',          // Scénario SSP3-7.0
     '🏡': 'fonts/pics/SSP4.png',          // Scénario SSP4-6.0
     '🛢': 'fonts/pics/SSP5.png',          // Scénario SSP5-8.5
 };

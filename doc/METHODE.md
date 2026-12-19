@@ -144,7 +144,7 @@ sommet 1,23 W/m² ✅ (`CO2/static/histoire/critere_modele.js`). Contrôles à T
 réfléchi 101,9 | 99,1 ; OLR clair 263,3 | 265,9. États d'époque (API_BILAN f5563d3) et 🎢 (`CO2/static/etats_orange/`,
 CO2 7bacb6a : le 🎢 de 📱 rend 14,303 pour 14,304), magenta (🛖 12,80, 🚂 13,37, 📱 14,41 : le clic frise refait
 l'équilibre de 2000 au lieu d'enchaîner 1975 → 2000), état de 2025 (15,2), branches 📡 (départ 15,22 ; 2300 : 🌐 15,98,
-🌈 17,22, 🏡 18,53, 🧱 22,26, 🛢 24,26 °C). Comparée aux oranges 40/40 et 35/35 : mêmes 145 étapes, mêmes frontières
+🌈 17,22, 🏡 18,53, ⛽ 22,26, 🛢 24,26 °C). Comparée aux oranges 40/40 et 35/35 : mêmes 145 étapes, mêmes frontières
 d'hystérésis, ⚫ et 🔥 identiques ; pour une petite retouche des jauges, une chaîne reprise depuis 🦣 (`fin_chaine.py`) suffit,
 la chaîne complète seulement si une frontière peut bouger (au réglage 35/35, l'entrée 1a → ⛄ était tombée sur l'autre
 équilibre gelé).
