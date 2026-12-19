@@ -232,7 +232,7 @@ const RECITS_TRANCHES = {
         'Un monde qui sort vite des énergies fossiles. Les émissions de CO₂ baissent dès maintenant, puis l\'humanité retire de l\'air plus de CO₂ qu\'elle n\'en émet ; le méthane et le soufre de l\'industrie reculent vite, le protoxyde d\'azote lentement.',
     '🌈': 'Milieu de route — scénario SSP2-4.5\n\n' +
         'Un monde qui prolonge ses habitudes puis réduit lentement. Les émissions de CO₂ restent proches de celles d\'aujourd\'hui jusqu\'en 2050, puis baissent jusqu\'en 2100 et restent ensuite à ce niveau ; le méthane et le soufre de l\'industrie reculent peu à peu.',
-    '🏚️': 'Inégalités — scénario SSP4-6.0\n\n' +
+    '🏡': 'Inégalités — scénario SSP4-6.0\n\n' +
         'Un monde à deux vitesses, où les pays riches passent aux énergies bas carbone pendant que les autres restent au charbon. Les émissions de CO₂ restent hautes jusqu\'en 2060, puis baissent de moitié d\'ici 2100 et remontent un peu ensuite ; le soufre de l\'industrie recule, le protoxyde d\'azote monte encore jusqu\'en 2100.',
     '🧱': 'Rivalités régionales — scénario SSP3-7.0\n\n' +
         'Un monde divisé qui revient au charbon et dépollue peu. Les émissions de CO₂, de méthane et de protoxyde d\'azote croissent jusqu\'en 2100, puis celles de CO₂ croissent encore un peu. Le soufre de l\'industrie monte encore jusqu\'au milieu du siècle : c\'est le seul des cinq mondes qui garde son voile de pollution.',
@@ -1591,14 +1591,14 @@ window.TIMELINE = timeline;
 // continuent jusqu'à sa borne ◀ : ses tranches vont jusque-là.
 window.TIMELINE_FUTUR = { '📅': '🔮', '▶': 2100, '◀': 2300 };
 // TRANCHES DE SCÉNARIO de 📱 : de l'arrivée de la tranche mesurée (2025) à la borne de la frise, un bloc par pas de 🔺⏳ ; chaque
-// bouton y est un scénario publié d'ÉMISSIONS (🌐 SSP1-2.6, 🌈 SSP2-4.5, 🏚️ SSP4-6.0, 🧱 SSP3-7.0, 🛢 SSP5-8.5 : config/scenarios_futur.js). Un
+// bouton y est un scénario publié d'ÉMISSIONS (🌐 SSP1-2.6, 🌈 SSP2-4.5, 🏡 SSP4-6.0, 🧱 SSP3-7.0, 🛢 SSP5-8.5 : config/scenarios_futur.js). Un
 // bloc ne porte que le récit : les émissions se lisent dans EMISSIONS (chimie/emissions.js, référence unique), et ce qu'elles
 // font à l'air est calculé au clic (CLICS.trancheActive) — CO₂ par ses puits, CH₄, N₂O et gaz halogénés par leur bilan de masse (chimie/),
 // sulfate par chargeSulfate. Aucune concentration n'est posée. Des hypothèses d'entrée, pas des prévisions.
 (function () {
     const W = timeline[timeline.length - 1]['🕰'], pas = Math.round(W['🔺⏳'] * 1e6);
     for (let an = timeline[timeline.length - 1]['▶'] + pas; an < window.TIMELINE_FUTUR['◀']; an += pas) {
-        W[an] = Object.fromEntries(['🌐', '🌈', '🏚️', '🧱', '🛢'].map((b) => [b, { '📝': RECITS_TRANCHES[b] }]));
+        W[an] = Object.fromEntries(['🌐', '🌈', '🏡', '🧱', '🛢'].map((b) => [b, { '📝': RECITS_TRANCHES[b] }]));
     }
 })();
 
@@ -1913,7 +1913,7 @@ window.CONFIG_COMPUTE.co2OceanPartitionFactor01 = 1;
 // même nom, jamais lue, est retirée). 0,1 = la valeur que la physique utilisait (calculations_co2.js < v1.4.0).
 window.CONFIG_COMPUTE.co2OceanEffPump01 = 0.1;
 
-// ─── PUITS DE CARBONE (CO₂ injecté par événements, ex. 📱 ⛽ puis 🌐 🌈 🏚️ 🧱 🛢) — v1.4.92 ────────────────
+// ─── PUITS DE CARBONE (CO₂ injecté par événements, ex. 📱 ⛽ puis 🌐 🌈 🏡 🧱 🛢) — v1.4.92 ────────────────
 // Modèle de PERTURBATION : la composition de chaque époque (config) est un équilibre ; seul le CO₂ injecté E
 // (📜🔺⚖️🏭) est partagé entre atmosphère, océan (O = 📜🔺⚖️🌊🏭) et forêts (L = 📜🔺⚖️🌳🏭).
 // Atmosphère = ⚖️🏭 époque + E − O − L (conservation, compute.js getMasses). CO2.advanceCarbonSinks intègre
