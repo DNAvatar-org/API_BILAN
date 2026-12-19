@@ -88,7 +88,7 @@
 
     /** 📐 Impact minimal : le réglage par défaut (data/initDATA.js) ; 📡 CERES : le réglage du calage sur CERES (acp_jauges.js). */
     const PENTE_TITRE = '📐 Le réglage par défaut : composantes 100 / 0 / 52 / 53 / 77 / 0 %, pente 2000 → 2025 réduite ; clic d\'époque 📱 à 14,19 °C, 🎢 à 14,11 °C.';
-    const CERES_TITRE = '📡 CERES : composantes 100 / 55 / 38,5 / 38,5 / 53,5 / 59,5 %, la courbe orange à ≈ 14,25 °C en 2000.';
+    const CERES_TITRE = '📡 CERES : composantes 98 / 55 / 36 / 36 / 54 / 58 %.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
     function pct(p) {

@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.14.0 — 📡 CERES : composantes 98/55/36/36/54/58.
 // Version 1.13.0 — 📐 = composantes 100/0/52/53/77/0 et devient le réglage par défaut (initDATA.js) ; 📡 CERES a ses jauges ici (JAUGES_CERES, CP_CERES, etatCeres).
 // Version 1.12.0 — CP_DEFAUT 100/55/38,5/38,5/53,5/59,5.
 // Version 1.11.0 — CP_DEFAUT 100/55/35/35/50/58 ; JAUGES_PENTE figées.
@@ -183,12 +184,9 @@
     /** Positions des composantes du réglage par défaut (🧮 compensation, 📡 CERES y remet : ⚖️ 90 %…). La décomposition en composantes n'est pas unique (le
      *  reste r absorbe l'écart) : la projection du réglage par défaut donnerait ⚖️ en butée, d'où ces positions posées. */
     const CP_COMPENSATION = [100, 54.8, 37.2, 36.5, 52.3, 57.6];   // projection du réglage de 🧮 compenser (⚖️ 100,9 en butée), colonne grise
-    const CP_CERES = [100, 55, 38.5, 38.5, 53.5, 59.5];   // 📡 CERES : orange ≈ 14,25 °C en 2000, entre deux chaînes (_sondes/r209_chaine_35/)
-    // ses jauges (le réglage par défaut jusqu'au 19 décembre ; 📐 l'est depuis, data/initDATA.js)
-    const JAUGES_CERES = { CDNC_OCEAN_CM3: 3.8, R_EFF_PLUIE: 97.3, LWP_MER: 44, H_CATABATIQUE_M: 49.3, VENT_FOND_N_M_S: 49.3,
-        H2O_SURFACE_RH_01: 3.9, SULFATE_CCN_EXPONENT: 60.4, F_ADIABATIQUE_CONTINENT: 92, R_EFF_GLACE: 97.4, T_ENCLUME: 8,
-        F_POLAIRE_MER: 58.4, K_MER: 55.5, '🪩🍰🌳': 82.9, '🪩🍰🌍': 41.6, '🪩🍰❄️': 61.1, '🪩🍰🌳❄️': 0.9, LAMBDA_HUMIDE: 0.9,
-        SIGMA_INTERFACE: 0.9, LAT_BAROCLINE_DEG: 9, MW_P_RESIDU: 7.5 };
+    const CP_CERES = [98, 55, 36, 36, 54, 58];   // 📡 CERES (décision de l'utilisateur, 19 décembre ; avant : 100/55/38,5/38,5/53,5/59,5)
+    // ses jauges, posées depuis l'ancien 📡 aux composantes ci-dessus (le réglage par défaut jusqu'au 19 décembre ; 📐 l'est depuis)
+    const JAUGES_CERES = { CDNC_OCEAN_CM3: 1.42, R_EFF_PLUIE: 96.79, LWP_MER: 43.12, H_CATABATIQUE_M: 50.69, VENT_FOND_N_M_S: 50.69, H2O_SURFACE_RH_01: 0.43, SULFATE_CCN_EXPONENT: 61.79, F_ADIABATIQUE_CONTINENT: 88.7, R_EFF_GLACE: 97.09, T_ENCLUME: 9.46, F_POLAIRE_MER: 59.59, K_MER: 56.95, '🪩🍰🌳': 83.5, '🪩🍰🌍': 42.02, '🪩🍰❄️': 58.77, '🪩🍰🌳❄️': 1.92, LAMBDA_HUMIDE: 2.43, SIGMA_INTERFACE: 2.43, LAT_BAROCLINE_DEG: 11.12, MW_P_RESIDU: 5.19 };
     const CP_PENTE = [100, 0, 52, 53, 77, 0];   // 📐 le réglage par défaut (data/initDATA.js) : clic d'époque 📱 14,19 °C, 🎢 14,11 (décision de l'utilisateur, 19 décembre) ; parti de 📐 de r208 (_sondes/r208_pente)
     // ses jauges, posées depuis 📐 de r208 (100 / 0 / 62,3 / 62,3 / 77,3 / 0) en baissant 🌍 et 💧 (_sondes/r210_equaire_52/jauges.json)
     const JAUGES_PENTE = { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 85.14, LWP_MER: 34.33, H_CATABATIQUE_M: 40, VENT_FOND_N_M_S: 40, H2O_SURFACE_RH_01: 4.44, SULFATE_CCN_EXPONENT: 51.1, F_ADIABATIQUE_CONTINENT: 77.2, R_EFF_GLACE: 75.39, T_ENCLUME: 2.48, F_POLAIRE_MER: 55.45, K_MER: 48.68, '🪩🍰🌳': 74.35, '🪩🍰🌍': 38.64, '🪩🍰❄️': 93.01, '🪩🍰🌳❄️': 4.53, LAMBDA_HUMIDE: 3.58, SIGMA_INTERFACE: 3.84, LAT_BAROCLINE_DEG: 76.63, MW_P_RESIDU: 0 };

@@ -120,8 +120,8 @@
         //    R_EFF_GLACE 100, T_ENCLUME 0, F_POLAIRE_MER 83.31, K_MER 74.81, 🪩🍰🌳 100, 🪩🍰🌍 24.90, 🪩🍰❄️ 65.96, 🪩🍰🌳❄️ 0,
         //    LAMBDA_HUMIDE 0, SIGMA_INTERFACE 0, LAT_BAROCLINE_DEG 0, MW_P_RESIDU 0 (projection 108/52/36/32/48/57).
         // Décision de l'utilisateur (19 décembre) : le réglage par défaut est 📐 (acp_jauges.js JAUGES_PENTE), composantes
-        // 100 / 0 / 52 / 53 / 77 / 0 % : clic d'époque 📱 14,19 °C, 🎢 de 📱 14,11 °C. Le réglage d'avant, 📡 CERES
-        // (100 / 55 / 38,5 / 38,5 / 53,5 / 59,5 %), est gardé dans acp_jauges.js JAUGES_CERES, que le bouton 📡 pose.
+        // 100 / 0 / 52 / 53 / 77 / 0 % : clic d'époque 📱 14,19 °C, 🎢 de 📱 14,11 °C. 📡 CERES (98 / 55 / 36 / 36 / 54 / 58 %,
+        // décision du même jour) est dans acp_jauges.js JAUGES_CERES, que le bouton 📡 pose.
         baryByGroup: { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 85.14, LWP_MER: 34.33, H_CATABATIQUE_M: 40, VENT_FOND_N_M_S: 40,
             H2O_SURFACE_RH_01: 4.44, SULFATE_CCN_EXPONENT: 51.1, F_ADIABATIQUE_CONTINENT: 77.2, R_EFF_GLACE: 75.39, T_ENCLUME: 2.48,
             F_POLAIRE_MER: 55.45, K_MER: 48.68,
