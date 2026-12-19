@@ -11,6 +11,10 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 ## 0. Moteur en vigueur (vérifiable dans le code)
 
+- **Histoire aux jauges par défaut (2026-12-19)** : moteur r198 inchangé ; orange, états, magenta, état de 2025 et branches
+  refaits aux composantes 100/55/38,5/38,5/53,5/59,5 : 2000 = 14,30, 2025 = 15,20 °C, score 4,04 (13 hors bande sur 140),
+  chaleur 1,23 W/m² ✅. Détail : `doc/METHODE.md` § 3. Le bouton SSP4-6.0 est 🏡. Les chiffres du paragraphe r198 ci-dessous
+  sont ceux des jauges 30/55/80.
 - **Moteur r198 (2026-12-16)** : r197 + gaz halogénés (lot r198, API_BILAN c14eef0, CO2 387a591) + leurs émissions sur
   les boutons du futur (lot r198b, mêmes commits). r198 : treize gaz (CFC, HCFC, HFC, CCl₄, SF₆ : 94 % du forçage des gaz
   halogénés d'aujourd'hui) dans le transfert infrarouge, fractions mesurées NOAA GML par année (reconstruction avant la

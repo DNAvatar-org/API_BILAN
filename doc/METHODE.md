@@ -137,6 +137,18 @@ aux jauges par défaut (`data/initDATA.js`, ⚖️ 90 %) : 1750 / 1875 / 1950 / 
 chaleur stockée 1,34 W/m² ❌ (borne 1,25). Quatre branches de 2025 à 2300 (`HISTOIRE.modele.scenarios`) : 🌐 15,51,
 🌈 16,75, ⛽ 21,84, 🛢 23,83 °C en 2300. États d'époque et magenta refaits (📱 frise 13,79 °C).
 
+**Histoire refaite aux jauges par défaut actuelles (19 décembre)** : composantes 100/55/38,5/38,5/53,5/59,5 (`data/initDATA.js`,
+ETAT_VERSION 80). Orange (CO2 c6e8e5c) 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,37 / 13,56 / 13,55 / 13,61 / 14,30 /
+15,20 °C ; score 4,04, décalage −0,10 K, 13 clics hors bande sur 140, réchauffement industriel 1,30 °C ✅, chaleur stockée au
+sommet 1,23 W/m² ✅ (`CO2/static/histoire/critere_modele.js`). Contrôles à T mesurée (moteur | CERES) : OLR 237,7 | 240,1 ;
+réfléchi 101,9 | 99,1 ; OLR clair 263,3 | 265,9. États d'époque (API_BILAN f5563d3) et 🎢 (`CO2/static/etats_orange/`,
+CO2 7bacb6a : le 🎢 de 📱 rend 14,303 pour 14,304), magenta (🛖 12,80, 🚂 13,37, 📱 14,41 : le clic frise refait
+l'équilibre de 2000 au lieu d'enchaîner 1975 → 2000), état de 2025 (15,2), branches 📡 (départ 15,22 ; 2300 : 🌐 15,98,
+🌈 17,22, 🏡 18,53, 🧱 22,26, 🛢 24,26 °C). Comparée aux oranges 40/40 et 35/35 : mêmes 145 étapes, mêmes frontières
+d'hystérésis, ⚫ et 🔥 identiques ; pour une petite retouche des jauges, une chaîne reprise depuis 🦣 (`fin_chaine.py`) suffit,
+la chaîne complète seulement si une frontière peut bouger (au réglage 35/35, l'entrée 1a → ⛄ était tombée sur l'autre
+équilibre gelé).
+
 ## 4. Lots faits, registre, suite
 
 **Lot r197a (corrections de la relecture) : APPLIQUÉ, sans Rayleigh** (API_BILAN 17853c9, CO2 4143629). Ozone à l'état naturel
