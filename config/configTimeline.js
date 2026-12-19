@@ -1,5 +1,6 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
+// Version 1.19.1 — scénarios de 📱 : « Une hypothèse…, pas une prévision. » sur sa ligne, sous le titre.
 // Version 1.19.0 — 📱 après 2025 : chaque bouton est un scénario publié d'ÉMISSIONS (config/scenarios_futur.js) ; plus de facteurs ×.
 // Version 1.18.0 — 🚂 : quatre clics (1875, 1950, 1975, 2000), sulfate de 1875, 1950 et 1975 par la règle de SULFATE_2025_KG
 //                  (config/clics_cyan.js) ; plancher de tolérance en flux de 🛖 et 🚂 à 0,01 W/m², celui de 📱.
@@ -228,15 +229,15 @@ const RECITS_TRANCHES = {
         'Ce clic rejoue ce qui est mesuré : le CO₂ émis en vingt-cinq ans (Global Carbon Budget), le méthane, le protoxyde d\'azote et les gaz halogénés (CFC, HFC) de l\'air de 2025 (NOAA), les émissions de soufre de l\'industrie (inventaire CEDS).\n\n' +
         'L\'océan et les forêts reprennent une part du CO₂ émis ; ce qui reste dans l\'air sort des équations.',
     '🌐': 'Voie durable — scénario SSP1-2.6\n\n' +
-        'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde qui sort vite des énergies fossiles. Les émissions de CO₂ baissent dès maintenant, puis l\'humanité retire de l\'air plus de CO₂ qu\'elle n\'en émet ; le méthane et le soufre de l\'industrie reculent vite, le protoxyde d\'azote lentement.',
+        'Une hypothèse sur ce que nous émettrons, pas une prévision.\n\nUn monde qui sort vite des énergies fossiles. Les émissions de CO₂ baissent dès maintenant, puis l\'humanité retire de l\'air plus de CO₂ qu\'elle n\'en émet ; le méthane et le soufre de l\'industrie reculent vite, le protoxyde d\'azote lentement.',
     '🌈': 'Milieu de route — scénario SSP2-4.5\n\n' +
-        'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde qui prolonge ses habitudes puis réduit lentement. Les émissions de CO₂ restent proches de celles d\'aujourd\'hui jusqu\'en 2050, puis baissent jusqu\'en 2100 et restent ensuite à ce niveau ; le méthane et le soufre de l\'industrie reculent peu à peu.',
+        'Une hypothèse sur ce que nous émettrons, pas une prévision.\n\nUn monde qui prolonge ses habitudes puis réduit lentement. Les émissions de CO₂ restent proches de celles d\'aujourd\'hui jusqu\'en 2050, puis baissent jusqu\'en 2100 et restent ensuite à ce niveau ; le méthane et le soufre de l\'industrie reculent peu à peu.',
     '🏚️': 'Inégalités — scénario SSP4-6.0\n\n' +
-        'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde à deux vitesses, où les pays riches passent aux énergies bas carbone pendant que les autres restent au charbon. Les émissions de CO₂ restent hautes jusqu\'en 2060, puis baissent de moitié d\'ici 2100 et remontent un peu ensuite ; le soufre de l\'industrie recule, le protoxyde d\'azote monte encore jusqu\'en 2100.',
+        'Une hypothèse sur ce que nous émettrons, pas une prévision.\n\nUn monde à deux vitesses, où les pays riches passent aux énergies bas carbone pendant que les autres restent au charbon. Les émissions de CO₂ restent hautes jusqu\'en 2060, puis baissent de moitié d\'ici 2100 et remontent un peu ensuite ; le soufre de l\'industrie recule, le protoxyde d\'azote monte encore jusqu\'en 2100.',
     '🧱': 'Rivalités régionales — scénario SSP3-7.0\n\n' +
-        'Une hypothèse sur ce que nous émettrons, pas une prévision : un monde divisé qui revient au charbon et dépollue peu. Les émissions de CO₂, de méthane et de protoxyde d\'azote croissent jusqu\'en 2100, puis celles de CO₂ croissent encore un peu. Le soufre de l\'industrie monte encore jusqu\'au milieu du siècle : c\'est le seul des cinq mondes qui garde son voile de pollution.',
+        'Une hypothèse sur ce que nous émettrons, pas une prévision.\n\nUn monde divisé qui revient au charbon et dépollue peu. Les émissions de CO₂, de méthane et de protoxyde d\'azote croissent jusqu\'en 2100, puis celles de CO₂ croissent encore un peu. Le soufre de l\'industrie monte encore jusqu\'au milieu du siècle : c\'est le seul des cinq mondes qui garde son voile de pollution.',
     '🛢': 'Tout fossile — scénario SSP5-8.5\n\n' +
-        'Une hypothèse sur ce que nous émettrons, pas une prévision : une croissance forte portée par les énergies fossiles. Les émissions de CO₂ triplent d\'ici la fin du siècle, puis croissent encore un peu ; celles de méthane culminent vers 2060. Un monde riche dépollue son air : le soufre de l\'industrie recule, et son voile avec lui.'
+        'Une hypothèse sur ce que nous émettrons, pas une prévision.\n\nUne croissance forte portée par les énergies fossiles. Les émissions de CO₂ triplent d\'ici la fin du siècle, puis croissent encore un peu ; celles de méthane culminent vers 2060. Un monde riche dépollue son air : le soufre de l\'industrie recule, et son voile avec lui.'
 };
 // Sturtien : ☃ (hysteresis 1a, ◀ = 717 Ma) et ⛄ (▶ = 717 Ma) sont la MÊME planète au même instant — même CO₂, même CH₄,
 // deux états (branche chaude / snowball). FRONTIÈRE mesurée le 2026-10-14, CO₂ et CH₄ descendus ENSEMBLE dans leurs fourchettes
