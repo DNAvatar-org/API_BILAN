@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.13.0 — 📐 = composantes 100/0/52/53/77/0 et devient le réglage par défaut (initDATA.js) ; 📡 CERES a ses jauges ici (JAUGES_CERES, CP_CERES, etatCeres).
 // Version 1.12.0 — CP_DEFAUT 100/55/38,5/38,5/53,5/59,5.
 // Version 1.11.0 — CP_DEFAUT 100/55/35/35/50/58 ; JAUGES_PENTE figées.
 // Version 1.10.0 — CP_PENTE : réglage 📐 de pente minimale (r208).
@@ -182,12 +183,17 @@
     /** Positions des composantes du réglage par défaut (🧮 compensation, 📡 CERES y remet : ⚖️ 90 %…). La décomposition en composantes n'est pas unique (le
      *  reste r absorbe l'écart) : la projection du réglage par défaut donnerait ⚖️ en butée, d'où ces positions posées. */
     const CP_COMPENSATION = [100, 54.8, 37.2, 36.5, 52.3, 57.6];   // projection du réglage de 🧮 compenser (⚖️ 100,9 en butée), colonne grise
-    const CP_DEFAUT = [100, 55, 38.5, 38.5, 53.5, 59.5];   // réglage par défaut (📡 CERES) : orange ≈ 14,25 °C en 2000, entre deux chaînes (initDATA.js)
-    const CP_PENTE = [100, 0, 62.3, 62.3, 77.3, 0];   // 📐 Impact minimal : pente 2000 → 2025 la plus faible à 2000 tenu à 14,25 °C (_sondes/r208_pente)
-    // ses jauges, figées (mesurées dans r208 ; elles ne suivent pas un changement du défaut)
-    const JAUGES_PENTE = { CDNC_OCEAN_CM3: 3.4, R_EFF_PLUIE: 85.09, LWP_MER: 35.86, H_CATABATIQUE_M: 34.88, VENT_FOND_N_M_S: 34.88, H2O_SURFACE_RH_01: 17.67, SULFATE_CCN_EXPONENT: 45.98, F_ADIABATIQUE_CONTINENT: 84.93, R_EFF_GLACE: 73.78, T_ENCLUME: 0, F_POLAIRE_MER: 51.07, K_MER: 43.61, '🪩🍰🌳': 69.38, '🪩🍰🌍': 34.18, '🪩🍰❄️': 100, '🪩🍰🌳❄️': 0, LAMBDA_HUMIDE: 0, SIGMA_INTERFACE: 0, LAT_BAROCLINE_DEG: 82.63, MW_P_RESIDU: 0 };
-    /** L'état du réglage par défaut bg : les positions CP_DEFAUT, et r ce qu'elles ne disent pas. */
-    function etatDefaut(comp, bg) { return etatPose(comp, CP_DEFAUT, bg); }
+    const CP_CERES = [100, 55, 38.5, 38.5, 53.5, 59.5];   // 📡 CERES : orange ≈ 14,25 °C en 2000, entre deux chaînes (_sondes/r209_chaine_35/)
+    // ses jauges (le réglage par défaut jusqu'au 19 décembre ; 📐 l'est depuis, data/initDATA.js)
+    const JAUGES_CERES = { CDNC_OCEAN_CM3: 3.8, R_EFF_PLUIE: 97.3, LWP_MER: 44, H_CATABATIQUE_M: 49.3, VENT_FOND_N_M_S: 49.3,
+        H2O_SURFACE_RH_01: 3.9, SULFATE_CCN_EXPONENT: 60.4, F_ADIABATIQUE_CONTINENT: 92, R_EFF_GLACE: 97.4, T_ENCLUME: 8,
+        F_POLAIRE_MER: 58.4, K_MER: 55.5, '🪩🍰🌳': 82.9, '🪩🍰🌍': 41.6, '🪩🍰❄️': 61.1, '🪩🍰🌳❄️': 0.9, LAMBDA_HUMIDE: 0.9,
+        SIGMA_INTERFACE: 0.9, LAT_BAROCLINE_DEG: 9, MW_P_RESIDU: 7.5 };
+    const CP_PENTE = [100, 0, 52, 53, 77, 0];   // 📐 le réglage par défaut (data/initDATA.js) : clic d'époque 📱 14,19 °C, 🎢 14,11 (décision de l'utilisateur, 19 décembre) ; parti de 📐 de r208 (_sondes/r208_pente)
+    // ses jauges, posées depuis 📐 de r208 (100 / 0 / 62,3 / 62,3 / 77,3 / 0) en baissant 🌍 et 💧 (_sondes/r210_equaire_52/jauges.json)
+    const JAUGES_PENTE = { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 85.14, LWP_MER: 34.33, H_CATABATIQUE_M: 40, VENT_FOND_N_M_S: 40, H2O_SURFACE_RH_01: 4.44, SULFATE_CCN_EXPONENT: 51.1, F_ADIABATIQUE_CONTINENT: 77.2, R_EFF_GLACE: 75.39, T_ENCLUME: 2.48, F_POLAIRE_MER: 55.45, K_MER: 48.68, '🪩🍰🌳': 74.35, '🪩🍰🌍': 38.64, '🪩🍰❄️': 93.01, '🪩🍰🌳❄️': 4.53, LAMBDA_HUMIDE: 3.58, SIGMA_INTERFACE: 3.84, LAT_BAROCLINE_DEG: 76.63, MW_P_RESIDU: 0 };
+    /** L'état des jauges de 📡 CERES : les positions CP_CERES, et r ce qu'elles ne disent pas. */
+    function etatCeres(comp) { return etatPose(comp, CP_CERES, JAUGES_CERES); }
     /** L'état des jauges figées de 📐 : les positions CP_PENTE, et r ce qu'elles ne disent pas. */
     function etatPente(comp) { return etatPose(comp, CP_PENTE, JAUGES_PENTE); }
     /** L'état d'un réglage bg posé aux positions cp : r = bg moins les composantes seules (avant les butées). */
@@ -197,6 +203,6 @@
         return e;
     }
 
-    window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, etatDe: etatDe, etatDefaut: etatDefaut, etatPente: etatPente,
-        jaugesDe: jaugesDe, ecart: ecart, nom: nom, CP_DEFAUT: CP_DEFAUT, CP_COMPENSATION: CP_COMPENSATION, CP_PENTE: CP_PENTE, JAUGES_PENTE: JAUGES_PENTE };
+    window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, etatDe: etatDe, etatCeres: etatCeres, etatPente: etatPente,
+        jaugesDe: jaugesDe, ecart: ecart, nom: nom, CP_CERES: CP_CERES, JAUGES_CERES: JAUGES_CERES, CP_COMPENSATION: CP_COMPENSATION, CP_PENTE: CP_PENTE, JAUGES_PENTE: JAUGES_PENTE };
 })();

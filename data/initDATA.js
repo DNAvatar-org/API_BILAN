@@ -4,6 +4,7 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
+// Version 1.28.0 — jauges par défaut : 📐, composantes 100/0/52/53/77/0 (décision de l'utilisateur, 19 décembre).
 // Version 1.27.0 — jauges par défaut : composantes 100/55/38,5/38,5/53,5/59,5 (orange ≈ 14,25 °C en 2000).
 // Version 1.26.0 — jauges par défaut : composantes 100/55/35/35/50/58 (14,2 °C en 2000 sur les états refaits).
 // Version 1.25.0 — jauges par défaut : composantes 100/55/40/40/55/60 (14,2 °C en 2000) ; 🧮 compensation en commentaire.
@@ -16,7 +17,7 @@
 // Version 1.18.0 — humidité de surface 0 %, T des enclumes 0 %, neige 100 % (décision de l'utilisateur).
 // Version 1.17.0 — une jauge par paramètre (16 dans baryByGroup, familles dépliées par tuning.js).
 // Version 1.15.0 — SUBTIL = l'exposant du sulfate seul (groupe OZONE retiré) ; jauges FROID 30 / CHAUD 55 / SUBTIL 80 inchangées.
-// Date: [December 18, 2026]
+// Date: [December 19, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -118,11 +119,14 @@
         //    H_CATABATIQUE_M 50, VENT_FOND_N_M_S 50, H2O_SURFACE_RH_01 0, SULFATE_CCN_EXPONENT 61.11, F_ADIABATIQUE_CONTINENT 100,
         //    R_EFF_GLACE 100, T_ENCLUME 0, F_POLAIRE_MER 83.31, K_MER 74.81, 🪩🍰🌳 100, 🪩🍰🌍 24.90, 🪩🍰❄️ 65.96, 🪩🍰🌳❄️ 0,
         //    LAMBDA_HUMIDE 0, SIGMA_INTERFACE 0, LAT_BAROCLINE_DEG 0, MW_P_RESIDU 0 (projection 108/52/36/32/48/57).
-        baryByGroup: { CDNC_OCEAN_CM3: 3.8, R_EFF_PLUIE: 97.3, LWP_MER: 44, H_CATABATIQUE_M: 49.3, VENT_FOND_N_M_S: 49.3,
-            H2O_SURFACE_RH_01: 3.9, SULFATE_CCN_EXPONENT: 60.4, F_ADIABATIQUE_CONTINENT: 92, R_EFF_GLACE: 97.4,
-            T_ENCLUME: 8, F_POLAIRE_MER: 58.4, K_MER: 55.5,
-            '🪩🍰🌳': 82.9, '🪩🍰🌍': 41.6, '🪩🍰❄️': 61.1, '🪩🍰🌳❄️': 0.9,
-            LAMBDA_HUMIDE: 0.9, SIGMA_INTERFACE: 0.9, LAT_BAROCLINE_DEG: 9, MW_P_RESIDU: 7.5 },
+        // Décision de l'utilisateur (19 décembre) : le réglage par défaut est 📐 (acp_jauges.js JAUGES_PENTE), composantes
+        // 100 / 0 / 52 / 53 / 77 / 0 % : clic d'époque 📱 14,19 °C, 🎢 de 📱 14,11 °C. Le réglage d'avant, 📡 CERES
+        // (100 / 55 / 38,5 / 38,5 / 53,5 / 59,5 %), est gardé dans acp_jauges.js JAUGES_CERES, que le bouton 📡 pose.
+        baryByGroup: { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 85.14, LWP_MER: 34.33, H_CATABATIQUE_M: 40, VENT_FOND_N_M_S: 40,
+            H2O_SURFACE_RH_01: 4.44, SULFATE_CCN_EXPONENT: 51.1, F_ADIABATIQUE_CONTINENT: 77.2, R_EFF_GLACE: 75.39, T_ENCLUME: 2.48,
+            F_POLAIRE_MER: 55.45, K_MER: 48.68,
+            '🪩🍰🌳': 74.35, '🪩🍰🌍': 38.64, '🪩🍰❄️': 93.01, '🪩🍰🌳❄️': 4.53,
+            LAMBDA_HUMIDE: 3.58, SIGMA_INTERFACE: 3.84, LAT_BAROCLINE_DEG: 76.63, MW_P_RESIDU: 0 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page

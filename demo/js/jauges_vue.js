@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.27.0 — 📐 est le réglage par défaut (initDATA.js) ; 📡 CERES pose ses jauges (ACP_JAUGES.JAUGES_CERES).
 // Version 1.26.0 — 📐 pose ses jauges figées (ACP_JAUGES.JAUGES_PENTE).
 // Version 1.25.0 — la colonne grise sous 📡 montre les % de 📡 CERES (le défaut), plus ceux de 🧮 compensation.
 // Version 1.24.0 — 📡 / 📐 lumineux quand les jauges sont leur réglage, éteints sinon.
@@ -85,10 +86,9 @@
             + ' W/m² (à monter), OLR ciel clair 🌑🔆 ' + f(c['🌑🔆']) + ' W/m², réfléchi ciel clair 🪩🔆 ' + f(c['🪩🔆']) + ' W/m². ⏫ : monter la jauge réduit cette compensation ; ⏬ : la baisser.';
     }
 
-    /** 📡 CERES : les jauges par défaut (data/initDATA.js), celles du calage sur CERES à la température mesurée de 📱. */
-    const PENTE_TITRE = '📐 Impact minimal : composantes 100 / 0 / 62 / 62 / 77 / 0 %, la pente 2000 → 2025 la plus faible (0,775 K ; '
-        + '0,832 au défaut, 0,78 mesurés), 2000 tenu à 14,25 °C ; T des enclumes, résidu σ₀ et neige en butée.';
-    const CERES_TITRE = 'Remet le réglage par défaut : composantes 100 / 55 / 38,5 / 38,5 / 53,5 / 59,5 %, la courbe orange à ≈ 14,25 °C en 2000.';
+    /** 📐 Impact minimal : le réglage par défaut (data/initDATA.js) ; 📡 CERES : le réglage du calage sur CERES (acp_jauges.js). */
+    const PENTE_TITRE = '📐 Le réglage par défaut : composantes 100 / 0 / 52 / 53 / 77 / 0 %, pente 2000 → 2025 réduite ; clic d\'époque 📱 à 14,19 °C, 🎢 à 14,11 °C.';
+    const CERES_TITRE = '📡 CERES : composantes 100 / 55 / 38,5 / 38,5 / 53,5 / 59,5 %, la courbe orange à ≈ 14,25 °C en 2000.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
     function pct(p) {
@@ -147,7 +147,7 @@
             const g = window.localStorage.getItem(CLE_ETAT);
             if (g !== null) { const G = JSON.parse(g); if (G.cp.length === composantes.length && !differe(G.attendu)) { etat = G.etat; attendu = G.attendu; } }
         }
-        if (attendu === null || differe(attendu)) { etat = differeDe(window.DEFAULT.TUNING.baryByGroup) ? window.ACP_JAUGES.etatDe(composantes, bg) : window.ACP_JAUGES.etatDefaut(composantes, bg); attendu = Object.assign({}, bg); }
+        if (attendu === null || differe(attendu)) { const A = window.ACP_JAUGES; etat = !differeDe(A.JAUGES_PENTE) ? A.etatPente(composantes) : (!differeDe(A.JAUGES_CERES) ? A.etatCeres(composantes) : A.etatDe(composantes, bg)); attendu = Object.assign({}, bg); }
         return etat;
     }
     function cpLues() { return etatCourant().cp; }
@@ -170,9 +170,9 @@
             + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span><span>🔺</span>'
             + '<span class="jv-comp">' + compensation(c) + '</span>'
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
-            + '<span class="jv-repere" title="📡 CERES (le réglage par défaut) : ' + N.nom + ' à '
-            + window.ACP_JAUGES.CP_DEFAUT[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_DEFAUT[n]) + '%</span>'
-            + '<span class="jv-repere" title="📐 Impact minimal (pente 2000 → 2025 la plus faible, 2000 tenu à 14,25 °C) : ' + N.nom + ' à '
+            + '<span class="jv-repere" title="📡 CERES : ' + N.nom + ' à '
+            + window.ACP_JAUGES.CP_CERES[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_CERES[n]) + '%</span>'
+            + '<span class="jv-repere" title="📐 Le réglage par défaut : ' + N.nom + ' à '
             + window.ACP_JAUGES.CP_PENTE[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_PENTE[n]) + '%</span>'
             + '</div>';
     }
@@ -217,13 +217,12 @@
         });
         conteneur.querySelector('.jv-detail-contenu').innerHTML = detail();
         // 📡 et 📐 s'allument quand les jauges en cours sont leur réglage (à 0,05 point près), sinon s'éteignent.
-        const defaut = window.DEFAULT.TUNING.baryByGroup, A = window.ACP_JAUGES;
-        const pente = A.JAUGES_PENTE;
+        const A = window.ACP_JAUGES, ceres = A.JAUGES_CERES, pente = A.JAUGES_PENTE;
         const egal = function (j) { return Object.keys(j).every(function (k) { return Math.abs(bg[k] - j[k]) < 0.05; }); };
-        conteneur.querySelector('.jv-mesures').classList.toggle('jv-allume', egal(defaut));
+        conteneur.querySelector('.jv-mesures').classList.toggle('jv-allume', egal(ceres));
         conteneur.querySelector('.jv-pente').classList.toggle('jv-allume', egal(pente));
         // Le réglage en cours (📡, 📐 ou null), pour qui l'écoute (CO2 tuning_fenetre.js : branches des scénarios d'Histoire).
-        reglage = egal(defaut) ? '📡' : (egal(pente) ? '📐' : null);
+        reglage = egal(ceres) ? '📡' : (egal(pente) ? '📐' : null);
         window.dispatchEvent(new CustomEvent('jauges:reglage', { detail: reglage }));
     }
 
@@ -268,11 +267,9 @@
             if (el.classList.contains('jv-pas') && 'cp' in el.dataset) changerCp(Number(el.dataset.cp), Math.round(cpLues()[el.dataset.cp]) + Number(el.dataset.pas));
             if (el.classList.contains('jv-pas') && 'jauge' in el.dataset) changer(el.dataset.jauge, Math.round(window.DATA['🎚️'].baryByGroup[el.dataset.jauge]) + Number(el.dataset.pas));
             if (el.classList.contains('jv-mesures')) {
-                const defaut = Object.assign({}, window.DEFAULT.TUNING.baryByGroup);
-                poser(defaut);
-                etat = window.ACP_JAUGES.etatDefaut(composantes, defaut);
+                poser(Object.assign({}, window.ACP_JAUGES.JAUGES_CERES));
+                etat = window.ACP_JAUGES.etatCeres(composantes);
                 poserEtat();
-                rafraichir(conteneur);
             }
             if (el.classList.contains('jv-pente')) {
                 poser(Object.assign({}, window.ACP_JAUGES.JAUGES_PENTE));
