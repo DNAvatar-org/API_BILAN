@@ -528,6 +528,55 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
   pièce d'en face : vapeur et nuages polaires en ciel clair et tous ciels (CERES creLW pôles, AIRS).
 - **À comparer** : la loi n'est PAS au lot. Bilan toujours ≈ +1,87 W/m² (étape 12).
 
+## Étape 18 — réglage optimal sur CERES par zone : ce que les jauges rattrapent, et où elles butent
+
+- **Temps estimé** : 1 h 15 (matrice sur la copie 2 × 8 min en parallèle M1 / M4, ajustement borné 5 min, vérification par
+  un vrai calcul 10 min, fiche 15 min).
+- **Objectif** : chiffrer l'erreur CERES qui reste quand les paramètres incertains sont à leur MEILLEUR point dans leurs
+  fourchettes publiées ; lire quels paramètres collent à une borne (= pièce de physique manquante, décision du 16 décembre) et
+  quelles cases de zone restent hors d'atteinte. Ce n'est pas un calage de température : la cible est la mesure CERES à T mesurée.
+- **Essai** : matrice de sensibilité recalculée sur la copie `_api_r213/` (r212 + r213 jusqu'à l'étape 12, sans la loi
+  d'inversion de l'étape 17, refusée) : les 20 jauges à 0 % et 100 %, plus les trois fourchettes que r213 a ouvertes sans jauge
+  (PART_POLAIRE 0,2–0,5 ; montée tropicale mesure HALOE ↔ calcul Rosenlof ; écart du point froid 4,88–8,54 K). Ajustement borné
+  par moindres carrés sur les 12 grandeurs (réfléchi et OLR, tous ciels et ciel clair, trois zones), pondérées par l'aire de zone,
+  réponse linéaire par morceaux (0 % – réf. – 100 %). Puis un vrai calcul au point trouvé (`zones_ceres.js`, `msu_amsu.js`).
+- **Sens de recherche** : les deux (le réglage déplace froid et chaud ensemble) ; d'après l'étape 12 le reste est polaire
+  (OLR −3,20, réfléchi clair +5,18 W/m²) et le réfléchi de 30–60° (−2,14).
+- **Modif** : aucune dans le moteur ; sonde `_sondes/r213_tropopause_zones/matrice_r213.js`, ajustement `ajuste_ceres.py`.
+- **Épistémo** : les jauges sont des fourchettes MESURÉES ou déclarées, l'ajustement ne crée aucun paramètre ; la réponse
+  linéaire par morceaux est une approximation (vérifiée par le vrai calcul). MSU n'entre pas dans l'ajustement : il juge après.
+- **Crédence** : 70 % que le réglage optimal laisse les pôles hors d'atteinte (aucune jauge ne porte l'OLR clair polaire, r201a).
+- **Résultat** (à T mesurée 14,26 °C ; matrice `matrice_r213_0.out` M1 + `_1.out` M4, références identiques ; ajustement
+  `ajuste_ceres.py` → `ajuste_ceres.out` / `.json` ; vrai calcul au point A `zbd_A.out` M4, `m_A.out` M4) :
+  - référence = jauges de la copie, PART_POLAIRE 0,35 (son défaut ; l'étape 12 était à 0,5) : écart à CERES du bilan **+1,12** W/m²,
+    écart quadratique par zone (pondéré par l'aire) 3,76 W/m² ;
+  - **A (pondéré par l'aire), vrai calcul** : écart du bilan **+1,12 → +0,10** W/m² ; prédiction linéaire confirmée à ≤ 0,3 W/m² ;
+    moteur − CERES (W/m²) :
+
+    | zone | réfléchi | réfléchi clair | OLR | OLR clair |
+    |---|---|---|---|---|
+    | tropiques | +0,74 → **+1,46** | −1,44 → −0,37 | +0,09 → −0,42 | −0,35 → −0,16 |
+    | 30–60° | −2,07 → **−1,66** | −0,80 → −0,39 | +0,15 → **+1,14** | −1,16 → +0,12 |
+    | 60–90° | −1,52 → **−2,18** | +5,31 → **+4,19** | −4,67 → −1,03 | −5,07 → **−2,32** |
+    | globe | −0,17 | +0,23 | +0,07 | −0,35 |
+
+  - B (zones égales, prédiction) : écart du bilan −0,45, quadratique 2,86 : même diagnostic, autres bornes ;
+  - **11 paramètres sur 23 en borne** dans A : R_EFF_PLUIE 0, LWP_MER 100, K_MER 100, F_POLAIRE_MER 100, 🪩🍰❄️ 100,
+    PART_POLAIRE 100 (0,5), ECART_PF 100 (8,54 K), LAMBDA_HUMIDE 0, SIGMA_INTERFACE 0 (+ CDNC_OCEAN, MW_P_RESIDU, W_CALCUL déjà
+    en borne à la référence) ; déplacés sans borne : H_CATABATIQUE 40 → 4, 🪩🍰🌳 74 → 15, T_ENCLUME 2,5 → 38, SULFATE 51 → 84 ;
+  - **MSU (test direct de l'air) se dégrade** : Σ12 |écart| 21,3 (réf., `m_w35.out`) → **23,1 K** ; 30–60° MT −0,62 → +2,13,
+    TP +2,16 → +3,86 ; pôles LT −4,53 → −1,79 ✅, MT −3,37 → +0,33 ✅, TP −1,24 → +4,23, LS −2,43 → +3,41 ; tropiques LS −2,48 → −1,32.
+- **Verdict** : ❌ comme réglage, ✅ comme diagnostic. Les jauges ferment le bilan global (+0,10 W/m²) mais en DÉPLAÇANT la
+  compensation : l'OLR des pôles et de 30–60° est rattrapé par un air trop chaud au-dessus de 500 hPa (profil : LAMBDA_HUMIDE et
+  SIGMA_INTERFACE en borne, stratosphère polaire +3,4 K), que MSU réfute ; l'écart quadratique par zone ne descend que de 3,76 à
+  2,6 W/m². Hors d'atteinte de toute jauge : **réfléchi de ciel clair polaire +4,2** (surface polaire trop brillante, 🪩🍰❄️ déjà
+  en borne), **OLR clair polaire −2,3**, réfléchi de 30–60° −1,7 et tropical +1,5 (nuages, LWP_MER et R_EFF_PLUIE en borne en sens
+  opposés). Ce sont les pièces de physique manquantes ; le réglage A n'est pas posé (règle 4). ECHECS : une ligne.
+- **Prochaine étape** : (a) ajustement CERES + MSU ensemble (la sonde de matrice lit aussi les canaux MSU : 2 × 8 min), pour
+  savoir ce qui reste quand l'air est tenu par sa mesure ; (b) l'albédo de ciel clair polaire (+4,2 W/m²) : neige et banquise
+  au soleil contre CERES clair par bande et NSIDC/CLARA-A3 — le plus gros résidu, et aucune jauge ne le porte.
+- **À comparer** : écart du bilan à CERES +1,12 W/m² (référence) ; la pièce suivante doit être jugée à air tenu par MSU.
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
