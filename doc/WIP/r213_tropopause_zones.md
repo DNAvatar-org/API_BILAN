@@ -577,6 +577,52 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
   au soleil contre CERES clair par bande et NSIDC/CLARA-A3 — le plus gros résidu, et aucune jauge ne le porte.
 - **À comparer** : écart du bilan à CERES +1,12 W/m² (référence) ; la pièce suivante doit être jugée à air tenu par MSU.
 
+## Étape 19 — réglage optimal sur CERES ET MSU : l'erreur qui reste quand l'air est tenu par sa mesure
+
+- **Temps estimé** : 1 h (sonde 10 min, matrice 2 × 9 min M1 / M4, ajustement 5 min, vrai calcul 10 min, fiche 15 min).
+- **Objectif** : l'étape 18 a fermé le bilan en réchauffant l'air (MSU Σ12 21,3 → 23,1 K) ; ici le réglage doit tenir CERES par
+  zone ET les températures de brillance MSU/AMSU par zone ; ce qui reste alors est la vraie pièce manquante.
+- **Essai** : même matrice (20 jauges + 3 fourchettes de r213, copie `_api_r213/`), chaque cas lisant aussi LT, MT, TP, LS par
+  zone (construction de `msu_bd.js`) ; ajustement borné sur 12 grandeurs CERES (W/m²) + 12 MSU (K), pondérées par l'aire de zone,
+  chacune divisée par son incertitude : CERES 1 W/m² par zone (EBAF, ordre de grandeur du biais zonal), MSU 1,5 K (précision de
+  la méthode des poids, contrôlée sur CIRA-86) ; TP 3 K (2,3 à 3,5 K de précision).
+- **Sens de recherche** : les deux ; d'après l'étape 18, l'air de 30–60° et la haute atmosphère polaire ne doivent plus se
+  réchauffer, donc l'OLR polaire et le réfléchi clair polaire devraient rester hors d'atteinte.
+- **Modif** : aucune dans le moteur ; sonde `matrice_r213_msu.js`, ajustement `ajuste_ceres_msu.py`.
+- **Épistémo** : les incertitudes ci-dessus sont des CHOIX de pondération (déclarés), pas des mesures d'erreur ; le résultat
+  se lit aussi à poids MSU × 0,5 et × 2 pour voir s'il en dépend.
+- **Crédence** : 75 % que l'albédo de ciel clair polaire (+4 W/m²) reste le premier résidu.
+- **Résultat** (à T mesurée ; matrice `matrice_r213_msu_0.out` M1 + `_1.out` M4 ; `ajuste_ceres_msu.py` → `.out` / `.json` ;
+  vrai calcul au point « MSU × 1 » `zbd_J.out` M4, `m_J.out` M1 ; référence MSU `m_w35.out`, même sonde) :
+  - **vrai calcul** : écart du bilan à CERES **+1,12 → +0,09 W/m²** ; CERES quadratique par zone 3,76 → 2,70 W/m² (2,64 à l'étape 18,
+    CERES seul) ; **MSU Σ12 21,3 → 19,9 K** (23,1 à l'étape 18) ; prédiction de la matrice confirmée à ≤ 0,3 W/m² et ≤ 0,5 K ;
+  - moteur − mesure au point trouvé :
+
+    | zone | réfléchi | réfl. clair | OLR | OLR clair | LT | MT | TP | LS |
+    |---|---|---|---|---|---|---|---|---|
+    | tropiques | +1,64 | −0,33 | −0,05 | +0,01 | −0,83 | +0,36 | +2,53 | −1,46 |
+    | 30–60° | −1,64 | −0,42 | +0,73 | −0,28 | +0,40 | +1,31 | **+2,94** | −0,86 |
+    | 60–90° | −2,50 | **+4,13** | −1,61 | **−2,63** | **−2,52** | −0,47 | **+3,33** | **+2,88** |
+
+  - stable sous les trois pondérations (MSU × 0,5 / 1 / 2 : CERES 2,66 / 2,70 / 2,78 W/m², MSU Σ12 20,7 / 19,7 / 18,4 K, mêmes
+    résidus à ±0,4) ;
+  - **en borne dans les trois** : ECART_PF 100 (8,54 K), F_POLAIRE_MER 100, 🪩🍰❄️ 100, H2O_SURFACE_RH 0, SIGMA_INTERFACE 0,
+    LAMBDA_HUMIDE 0 (+ CDNC_OCEAN, MW_P_RESIDU, W_CALCUL déjà en borne à la référence) ; K_MER 88–100, PART_POLAIRE 0,46–0,5 ;
+    déplacés : 🪩🍰🌳 74 → 14–16, H_CATABATIQUE 40 → 2 (sauf MSU × 2), SULFATE 51 → 6 (MSU × 1) ou 67 (× 2) : mal contraints.
+- **Verdict** : ✅ diagnostic, réglage non posé (règle 4 ; neuf paramètres en borne = physique manquante). À air tenu par MSU, les
+  jauges ferment encore le bilan global (+0,09 W/m²) sans dégrader MSU, mais pas les zones. Ce qui reste, et qu'aucune
+  pondération ne déplace : **(1) 60–90° en ciel clair : réfléchi +4,1, OLR −2,6 W/m², basse troposphère −2,5 K** — une surface
+  polaire trop brillante ET trop froide sous un air trop froid : trop de neige ou de glace, ou trop peu de chaleur apportée
+  aux pôles (transport, METHODE § 3) ; **(2) TP trop chaud de 2,5 à 3,3 K partout, stratosphère polaire +2,9 K** : la
+  troposphère haute et la tropopause chaudes servent à rendre l'OLR que la surface polaire ne donne pas (PART_POLAIRE et
+  point froid poussés au bout) ; **(3) réfléchi tous ciels tropical +1,6 et de 30–60° −1,7** : nuages, en sens opposés.
+  Crédence de (1) comme premier résidu : confirmée (75 % → 85 %).
+- **Prochaine étape** : (1) contre NSIDC (étendue de banquise par mois) et CLARA-A3 / CERES clair (albédo de surface 60–90°) sur
+  le même état : surface trop englacée ou trop brillante à couverture juste ? Le résultat dit si la pièce est l'albédo de la
+  neige et de la glace, ou le transport vers les pôles.
+- **À comparer** : la pièce polaire doit être CHAUDE en surface polaire (−2,5 K de LT) et froide au sommet (+2,6 W/m² d'OLR clair
+  à rendre) : elle rendrait la stratosphère et le point froid à leurs valeurs mesurées.
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
