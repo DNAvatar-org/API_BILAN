@@ -326,11 +326,47 @@ loi dans chaque cas, pas un réglage (règle 4).
 | **Crédence** | 65 % (le refroidissement de la TTL par la montée est établi ; sa part dans les 7–10 K manquants ne l'est pas) | forme 70 % ; coefficients 40 % ; fermeture de l'état clair 30 % tant que le verrou tient |
 | **Lecture en cours** | Mote 1996, Rosenlof 1995, Niwano 2003, Schoeberl 2008, Fueglistaler 2009, Gettelman & Forster 2002 | Pithan 2014 (texte), fréquences des états à SHEBA et N-ICE2015, durée des épisodes, Persson 2002 (flux à SHEBA) |
 | **Test direct** | CIRA tropiques 100 / 50 hPa, point froid IGRA2, MSU LS, vapeur 4–5 ppmv | T850 − Ts par mois : SHEBA (`_sondes/r213_tropopause_zones/sheba_inversion.out`) et IGRA (Eureka, Alert, tous sondages) ; MSU LT / MT pôles |
-| **Résultat** | — | — |
-| **Verdict** | — | — |
+| **Résultat** | étape 12 : OLR globe −0,93 → −0,42 W/m², vapeur 6,48 → 5,46 ppmv, MSU Σ12 19,3 → 19,2 K | — |
+| **Verdict** | ✅ au lot (étape 12) | — |
 | **À comparer** | A est froid au sommet (vapeur en moins) | B est froid au sommet mais REFROIDIT la surface polaire : ils ne s'équilibrent pas entre eux ; la pièce chaude due reste Rayleigh (registre) |
 
 Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
+
+## Étape 12 — piste A : montée tropicale mesurée par niveau
+
+- **Temps estimé** : 1 h (fait : lecture 6 min en parallèle, code 10 min, sondes M1 + M4 15 min).
+- **Objectif** : diminuer la compensation ; forme verticale de la stratosphère tropicale (étape 10).
+- **Essai** : la vitesse de montée tropicale de Brewer-Dobson à la pression de chaque couche, au lieu de 0,3 mm/s partout.
+- **Sens de recherche** : froid (TTL plus froide → moins de vapeur), d'après CERES, CIRA, MSU.
+- **Sources** (lecture par un second agent, textes intégraux) : MESURE Mote et al. 1998, JGR 103:8651, doi:10.1029/98JD00203,
+  fig. 1, vitesse des marques de vapeur HALOE (14° S–14° N, 1992–1997) : 0,42 / 0,27 / 0,22 / 0,20 / 0,31 / 0,38 / 0,42 / 0,41
+  mm/s à 100 / 83 / 68 / 46 / 32 / 21,5 / 14,7 / 10 hPa (lu sur la figure à ±0,03) ; même figure, CALCUL de Rosenlof 1995 mis à
+  jour : 0,31 / 0,21 / 0,24 / 0,26 / 0,35 / 0,49 / 0,63 / 0,62. Concordants avec Abalos et al. 2012 (ACP 12:11505, ≤ 40 %),
+  Schoeberl et al. 2008 (minimum 0,3 vers 20 km, résumé) et Fueglistaler et al. 2009 (chauffage nul à 125 hPa en ciel clair).
+  Le flux de masse constant (w ∝ 1/ρ) est réfuté par ces mesures.
+- **Modif** (copie) : `physics/physics.js` v2.34.0, `EARTH.BREWER_DOBSON.W_PROFIL` (mesure) et `W_PROFIL_CALCUL` (Rosenlof),
+  `W_ASCENSION_M_S` retiré ; `radiative/calculations.js` v1.38.0, `equilibreStratosphere` lit w à la pression du milieu de
+  chaque couche (interpolation en ln p, tenue aux bouts) ; la descente de 30–60° et des pôles suit couche par couche (masse
+  conservée à pression égale).
+- **Épistémo** : physique (refroidissement adiabatique de la montée) ; w(p) = MESURE. Choix déclarés : sous 100 hPa w tenu à sa
+  valeur de 100 hPa (la montée n'y est pas séparable de la convection) ; mesure (HALOE) et calcul (Rosenlof) bornent une jauge.
+  PART_POLAIRE reste une jauge : MSU LS pôles −2,43 K à 0,35, +1,86 K à 0,5 → zéro vers 0,44.
+- **Crédence** : 80 %.
+- **Résultat** (PART_POLAIRE 0,5 ; `m_pp5.out` → `m_w.out`, `zbd_pp5.out` → `zbd_w.out`, `d5_pp5.out` → `d5_w.out`) :
+  - CERES, moteur − mesure (W/m²) : OLR globe −0,93 → **−0,42** ; tropiques −0,22 → +0,08 ; 30–60° −0,53 → −0,08 ; pôles
+    −4,69 → **−3,20** ; OLR clair globe −1,63 → −1,22 ; réfléchi inchangé ; **bilan +2,38 → ≈ +1,87** ;
+  - vapeur de la stratosphère 6,48 → **5,46 ppmv** (mesuré 4–5) ; tropopause tropicale 149 → 147 hPa ; point froid 196,6 →
+    195,4 K (IGRA2 191–195) ;
+  - tropiques − CIRA : 100 hPa +3,4 → +2,2 K ; 50 hPa −7,6 → −6,9 ;
+  - MSU (K) : Σ12 19,3 → 19,2 ; LS 30–60° −3,72 → −2,39 ; LS pôles −0,65 → +1,86 ; TP pôles −0,50 → +1,97 ; MT pôles −3,01 →
+    −1,63 ; LT pôles −4,37 → −3,57 ;
+  - à PART_POLAIRE 0,35 (`m_w35.out`, `zbd_w35.out`) : Σ12 21,3, OLR pôles −4,65 : moins bon.
+- **Verdict** : ✅ loi mesurée, test direct passé (vapeur, point froid, 100 et 50 hPa dans le bon sens, MSU égal ou mieux) → au
+  lot. Pièce FROIDE au sommet (+0,5 W/m² d'OLR). Reste : 50 hPa tropical −6,9 K (le chauffage de l'ozone y manque : défaut D1),
+  tropopause tropicale toujours vers 147 hPa (la TTL basse, 150–100 hPa, n'est pas portée).
+- **Prochaine étape** : piste B (inversion polaire), lecture en cours. Variante Rosenlof (`__WCALCUL__`) à passer avec le
+  recalage des jauges.
+- **À comparer** : bilan ≈ +1,87 W/m² ; le lot r213 est froid (≈ −2,0 W/m² depuis r212) sans pièce chaude encore.
 
 ### En parallèle de l'étape 9 (20 décembre)
 
