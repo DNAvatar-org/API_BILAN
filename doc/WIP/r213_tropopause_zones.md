@@ -309,6 +309,29 @@ réanalyses et produits de modèles ≤ 40 % ; fourchettes imposées sans source
   Rosenlof 1995), à lire dans les PDF avant le code. ≈ 1 h.
 - **À comparer** : bilan +2,38 W/m² (8 couches, étape 8).
 
+## Étape 11 — deux pistes menées en parallèle : montée tropicale par niveau (A) et inversion polaire d'hiver (B)
+
+Les 20 jauges du Tuning n'agissent sur aucun des deux défauts (nuages, albédos, troposphère, sulfate, océan) : il faut une
+loi dans chaque cas, pas un réglage (règle 4).
+
+| | **A — stratosphère tropicale (TTL)** | **B — inversion polaire d'hiver** |
+|---|---|---|
+| **Temps estimé** | 1 h (lecture 20 min, code 15 min, sondes M1 + M4 10 min) | 2 h (lecture 30 min, code 45 min, juges 45 min) |
+| **Objectif** | moins de vapeur dans la stratosphère → plus d'OLR ; forme verticale juste | OLR polaire (−4,7 W/m² sous CERES) et profil polaire (MSU LT −4,4, MT −3,0 K) |
+| **Défaut mesuré** | tropiques − CIRA : +0,5 à +3,4 K vers 100 hPa, −8,9 K à 50 hPa ; point froid 199 K pour 191–195 (IGRA2) ; vapeur 6,5 ppmv | T850 − Ts : moteur −5 à −8 K toute l'année ; SHEBA +3,8 K en annuel, +9 à +10,5 K en déc.–févr. ; IGRA côtier ≈ 0 en annuel |
+| **Essai** | vitesse de montée de Brewer-Dobson qui DÉCROÎT avec l'altitude (plus forte vers 100 hPa, plus faible au-dessus), au lieu de 0,3 mm/s partout | mélange mensuel de deux états (Stramler 2011) : T850 − Ts = p·ΔT_opaque + (1 − p)·ΔT_clair, p = part de nuages bas LIQUIDES (phase du moteur) |
+| **Sens de recherche** | froid (TTL plus froide → moins de vapeur), d'après CERES, CIRA, MSU LS | froid au sommet (air libre polaire plus chaud émet plus), d'après CERES pôles et MSU ; ⚠️ surface plus froide → banquise et calottes (r196f E1 : −3,8 K à 60–90° N) |
+| **Modif prévue** | `EARTH.BREWER_DOBSON` : w(p) mesuré au lieu de W_ASCENSION ; `equilibreStratosphere` lit w au niveau de chaque couche | colonne polaire : sol découplé de l'air libre en état clair, bilan de surface de l'état clair (conduction glace + neige, flux sensible), moyenne mensuelle par les boîtes de `saisons.js` |
+| **Épistémo** | physique : refroidissement adiabatique de la montée ; w(p) = MESURE (horloge de vapeur HALOE / MLS) ; la forme exacte → jauge si les sources divergent | forme à deux états = mesure (SHEBA) ; ε_atm 0,6 / 0,9 = un seul site → jauge ; durée de l'état clair = verrou, à mesurer (N-ICE2015, Persson 2002) |
+| **Crédence** | 65 % (le refroidissement de la TTL par la montée est établi ; sa part dans les 7–10 K manquants ne l'est pas) | forme 70 % ; coefficients 40 % ; fermeture de l'état clair 30 % tant que le verrou tient |
+| **Lecture en cours** | Mote 1996, Rosenlof 1995, Niwano 2003, Schoeberl 2008, Fueglistaler 2009, Gettelman & Forster 2002 | Pithan 2014 (texte), fréquences des états à SHEBA et N-ICE2015, durée des épisodes, Persson 2002 (flux à SHEBA) |
+| **Test direct** | CIRA tropiques 100 / 50 hPa, point froid IGRA2, MSU LS, vapeur 4–5 ppmv | T850 − Ts par mois : SHEBA (`_sondes/r213_tropopause_zones/sheba_inversion.out`) et IGRA (Eureka, Alert, tous sondages) ; MSU LT / MT pôles |
+| **Résultat** | — | — |
+| **Verdict** | — | — |
+| **À comparer** | A est froid au sommet (vapeur en moins) | B est froid au sommet mais REFROIDIT la surface polaire : ils ne s'équilibrent pas entre eux ; la pièce chaude due reste Rayleigh (registre) |
+
+Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
