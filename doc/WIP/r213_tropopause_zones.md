@@ -256,6 +256,50 @@ réanalyses et produits de modèles ≤ 40 % ; fourchettes imposées sans source
 - **Prochaine étape** : hauteur de la tropopause tropicale (D2) : la parcelle tropicale atteint son plancher trop bas.
 - **À comparer** : pièce chaude au sommet (+0,37 W/m²) après quatre froides : le lot r213 reste froid de −1,5 W/m² au total.
 
+## Étape 9 — tropopause tropicale trop basse : d'abord la résolution des couches
+
+- **Temps estimé** : 45 min.
+- **Objectif** : diminuer la compensation ; la tropopause tropicale à 149 hPa (≈ 95 mesurés) laisse 6,5 ppmv de vapeur entrer
+  dans la stratosphère (≈ 4–5 mesurés) : la vapeur en trop retient de l'OLR.
+- **Essai** : la parcelle tropicale s'arrête sur la couche 0 de la stratosphère (202,5 K), qui couvre 149 → 72 hPa. Les couches
+  0 et 1 tropicales sont presque isothermes (202,5 K à 100 hPa et à 50 hPa ; CIRA : 199 et 210 K, `m_pp5.out` contre
+  `_donnees_brutes/cira86/zonal_annuel.json` : +3,4 K à 100 hPa, −7,6 K à 50 hPa). Une couche aussi épaisse ne peut pas porter
+  un point froid. Avant toute loi, essai NUMÉRIQUE : 16 couches au lieu de 8 (couche 0 : 149 → 107 hPa).
+- **Sens de recherche** : froid (tropopause plus haute et plus froide → moins de vapeur → plus d'OLR), d'après CERES et CIRA.
+- **Modif** (copie) : `N_STRATES` 8 → 16 dans `radiative/calculations.js` (ligne marquée DIAG, essai seulement).
+- **Épistémo** : choix numérique, pas de physique. Le nombre de couches doit être celui au-delà duquel le résultat ne bouge
+  plus ; s'il bouge beaucoup, 8 était un biais de résolution (comme la grille spectrale de r197).
+- **Crédence** : 50 % que la résolution soit la cause principale (le reste : une loi du TTL, la zone de transition tropicale).
+- **Résultat** (8 → 16 couches ; MSU `m_pp5.out` → `m_n16.out` sur le M1, CERES `zbd_pp5.out` → `zbd_n16.out` sur le M4) :
+  - tropopause tropicale 13,67 → **13,58 km** : elle ne monte pas ;
+  - la stratosphère moyenne prend un point froid (208,4 / 206,3 / **205,7** / 206,9 K sur les 4 premières couches), mais AU-DESSUS
+    de la tropopause : la parcelle s'arrête toujours sur la couche 0 ;
+  - tropiques, moteur − CIRA : 100 hPa +3,4 → +0,8 K ; 50 hPa −7,6 → −8,8 ; 10 hPa −11,7 → −6,0 ;
+  - MSU, somme des 12 écarts 19,3 → 21,0 K (LS tropiques −2,14 → −3,64) ;
+  - CERES, OLR globe −0,93 → −1,03 W/m² ; bilan +2,38 → +2,48 (−0,1 W/m², sous le seuil de la règle 5).
+- **Verdict** : la résolution N'EST PAS la cause de la tropopause trop basse ❌. Le profil à 8 couches n'est pas convergé en
+  forme (±3 K à 100 hPa, ±6 K à 10 hPa) mais l'est au sommet (0,1 W/m²) : 8 couches gardées (coût), incertitude de résolution
+  déclarée. La cause est PHYSIQUE : la parcelle tropicale s'arrête sur un plancher de 202,5 K quand la tropopause mesurée est à
+  191–195 K (IGRA2, étape 6) ; il manque 7 à 10 K de refroidissement dans la zone de transition tropicale (TTL), entre 150 et
+  95 hPa. Copie remise à 8 couches.
+- **Prochaine étape** : loi de la TTL — refroidissement adiabatique de la montée tropicale à sa vraie vitesse en bas de la
+  stratosphère (la montée est plus forte vers 100 hPa qu'au-dessus : Rosenlof 1995, à relire), ou tropopause posée au niveau où
+  le chauffage radiatif s'annule (Gettelman & Forster 2002). À chercher dans la littérature avant tout code.
+- **À comparer** : bilan +2,38 W/m², vapeur 6,48 ppmv, point froid 196,6 K à 149 hPa.
+
+### En parallèle de l'étape 9 (20 décembre)
+
+- **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
+  `_donnees_brutes/sheba_radiosondes/`, `SOURCE.md`) ; 818 sondages sur 830 ; script et sortie
+  `_sondes/r213_tropopause_zones/sheba_inversion.py` / `.out`. T(850 hPa) − T(air à 2 m), K, par mois d'oct. 1997 à sept. 1998 :
+  +2,8 / +5,8 / **+8,9 / +10,0 / +10,5** / +7,6 / +3,9 / +0,4 / −1,8 / +1,9 / −1,4 / −2,4 ; **moyenne annuelle +3,8 K**
+  (variante robuste +3,9). Réserves : air à 2 m (pas la neige : l'inversion à la neige est plus forte l'hiver), un point qui
+  dérive de 75 à 80° N, une seule année. Crédence 85 % pour la banquise de 1997–98. Juges retenus : IGRA ≈ 0 K en
+  annuel (72–83° N) ; hiver SHEBA ≈ +10 K ; ERA5 (≤ 40 %) −0,4 à −1,5 K en annuel ; moteur −5 à −8 K toute l'année.
+- **Inversion polaire, littérature** : loi des deux états de l'hiver arctique (clair / nuageux opaque ; Stramler 2011, Pithan
+  2014) et colonne saisonnière découplée, cherchées pour une loi lisant les nuages, le transport et l'épaisseur de glace.
+  But : la plus grosse pièce froide disponible (OLR polaire −4,7 W/m² sous CERES ; la sonde r196f E1 rendait +2,6 à +4,5 au nord).
+
 ## Étapes suivantes prévues (temps estimés)
 
 | étape | quoi | temps |
