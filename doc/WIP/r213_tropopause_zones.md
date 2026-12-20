@@ -434,6 +434,32 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
 - **À comparer** : pièce froide d'environ +0,5 W/m² ; la surface polaire n'a pas encore pu répondre (T imposée) : à juger sur
   NSIDC dans le clic libre.
 
+## Étape 15 — piste B : test direct HORS MOTEUR de la loi à deux états sur SHEBA ❌
+
+- **Temps estimé** : 30 min (fait).
+- **Objectif** : savoir si la loi de l'étape 13 rend l'inversion mesurée AVANT de la brancher sur `saisons.js` (2 h de code).
+- **Essai** : l'air libre T850 mesuré est donné ; chaque état met sa surface à l'équilibre, ε σ Ta⁴ − σ Ts⁴ + h (Ta − Ts) +
+  (T_f − Ts)/R = 0 ; I = Ta − Ts mélangée par f_clair = 0,59. Deux versions : T850 du mois pour les deux états ; T850 de chaque état
+  (Graham 2017 : clair 248,2 K, opaque 257,7 K en janv.–févr.).
+- **Sens de recherche** : —(test direct d'une loi).
+- **Modif** : aucune dans le moteur ; `_sondes/r213_tropopause_zones/deux_etats_sheba.py`, sortie `.out`.
+- **Épistémo** : ε 0,6 / 0,9 (Stramler, un site) ; h = 0,95 W/m²/K (flux sensible clair / inversion claire, Persson 2017) ;
+  glace 2 m, k_i 1,0 sur 0,5 m puis 2,0 (Persson 2017) ; neige 0,1–0,4 m, k_s 0,14–0,33 (fourchettes mesurées).
+- **Crédence** : 65 % avant l'essai.
+- **Résultat** :
+  - T850 du mois : biais moyen nov.–mars **+3,1 à +5,1 K** selon k_s et h_s (inversion trop forte) ; décembre 11,1–12,3 pour 8,9 ;
+    janvier 12,0–13,0 pour 9,9 ;
+  - T850 de chaque état : opaque **3,0–4,2 K** pour 6,5 ± 5,9 ✅ ; clair **14,9–18,2 K** pour 12,0 ± 3,0 ❌, dans la barre
+    seulement à neige 0,1 m ET k_s 0,33, deux bornes à la fois.
+- **Verdict** : ❌ test direct non passé pour l'état clair. Ce n'est pas un réglage : l'équilibre de surface de l'état clair
+  exagère l'inversion de ≈ 4 K parce que son bilan mesuré n'est PAS fermé (−20 W/m² à SHEBA et MOSAiC) : il manque ≈ 20 W/m²
+  apportés à la surface claire, que ni la conduction ni le flux sensible mesurés ne portent. Rien codé ; ligne dans ECHECS.
+  L'étape 14 reste valable : la zone demande ≈ −1 K, le moteur a −4,8 K.
+- **Prochaine étape** : chercher ce qui porte les 20 W/m² (mélange intermittent et advection d'air chaud au-dessus de la couche
+  stable, Persson 2017 ; chaleur latente de la croissance de la glace sous la neige ?) avant tout nouveau code de B. En attendant,
+  défaut D1 (stratosphère à 50 hPa, −6,9 K aux tropiques : chauffage de l'ozone).
+- **À comparer** : bilan ≈ +1,87 W/m² (étape 12) ; B aurait donné ≈ +0,5 W/m² d'OLR : reste à trouver.
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
