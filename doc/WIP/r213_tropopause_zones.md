@@ -487,6 +487,47 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
   ≈ −1 K, étape 14).
 - **À comparer** : pièce froide attendue ≈ +0,5 W/m² d'OLR (étape 14) ; surface polaire à juger sur NSIDC.
 
+## Étape 17 — piste B : la loi à deux états branchée dans la copie ❌ pour la zone (banquise ✅, terres et calotte trop fortes)
+
+- **Temps estimé** : 2 h (fait, 1 h 30).
+- **Objectif** : OLR polaire et profil polaire (cible de zone de l'étape 14 : ≈ −1,5 à +1 K).
+- **Essai** : `inversionPolaire` : chaque surface des bandes 60–90° (calotte, terre libre, banquise de chaque latitude, eau
+  libre), à chacun des 24 nœuds de l'année (`SAISONS.etat`), dans les deux états à l'équilibre de surface ; l'air libre est celui
+  dont la surface moyenne des deux états est la surface du nœud ; surface fondante ou eau libre : profil de Held. Banquise :
+  conduction g = F_H/(h_i/k_i + h_s/k_s), h_i et h_s ceux du moteur ; terre et calotte : chaleur rendue par le sol sous le cycle de
+  la boîte (milieu semi-infini, effusivité des boîtes). Le profil de 60–90° prend T(850) = Ts + I (construction de l'étape 14).
+- **Sens de recherche** : froid au sommet, d'après CERES pôles.
+- **Modif** (copie) : `physics/physics.js` v2.35.0 (`EARTH.INVERSION_POLAIRE`, sourcé) ; `physics/saisons.js` v2.20.0
+  (K_NEIGE_MER 0,30 → 0,40, mesuré) ; `physics/meridien.js` v1.25.0 (`SAISONS.etat`) ; `radiative/calculations.js` v1.39.0
+  (`inversionPolaire`, drapeau DIAG `__INV_LOI__`) ; `convergence/calculations_flux.js` (graine : pas d'inversion avant le
+  premier méridien ; la première version plantait à la préparation).
+- **Épistémo** : forme et constantes mesurées (étape 16) ; TAU_CLAIR / TAU_OPAQUE imposés sans source (printemps, automne).
+- **Crédence** : 55 % avant l'essai.
+- **Résultat** (à T mesurée ; `m_loi3.out` M1, `zbd_loi3.out` M4 ; décomposition `m_loi2.out`) :
+
+  | bande | surface | part | I de la loi (K) | juge |
+  |---|---|---|---|---|
+  | sud | calotte | 0,45 | 11,6 | ⚠️ 850 hPa est sous le plateau |
+  | sud | mer (glace 74 %) | 0,56 | 4,3 | SHEBA 3,8 annuel ✅ |
+  | nord | terre libre | 0,49 | 6,9 | IGRA côtier ≈ 0 ❌ |
+  | nord | mer (glace 91 %) | 0,50 | 4,9 | SHEBA 3,8 ✅ (glace du moteur trop étendue ?) |
+
+  Zone : **I = +6,7 K** (Held −4,7). CERES pôles : OLR −3,20 → **+5,82** ; OLR ciel clair −4,18 → **+0,01** ; globe +0,87.
+  MSU pôles : LT −3,57 → **+2,81**, MT −1,63 → **+3,45**, TP +4,59 ; Σ12 19,2 → 23,0 K. La chaleur du sol ne change presque rien
+  (terre 7,8 → 6,9 K ; calotte 11,7 → 11,6).
+- **Verdict** : ❌ pour la zone. Le ciel clair de CERES tombe juste, mais MSU, qui mesure l'air lui-même, le dit trop chaud de
+  3 K : le ciel clair juste vient d'un air trop chaud qui compense un autre défaut du ciel clair polaire (vapeur trop basse ?) —
+  la remarque de l'utilisateur (« un truc qui va dans l'autre sens ») est confirmée, mais ce n'est pas la loi qui est juste. La
+  banquise passe (4,3–4,9 K pour 3,8 à SHEBA) ; l'excès vient des TERRES (6,9 K) et de la CALOTTE (11,6 K). Deux défauts de
+  construction : (1) la calotte antarctique est un plateau à ≈ 3 km : une inversion « 850 hPa − surface » n'y a pas de sens, et la
+  surface du plateau n'est pas celle de la colonne de la zone ; (2) l'inversion est posée en décalant TOUTE la troposphère libre
+  de I − I_held (≈ 11 K), alors qu'une inversion de surface refroidit la surface sous un air libre fixé par le transport.
+- **Prochaine étape** : (a) juger les terres sur IGRA intérieur par mois (Eureka, Alert, Barrow, Iakoutsk : T850 − Ts de tous les
+  sondages) ; (b) sortir la calotte de la loi (plateau : profil propre, à sourcer sur les sondages du Pôle Sud et de Dôme C) ;
+  (c) reconstruire l'insertion : l'air libre reste celui du transport, l'inversion porte sur la couche sous 850 hPa ; (d) la
+  pièce d'en face : vapeur et nuages polaires en ciel clair et tous ciels (CERES creLW pôles, AIRS).
+- **À comparer** : la loi n'est PAS au lot. Bilan toujours ≈ +1,87 W/m² (étape 12).
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
