@@ -409,6 +409,31 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
 - **Prochaine étape** : lire comment la zone 60–90° fait aujourd'hui sa surface et son profil (`zoneHeld`, `saisons.js`,
   banquise) et où la loi s'insère, puis la coder dans la copie.
 
+## Étape 14 — piste B, première marche : combien vaut l'inversion au sommet (I imposée, pas encore la loi)
+
+- **Temps estimé** : 30 min (fait).
+- **Objectif** : mesurer, avant de coder la loi à deux états, ce que l'inversion polaire change au sommet et dans le profil,
+  et quelle inversion de zone les satellites demandent.
+- **Essai** : profil de la zone 60–90° avec T(850 hPa) = Ts + I : l'air libre au-dessus de 850 hPa suit la troposphère de Held
+  partie d'une surface virtuelle telle que T(850) = Ts + I, linéaire de Ts à Ts + I en dessous. I = +3,8 K (SHEBA annuel).
+- **Sens de recherche** : froid (air polaire plus chaud émet plus), d'après CERES pôles et MSU.
+- **Modif** (copie) : `temperatureEnvironnement`, branche 'pol', drapeau DIAG `__INV_K__` (essai seulement).
+- **Épistémo** : I imposée = un essai de sensibilité, pas une loi ; la loi (étape 13) devra la calculer.
+- **Crédence** : —
+- **Résultat** (à T mesurée ; `m_w.out` → `m_inv.out`, `zbd_w.out` → `zbd_inv.out`) :
+  - inversion de la zone : moteur **−4,8 K** (850 hPa 254,5 K sur Ts 259,3) → +3,1 K ; tropopause polaire 8,9 → 9,7 km ;
+  - CERES, OLR − mesure (W/m²) : pôles −3,20 → **+4,72** (dépasse) ; globe −0,42 → +0,69 ; OLR clair pôles −4,18 → −0,47 ;
+  - MSU pôles (K) : LT −3,57 → +1,16 ; MT −1,63 → +2,12 ; TP +1,97 → +3,86 (dépasse).
+  - Interpolés linéairement en I, les zéros : **OLR pôles à I ≈ −1,6 K ; MSU MT à −1,4 K ; MSU LT à +0,8 K**.
+- **Verdict** : ✅ diagnostic. Les satellites et les sondages disent la MÊME chose indépendamment : l'inversion annuelle de la zone
+  60–90° vaut ≈ −1,5 à +1 K (IGRA côtier ≈ 0 ; ERA5 −0,4 à −1,5, ≤ 40 %), et le moteur a −4,8 K. Les 3,8 K de SHEBA sont ceux de la
+  banquise seule ; la zone porte aussi les côtes, les terres et l'Antarctique. À I ≈ −1 K : OLR pôles ≈ +0,6, OLR globe ≈ +0,5
+  W/m² gagné → **bilan ≈ +1,87 → +1,3 W/m²** (estimation linéaire, à mesurer avec la loi).
+- **Prochaine étape** : la loi à deux états (étape 13) doit rendre ≈ −1 K de moyenne de zone ; sa part banquise se juge sur
+  SHEBA (+3,8 annuel, +10 l'hiver), le reste sur IGRA par station (Eureka, Alert, Barrow, côtes de l'Antarctique).
+- **À comparer** : pièce froide d'environ +0,5 W/m² ; la surface polaire n'a pas encore pu répondre (T imposée) : à juger sur
+  NSIDC dans le clic libre.
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
