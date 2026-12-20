@@ -287,6 +287,28 @@ réanalyses et produits de modèles ≤ 40 % ; fourchettes imposées sans source
   le chauffage radiatif s'annule (Gettelman & Forster 2002). À chercher dans la littérature avant tout code.
 - **À comparer** : bilan +2,38 W/m², vapeur 6,48 ppmv, point froid 196,6 K à 149 hPa.
 
+## Étape 10 — la parcelle tropicale monte jusqu'au point froid de la colonne
+
+- **Temps estimé** : 15 min (fait).
+- **Objectif** : relever la tropopause tropicale (étape 9) sans aucun nombre.
+- **Essai** : le plancher tropical = la couche LA PLUS FROIDE de la stratosphère tropicale (moyenne + écart de Brewer-Dobson),
+  au lieu de la couche 0 : la convection monte tant que l'environnement est plus froid qu'elle (tropopause du point froid). À
+  16 couches (à 8, couches 0 et 1 sont égales : rien à gagner).
+- **Sens de recherche** : froid (moins de vapeur), d'après CERES et IGRA2.
+- **Modif** (copie) : `planchersZones`, drapeau DIAG `__POINTFROID__` ; `N_STRATES` 16 le temps de l'essai, remis à 8.
+- **Épistémo** : physique (ajustement radiatif-convectif, Manabe & Strickler 1964 : T = max(parcelle, stratosphère)) ; aucun
+  nombre.
+- **Crédence** : 60 % avant l'essai.
+- **Résultat** (`m_n16.out` → `m_pf16.out`, `zbd_n16.out` → `zbd_pf16.out`) : tropopause tropicale 13,58 → **14,04 km** ;
+  point froid ≈ 199 K (205,4 − 6,4) pour 191–195 mesurés ; tropiques − CIRA 100 hPa +0,8 → +0,5 K, 50 hPa −8,8 → −8,9 ;
+  MSU Σ12 21,0 → 21,8 K ; OLR globe −1,03 → −1,06 W/m² (rien).
+- **Verdict** : juste en principe, sans effet mesurable ❌ (le point froid de la colonne n'est que 1,5 K sous la couche 0). Le
+  défaut est la FORME verticale de la stratosphère tropicale : trop chaude vers 100 hPa, trop froide de 9 K à 50 hPa. Une vitesse
+  de montée uniforme ne peut pas faire les deux : il faut une montée plus forte en bas (refroidit la TTL) et plus faible au-dessus.
+- **Prochaine étape** : vitesse de Brewer-Dobson qui décroît avec l'altitude, MESURÉE (horloge de la vapeur de HALOE, Mote 1996 ;
+  Rosenlof 1995), à lire dans les PDF avant le code. ≈ 1 h.
+- **À comparer** : bilan +2,38 W/m² (8 couches, étape 8).
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
