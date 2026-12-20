@@ -324,7 +324,7 @@ loi dans chaque cas, pas un réglage (règle 4).
 | **Modif prévue** | `EARTH.BREWER_DOBSON` : w(p) mesuré au lieu de W_ASCENSION ; `equilibreStratosphere` lit w au niveau de chaque couche | colonne polaire : sol découplé de l'air libre en état clair, bilan de surface de l'état clair (conduction glace + neige, flux sensible), moyenne mensuelle par les boîtes de `saisons.js` |
 | **Épistémo** | physique : refroidissement adiabatique de la montée ; w(p) = MESURE (horloge de vapeur HALOE / MLS) ; la forme exacte → jauge si les sources divergent | forme à deux états = mesure (SHEBA) ; ε_atm 0,6 / 0,9 = un seul site → jauge ; durée de l'état clair = verrou, à mesurer (N-ICE2015, Persson 2002) |
 | **Crédence** | 65 % (le refroidissement de la TTL par la montée est établi ; sa part dans les 7–10 K manquants ne l'est pas) | forme 70 % ; coefficients 40 % ; fermeture de l'état clair 30 % tant que le verrou tient |
-| **Lecture en cours** | Mote 1996, Rosenlof 1995, Niwano 2003, Schoeberl 2008, Fueglistaler 2009, Gettelman & Forster 2002 | Pithan 2014 (texte), fréquences des états à SHEBA et N-ICE2015, durée des épisodes, Persson 2002 (flux à SHEBA) |
+| **Lecture** | faite (étape 12) | faite (étape 13) : verrou levé par la conduction mesurée |
 | **Test direct** | CIRA tropiques 100 / 50 hPa, point froid IGRA2, MSU LS, vapeur 4–5 ppmv | T850 − Ts par mois : SHEBA (`_sondes/r213_tropopause_zones/sheba_inversion.out`) et IGRA (Eureka, Alert, tous sondages) ; MSU LT / MT pôles |
 | **Résultat** | étape 12 : OLR globe −0,93 → −0,42 W/m², vapeur 6,48 → 5,46 ppmv, MSU Σ12 19,3 → 19,2 K | — |
 | **Verdict** | ✅ au lot (étape 12) | — |
@@ -367,6 +367,47 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
 - **Prochaine étape** : piste B (inversion polaire), lecture en cours. Variante Rosenlof (`__WCALCUL__`) à passer avec le
   recalage des jauges.
 - **À comparer** : bilan ≈ +1,87 W/m² ; le lot r213 est froid (≈ −2,0 W/m² depuis r212) sans pièce chaude encore.
+
+## Étape 13 — piste B : note de conception de l'inversion polaire d'hiver (avant tout code)
+
+- **Temps estimé** : lecture 6 min (fait, second agent) ; code 1 h 30 ; juges 45 min.
+- **Objectif** : OLR polaire (−3,20 W/m² sous CERES après l'étape 12), profil polaire (MSU LT −3,6, MT −1,6 K), T850 − Ts (moteur
+  −5 à −8 K, SHEBA +3,8 K en annuel).
+- **Le verrou de l'étape 11 est levé.** L'état clair n'est pas « transitoire » : la peau de neige répond en moins d'un jour,
+  les épisodes durent 2 à 14 jours (Morrison 2012 ; Persson 2017, Clim. Dyn. 49:1341, CC BY) ; chaque état est à l'équilibre de
+  surface. Les −20 W/m² de bilan non fermé de SHEBA et MOSAiC sont un biais de flux (conduction « estimation grossière »,
+  Persson 2002). La fermeture se fait par la CONDUCTION mesurée : la stabilité de l'état clair varie d'un facteur 2 quand k_s
+  varie d'un facteur 2 (Pithan 2014, chap. 4 de sa thèse, texte lu), et k_s mesuré 0,14–0,33 W/m/K couvre l'écart 22 → 13 K.
+- **Mesures retenues (juges et entrées)** :
+  - part de l'état clair en novembre–mars : SHEBA 0,59, stations North Pole 0,63, MOSAiC 0,64–0,65 (Duffey et al. 2025, JGR-Atm
+    130, doi:10.1029/2024JD041412 ; Shupe et al. 2026, Elementa 14:1) ; l'opaque contient du liquide 79–84 % du temps ;
+  - modes en janvier–février (Graham et al. 2017, JGR-Atm 122:5716, table 1) : SHEBA clair T2m −37 °C, T850 − T2m 12,0 ± 3,0,
+    LWd 130 W/m², vent 4 m/s ; opaque −22 °C, 6,5 ± 5,9, LWd 225, vent 9 m/s ; moyenne SHEBA 10,7 (janv.–févr.), 8,3 ± 0,4
+    (nov.–mars) ;
+  - flux par état (Persson 2017, déc.–févr.) : clair turbulent +11,4 et conduction +11,6 W/m² vers la surface ; opaque
+    conduction +5,0, turbulent −2,3 ;
+  - pentes : −0,5 K par K de T2m, −0,67 K par m/s de vent (SHEBA).
+- **Loi** (une par mois, dans les boîtes de `saisons.js`, zone 60–90°) :
+  1. deux états à l'ÉQUILIBRE de surface : NetLW(Ts) + H_s + F_c = 0 ;
+  2. LWd opaque = émission de la base du nuage (≈ l'air du sommet de l'inversion, ε ≈ 1) ; LWd clair = transfert de ciel clair
+     du moteur (glace mince comprise) ;
+  3. F_c = (T_f − Ts)/(h_i/k_i + h_s/k_s), T_f = −1,8 °C, k_i = 2,0 (1,0 dans le haut), k_s = 0,3 (0,14 = borne froide → jauge),
+     h_i et h_s : banquise et neige du moteur ;
+  4. H_s = ρ c_p C_H(ζ) U (T_a − Ts), stabilité de Grachev 2007 (φ_h de SHEBA), U clair 4 / opaque 9 m/s (mesures SHEBA) ;
+  5. inversion du mois = f_clair·I_clair + (1 − f_clair)·I_opaque ; f_clair = 1 − part de nuages bas LIQUIDES du moteur (sa
+     phase), jugée contre 0,59–0,65 ; l'été, surface en fonte (Ts ≤ 273 K).
+- **Épistémo** : physique (bilans de surface) ; entrées mesurées (k, U, épaisseurs). Paramètres incertains → jauges : k_s
+  (0,14–0,33), f_clair si la phase du moteur ne le donne pas. ⚠️ Non établi : épaisseur de neige représentative (Sturm 2002 non
+  lu) ; le dégagement du ciel par mélange latéral (Persson 2017) contre la microphysique (Pithan) ; f_clair dépend des
+  intrusions d'air humide, pas encore une loi.
+- **Crédence** : forme 80 % ; fermeture par la conduction 65 % ; f_clair par la phase du moteur 40 %.
+- **Test direct** : T850 − Ts par mois contre SHEBA (`_sondes/r213_tropopause_zones/sheba_inversion.out`) ; modes 12 / 6,5 K ;
+  MSU LT / MT pôles ; OLR pôles CERES.
+- **Risque déclaré (à comparer)** : la surface polaire se refroidit (r196f E1 : −3,8 K à 60–90° N, calottes 32,8 Mkm²) ; ce
+  refroidissement doit être porté par la banquise du moteur, jugée sur NSIDC. Pièce froide au sommet ; le lot r213 n'a toujours
+  aucune pièce chaude (Rayleigh, registre).
+- **Prochaine étape** : lire comment la zone 60–90° fait aujourd'hui sa surface et son profil (`zoneHeld`, `saisons.js`,
+  banquise) et où la loi s'insère, puis la coder dans la copie.
 
 ### En parallèle de l'étape 9 (20 décembre)
 
