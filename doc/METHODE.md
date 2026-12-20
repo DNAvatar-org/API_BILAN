@@ -3,7 +3,9 @@
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 
 Ce fichier dit COMMENT travailler sur ce moteur, et où en est le travail en cours. `ETAT.md` dit quel document fait foi,
-`A_REPRENDRE.md` ce qui reste ouvert, `ECHECS.md` ce qui a été essayé. Chemins depuis `bilan_radiatif/`.
+`A_REPRENDRE.md` ce qui reste ouvert, `ECHECS.md` ce qui a été essayé. `doc/WIP/<chantier>.md` : les fiches du
+chantier en cours, une par étape (temps, objectif, essai, sens, modif, épistémo, crédence, résultat, prochaine étape, équilibre
+chaud/froid) ; chaque ligne de version d'un en-tête de code touché renvoie à sa fiche. Chemins depuis `bilan_radiatif/`.
 
 Le but de l'utilisateur : un modèle dont le présent n'est pas juste par compensation d'erreurs, et dont la période 1850 → 2300
 tient. Chaque règle ci-dessous est suivie de la faute réelle qu'elle évite : ces fautes ont toutes été commises ici.

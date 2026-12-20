@@ -1,0 +1,217 @@
+# r213 — tropopause et basse stratosphère par zone : compte rendu au fil de l'eau
+
+> Dossier `doc/WIP/` : les fiches des chantiers en cours, une par étape, au format de l'utilisateur. Les en-têtes de version
+> du code renvoient ici (« fiche : doc/WIP/<chantier>.md § Étape N »). Fichiers de sonde cités : `_sondes/r213_tropopause_zones/`.
+
+Copyright 2026 DNAvatar.org - Arnaud Maignan
+
+Objectif d'ensemble : DIMINUER LA COMPENSATION. Le lot r212 (nuages bas par zone + Rayleigh, `../r212_lot_compensation/`) ôte la
+compensation solaire (réfléchi tropical − CERES +9,85 → +0,82 W/m²) mais laisse le moteur trop CHAUD de ≈ 3,1 W/m² à T mesurée
+(bilan +3,89 pour ≈ +0,8 mesuré), tout dans l'OLR (globe −2,43, pôles −7,87 W/m²). Il faut une pièce FROIDE de cette taille.
+Fil rouge : chaque étape dit dans quel sens elle pousse ; une étape chaude appelle une froide et inversement (lots de biais opposés).
+
+Règle des paramètres : tout nombre incertain qu'une loi fait apparaître (vitesse de Brewer-Dobson, partage de la descente entre
+zones…) va dans une jauge barycentrique, bornée par sa fourchette mesurée ; seule la physique (constantes, lois fermées) n'en a pas.
+
+Règle d'intégration : une pièce qui passe SON test direct (mesure de la grandeur qu'elle calcule) s'intègre, quelle que soit la
+taille de son gain en W/m² ; un gain faible veut seulement dire qu'une autre pièce froide doit rejoindre le lot.
+
+Mesure, sur 📱 (an 2000) : (1) à la température mesurée 14,26 °C, sonde `zones_ceres.js` (10 000 points) — réfléchi, OLR, ciel
+clair, effets des nuages par zone en face de CERES EBAF ; on lit les écarts en W/m² référence → essai, et le bilan au sommet
+(absorbé − OLR) contre ≈ +0,8 mesuré ; (2) test direct, sonde `msu_amsu.js` et CIRA-86 par zone sur le même état ; (3) clic
+📱 libre (K que vaut la pièce), puis chaînes courtes 🛖 → 2025 (variations entre époques) ; niveau recalé aux jauges en dernier.
+
+Crédences : satellites (CERES, MSU/AMSU, HIRS, MLS/HALOE) 80–90 % ; compilations de radiosondes et fusées (CIRA-86) 70 % ;
+réanalyses et produits de modèles ≤ 40 % ; fourchettes imposées sans source 20 %.
+
+---
+
+## Étape 1 — relire les essais passés
+
+- **Temps estimé** : 15 min (fait).
+- **Objectif** : ne pas refaire un essai raté.
+- **Essai** : relecture d'ECHECS.md (tropopause, stratosphère par zone, Brewer-Dobson).
+- **Sens de recherche** : le lot r212 est trop chaud → chercher du FROID (plus d'OLR).
+- **Modif** : aucune.
+- **Épistémo** : diagnostic du 1er décembre (profils AFGL substitués un terme à la fois) : stratosphère au-dessus de 100 hPa
+  trop froide de 6–17 K = +2,65 W/m² d'OLR clair retenu, premier poste ; basse troposphère polaire et moyenne = +1,91.
+- **Crédence** : 60 % (diagnostic d'un moteur qui a changé depuis ; AFGL = profils types, pas une mesure de zone).
+- **Résultat** : la pièce froide existe en ordre de grandeur (≈ 4,6 W/m² > 3,1) : c'est la TEMPÉRATURE de la stratosphère et du
+  haut des zones hors tropiques. Essais ratés : Held 1982 seul au pôle (tropopause 18,9 km), Held + Stone (11,6 km), Thuburn &
+  Craig (4,5 km au pôle), peau grise par zone (contraste de signe faux), Brewer-Dobson à flux mesuré (contraste 3,4 K pour 16,
+  couche 0 trop épaisse). Leçon : une stratosphère extratropicale en équilibre RADIATIF est froide ; la mesurée est chaude parce
+  que l'air y DESCEND (chauffage dynamique de Brewer-Dobson).
+- **Prochaine étape** : situer le défaut contre une mesure par zone.
+- **À comparer avec l'étape suivante** : —
+
+## Étape 2 — le profil du moteur en face de CIRA-86 par zone
+
+- **Temps estimé** : 15 min (fait).
+- **Objectif** : savoir OÙ le profil est faux avant d'écrire une loi.
+- **Essai** : lot r212, 📱 à T mesurée (`../r212_lot_compensation/msu_r212.out`) contre CIRA-86 zonal annuel
+  (`_donnees_brutes/cira86/zonal_annuel.json`).
+- **Sens de recherche** : froid.
+- **Modif** : aucune.
+- **Épistémo** : CIRA-86 = radiosondes, fusées et satellites (Fleming et al. 1990), climatologie zonale ; MSU UAH v6.1 par zone.
+- **Crédence** : 70 % (CIRA), 85 % (MSU).
+- **Résultat** (moteur − CIRA, K) :
+
+  | hPa | tropiques | 30–60° | 60–90° |
+  |---|---|---|---|
+  | 500 | +0,8 | −2,9 | −7,4 |
+  | 300 | +1,1 | −0,7 | −4,8 |
+  | 200 | −2,5 | −5,8 | −14,2 |
+  | 100 | +5,1 | −9,1 | −14,0 |
+
+  Stratosphère (une seule ; état 2025 : 205 / 206 / 213 / 221 / 229 / 241 / 260 / 262 K de la tropopause à 1 hPa) contre la
+  moyenne d'aire de CIRA : ≈ −8 K à 50 hPa, −6 à −10 K de 30 à 2 hPa, juste à 100 et 1 hPa. Trois défauts :
+  - **D1** stratosphère de toute la planète trop froide de 7–9 K (50–2 hPa) : défaut RADIATIF ;
+  - **D2** hors tropiques, 200–100 hPa trop froids de 6 à 14 K : chaque zone est plafonnée par la stratosphère unique (204 K),
+    quand la mesurée est presque isotherme vers 213–218 K ; aux tropiques le point froid mesuré (199 K) est plus FROID que le
+    moteur. En moyenne d'aire, 100 hPa est juste : D2 est une RÉPARTITION entre zones (Brewer-Dobson), pas un manque de chaleur ;
+  - **D3** troposphère moyenne trop froide hors tropiques (500 hPa −2,9 et −7,4 K).
+- **Prochaine étape** : chiffrer en W/m² ce que D2 retient d'OLR (planchers de zone CIRA substitués, diagnostic, pas une loi).
+- **À comparer avec l'étape suivante** : —
+
+## Étape 3 — combien pèse D2 (diagnostic en cours)
+
+- **Temps estimé** : 30 min (deux sondes de 15 min en parallèle, M1 et M4).
+- **Objectif** : savoir si la tropopause par zone est la pièce froide de la taille du lot.
+- **Essai** : copie `_api_r213/` = lot r212 + crochet de DIAGNOSTIC `window.__PLANCHER__` : les zones 30–60° et 60–90° ne
+  descendent plus sous 215,8 et 218,3 K (moyennes CIRA 200–100 hPa) au lieu de 204 K ; la stratosphère reste celle du moteur.
+  Sonde `zones_ceres.js`, 10 000 points, référence sans plancher (M4) contre planchers (M1).
+- **Sens de recherche** : froid — d'après CERES (OLR du moteur sous CERES : globe −2,43, pôles −7,87 W/m²).
+- **Modif** : `radiative/calculations.js` (`temperatureEnvironnement`), copie seulement.
+- **Épistémo** : substitution de mesure = diagnostic de taille ; ne sera pas une loi. La loi qui suivra fera apparaître des
+  paramètres (vitesse d'ascension tropicale de Brewer-Dobson, partage de la descente 30–60° / 60–90°) : jauges bary bornées par
+  leurs mesures, sauf ce que la physique fixe (relaxation radiative calculée par le moteur, conservation de la masse).
+- **Crédence** : —
+- **Résultat** (`z_ref.out`, `z_cira.out`) : gain FAIBLE. OLR du moteur (colonne unique) 238,10 → 238,32 W/m² (+0,22) ; par
+  zone, OLR − CERES 30–60° −2,10 → −1,89, pôles −7,87 → −7,32 ; bilan au sommet du globe +3,89 → +3,69 W/m² (cible ≈ +0,8).
+  Raison : le plancher ne touche que 10,5–13,5 km hors tropiques (air mince, 250–150 hPa) ; au-dessus la stratosphère reste la
+  moyenne, juste en moyenne d'aire à 100 hPa. D2 est une RÉPARTITION, il pèse peu sur l'OLR. Il reste ≈ 2,9 W/m² de chaud.
+- **Prochaine étape** : écrire la loi de D2 quand même (elle s'intègre si elle passe MSU/CIRA) ; la pièce froide de la taille du
+  lot est ailleurs : D3 (troposphère polaire trop froide de 7 K à 500 hPa, OLR polaire −7,3) et D1 (stratosphère du globe trop
+  froide de 7–9 K).
+- **À comparer avec l'étape suivante** : étape froide de −0,2 W/m² ; la suivante (loi D2) sera du même signe et de même taille.
+
+## Étape 4 — la loi de Brewer-Dobson par zone
+
+- **Temps estimé** : 1 h (code 30 min, deux sondes de 15 min en parallèle, lecture 10 min).
+- **Objectif** : diminuer la compensation ; que chaque zone ait SA tropopause et SA basse stratosphère.
+- **Essai** : refroidir via l'algorithme de la troposphère — chaque zone plafonnée à sa propre stratosphère.
+- **Sens de recherche** : froid, d'après CERES.
+- **Modif** (copie `_api_r213/`) : `equilibreStratosphere` résout l'équilibre de la colonne (inchangé), puis celui de chaque zone
+  avec le chauffage adiabatique de la circulation résiduelle, Q_dyn,k = −Δp_k · w_z [W/m²] (montée tropicale w, descente
+  hors tropiques à masse conservée) ; écart de zone = son équilibre − celui de la colonne, recentré à moyenne d'aire nulle
+  (`DATA['🫧']['🌡️🫧🛩🧭']`). `temperatureEnvironnement` plafonne chaque zone à la 1ʳᵉ couche de SA stratosphère (Held : H_T et
+  gradient de chaque zone à son plancher). La colonne du transfert garde la moyenne.
+- **Épistémo** : physique = conservation de la masse, chauffage adiabatique, relaxation radiative calculée par le moteur (aucun
+  temps imposé). Deux nombres : W_ASCENSION 0,3 mm/s (bande enregistreuse HALOE, Mote 1996, fourchette 0,2–0,4 à relire dans le
+  PDF) et PART_POLAIRE 0,35 (⚠️ imposée 0,2–0,5) → jauges bary à l'intégration. ⚠️ Déclarés : couche isotherme ; même flux de
+  tropopause pour toutes les zones ; même w à toutes les altitudes.
+- **Crédence** : loi 70 % (physique classique, Holton 1995, Haynes 1991) ; w mesuré 80 % ; partage 30 %.
+- **Résultat, test direct** (`m_ref.out` sans BD, `m_bd.out` avec ; moteur − UAH, K) :
+
+  | zone | LT | MT | TP | LS |
+  |---|---|---|---|---|
+  | tropiques | −0,68 → −0,63 | +0,65 → −0,16 | +3,07 → **+0,56** | −0,81 → **−8,58** ❌ |
+  | 30–60° | −1,27 → −0,80 | −1,96 → −0,66 | −3,36 → **−0,47** | −10,95 → **−4,61** |
+  | 60–90° | −6,65 → −5,22 | −7,37 → −4,49 | −8,78 → **−3,14** | −12,00 → **−2,73** |
+
+  Σ|écarts| des 12 cases : 57,6 → 32,1 K. Tropopauses 13,5 / 13,1 / 10,5 → 14,3 / 12,5 / 9,7 km (mesuré 16–17 / 11–12 / 8–9).
+  Écarts posés (couches 0 et 1) : tropiques −7,2 / −8,5, 30–60° +6,5 / +7,7, pôles +9,2 / +10,8 K ; CIRA à 100 hPa −6,6 / +7,8 /
+  +12,6, à 50 hPa −3,4 / +2,8 / +4,1. Le test passe hors tropiques et à la tropopause tropicale ; la basse stratosphère
+  TROPICALE devient trop froide : la stratosphère du globe y est déjà froide de 6 K (D1), et l'écart reste fort en altitude
+  (−7,6 K à 30 hPa pour ≈ −1 mesuré : la montée ne garde pas la même vitesse au-dessus de 50 hPa).
+- **Résultat CERES** (`zbd_ref.out` → `zbd_bd.out`, W/m²) : OLR du moteur 238,10 → 238,48 (+0,38) ; OLR − CERES pôles −7,87 →
+  −6,60, 30–60° −2,10 → −1,64, tropiques −1,20 inchangé ; réfléchi inchangé ; bilan au sommet du globe +3,89 → **+3,56**
+  (cible ≈ +0,8). Pièce froide de −0,33 W/m² : petite, mais elle passe son test direct hors tropiques → à intégrer (avec D1).
+  ⚠️ La sonde par zone garde la stratosphère de la planète au-dessus de chaque colonne de zone : l'OLR de zone ne voit que les
+  planchers ; la colonne unique du moteur, elle, est juste en moyenne.
+- **Prochaine étape** : D1 (stratosphère du globe trop froide de 6–9 K) — c'est elle qui fait le −8,6 tropical.
+- **À comparer avec l'étape suivante** : étape froide (OLR à venir) ; D1 corrigée réchauffe la stratosphère, donc plus d'OLR :
+  aussi froide. Deux froids de suite, permis ici : le lot r212 est chaud de ≈ 3 W/m².
+
+## Étape 5 — chauffage solaire du proche infrarouge dans la stratosphère (D1)
+
+- **Temps estimé** : 1 h 30 (fait en ≈ 1 h ; calculs partagés M1 / M4).
+- **Objectif** : diminuer la compensation — stratosphère du globe trop froide de 6 à 9 K (D1), donc OLR trop faible.
+- **Essai** : réchauffer la stratosphère par la physique qui lui manque. Diagnostic d'abord (`d5_diag.js`, M1) : le seul
+  chauffage des couches est l'ozone (11,3 W/m², Lacis & Hansen), la vapeur y vaut 4,67 ppmv (dans la mesure, 3,5–5 : pas la
+  cause), la grille plafonne à 10 000 points (30 000 demandés = mêmes chiffres). Déjà vu dans `ECHECS.md` (l. 95, 105, 125,
+  211, 212, r66) : le transfert du moteur est juste à ±2,6 K de konrad/RRTMG aux mêmes entrées ; il manque le PROCHE
+  INFRAROUGE du CO₂, de la vapeur et de l'O₂, loi déjà écrite (r18/r60/r123c) et jamais intégrée parce qu'elle mouillait la
+  stratosphère (piège froid sur la tropopause globale).
+- **Sens de recherche** : froid (plus d'OLR), d'après CERES.
+- **Modif** (copie `_api_r213/`) : loi (c) du lot r123 reportée telle quelle — `data/proche_ir_strato.js` (table raie par raie
+  HITRAN du moteur), `SOLAIRE.procheIRDessus`, et dans `equilibreStratosphere` chaque couche reçoit la part de S̄ absorbée entre
+  son bas et son haut (2,2 W/m² sur la stratosphère, dont 0,87 dans la couche de la tropopause).
+- **Épistémo** : physique pure (raies HITRAN, Beer-Lambert, O₂ par Chou & Suarez) : aucun paramètre nouveau, rien pour les
+  jauges. ⚠️ Déclarés : la part du CO₂ est prise au faisceau sans changer l'albédo (≈ 0,3 W/m² non conservés) ; élargissement par
+  l'air seul.
+- **Crédence** : 80 % (test direct passé deux fois en décembre : taux de chauffage à ±20 % de Kiehl 1985, colonne 3,3 W/m² =
+  Chou & Suarez 1999 ; à la limite contre CS99 fig. 2, −20 %).
+- **Résultat, test direct** :
+  - stratosphère du globe − CIRA-86 (94 / 47 / 23 / 12 / 6 / 3 hPa) : −4,3 / −9,1 / −8,6 / −7,6 / −7,3 / −5,0 →
+    0,0 / −5,4 / −6,2 / −5,7 / −5,4 / −3,5 K (`d5_diag.out` → `d5_nir.out`) ;
+  - MSU (moteur − UAH, K ; `m_bd.out` → `m_nir.out`) :
+
+    | zone | LT | MT | TP | LS |
+    |---|---|---|---|---|
+    | tropiques | −0,63 → −0,65 | −0,16 → +0,21 | +0,56 → +1,72 | −8,58 → **−5,10** |
+    | 30–60° | −0,80 → −0,46 | −0,66 → +0,16 | −0,47 → +1,27 | −4,61 → **−1,56** |
+    | 60–90° | −5,22 → −4,57 | −4,49 → −3,28 | −3,14 → −0,87 | −2,73 → **+0,32** |
+
+    Σ|écarts| des 12 cases : 32,1 → **20,2 K**.
+  - ❌ effet de bord connu : la vapeur de la stratosphère monte de 4,67 à **7,39 ppmv** (mesure 3,5–5) — la stratosphère plus
+    chaude abaisse la tropopause (133 → 144 hPa) et le piège froid, pris sur la tropopause moyenne, laisse passer plus d'eau.
+- **Résultat CERES** (`zbd_bd.out` → `zbd_nir.out`, W/m²) : OLR du moteur +0,96 ; OLR − CERES globe −2,09 → **−1,12**,
+  tropiques −1,20 → −0,47, 30–60° −1,64 → −0,55, pôles −6,60 → −5,09 ; réfléchi inchangé ; bilan au sommet +3,56 → **+2,57**.
+  Avec la vapeur tenue à 4,67 ppmv (sonde seule, `zbd_nirxv.out`, `d5_nirxv.out`) : OLR − CERES globe **−0,30**, tropiques
+  +0,22, 30–60° +0,31, pôles −3,93 ; bilan **+1,73** ; stratosphère − CIRA +1,6 / −3,4 / −4,6 / −4,3 / −4,3 / −2,8 K. L'eau en
+  trop coûte donc 0,78 W/m² : c'est la loi de la vapeur qui est fausse, pas le proche infrarouge.
+- **Verdict** : test direct passé (MSU et CIRA rapprochés), mais loi **NON intégrable seule** : elle porte une erreur, l'eau
+  qu'elle fait entrer dans la stratosphère (7,39 ppmv). Elle n'entre au lot qu'avec la correction de la vapeur (étape 6).
+- **Prochaine étape** : vapeur de la stratosphère par le point froid TROPICAL (Brewer 1949 ; Fueglistaler et al. 2009 : entrée
+  3,5–4 ppmv), maintenant codable puisque chaque zone a sa stratosphère. Obstacle déjà noté (ECHECS l. 125, r115) : la
+  saturation à la température MOYENNE de la tropopause tropicale du moteur (≈ 199 K à 144 hPa) donne ≈ 10 ppmv ; l'air se sèche
+  aux points les plus froids (Pacifique ouest, hiver boréal : ≈ 190 K vers 90 hPa). Il faut la dispersion mesurée du point
+  froid autour de la moyenne de zone (radio-occultation GPS), à chercher avant tout code. ≈ 1 h 30.
+- **À comparer avec l'étape suivante** : deux froids (BD −0,33, proche IR −0,99 W/m²) ; la vapeur juste serait un troisième
+  froid (−0,78). Le lot r212 était chaud de ≈ 3,1 W/m² : avec les trois, le bilan à T mesurée passerait de +3,89 à ≈ +1,7
+  (cible ≈ +0,8). Le reste se recalera à la fin (consigne : on valide les lois, on recalibre après).
+
+## Étape 6 — vapeur de la stratosphère par le point froid tropical (corrige l'erreur de l'étape 5)
+
+- **Temps estimé** : 1 h 30 (fait en ≈ 40 min).
+- **Objectif** : diminuer la compensation ; retirer l'eau que le proche infrarouge faisait entrer (7,39 ppmv).
+- **Essai** : piège froid de Brewer 1949 — l'air entre par la tropopause tropicale et se sèche à ses points les plus froids.
+- **Sens de recherche** : froid (moins d'eau stratosphérique = plus d'OLR), d'après CERES.
+- **Modif** (copie `_api_r213/`) : vapeur de la stratosphère = min(vapeur de la troposphère à la tropopause, saturation sur glace
+  à T_pf / p_trop), T_pf = 1ʳᵉ couche de la stratosphère des tropiques − `EARTH.POINT_FROID.ECART_K`.
+- **Épistémo** : physique (saturation sur glace, Wagner 2011, déjà dans le moteur). Un nombre MESURÉ (`igra_pf.py`) : radiosondes
+  IGRA2 2000–2010, 229 stations 30° S–30° N, moyennes mensuelles à 100 hPa : moyenne 196,74 K, 5ᵉ centile 191,09 K → écart
+  5,65 K ; la saturation au 5ᵉ centile (3,9 ppmv) est l'entrée mesurée 3,5–4 ppmv (Fueglistaler 2009). ⚠️ Le centile est un
+  choix : 4,88 K (10ᵉ) – 8,54 K (minimum) → **jauge bary**.
+- **Crédence** : loi 85 % (Brewer 1949, Fueglistaler 2009) ; écart mesuré 70 % (stations terrestres, centile choisi).
+- **Résultat, test direct** (`d5_pf.out`) : vapeur 7,39 → **5,55 ppmv** (mesure : 3,5–4 à l'entrée, ≈ 5 avec l'oxydation du
+  méthane plus haut) ; point froid du moteur 195,5 K à 144 hPa (mesuré ≈ 191 K vers 100 hPa : tropopause tropicale trop basse).
+- **Résultat CERES** (`zbd_nir.out` → `zbd_pf.out`, W/m²) : OLR − CERES globe −1,12 → **−0,57**, tropiques −0,47 → +0,04, 30–60°
+  −0,55 → −0,01, pôles −5,09 → −4,38 ; bilan au sommet +2,57 → **+2,01** (cible +0,8).
+- **Verdict** : test direct passé ; l'erreur de l'étape 5 est corrigée → étapes 5 et 6 entrent ENSEMBLE au lot.
+- **Prochaine étape** : le reste du bilan est POLAIRE (OLR −4,4 W/m², troposphère polaire trop froide, MSU LT −4,6 K) : transport
+  de chaleur vers les pôles (A_REPRENDRE § 1 et § 6).
+- **À comparer avec l'étape suivante** : quatre froids depuis le lot r212 (+3,89 → +2,01 W/m²) ; la suite (pôles plus chauds)
+  ajoute de l'OLR polaire : encore du froid au sommet.
+
+## Étapes suivantes prévues (temps estimés)
+
+| étape | quoi | temps |
+|---|---|---|
+| 7 | vitesse de Brewer-Dobson qui décroît avec l'altitude (−7,6 K à 30 hPa aux tropiques), à sourcer | 1 h |
+| 8 | troposphère polaire trop froide (MSU 60–90° LT −4,6, MT −3,3 K) | 1 h 30 |
+| 9 | clic 📱 libre, chaînes courtes 🛖 → 2025 | 1 h |
+| 10 | contre-vérification par un second lecteur, rapport, ECHECS | 1 h |
+
+Total restant : ≈ 6 h.
