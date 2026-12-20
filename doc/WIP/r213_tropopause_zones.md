@@ -296,9 +296,26 @@ réanalyses et produits de modèles ≤ 40 % ; fourchettes imposées sans source
   (variante robuste +3,9). Réserves : air à 2 m (pas la neige : l'inversion à la neige est plus forte l'hiver), un point qui
   dérive de 75 à 80° N, une seule année. Crédence 85 % pour la banquise de 1997–98. Juges retenus : IGRA ≈ 0 K en
   annuel (72–83° N) ; hiver SHEBA ≈ +10 K ; ERA5 (≤ 40 %) −0,4 à −1,5 K en annuel ; moteur −5 à −8 K toute l'année.
-- **Inversion polaire, littérature** : loi des deux états de l'hiver arctique (clair / nuageux opaque ; Stramler 2011, Pithan
-  2014) et colonne saisonnière découplée, cherchées pour une loi lisant les nuages, le transport et l'épaisseur de glace.
-  But : la plus grosse pièce froide disponible (OLR polaire −4,7 W/m² sous CERES ; la sonde r196f E1 rendait +2,6 à +4,5 au nord).
+- **Inversion polaire, littérature (FAIT, lecture seule)** : aucune loi fermée publiée. Forme physique retenue : MÉLANGE DE DEUX
+  ÉTATS de l'hiver arctique, chacun avec son bilan de surface (Stramler, Del Genio & Rossow 2011, J. Climate 24:1747,
+  doi:10.1175/2010JCLI3817.1, texte intégral lu, SHEBA) :
+  - opaque (nuage contenant du liquide) : NetLW ≈ 0, ε_atm = LWD/σT_pic⁴ ≈ 0,9, T_pic − Ts ≈ 5 K, bilan de surface ≈ 0 ;
+  - clair (nuage de glace ou rien) : NetLW ≈ −40 W/m², ε_atm ≈ 0,6 (= Overland & Guest 1991), T_pic − Ts ≈ 13 K ; bilan de
+    surface −19 W/m² : état TRANSITOIRE, compensé par le flux sensible (+10,4) et la conduction dans la neige (+11,3) ;
+  - les deux couvrent 87 % de l'hiver ; la part opaque est fixée par la PHASE des nuages bas (Pithan, Medeiros & Mauritsen 2014,
+    Clim. Dyn. 43:289, doi:10.1007/s00382-013-1964-9, lu en résumé seulement) : les modèles gèlent l'eau trop chaud et perdent
+    l'état opaque ;
+  - Cronin & Tziperman 2015 (PNAS 112:11490, texte lu) : colonne unique, T850 − T2 de +10 à +15 K en deux semaines de nuit
+    polaire quand le nuage glace ; dalle de surface = 5 cm d'eau (diffusion dans la neige) ;
+  - juges : Medeiros et al. 2011 (même définition T850 − Ts ; ERA-Interim ≤ 40 %) ; Zhang et al. 2011 (IGRA, intensité
+    CONDITIONNELLE aux sondages inversés : ne se compare pas à une moyenne).
+  - **Loi proposée** : T850 − Ts du mois = p·ΔT_opaque + (1 − p)·ΔT_clair, p = part de nuages bas liquides du moteur (sa phase,
+    déjà codée) ; ΔT_clair par le bilan de surface de l'état clair avec F_c = (T_f − Ts)/(h_i/k_i + h_s/k_s) (glace et neige du
+    moteur) ; l'été, surface en fonte. **Verrou non levé** : l'état clair n'est pas à l'équilibre (à l'équilibre il donne 22 K pour
+    13 mesurés) : il faut une durée d'état ou le flux sensible sourcé — le même verrou que r96. Juges : cycle mensuel T850 − Ts
+    sur TOUS les sondages IGRA (Eureka, Alert) et SHEBA par mois ; p contre la fréquence de l'état opaque de SHEBA (Stramler
+    fig. 2) et la bimodalité ISCCP-FD de janvier à 70–90° N. Crédence de la forme : 70 % ; des coefficients : 40 %.
+  - À lire avant tout code : Pithan 2014 (texte), thèse Stramler 2006 (fig. 3.11, T_pic contre Ts).
 
 ## Étapes suivantes prévues (temps estimés)
 
