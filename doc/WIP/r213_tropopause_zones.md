@@ -561,7 +561,7 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
     | globe | −0,17 | +0,23 | +0,07 | −0,35 |
 
   - B (zones égales, prédiction) : écart du bilan −0,45, quadratique 2,86 : même diagnostic, autres bornes ;
-  - **11 paramètres sur 23 en borne** dans A : R_EFF_PLUIE 0, LWP_MER 100, K_MER 100, F_POLAIRE_MER 100, 🪩🍰❄️ 100,
+  - **11 paramètres sur 23 en borne** dans A (10 : LWP_MER est sans effet dans la copie, correction du 21 déc.) : R_EFF_PLUIE 0, LWP_MER 100, K_MER 100, F_POLAIRE_MER 100, 🪩🍰❄️ 100,
     PART_POLAIRE 100 (0,5), ECART_PF 100 (8,54 K), LAMBDA_HUMIDE 0, SIGMA_INTERFACE 0 (+ CDNC_OCEAN, MW_P_RESIDU, W_CALCUL déjà
     en borne à la référence) ; déplacés sans borne : H_CATABATIQUE 40 → 4, 🪩🍰🌳 74 → 15, T_ENCLUME 2,5 → 38, SULFATE 51 → 84 ;
   - **MSU (test direct de l'air) se dégrade** : Σ12 |écart| 21,3 (réf., `m_w35.out`) → **23,1 K** ; 30–60° MT −0,62 → +2,13,
@@ -570,8 +570,8 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
   compensation : l'OLR des pôles et de 30–60° est rattrapé par un air trop chaud au-dessus de 500 hPa (profil : LAMBDA_HUMIDE et
   SIGMA_INTERFACE en borne, stratosphère polaire +3,4 K), que MSU réfute ; l'écart quadratique par zone ne descend que de 3,76 à
   2,6 W/m². Hors d'atteinte de toute jauge : **réfléchi de ciel clair polaire +4,2** (surface polaire trop brillante, 🪩🍰❄️ déjà
-  en borne), **OLR clair polaire −2,3**, réfléchi de 30–60° −1,7 et tropical +1,5 (nuages, LWP_MER et R_EFF_PLUIE en borne en sens
-  opposés). Ce sont les pièces de physique manquantes ; le réglage A n'est pas posé (règle 4). ECHECS : une ligne.
+  en borne), **OLR clair polaire −2,3**, réfléchi de 30–60° −1,7 et tropical +1,5 (nuages ; ⚠️ correction du 21 déc. : LWP_MER n'a AUCUN effet dans la copie, sa colonne de matrice est nulle —
+  sa « borne » ne veut rien dire). Ce sont les pièces de physique manquantes ; le réglage A n'est pas posé (règle 4). ECHECS : une ligne.
 - **Prochaine étape** : (a) ajustement CERES + MSU ensemble (la sonde de matrice lit aussi les canaux MSU : 2 × 8 min), pour
   savoir ce qui reste quand l'air est tenu par sa mesure ; (b) l'albédo de ciel clair polaire (+4,2 W/m²) : neige et banquise
   au soleil contre CERES clair par bande et NSIDC/CLARA-A3 — le plus gros résidu, et aucune jauge ne le porte.
@@ -608,7 +608,7 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
     résidus à ±0,4) ;
   - **en borne dans les trois** : ECART_PF 100 (8,54 K), F_POLAIRE_MER 100, 🪩🍰❄️ 100, H2O_SURFACE_RH 0, SIGMA_INTERFACE 0,
     LAMBDA_HUMIDE 0 (+ CDNC_OCEAN, MW_P_RESIDU, W_CALCUL déjà en borne à la référence) ; K_MER 88–100, PART_POLAIRE 0,46–0,5 ;
-    déplacés : 🪩🍰🌳 74 → 14–16, H_CATABATIQUE 40 → 2 (sauf MSU × 2), SULFATE 51 → 6 (MSU × 1) ou 67 (× 2) : mal contraints.
+    (LWP_MER y bouge de 34 à 61 sans effet : jauge morte dans la copie, correction du 21 déc.) ; déplacés : 🪩🍰🌳 74 → 14–16, H_CATABATIQUE 40 → 2 (sauf MSU × 2), SULFATE 51 → 6 (MSU × 1) ou 67 (× 2) : mal contraints.
 - **Verdict** : ✅ diagnostic, réglage non posé (règle 4 ; neuf paramètres en borne = physique manquante). À air tenu par MSU, les
   jauges ferment encore le bilan global (+0,09 W/m²) sans dégrader MSU, mais pas les zones. Ce qui reste, et qu'aucune
   pondération ne déplace : **(1) 60–90° en ciel clair : réfléchi +4,1, OLR −2,6 W/m², basse troposphère −2,5 K** — une surface
@@ -622,6 +622,82 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
   neige et de la glace, ou le transport vers les pôles.
 - **À comparer** : la pièce polaire doit être CHAUDE en surface polaire (−2,5 K de LT) et froide au sommet (+2,6 W/m² d'OLR clair
   à rendre) : elle rendrait la stratosphère et le point froid à leurs valeurs mesurées.
+
+## Étape 20 — report du lot r212 + r213 dans le dépôt, meilleur réglage CERES + MSU sur 📡
+
+- **Temps estimé** : 3 h (report 20 min, contre-vérification en parallèle, orange 47 min et états 47 min en parallèle M4 / M1,
+  magenta, état de 2025, fin d'orange et branches de 📡, docs).
+- **Objectif** : demande de l'utilisateur (« mets déjà tout au mieux du mieux ; si les bary changent, change le bouton CERES ») :
+  le moteur le moins compensé qu'on ait dans le dépôt, et le réglage qui colle le mieux à CERES et MSU sur le bouton 📡.
+- **Essai** : `_api_r214/` = `_api_r213/` SANS l'étape 17 (inversion polaire refusée : `inversionPolaire`,
+  `EARTH.INVERSION_POLAIRE`, `SAISONS.etat`) et sans les drapeaux de diagnostic (`__POINTFROID__`, `__XVS_FORCE__`,
+  `__DIAG_STRATO__`, `__WCALCUL__`, `__INV_*`). Lot = r212 (nuages bas et moyens par zone, Rayleigh) + r213 étapes 4–6, 8, 12
+  (Brewer-Dobson par zone et par niveau, proche IR de la stratosphère, point froid tropical, chauffage par l'insolation de la zone)
+  + K_NEIGE_MER 0,40 (mesure MOSAiC, étape 16). 📡 = l'ajustement CERES + MSU des 20 JAUGES SEULES (les trois fourchettes de r213
+  tenues à leurs valeurs déclarées : PART_POLAIRE 0,35, ECART_K 5,65, montée mesurée) ; le défaut 📐 ne change pas.
+- **Sens de recherche** : le lot est chaud de ≈ +1,1 W/m² (étape 19) ; 📡 le ferme par les jauges (règle 4 : c'est un réglage,
+  pas de la physique ; neuf jauges en borne, déclarées).
+- **Modif** : fichiers de `_api_r214/` reportés dans `API_BILAN/` ; `config/matrice_sensibilite.js` refait sur ce moteur ;
+  `demo/js/acp_jauges.js` (📡) ; orange, états, magenta, état de 2025, courbes de 📡 refaits (règle 9).
+- **Épistémo** : choix déclaré : les trois fourchettes de r213 restent à leur valeur centrale ou mesurée, parce que l'ajustement les
+  pousse en borne (ECART_K 8,54) et réchauffe la stratosphère polaire de 3 K (étape 19) ; sans elles, MSU est meilleur.
+- **Crédence** : 70 % que l'orange aux jauges par défaut sorte plus chaude que l'actuelle (lot chaud de +1,1 W/m²).
+- **Résultat** :
+  - nettoyage neutre : `zbd_neutre_r213.out` / `zbd_neutre_r214.out`, écart maximal 0 ;
+  - ajustement jauges seules (`ajuste_ceres_msu_jauges.out`), vrai calcul `zbd_K.out` (M4) / `m_K.out` (M1) : écart du bilan à
+    CERES **+1,12 → +0,18 W/m²** ; MSU Σ12 21,3 → **20,3 K** (prédit 19,2) ; moteur − mesure :
+
+    | zone | réfléchi | réfl. clair | OLR | OLR clair | LT | MT | TP | LS |
+    |---|---|---|---|---|---|---|---|---|
+    | tropiques | +1,71 | −0,29 | −0,16 | −0,51 | −0,84 | +0,24 | +2,17 | −2,41 |
+    | 30–60° | −1,53 | −0,43 | +1,05 | −0,39 | +0,76 | +1,72 | +3,45 | −0,58 |
+    | 60–90° | −2,74 | +4,00 | −3,08 | −3,85 | −3,36 | −2,26 | −0,26 | −2,25 |
+
+    en borne : R_EFF_PLUIE 0, K_MER 100, F_POLAIRE_MER 100, R_EFF_GLACE 100, 🪩🍰❄️ 100, H2O_SURFACE_RH 0, SIGMA_INTERFACE 0,
+    LAMBDA_HUMIDE 0 (+ CDNC_OCEAN 0, MW_P_RESIDU 0 à la référence) ;
+  - **report essayé puis RETIRÉ du dépôt** (le dépôt n'a jamais été commité avec) : la chaîne des états plante à ⚫ (proche IR de la
+    stratosphère, rapport de mélange 0/0 sans air : corrigé, v1.38.1 de la copie) ; puis un clic par époque (`test_ep_a.out` M1,
+    `test_ep_b.out` M4) : **🔥, ⛄ et 🏂 plantent** dans `regimeMer` (lot r212, `radiative/solaire.js`) : « eau 0,0377 kg/m² sous la
+    part mince et les seuils », w̄ = −2 à −9·10¹⁰. La loi impose À TOUTE ÉPOQUE l'eau et le τ des nuages bas marins mesurés en 2010
+    (Cloud_cci, GOCCP) : c'est une table du présent, pas une loi climatique (règle 14 : une loi vaut à toute époque ou déclare son
+    domaine). Les autres époques passent ; clic frise de 📱 à 15,51 °C (dépôt 📐 : 14,3).
+  - **contre-vérification** (second lecteur, 21 déc.) : « pas encore ». Bloquant : `partMerZones` (`physics/meridien.js`) met la
+    part de mer par zone en cache sur l'âge seul, or avant 540 Ma la terre émergée vient de 🍰🗻🌊 de l'époque (⚫ 0 → 🔥 1 → 🦠 0,85) :
+    lecture de l'époque précédente au même âge. À corriger : **LWP_MER est une jauge MORTE dans le lot** (sa colonne de matrice
+    est nulle) mais toujours dans `fine_tuning_bounds.js` et `initDATA.js` — **les étapes 18 et 19 l'ont comptée « en borne » à
+    tort** ; doc du lot (equation, épistémè) non reportée ; point froid saturé à la tropopause du moteur (≈ 147 hPa) quand l'écart
+    5,65 K est mesuré à 100 hPa (facteur 1,47 sur la vapeur, choix non déclaré) ; K_NEIGE_MER 0,40 sans test direct propre (et
+    source 0,39) ; PART_POLAIRE 0,35 alors que le test direct de l'étape 12 n'a passé qu'à 0,5 ; en-tête v1.37.0 qui cite
+    l'étape 7 au lieu de 8 ; `W_PROFIL_CALCUL` et `tMoyenZones` inutilisés ; doublons (`0.0224140`, masse des couches).
+  - **📡 sur le moteur du DÉPÔT** (à défaut du lot) : matrice CERES + MSU du dépôt (`matrice_depot_msu_0/1.out`), ajustement des 20
+    jauges avec le bilan global tenu à CERES (`ajuste_depot_bilan.out`), vrai calcul `zbd_D.out` (M4) / `m_D.out` (M1) :
+
+    | 📡 | écart du bilan à CERES | CERES quadratique par zone | MSU Σ12 |
+    |---|---|---|---|
+    | avant (98/55/36/36/54/58) | −1,53 W/m² (matrice) | 7,11 | 45,7 K |
+    | après (100/55/40/31/51/55) | **+0,03** (vrai calcul) | **6,1** | 46,4 K |
+
+    moteur − CERES (W/m²) après : tropiques réfléchi +5,87, OLR −2,43 ; 30–60° réfléchi −3,99 ; pôles réfléchi clair +4,62, OLR
+    clair −3,26 ; MSU LS −11,2 (30–60°) et −13,3 K (pôles) : le dépôt n'a pas la stratosphère par zone. **14 jauges en borne.**
+    Sans tenir le bilan, l'ajustement le dépasse (+1,39 W/m², `ajuste_depot_msu.out`).
+  - **chaîne de 📡 depuis 🦣** (`fin_ceres_d.json` M4, magenta `frise_ceres_d.json` M1, branches `branches_ceres_d.out` M4) :
+    1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 14,82 / 14,99 / 14,99 / 15,06 / **15,66 / 16,51 °C** (ancien 📡 : 12,96 / 13,10 / 13,09 /
+    13,15 / 13,85 / 14,80) : **+1,8 K**, 2000 à +1,4 K au-dessus de la mesure. Magenta 🦣 15,06, 🛖 14,25, 🚂 14,81, 📱 15,17 ;
+    2300 : 🌐 17,26, 🌈 18,34, 🏡 19,69, ⛽ 23,36, 🛢 25,31 °C. Lecture : à bilan fermé sur CERES à T mesurée, le climat libre est
+    trop chaud : le moteur garde trop peu des +0,8 W/m² que la Terre stocke (océan) ou répond trop fort ; l'ancien 📡 tenait 2000
+    PAR un bilan à −1,5 W/m², c'est-à-dire par compensation. Ce n'est pas une pièce à cacher par une jauge (règle 4).
+- **Verdict** : ❌ pour le lot (il ne passe pas toutes les époques ; contre-vérification négative) ; il reste dans `_api_r214/`,
+  au registre, avec ses corrections dues. ✅ pour 📡 du dépôt comme meilleur accord CERES à bilan fermé (MSU égal), posé dans
+  `demo/js/acp_jauges.js` — mais sa chaîne sort 1,4 K trop chaude en 2000 : la compensation est passée du sommet à la chaleur
+  stockée ; défaut 📐 inchangé ; orange, états et magenta de 📐 inchangés (règle 9 : seule la fin d'orange de 📡 est
+  refaite).
+- **Prochaine étape** : (0) mesurer la chaleur que la chaîne de 📡 stocke en 2000 contre +0,8 W/m² (CERES, Argo) : c'est là que va
+  la compensation ; puis remettre le lot en état de passer toutes les époques : (1) une loi CLIMATIQUE des régimes de nuages bas
+  marins (la part mince et l'eau comme fonctions du climat de la zone, la mesure de 2010 n'en étant qu'un point de contrôle) ou un
+  domaine déclaré avec sa source ; (2) les corrections de la contre-vérification (cache de `partMerZones`, LWP_MER retiré des
+  jauges, pression du point froid, PART_POLAIRE en jauge, doc) ; (3) un clic par époque (`test_epoques.js`) AVANT toute chaîne.
+- **À comparer** : la surface polaire en ciel clair reste le premier résidu dans le lot comme dans le dépôt (réfléchi clair
+  +4 à +4,6 W/m², OLR clair −2,6 à −3,3).
 
 ### En parallèle de l'étape 9 (20 décembre)
 
