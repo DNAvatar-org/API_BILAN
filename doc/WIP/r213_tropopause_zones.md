@@ -205,6 +205,57 @@ réanalyses et produits de modèles ≤ 40 % ; fourchettes imposées sans source
 - **À comparer avec l'étape suivante** : quatre froids depuis le lot r212 (+3,89 → +2,01 W/m²) ; la suite (pôles plus chauds)
   ajoute de l'OLR polaire : encore du froid au sommet.
 
+## Étape 7 — le froid polaire : diagnostic (pas de loi codée)
+
+- **Temps estimé** : 1 h 30 (diagnostic seul, ≈ 30 min).
+- **Objectif** : diminuer la compensation ; le reste du bilan est polaire (OLR − CERES pôles −4,38 W/m², clair −4,90).
+- **Essai** : trouver ce qui est trop froid aux pôles.
+- **Sens de recherche** : froid au sommet (plus d'OLR polaire), d'après CERES.
+- **Modif** : aucune.
+- **Résultat** : les SURFACES sont justes. Moteur à 14,26 °C (`zbd_pf.out`) contre CRU absolute (Jones 1999, 1961–1990,
+  `_sondes/r196k_olr/cru_zones.py`) : tropiques 24,51 / 24,48, 30–60° 10,57 / 9,87, pôles **−13,87 / −14,01 °C**. C'est
+  l'ATMOSPHÈRE polaire qui est trop froide (MSU 60–90° LT −4,6, MT −3,3 K) : il lui manque l'inversion — radiosondes IGRA
+  T850 − Ts ≈ 0 à 72–83° N, moteur −5,0 à −5,9 (ECHECS r196f E1). Le profil polaire part de la surface avec le gradient de
+  Held (`temperatureEnvironnement`, zone pol).
+- **Épistémo** : déjà vu sans loi — couche limite stable de Zilitinkevich (r113 : 14–57 m, pas les centaines de mètres
+  mesurées), équilibre radiatif-advectif de Cronin & Jansen (pas d'inversion en moyenne annuelle). Le maillon est la couche
+  d'inversion ÉLEVÉE, radiative et advective, saisonnière (hiver polaire) : aucune loi sourcée prête.
+- **Crédence** : diagnostic 85 % ; aucune loi.
+- **Prochaine étape** : avant d'écrire une loi d'inversion, finir la stratosphère par zone (étape 8), qui touche aussi la
+  colonne polaire.
+- **À comparer** : une loi d'inversion serait froide au sommet (OLR polaire +2 à +4 W/m² d'après E1).
+
+## Étape 8 — chauffage solaire de la stratosphère selon l'insolation de chaque zone
+
+- **Temps estimé** : 30 min (fait).
+- **Objectif** : diminuer la compensation ; la basse stratosphère tropicale restait trop froide (MSU LS −5,1 K).
+- **Essai** : à l'étape 4, chaque zone recevait le chauffage solaire (ozone + proche IR) du soleil MOYEN ; or les tropiques
+  reçoivent ≈ 1,2 fois l'insolation moyenne et les pôles ≈ 0,5.
+- **Sens de recherche** : froid (stratosphère tropicale plus chaude = plus d'OLR), d'après MSU et CERES.
+- **Modif** (copie) : dans `equilibreStratosphere`, Q de la zone × I_z/f_z (`MERIDIEN.poidsInsolation`, la même insolation que
+  le bilan méridien). En-tête `calculations.js` v1.37.0.
+- **Épistémo** : physique pure, aucun nombre. ⚠️ Déclaré : la répartition verticale reste celle du globe (chemin oblique des
+  hautes latitudes non porté). Le partage de la descente (PART_POLAIRE, imposé 0,2–0,5) devient décisif → jauge.
+- **Crédence** : loi 90 % ; partage 30 %.
+- **Résultat, test direct MSU** (moteur − UAH, K ; `m_nir.out` → `m_ins.out` à PART_POLAIRE 0,35 → `m_pp5.out` à 0,5) :
+
+  | | LS trop | LS mid | LS pol | TP pol | MT pol | Σ des 12 |
+  |---|---|---|---|---|---|---|
+  | avant | −5,10 | −1,56 | +0,32 | −0,87 | −3,28 | 20,2 |
+  | insolation, partage 0,35 | **−2,16** | −2,32 | −4,48 ❌ | −3,10 | −4,39 | 26,9 |
+  | insolation, partage 0,5 | **−2,14** | −3,72 | −0,65 | −0,50 | −3,01 | **19,3** |
+
+  Les tropiques passent ; les pôles ne tiennent qu'avec une descente polaire au haut de sa fourchette : la loi révèle que la
+  descente polaire du moteur est trop faible (la circulation réelle chauffe davantage la stratosphère polaire d'hiver).
+- **Résultat CERES** (`zbd_pf.out` → `zbd_ins.out` → `zbd_pp5.out`, W/m²) : OLR − CERES globe −0,57 → −1,01 → −0,93 ; pôles
+  −4,38 → −5,67 → −4,69 ; bilan +2,01 → +2,45 → **+2,38**. La pièce est CHAUDE au sommet (+0,37 W/m²) par la vapeur : la
+  tropopause tropicale plus chaude d'1 K laisse passer 6,48 ppmv au lieu de 5,55 (`d5_pp5.out` : point froid 196,6 K à 149 hPa).
+- **Verdict** : loi de physique pure, test direct passé aux tropiques et dans l'ensemble (Σ 20,2 → 19,3 avec le partage dans
+  sa fourchette) → au lot, avec PART_POLAIRE en jauge à recaler sur MSU par zone. Le défaut restant est la tropopause
+  TROPICALE trop basse (149 hPa pour ≈ 95 mesurés) : elle fait l'eau en trop.
+- **Prochaine étape** : hauteur de la tropopause tropicale (D2) : la parcelle tropicale atteint son plancher trop bas.
+- **À comparer** : pièce chaude au sommet (+0,37 W/m²) après quatre froides : le lot r213 reste froid de −1,5 W/m² au total.
+
 ## Étapes suivantes prévues (temps estimés)
 
 | étape | quoi | temps |
