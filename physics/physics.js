@@ -1,6 +1,7 @@
 // ============================================================================
 // File: API_BILAN/physics/physics.js - Constantes et lois physiques fondamentales
 // Desc: module de physique fondamentale
+// Version 2.32.0 — OZONE_DATE.STRATO_REMONTEE_DU : la stratosphère remonte après 2025 avec la baisse de l'EESC.
 // Version 2.31.0 — EARTH.PROFIL (λ d'O'Gorman 2011, interface σ_I de Stone, latitude de la zone barocline), en jauges.
 // Version 2.30.0 — EARTH.HALOGENES_BOITE (bilan de masse des gaz halogénés après 2025).
 // Version 2.29.0 — EARTH.CH4_BOITE, EARTH.N2O_BOITE (bilans de masse du CH₄ et du N₂O après 2025) ; OZONE_DATE.CH4_DU_PAR_PPM.
@@ -524,8 +525,15 @@ EARTH.OCEAN_PROFOND = { C0_W_AN: 91, GAMMA: 0.74, C_W_AN: 7.3 };   // [W an m⁻
 //   2013, Atmos. Chem. Phys. 13:285, table 5). Contre la mesure, ce terme seul rend 55 % de la hausse de 1896–1975 à 1990–2014
 //   (+2,32 sur +4,20 DU) et 23 % de celle de 2005–2025 (+0,57 sur +2,45 DU). ⚠️ DÉCLARÉ FIGÉ à la dernière ancre : l'effet direct
 //   des NOx, du CO et des COV sur l'ozone (aucune relation publiée ne passe les deux variations mesurées : −0,4 à −3,9 DU en 2100
-//   selon le scénario), la tendance mesurée de 2005–2025 (non prolongée), et toute la STRATOSPHÈRE (sa remontée avec la baisse du
-//   chlore n'est pas calculée : +4 DU en 2050, +7 DU après 2075 d'après la colonne totale mesurée, les mêmes pour les quatre boutons).
+//   selon le scénario) et la tendance mesurée de 2005–2025 (non prolongée).
+// · STRATOSPHÈRE APRÈS 2025 : sa dernière ancre + STRATO_REMONTEE_DU × (1 − x), x = (EESC − EESC de 1964–1980) / (EESC de 2025 − EESC
+//   de 1964–1980) borné à 0 : les halogènes ne rendent à la colonne totale que ce qu'ils lui ont pris. 📡 STRATO_REMONTEE_DU =
+//   297,52 − 290,68 DU, colonne totale WOUDC 1964–1980 moins 2021–2025 (Fioletov 2002, mise à jour). EESC (Newman et al. 2007,
+//   éq. 1, table 1, âge 3 ans, brome × 60) des fractions du moteur : mesurées jusqu'en 2025, puis bilans de masse sous les
+//   émissions du bouton (chimie/halogenes.js eesc, data/eesc.js). Test direct (déficit de la colonne totale WOUDC par fenêtres de
+//   cinq ans de 1981 à 2020, la loi raccordée sur 2021–2025 seulement) : huit fenêtres à 1,08 DU près (pire −1,69) —
+//   _sondes/r197b_boutons/contre_verif.out § G. ❔ Retard pur de 3 ans au lieu du spectre des âges ; ❔ la même remontée
+//   relative à toute altitude de la stratosphère, comme la baisse ; ⚠️ la remontée mesurée tient toute dans 2021–2025.
 // ⚠️ Niveau : état naturel mesuré 25,54 + 270,23 = 295,8 DU pour 298,3 à la forme ; 2000 : 29,51 + 258,95 = 288,5 DU mesurés pour
 // 291,0 au moteur. ⚠️ Partition : le profil porte ≈ 33 DU sous sa tropopause unique (≈ 150 hPa) et 265 au-dessus, la mesure
 // 25,5 et 270,2 de part et d'autre de la tropopause réelle (variable en latitude) : seuls les ÉCARTS sont ceux de la mesure.
@@ -535,6 +543,7 @@ EARTH.OCEAN_PROFOND = { C0_W_AN: 91, GAMMA: 0.74, C_W_AN: 7.3 };   // [W an m⁻
 EARTH.OZONE_DATE = {
     TROPO_DU: [[1950, 25.54], [2005, 29.91], [2025, 32.36]],
     STRATO_DU: [[1980, 270.23], [2000, 258.95], [2023, 258.56]],
+    STRATO_REMONTEE_DU: 297.52 - 290.68,   // [DU] ce que les halogènes ont pris à la colonne totale (WOUDC 1964–1980 moins 2021–2025)
     CH4_DU_PAR_PPM: 3.5   // [DU/ppm] ozone troposphérique par ppm de CH₄ (Holmes et al. 2013, table 5)
 };
 // ─── BILANS DE MASSE DU CH₄ ET DU N₂O (📱 après 2025 : les boutons posent des ÉMISSIONS, chimie/sinks_ch4.js, sinks_n2o.js) ───

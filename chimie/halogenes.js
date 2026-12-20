@@ -9,6 +9,8 @@
 //       (τ < 0,1 au sommet de bande pour la colonne entière) et ses bandes sont des quasi-continus larges de 30 à 100 cm⁻¹ :
 //       la section efficace MOYENNE sur la cellule de chaque point de grille rend l'absorption de bande exactement au premier
 //       ordre, sans échantillonner les branches Q étroites.
+// Version 1.2.0 — gaz de l'EESC absents du transfert (data/eesc.js) dans les mêmes bilans de masse ; eesc : chlore
+//                 stratosphérique équivalent de la date, dont l'ozone stratosphérique des scénarios remonte.
 // Version 1.1.0 — bilan de masse après 2025 sous les émissions des boutons de 📱.
 // Date: [December 16, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -16,7 +18,10 @@
 'use strict';
 
 window.HALOGENES = (function () {
-    const G = window.HALOGENES_DATA.GAZ, C = window.EARTH.HALOGENES_BOITE, S = window.SCENARIOS_FUTUR;
+    const G = window.HALOGENES_DATA.GAZ, C = window.EARTH.HALOGENES_BOITE, S = window.SCENARIOS_FUTUR, E = window.EESC_DATA;
+    // Gaz des bilans de masse : ceux du transfert (G, sections efficaces) et ceux de l'EESC seul (E.GAZ, halons et halogénures de
+    // méthyle, mesurés de 2018 à 2025 ; ils ne servent qu'à l'EESC, donc après 2025). Même forme { M, tau, an, ppt }.
+    const T = Object.assign({}, G, E.GAZ);
 
     /** Fraction molaire [ppt] d'un gaz à l'année `an` : mesures interpolées en temps. Avant sa première année (posée à 0
      *  par le générateur) : 0, à toute époque du passé. Après sa dernière mesure : la dernière mesure (ce qui change ensuite
@@ -30,35 +35,43 @@ window.HALOGENES = (function () {
         return g.ppt[i] + (an - A[i]) / (A[i + 1] - A[i]) * (g.ppt[i + 1] - g.ppt[i]);
     }
 
-    /** Fractions molaires [mol/mol d'air sec] à la date du calcul : { gaz: x }. Année du calendrier = AN_PRESENT − âge courant
+    /** Fractions molaires [mol/mol d'air sec] des gaz du TRANSFERT à la date du calcul : { gaz: x }. Année du calendrier = AN_PRESENT − âge courant
      *  (INTERIEUR.ageCourant, depuis 📜⏳), comme l'ozone de la date (SOLAIRE.ozoneDeLaDate). */
     // Réf : NOAA GML (Hofmann et al. 2006, Tellus B 58:614) ; Meinshausen et al. 2017, Geosci. Model Dev. 10:2057 — doc/equation.html#eq-gaz-halogenes
     function fractionsDeLaDate() {
-        return fractions(window.AN_PRESENT - window.INTERIEUR.ageCourant(), window.DATA['📜']['🔺🍰🧯']);
+        const tous = fractions(window.AN_PRESENT - window.INTERIEUR.ageCourant(), window.DATA['📜']['🔺🍰🧯']), x = {};
+        for (const nom in G) x[nom] = tous[nom];
+        return x;
     }
-    /** Fractions molaires MESURÉES [mol/mol d'air sec] de l'année `an` : { gaz: x }. */
+    /** Fractions molaires MESURÉES [mol/mol d'air sec] des gaz du TRANSFERT à l'année `an` : { gaz: x } (les gaz de l'EESC seul
+     *  ne sont mesurés que depuis 2018 : ni affichés, ni comptés avant 2025). */
     function fractionsEn(an) {
         const x = {};
         for (const nom in G) x[nom] = pptEn(G[nom], an) * 1e-12;
         return x;
     }
-    /** Fractions molaires [mol/mol] à l'année `an` d'un état : la mesure + l'écart porté par les clics (📜🔺🍰🧯). */
+    /** Fractions molaires [mol/mol] de TOUS les gaz des bilans de masse à l'année `an` d'un état : la mesure + l'écart porté par
+     *  les clics (📜🔺🍰🧯). Les gaz de l'EESC seul n'y servent qu'à partir de 2025 (départ des boîtes, convergence/clics.js). */
     function fractions(an, ecart) {
-        const x = fractionsEn(an);
-        for (const nom in G) x[nom] += ecart[nom];
+        const x = {};
+        for (const nom in T) x[nom] = pptEn(T[nom], an) * 1e-12;
+        for (const nom in T) {
+            if (!(nom in ecart)) throw new Error('[HALOGENES] écart de ' + nom + ' absent de l\'état (état d\'avant ce gaz : ETAT_VERSION)');
+            x[nom] += ecart[nom];
+        }
         return x;
     }
 
     /** Écart nul : l'état d'entrée dans une époque, et ce que pose un clic mesuré (la mesure est lue par date). */
     function ecartNul() {
         const e = {};
-        for (const nom in G) e[nom] = 0;
+        for (const nom in T) e[nom] = 0;
         return e;
     }
     /** a + b, gaz par gaz (un objet neuf : un état n'est jamais modifié en place). */
     function somme(a, b) {
         const s = {};
-        for (const nom in G) s[nom] = a[nom] + b[nom];
+        for (const nom in T) s[nom] = a[nom] + b[nom];
         return s;
     }
 
@@ -74,7 +87,7 @@ window.HALOGENES = (function () {
      *  τ = 93 ans). ⚠️ La pente sur deux ans de fractions données à 0,1 ppt pèse ± 1,5 kt/an sur ce gaz, et l'émission du CFC-12
      *  va de 5,5 à 17 kt/an selon la fenêtre (1 à 10 ans) : ≈ 1 % de sa fraction de 2050. */
     function emissionMesuree(nom) {
-        const g = G[nom];
+        const g = T[nom];
         return Math.max(0, ktParPpt(g) * ((pptEn(g, S.AN) - pptEn(g, S.AN - 2)) / 2 + pptEn(g, S.AN) / g.tau));
     }
 
@@ -82,8 +95,8 @@ window.HALOGENES = (function () {
      *  les émissions de `bouton`. */
     function ecartDeLaTranche(x0, an0, an1, bouton) {
         const e = {};
-        for (const nom in G) {
-            const g = G[nom];
+        for (const nom in T) {
+            const g = T[nom];
             const ppt = window.BOITE.avancer(x0[nom] * 1e12, an0, an1, function (an) { return window.EMISSIONS.posee(bouton, nom, an); }, function () { return g.tau; }, ktParPpt(g));
             e[nom] = ppt * 1e-12 - x0[nom];
         }
@@ -91,9 +104,31 @@ window.HALOGENES = (function () {
     }
 
     // Au chargement : chaque gaz est mesuré l'année de départ des scénarios et deux ans avant (emissionMesuree, fractions).
-    for (const nom in G) {
-        const A = G[nom].an;
+    for (const nom in T) {
+        const A = T[nom].an;
         if (A[A.length - 1] !== S.AN || !A.includes(S.AN - 2)) throw new Error('[HALOGENES] ' + nom + ' : mesures de ' + (S.AN - 2) + ' et ' + S.AN + ' attendues (dernière : ' + A[A.length - 1] + ')');
+    }
+
+    /** Chlore stratosphérique équivalent [ppt] à l'année `an` d'un état (écart `ecart`, bouton `bouton` de 📱) :
+     *  EESC = Σ (nCl + ALPHA_BR nBr) f ρ(an − AGE), les fractions de surface lues AGE ans plus tôt (retard pur : ❔ le spectre des
+     *  âges de Newman est remplacé par son âge moyen). Jusqu'à S.AN + AGE : les mesures de l'année an − AGE. Après : ρ(an − AGE) ≈
+     *  ρ(an) − AGE dρ/dt, dρ/dt = E / k − ρ / τ le bilan de masse sous l'émission que pose le bouton (EMISSIONS) : la pente de la
+     *  boîte à la date, pas son histoire, que l'état ne garde pas (❔ linéaire sur AGE ans) ; nulle hors d'un bouton de scénario. */
+    // Réf : Newman et al. 2007, Atmos. Chem. Phys. 7:4537, éq. 1 et table 1 — doc/equation.html#eq-ozone-date
+    function eesc(an, ecart, bouton) {
+        let somme = 0;
+        for (const nom in E.FACTEURS) {
+            const F = E.FACTEURS[nom], g = T[nom];
+            let rho;
+            if (an <= S.AN + E.AGE) rho = pptEn(g, an - E.AGE);
+            else {
+                const r = pptEn(g, an) + ecart[nom] * 1e12;
+                // Après une émission libre de CO₂ (🔘🕰 = 🏭, CLICS.emettre) les gaz halogénés restent ceux du départ : pente nulle.
+                rho = bouton in S.BOUTONS ? r - E.AGE * (window.EMISSIONS.posee(bouton, nom, an) / ktParPpt(g) - r / g.tau) : r;
+            }
+            somme += (F.nCl + E.ALPHA_BR * F.nBr) * F.f * rho;
+        }
+        return somme;
     }
 
     /** Moyenne de la table s (pas de 1 cm⁻¹ depuis nu0) sur [a, b] cm⁻¹ ; hors de la table : 0. */
@@ -148,6 +183,6 @@ window.HALOGENES = (function () {
         });
     }
 
-    return { fractionsDeLaDate: fractionsDeLaDate, fractionsEn: fractionsEn, fractions: fractions, ecartNul: ecartNul, somme: somme,
+    return { noms: Object.keys(T), eesc: eesc, fractionsDeLaDate: fractionsDeLaDate, fractionsEn: fractionsEn, fractions: fractions, ecartNul: ecartNul, somme: somme,
         ktParPpt: ktParPpt, emissionMesuree: emissionMesuree, ecartDeLaTranche: ecartDeLaTranche, tableMelange: tableMelange, tablesParGaz: tablesParGaz };
 })();

@@ -5,6 +5,7 @@
 //       δ-Eddington (Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33:2452), faisceau direct et diffus portés séparément.
 //       Vapeur : la k-distribution de Chou & Suarez (1999, NASA TM-104606 vol. 15, CLIRAD-SW), calée raie par raie (HITRAN 1996)
 //       et validée à moins de 1 % sur les flux (leur table 8) ; O₂ du même document. Aérosol de fond : climatologie MACv2.
+// Version 1.21.0 — ozoneDeLaDate : après 2025, la stratosphère remonte avec la baisse de l'EESC du moteur.
 // Version 1.20.0 — ozoneDeLaDate : après la dernière ancre mesurée, l'ozone troposphérique suit le CH₄ calculé.
 // Version 1.19.0 — ozoneDeLaDate : écarts à l'état naturel (la forme), par année du calendrier, à toute époque ; exposant de
 //                  la colonne d'ozone en pO₂ : constante déclarée OZONE.EXPOSANT, séparée de la jauge du sulfate.
@@ -385,10 +386,10 @@
      *  Année du calendrier = AN_PRESENT − âge courant (INTERIEUR.ageCourant, depuis 📜⏳). Jusqu'à la dernière ancre de la
      *  troposphère : écarts MESURÉS, ancres interpolées en temps, la plus proche hors des ancres — la première est l'état
      *  naturel, l'écart est nul à toute date qui la précède. Au-delà (scénarios d'émissions de 📱) : la troposphère garde l'écart
-     *  de sa dernière ancre et suit le CH₄ du moteur, CH4_DU_PAR_PPM × (CH₄ − CH₄ mesuré de l'ancre) ; la stratosphère reste à
-     *  sa dernière ancre (⚠️ figée, déclaré dans EARTH.OZONE_DATE). */
+     *  de sa dernière ancre et suit le CH₄ du moteur, CH4_DU_PAR_PPM × (CH₄ − CH₄ mesuré de l'ancre) ; la stratosphère remonte
+     *  avec la baisse de l'EESC du moteur (STRATO_REMONTEE_DU, EARTH.OZONE_DATE). */
     // Réf : Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, J. Geophys. Res. 111:D19303 ; Fioletov et al. 2002, J. Geophys. Res. 107:4647 ;
-    //       Holmes et al. 2013, Atmos. Chem. Phys. 13:285 (table 5) — doc/equation.html#eq-ozone-date
+    //       Holmes et al. 2013, Atmos. Chem. Phys. 13:285 (table 5) ; Newman et al. 2007, Atmos. Chem. Phys. 7:4537 — doc/equation.html#eq-ozone-date
     function ozoneDeLaDate() {
         const O = window.EARTH.OZONE_DATE;
         const an = window.AN_PRESENT - window.INTERIEUR.ageCourant();
@@ -402,7 +403,12 @@
         if (an > O.TROPO_DU[O.TROPO_DU.length - 1][0]) {
             const M = window.MESURES_2025;   // l'état mesuré de la dernière ancre (égalité des années contrôlée par convergence/clics.js)
             const ppmCH4 = (window.DATA['⚖️']['⚖️🐄'] - M.CH4_KG) / M.CH4_KG_PAR_PPB / 1000;
-            return { tropo: (ecart(O.TROPO_DU) + O.CH4_DU_PAR_PPM * ppmCH4) / 1000, strato: ecart(O.STRATO_DU) / 1000 };
+            // Stratosphère : sa dernière ancre, plus ce que les halogènes rendent à la colonne totale quand leur EESC redescend vers
+            // son niveau de 1964–1980 : REMONTEE_DU × (1 − x), x = (EESC − zéro) / (EESC de S.AN − zéro), borné à 0 (EESC du moteur,
+            // gaz des bilans de masse sous les émissions du bouton, HALOGENES.eesc).
+            const H = window.HALOGENES, Z = window.EESC_DATA.ZERO_PPT, AN = window.SCENARIOS_FUTUR.AN;
+            const x = Math.max(0, (H.eesc(an, window.DATA['📜']['🔺🍰🧯'], window.DATA['📜']['🔘🕰']) - Z) / (H.eesc(AN, H.ecartNul(), null) - Z));
+            return { tropo: (ecart(O.TROPO_DU) + O.CH4_DU_PAR_PPM * ppmCH4) / 1000, strato: (ecart(O.STRATO_DU) + O.STRATO_REMONTEE_DU * (1 - x)) / 1000 };
         }
         return { tropo: ecart(O.TROPO_DU) / 1000, strato: ecart(O.STRATO_DU) / 1000 };
     }

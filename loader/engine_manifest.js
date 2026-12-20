@@ -4,7 +4,8 @@
 //       le charge par API_BILAN/loader/loader.js, qui lit cette liste. Avant, chaque page recopiait sa propre
 //       liste (7 copies divergentes : event_bus.js manquait au banc, model_tuning.js vide traînait dans CO2…).
 //       Chemins relatifs à API_BILAN/.
-// Version 1.0.14
+// Version 1.0.15
+// - v1.0.15 (2026-12-20): data/eesc.js (remontée de l'ozone stratosphérique avec la baisse du chlore et du brome).
 // - v1.0.14 (2026-12-16): chimie/halogenes.js avant chimie/emissions.js (l'émission mesurée de 2025 des gaz halogénés en sort).
 // - v1.0.13 (2026-12-16): data/halogenes.js et chimie/halogenes.js (gaz halogénés dans le transfert infrarouge).
 // - v1.0.12 (2026-12-16): convergence/journal.js (journal des étapes d'un calcul).
@@ -47,7 +48,8 @@ window.ENGINE_SCRIPTS = [
     'data/k_melange.js',        // k-distribution du mélange CH₄ + H₂O + N₂O de la bande 1150–1450 cm⁻¹ (raies HITRAN locales, r135)
     'data/hitran_tips.js',      // fonctions de partition TIPS 2021, lues par hitran.js
     'data/cia_CO2_CO2.js',
-    'data/halogenes.js',        // gaz halogénés : fractions molaires par année (NOAA) et sections efficaces de laboratoire (AER)
+    'data/halogenes.js',
+    'data/eesc.js',             // chlore stratosphérique équivalent : facteurs de Newman 2007, gaz de l'EESC hors transfert, zéro de 1964–1980        // gaz halogénés : fractions molaires par année (NOAA) et sections efficaces de laboratoire (AER)
     'data/mtckd_h2o.js',        // continuum de la vapeur d'eau MT_CKD 4.3 (AER)
     'data/ozone_afgl.js',       // forme verticale de l'ozone (AFGL 1986, atmosphère standard)
     'spectroscopy/hitran.js',

@@ -176,7 +176,7 @@ Ouvert :
 - Boutons du futur, réserves du lot r197b (`_sondes/r197b_boutons/RAPPORT.md`, `CONTRE_VERIF.md`) :
   R1 précurseurs de l'ozone (NOx, CO, COV) absents des boutons : aucune relation colonne ↔ précurseurs ne passe à la fois le
   siècle et 2005–2025 (ECHECS r197b) ; R2 durée de vie du CH₄ constante (9,15 ans), le modèle de Holmes 2013 en entier est au
-  registre ; R3 ozone stratosphérique tenu à sa valeur de 2025, la remontée par l'EESC est au registre ; **R4 puits de CO₂
+  registre ; **R4 puits de CO₂
   trop forts aux fortes émissions** : 2300 à 828 ppm (🛢) et 1 225 ppm (🪾) pour 1 483 et 2 162 publiés, donc réchauffement
   de ces deux boutons sous-estimé (2100 : +2,2 et +3,2 °C depuis 2025 ; 2300 : +4,3 et +5,4 ; `_sondes/r198b_halo_boutons/boutons_complet.txt`) — à juger sur le puits mesuré
   (Global Carbon Budget) avant toute loi ; R5 N₂O de 2100 16 à 21 ppb au-dessus de MAGICC7 ; R6 deux bases d'inventaire du

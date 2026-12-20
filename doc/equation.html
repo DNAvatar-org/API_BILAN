@@ -667,12 +667,26 @@ Licensed under Apache License 2.0 with Commons Clause.
         <p>Après la dernière mesure (2025, scénarios d'émissions de 📱) : l'ozone troposphérique garde son dernier écart mesuré et
             suit le CH₄ calculé, \(\Delta u_t = \Delta u_t(2025) + 3{,}5\ \text{DU/ppm} \times [\text{CH}_4 - \text{CH}_4(2025)]\)
             (💻 réponse à l'équilibre de trois modèles, 3,5 ± 1,0 ; contre la mesure, ce terme seul rend 55 % de la hausse du siècle
-            et 23 % de celle de 2005–2025). ⚠️ Figés à leur dernière mesure : l'ozone stratosphérique (sa remontée avec la baisse du
-            chlore n'est pas calculée : +4 DU en 2050, +7 DU après 2075 d'après la colonne totale mesurée), l'effet direct des NOx,
-            du CO et des COV sur l'ozone troposphérique (−0,4 à −3,9 DU en 2100 selon le scénario : aucune relation publiée ne passe
-            les deux variations mesurées) et la tendance de 2005–2025.</p>
-        <p class="src">Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, JGR 111:D19303 ; Ziemke et al. 2019, ACP 19:3257 ; Fioletov et al. 2002, JGR 107:4647 ; Frith et al. 2014, JGR 119:9735 ; Holmes et al. 2013, Atmos. Chem. Phys. 13:285 (table 5)</p>
-        <p class="code">physics/physics.js → EARTH.OZONE_DATE ; radiative/solaire.js → ozoneDeLaDate ; radiative/calculations.js → f_O3_tropo, f_O3_strato</p>
+            et 23 % de celle de 2005–2025). L'ozone stratosphérique remonte quand le chlore et le brome redescendent : les halogènes
+            ne rendent à la colonne totale que ce qu'ils lui ont pris,
+            \(\Delta u_s = \Delta u_s(2023) + D\,(1 - x)\), \(x = \max\big(0,\ [E(\text{an}) - E_0] / [E(2025) - E_0]\big)\),
+            \(E = \sum_i (n_{\text{Cl},i} + 60\,n_{\text{Br},i})\,f_i\,\rho_i(\text{an} - 3)\) le chlore stratosphérique équivalent
+            (Newman et al. 2007, éq. 1, table 1 : treize espèces, fractions libérées à l'âge moyen de 3 ans). 📡 D = 297,52 − 290,68 =
+            6,84 DU, colonne totale WOUDC 1964–1980 moins 2021–2025 ; \(E_0\) = 846,9 ppt, EESC moyen de 1964–1980 (fractions
+            reconstruites de Meinshausen et al. 2017). Les fractions \(\rho_i\) sont celles du moteur : mesurées jusqu'en 2025, puis
+            les bilans de masse sous les émissions du bouton (eq-boite-halogenes), avec cinq gaz de plus que le transfert (CH₃CCl₃,
+            halons 1211, 1301 et 2402, CH₃Br, CH₃Cl). x(2025) = 1 : aucune marche au premier clic, rien ne change jusqu'en 2025.
+            Remontée en 2050 : 🌐 4,35, 🌈 3,53, 🏡 3,36, ⛽ 3,86, 🛢 3,86 DU ; toute (6,84 DU) avant 2100 dans les cinq.
+            🎯 Test direct, déficit de la colonne totale WOUDC par fenêtres de cinq ans de 1981 à 2020 (la loi n'est raccordée qu'en
+            2025) : écart quadratique 1,12 DU, pire +1,54 (huit fenêtres, déficit mesuré 4,2 à 12,3 DU). ❔ Retard pur de 3 ans au
+            lieu du spectre des âges ; après 2028, \(\rho(\text{an} - 3) \approx \rho - 3\,d\rho/dt\), la pente de la boîte
+            (≤ 0,04 DU de la boîte intégrée). ❔ La même remontée relative à toute altitude de la stratosphère, comme la baisse.
+            ⚠️ La remontée mesurée tient toute dans 2021–2025 ; CFC-114, CFC-115 et Halon-1202 non comptés (≤ 0,02 DU) ; après 2100
+            le prolongement publié des émissions ramène CH₃Cl et CH₃Br à 0 en 2250 (artefact, x déjà nul). ⚠️ Figés à leur dernière
+            mesure : l'effet direct des NOx, du CO et des COV sur l'ozone troposphérique (−0,4 à −3,9 DU en 2100 selon le scénario :
+            aucune relation publiée ne passe les deux variations mesurées) et la tendance de 2005–2025.</p>
+        <p class="src">Tarasick et al. 2019, Elementa 7:39 ; Ziemke et al. 2006, JGR 111:D19303 ; Ziemke et al. 2019, ACP 19:3257 ; Fioletov et al. 2002, JGR 107:4647 ; Frith et al. 2014, JGR 119:9735 ; Holmes et al. 2013, Atmos. Chem. Phys. 13:285 (table 5) ; Newman et al. 2007, ACP 7:4537</p>
+        <p class="code">physics/physics.js → EARTH.OZONE_DATE ; radiative/solaire.js → ozoneDeLaDate ; radiative/calculations.js → f_O3_tropo, f_O3_strato ; chimie/halogenes.js → eesc ; data/eesc.js (CO2/scripts/eesc_vers_js.py)</p>
     </div>
     <div class="eq M" id="eq-diffusion-rayleigh">
         <div class="titre"><span class="cl M">M</span> Diffusion de Rayleigh</div>

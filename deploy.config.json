@@ -89,6 +89,10 @@
       "dest": "pages/bilan_radiatif/API_BILAN/data/halogenes.js"
     },
     {
+      "src": "data/eesc.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/eesc.js"
+    },
+    {
       "src": "convergence/journal.js",
       "dest": "pages/bilan_radiatif/API_BILAN/convergence/journal.js"
     },

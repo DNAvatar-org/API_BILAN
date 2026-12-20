@@ -186,6 +186,10 @@ scénario publié en 2050 ; l'écart est porté par les clics dans 📜🔺🍰�
 états et magenta ne dépendent pas de lui. La boîte n'a pas de test direct indépendant (déclaré). Rapport, contre-vérification
 et banc des quatre boutons jusqu'à 2300 : `_sondes/r198b_halo_boutons/` (`boutons_complet.txt`).
 
+**Lot r211 (ozone stratosphérique des scénarios) : APPLIQUÉ** (2026-12-20). Réserve R3 de r197b levée : après 2025 la stratosphère
+remonte avec l'EESC du moteur (Newman 2007, treize espèces, cinq gaz ajoutés aux boîtes), test direct WOUDC 1,12 DU ; aucun
+changement jusqu'en 2025. `_sondes/r211_ozone_strato/` ; `ETAT.md` § 0.
+
 **Suite, dans l'ordre.**
 1. Plan des compensations, `_sondes/r197_comp_plan/PLAN.md` (rapports de lecture dans `_sondes/r197_comp_nuages/`,
    `r197_comp_poles/`, `r197_comp_profil/`). Ce qu'il établit : à la température mesurée le moteur réfléchit 5,0 W/m² de trop

@@ -11,6 +11,15 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 ## 0. Moteur en vigueur (vérifiable dans le code)
 
+- **Lot r211 (2026-12-20) : ozone stratosphérique des scénarios** : après 2025 la stratosphère remonte avec la baisse du chlore
+  stratosphérique équivalent CALCULÉ par le moteur (Newman et al. 2007, treize espèces, âge 3 ans) : D (1 − x), D = 6,84 DU
+  (WOUDC 1964–1980 moins 2021–2025), x normalisé à 2025. Cinq gaz de l'EESC ajoutés aux bilans de masse (CH₃CCl₃, halons 1211,
+  1301, 2402, CH₃Br, CH₃Cl ; `data/eesc.js`, `CO2/scripts/eesc_vers_js.py`), émissions RCMIP sur les boutons. Remontée en 2050 :
+  🌐 4,35, 🌈 3,53, 🏡 3,36, ⛽/🛢 3,86 DU, 6,84 avant 2100. Test direct WOUDC 1981–2020 : 1,12 DU. Rien ne change jusqu'en 2025
+  (orange, états, magenta inchangés). ETAT_VERSION 82. Rapport et contre-vérification : `_sondes/r211_ozone_strato/`.
+- **Fins d'orange par réglage (2026-12-20)** : depuis 🦣, aux jauges 📐 (100/0/52/53/77/0) et 📡 (98/55/36/36/54/58)
+  (`CO2/static/histoire/courbes_reglages.js`) : 2000 / 2025 = 13,84 / 14,72 (📐) et 13,85 / 14,80 °C (📡). Histoire montre
+  l'orange, la magenta et les branches du réglage en cours.
 - **Histoire aux jauges par défaut (2026-12-19)** : moteur r198 inchangé ; orange, états, magenta, état de 2025 et branches
   refaits aux composantes 100/55/38,5/38,5/53,5/59,5 : 2000 = 14,30, 2025 = 15,20 °C, score 4,04 (13 hors bande sur 140),
   chaleur 1,23 W/m² ✅. Détail : `doc/METHODE.md` § 3. Le bouton SSP4-6.0 est 🏡. Les chiffres du paragraphe r198 ci-dessous

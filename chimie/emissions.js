@@ -10,6 +10,7 @@
 //       En 2025 le bouton émet ce qui est mesuré ; à partir de AN_RETOUR il EST le scénario publié. ❔ AN_RETOUR = 2050 (la fin du
 //       premier clic) : un choix, pas une valeur publiée.
 // Réf : Gidden et al. 2019, Geosci. Model Dev. 12:1443 ; Meinshausen et al. 2020, Geosci. Model Dev. 13:3571 — doc/equation.html#eq-scenarios-emissions
+// Version 1.4.0 — gaz de l'EESC absents du transfert (CH₃CCl₃, halons, CH₃Br, CH₃Cl) ; raccord nul d'un gaz que le scénario n'émet plus : leur émission posée comme celle des autres.
 // Version 1.3.0 — 🏡 SSP4-6.0 : l'émission de 2100 + 5 %.
 // Version 1.2.0 — CO₂ après 2100 : règle des quatre boutons, à la place de l'extension publiée (qui tombe à 0 en 2250).
 // Version 1.1.0 — gaz halogénés (émission mesurée de 2025 : celle qu'exige l'air, HALOGENES.emissionMesuree).
@@ -20,7 +21,7 @@
 window.EMISSIONS = (function () {
     const S = window.SCENARIOS_FUTUR, M = window.MESURES_2025;
     const AN_RETOUR = 2050;   // [an] le scénario publié est rejoint
-    const HALOGENES = Object.keys(window.HALOGENES_DATA.GAZ);
+    const HALOGENES = window.HALOGENES.noms;   // gaz du transfert et gaz de l'EESC seul (chimie/halogenes.js)
     /** Émission mesurée de S.AN, dans l'unité publiée de chaque grandeur (inventaires : config/configTimeline.js MESURES_2025,
      *  config/scenarios_futur.js INVENTAIRE ; gaz halogénés, sans inventaire : l'émission qu'exige l'air mesuré). */
     const MESUREE = { CO2_GT: M.CO2_GT_AN, CH4_MT: S.INVENTAIRE.CH4_MT, N2O_KT: S.INVENTAIRE.N2O_KT, SO2_MT: M.SO2_MT_AN };
@@ -45,9 +46,11 @@ window.EMISSIONS = (function () {
         return V[i] + (an - N[i]) / (N[i + 1] - N[i]) * (V[i + 1] - V[i]);
     }
 
-    /** r : émission mesurée de S.AN / émission publiée du scénario cette année-là. */
+    /** r : émission mesurée de S.AN / émission publiée du scénario cette année-là. Un scénario qui n'émet déjà plus ce gaz (CH₃CCl₃,
+     *  publié à 0 dans les cinq) n'a rien à raccorder : r = 1, le bouton n'en émet pas (le reste mesuré de l'air décroît). */
     function rapport(bouton, grandeur) {
-        return MESUREE[grandeur] / publiee(bouton, grandeur, S.AN);
+        const p = publiee(bouton, grandeur, S.AN);
+        return p === 0 ? 1 : MESUREE[grandeur] / p;
     }
 
     /** Émission POSÉE par le bouton à l'année `an` : la publiée × le facteur de convergence. */
