@@ -460,6 +460,33 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
   défaut D1 (stratosphère à 50 hPa, −6,9 K aux tropiques : chauffage de l'ozone).
 - **À comparer** : bilan ≈ +1,87 W/m² (étape 12) ; B aurait donné ≈ +0,5 W/m² d'OLR : reste à trouver.
 
+## Étape 16 — piste B : la conduction EFFECTIVE mesurée ferme la moyenne des deux états ✅ (état clair au bord)
+
+- **Temps estimé** : 20 min (fait ; lecture 5 min par un second agent).
+- **Objectif** : lever l'échec de l'étape 15 (état clair trop fort de ≈ 4 K, bilan de surface mesuré non fermé de −20 W/m²).
+- **Lecture** : MOSAiC montre le même trou que SHEBA et le désigne : la croissance de glace mesurée ferme avec le flux
+  atmosphérique, mais la conduction calculée en 1D n'en porte que 72 % (Shupe et al. 2026, Elementa 14:1,
+  doi:10.1525/elementa.2025.00100, texte lu) → c'est la CONDUCTION RÉELLE qui est plus forte. Conductivité effective de la
+  neige mesurée par 13 bouées : 0,39 (0,33–0,47) W/m/K (Sledd et al. 2024, Elementa 12:1, doi:10.1525/elementa.2023.00086, texte
+  lu) ; résidu −8 W/m² en ciel clair. Points chauds de la géométrie : facteur jusqu'à 1,4 (Sturm, Perovich & Holmgren 2002,
+  JGR 107:8047, résumé). Flux sensible mesuré par covariance (pas la formule bulk) : pas porteur ; pyrgéomètres ±5 W/m² ;
+  givre et stockage négligeables.
+- **Essai** : l'étape 15 avec g = f_h / (R_glace + h_s/k_s), k_s 0,33–0,47, f_h 1,0–1,4, air libre de chaque état mesuré.
+- **Modif** : aucune dans le moteur ; `_sondes/r213_tropopause_zones/deux_etats_sheba_b.py`, sortie `.out`.
+- **Épistémo** : k_s = MESURE (0,40 ; fourchette 0,33–0,47 → jauge) ; f_h = facteur d'hétérogénéité sous la maille, borné par
+  le calcul (1,05–1,18 pour des épaisseurs à loi gamma) et Sturm 2002 (1,4) → jauge ; écart d'air libre entre états (≈ 9,5 K,
+  Graham 2017, un site) : ⚠️ le moteur ne le connaît pas, à déclarer.
+- **Crédence** : 60 %.
+- **Résultat** (neige 0,3 m) : moyenne des deux états **9,4–11,2 K pour 10,7 mesurés** (SHEBA janv.–févr.) ✅ sur toute la
+  fourchette ; clair 14,1–16,6 K pour 12,0 ± 3,0 (au bord haut) ; opaque 2,7–3,6 K pour 6,5 ± 5,9 ✅.
+- **Verdict** : ✅ pour la grandeur que lit le moteur (la moyenne du mois) ; l'état clair reste ≈ 3 K trop fort (le résidu de
+  MOSAiC, −8 W/m² en ciel clair, n'est pas expliqué). La loi va au code, avec k_s et f_h en jauges.
+- **Prochaine étape** : brancher la loi dans la copie : pour la banquise de 60–90°, chaque nœud de l'année (`SAISONS`, Tglace de
+  la mer de chaque latitude, épaisseur de Stefan h_i) → I des deux états → moyenne annuelle ; terres et calottes : à sourcer à
+  part (IGRA Eureka, Alert, Barrow ; plateau antarctique) ; jugée sur SHEBA par mois puis sur CERES / MSU (cible de zone
+  ≈ −1 K, étape 14).
+- **À comparer** : pièce froide attendue ≈ +0,5 W/m² d'OLR (étape 14) ; surface polaire à juger sur NSIDC.
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
