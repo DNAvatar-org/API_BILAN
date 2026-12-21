@@ -525,6 +525,10 @@
       "dest": "pages/bilan_radiatif/API_BILAN/demo/js/calculs_vue.js"
     },
     {
+      "src": "demo/js/influence_jauges.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/demo/js/influence_jauges.js"
+    },
+    {
       "src": "demo/js/jauges_vue.js",
       "dest": "pages/bilan_radiatif/API_BILAN/demo/js/jauges_vue.js"
     }

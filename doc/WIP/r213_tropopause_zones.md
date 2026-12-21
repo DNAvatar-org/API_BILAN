@@ -951,6 +951,33 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
 - **Remarque de l'utilisateur** : « Équerre est trop froid en orange, 13,8 °C en 2000 » ; le 🎢 de 2000 rend bien 13,8 depuis
   l'étape 29. C'est le réglage des pentes minimales, non calé sur 2000 (14,26 mesurés) ; pas de recalage sans décision.
 
+## Étape 31 — quelles jauges pèsent sur 📡 CERES, lesquelles sur 📐 Équerre (question de l'utilisateur, 21 déc.)
+
+- **Temps estimé** : 40 min (20 calculs de pente, M1 et M4 ; matrice sans calcul).
+- **Objectif** : « tous les 20 paramètres influencent-ils Équerre et CERES de la même façon ? un écart modifie-t-il l'exactitude
+  de CERES et/ou augmente-t-il la pente d'Équerre, ou est-il neutre ? » ; un logo avant le 🔺 et la liste des critères dans
+  l'alt2sec ; présence d'influence jugée à partir d'un % minimal (proposition de l'utilisateur).
+- **Essai** : (1) CERES : depuis le réglage 📡, chaque jauge seule à ±10 points, coût de l'ajustement (CERES + MSU par zone)
+  et bilan global par la matrice à 2 000 points (`_sondes/r213_tropopause_zones/g2000/influence/ceres.py`) ; (2) Équerre :
+  depuis le réglage 📐, chaque jauge seule à +10 points (−10 pour 🪩🍰❄️ à 93 %), clic frise 📱 puis ⛽ 2000 → 2025
+  (`_sondes/r208_pente/pente.js`), pente et T2000 (`influence/pentes_a.jsonl` M4, `pentes_b.jsonl` M1).
+- **Épistémo** : le seuil (0,5 % du critère pour 10 points) est un choix déclaré, réglable (`SEUIL_INFLUENCE_PCT`,
+  `demo/js/jauges_vue.js`) ; sous 0,5 % de pente (0,004 K), l'écart est de l'ordre du bruit du solveur. La pente du clic
+  frise (0,756 K) n'est pas celle de la chaîne (0,88 K de l'orange de 📐) : c'est la mesure qui a défini 📐 (r208).
+- **Résultat** (`demo/js/influence_jauges.js`, engendré par `influence/ecrire_js.py`) :
+  - 📡 (coût 84,2 au réglage ; seuil 0,42) : 11 jauges — f_ad terre 3,60, gouttes mer 1,76 (le coût baisse mais le bilan monte
+    de 0,35 W/m² : le bilan tenu les fixe), eau mer 1,37, résidu σ₀ 1,37, seuil pluie 1,09, neige 1,08, T enclume 0,94, cristaux
+    0,88, sol végétal 0,65, forêt 0,58, latitude barocline 0,56 ;
+  - 📐 (pente 0,756 K ; seuil 0,0038 K) : 4 jauges, toutes RAIDISSENT la pente quand elles montent — K_MER (Klein) +0,0072,
+    forêt +0,0069, sol végétal +0,0068, sulfate +0,0057 ; elles réchauffent peu 2000 (−0,001 à +0,05 K) : Équerre les veut basses ;
+    f_ad terre réchauffe 2000 de 0,27 K mais ne bouge la pente que de −0,003 K ;
+  - les deux : sol végétal et forêt ; neutres sur les deux : humidité, λ humide, σ interface, forêt neige, nuages pôles,
+    catabatique, vent Summit.
+- **Verdict** : ✅ les deux exigences ne se recouvrent presque pas : CERES fixe les nuages (gouttes, eau, f_ad, enclume, glace),
+  Équerre ne regarde que quatre jauges, qui touchent la pente sans toucher 2000 ; seules l'albédo des sols (végétal, forêt) sert
+  les deux. Logos avant 🔺 et critères dans l'alt2sec, vus dans le navigateur.
+- **À comparer** : la pente d'Équerre (0,756 K au clic frise) contre celle de la chaîne (0,88 K) : un écart à comprendre.
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;

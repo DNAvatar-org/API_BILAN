@@ -3,7 +3,8 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
-// Version 1.30.0 — % de 📡 CERES et de 📐 Équerre avant le 🔺 de chaque jauge et composante, sous leurs boutons.
+// Version 1.31.0 — influence de chaque jauge sur 📡 CERES et 📐 Équerre avant 🔺 (influence_jauges.js), critères dans l'alt2sec.
+// Version 1.30.0 — % de 📡 CERES et de 📐 Équerre après la fourchette de chaque jauge et composante, sous leurs boutons.
 // Version 1.29.0 — 📌 des jauges figées par CERES retiré (demande de l'utilisateur).
 // Version 1.27.0 — 📐 est le réglage par défaut (initDATA.js) ; 📡 CERES pose ses jauges (ACP_JAUGES.JAUGES_CERES).
 // Version 1.26.0 — 📐 pose ses jauges figées (ACP_JAUGES.JAUGES_PENTE).
@@ -108,7 +109,7 @@
     function alt2sec(t) {
         return '<b>' + t.key + '</b> = ' + valeur(t.objet()[t.key]) + ' ' + t.unit
             + ' (0 % → 100 % : ' + valeur(t.min) + ' → ' + valeur(t.max) + ')\n'
-            + 'famille ' + window.FINE_TUNING_BOUNDS.jauges[t.baryGroup].logo + ' ' + t.baryGroup + '\n' + t.source;
+            + 'famille ' + window.FINE_TUNING_BOUNDS.jauges[t.baryGroup].logo + ' ' + t.baryGroup + '\n' + t.source + criteres(t);
     }
 
     /** Détail : pour chaque famille, son explication, sa mesure, puis ses paramètres (sens, %, valeur, plage, rôle, source). */
@@ -153,7 +154,35 @@
         return etat;
     }
     function cpLues() { return etatCourant().cp; }
-    /** % de 📡 CERES et de 📐 Équerre pour une jauge ou une composante (nom), juste avant le sens 🔺 : sous leurs boutons. */
+    // Une jauge influence un critère quand 10 points de jauge le bougent d'au moins SEUIL_INFLUENCE_PCT % de sa valeur au réglage :
+    // coût CERES + MSU au réglage 📡, pente 2000 → 2025 au réglage 📐 (window.INFLUENCE_JAUGES, demo/js/influence_jauges.js).
+    // Choix déclaré, réglable : 0,5 % (sous 0,5 % de pente, l'écart est de l'ordre du bruit du solveur, ≈ 0,001 K).
+    const SEUIL_INFLUENCE_PCT = 0.5;
+    /** Effet de t sur 📡 : le pas de 10 points qui bouge le plus le coût (dans les bornes). */
+    function effetCeres(t) {
+        const c = window.INFLUENCE_JAUGES.jauges[t.key].ceres;
+        return Object.keys(c).map(function (d) { return Object.assign({ pas: d }, c[d]); })
+            .sort(function (a, b) { return Math.abs(b.dcout) - Math.abs(a.dcout); })[0];
+    }
+    function influeCeres(t) { return Math.abs(effetCeres(t).dcout) >= SEUIL_INFLUENCE_PCT / 100 * window.INFLUENCE_JAUGES.COUT_CERES; }
+    function influeEquerre(t) { return Math.abs(window.INFLUENCE_JAUGES.jauges[t.key].pente) >= SEUIL_INFLUENCE_PCT / 100 * window.INFLUENCE_JAUGES.PENTE_EQUERRE; }
+    /** Logos avant 🔺 : 📡 si la jauge pèse sur l'accord à CERES, 📐 si elle pèse sur la pente d'Équerre, rien si elle est neutre. */
+    function influence(t) {
+        return '<span class="jv-influence">' + (influeCeres(t) ? '📡' : '') + (influeEquerre(t) ? '📐' : '') + '</span>';
+    }
+    /** Les deux critères, et ce que 10 points de t y font (bulle alt2sec). */
+    function criteres(t) {
+        const I = window.INFLUENCE_JAUGES, e = effetCeres(t), j = I.jauges[t.key], f = function (x, n) { return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(n); };
+        const sensCeres = e.dcout > 0 ? 'l\'éloigne de CERES' : 'le rapproche de CERES par zone mais déplace le bilan global, tenu par 📡';
+        const sensPente = j.pente > 0 ? 'raidit la pente, contre Équerre' : 'adoucit la pente, pour Équerre';
+        return '\n<b>Critères</b> (seuil d\'influence : ' + SEUIL_INFLUENCE_PCT + ' % du critère pour 10 points)'
+            + '\n' + (influeCeres(t) ? '📡' : '·') + ' CERES : accord aux flux CERES et aux températures MSU par zone, à T mesurée (coût '
+            + I.COUT_CERES.toFixed(1) + ' au réglage 📡) ; ' + e.pas.replace('-', '−') + ' points : coût ' + f(e.dcout, 2) + ' (' + sensCeres + '), bilan ' + f(e.dbilan, 2) + ' W/m²'
+            + '\n' + (influeEquerre(t) ? '📐' : '·') + ' Équerre : pente 2000 → 2025 la plus douce (' + I.PENTE_EQUERRE.toFixed(3) + ' K au réglage 📐) ; +10 points : pente '
+            + f(j.pente, 4) + ' K (' + sensPente + '), 2000 ' + f(j.T2000, 3) + ' K';
+    }
+
+    /** % de 📡 CERES et de 📐 Équerre pour une jauge ou une composante (nom), après la fourchette : sous leurs boutons. */
     function reglages(ceres, pente, nom) {
         const repere = function (p, titre) {
             return '<span class="jv-repere" title="' + titre + ' : ' + nom + ' à ' + pct(p) + ' %">' + Math.round(p) + '%</span>';
@@ -176,17 +205,17 @@
             + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="-1">−</button>'
             + '<input class="jv-curseur" data-cp="' + n + '" type="range" min="0" max="100" step="1" value="50">'
             + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="1">+</button>'
-            + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span>'
-            + reglages(window.ACP_JAUGES.CP_CERES[n], window.ACP_JAUGES.CP_PENTE[n], N.nom) + '<span>🔺</span>'
+            + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span><span class="jv-influence"></span><span>🔺</span>'
             + '<span class="jv-comp">' + compensation(c) + '</span>'
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
+            + reglages(window.ACP_JAUGES.CP_CERES[n], window.ACP_JAUGES.CP_PENTE[n], N.nom)
             + '</div>';
     }
     let reglage = null;   // réglage en cours : '📡', '📐' ou null (rafraichir)
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';
     const SOUS_TITRE = function (texte) { return '<div class="jv-sous-titre">' + texte + '</div>'; };   // composantes au-dessus, paramètres un par un dessous
 
-    /** Une ligne : logo, nom court, −, curseur, +, %, % de 📡 et de 📐, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
+    /** Une ligne : logo, nom court, −, curseur, +, %, influence, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
     function jauge(t, bg) {
         return '<div class="jv-jauge jv-param" data-jauge-bulle="' + t.key + '">'
             + '<span class="jv-logo">' + t.logo + '</span><span class="jv-court">' + t.court + '</span>'
@@ -194,11 +223,12 @@
             + '<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="1" value="' + bg[t.key] + '">'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="1">+</button>'
             + '<span class="jv-pct" data-jauge-pct="' + t.key + '">' + pct(bg[t.key]) + '%</span>'
-            + reglages(window.ACP_JAUGES.JAUGES_CERES[t.key], window.ACP_JAUGES.JAUGES_PENTE[t.key], t.court)
+            + influence(t)
             + '<span>' + window.TUNING.sensCible(t).logo + '</span>'
             + '<span class="jv-comp" title="' + compensationTitre(t) + '">' + compensation(t) + '</span>'
             + '<span class="jv-val" data-jauge-val="' + t.key + '"></span>'
             + '<span class="jv-plage">[' + avecUnite(t, t.min) + ' → ' + avecUnite(t, t.max) + ']</span>'
+            + reglages(window.ACP_JAUGES.JAUGES_CERES[t.key], window.ACP_JAUGES.JAUGES_PENTE[t.key], t.court)
             + '<span class="jv-eq">\\(' + t.equation + '\\)</span>'
             + '<a class="jv-lien" href="' + t.lien + '" target="_blank" rel="noopener" title="' + t.source.replace(/"/g, '&quot;') + '">📄</a>'
             + '</div>';
@@ -237,7 +267,7 @@
     function monter(conteneur, poser) {
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         composantes = window.ACP_JAUGES.principales();
-        // En-tête = première rangée de la grille : titre, écart et détail à gauche ; 📡 et 📐 au-dessus de leur colonne de %, avant 🔺.
+        // En-tête = première rangée de la grille : titre, écart et détail à gauche ; 📡 et 📐 au-dessus de leur colonne de %, après la fourchette.
         conteneur.innerHTML = '<div class="jv-grille"><div class="jv-tete"><span class="jv-titre">🧩 ' + composantes.length + ' composantes principales</span>'
             + '<span class="jv-ecart" title="Écart du réglage aux composantes seules (RMS, en points de jauge) : ce que les jauges bougées une à une '
             + 'ajoutent hors des composantes. 0 : les composantes disent tout."></span>'
