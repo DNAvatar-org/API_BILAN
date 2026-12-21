@@ -3,7 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
-// Version 1.30.0 — % de 📡 CERES et de 📐 Équerre au bout de chacun des 20 paramètres, comme pour les composantes.
+// Version 1.30.0 — 📡 et 📐 posés sur le curseur de chaque jauge et composante, à la position de leur réglage.
 // Version 1.29.0 — 📌 des jauges figées par CERES retiré (demande de l'utilisateur).
 // Version 1.27.0 — 📐 est le réglage par défaut (initDATA.js) ; 📡 CERES pose ses jauges (ACP_JAUGES.JAUGES_CERES).
 // Version 1.26.0 — 📐 pose ses jauges figées (ACP_JAUGES.JAUGES_PENTE).
@@ -153,6 +153,13 @@
         return etat;
     }
     function cpLues() { return etatCourant().cp; }
+    /** Le curseur et, sur sa piste, 📡 et 📐 à la position de leur réglage (ceres, pente : %) : visibles à toute largeur. */
+    function piste(curseur, ceres, pente, nom) {
+        const repere = function (logo, p, titre) {
+            return '<span class="jv-marque" style="--p:' + p + '" title="' + titre + ' : ' + nom + ' à ' + pct(p) + ' %">' + logo + '</span>';
+        };
+        return '<span class="jv-piste">' + curseur + repere('📡', ceres, '📡 CERES') + repere('📐', pente, '📐 Équerre') + '</span>';
+    }
     function ligneComposante(c, n) {
         const tete = window.FINE_TUNING_BOUNDS.targets.slice().sort(function (a, b) {
             return Math.abs(c.direction[b.key]) - Math.abs(c.direction[a.key]);
@@ -167,7 +174,8 @@
             + '<span class="jv-logo" title="' + titre + '">' + N.logo + '</span>'
             + '<span class="jv-court" title="' + titre + '">' + N.court + '</span>'
             + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="-1">−</button>'
-            + '<input class="jv-curseur" data-cp="' + n + '" type="range" min="0" max="100" step="1" value="50">'
+            + piste('<input class="jv-curseur" data-cp="' + n + '" type="range" min="0" max="100" step="1" value="50">',
+                window.ACP_JAUGES.CP_CERES[n], window.ACP_JAUGES.CP_PENTE[n], N.nom)
             + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="1">+</button>'
             + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span><span>🔺</span>'
             + '<span class="jv-comp">' + compensation(c) + '</span>'
@@ -182,17 +190,13 @@
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';
     const SOUS_TITRE = function (texte) { return '<div class="jv-sous-titre">' + texte + '</div>'; };   // composantes au-dessus, paramètres un par un dessous
 
-    /** % d'un réglage (📡 ou 📐) pour la jauge t, sous son bouton. */
-    function repere(nom, p, t) {
-        return '<span class="jv-repere" title="' + nom + ' : ' + t.court + ' à ' + pct(p) + ' %">' + Math.round(p) + '%</span>';
-    }
-
     /** Une ligne : logo, nom court, −, curseur, +, %, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
     function jauge(t, bg) {
         return '<div class="jv-jauge jv-param" data-jauge-bulle="' + t.key + '">'
             + '<span class="jv-logo">' + t.logo + '</span><span class="jv-court">' + t.court + '</span>'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="-1">−</button>'
-            + '<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="1" value="' + bg[t.key] + '">'
+            + piste('<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="1" value="' + bg[t.key] + '">',
+                window.ACP_JAUGES.JAUGES_CERES[t.key], window.ACP_JAUGES.JAUGES_PENTE[t.key], t.court)
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="1">+</button>'
             + '<span class="jv-pct" data-jauge-pct="' + t.key + '">' + pct(bg[t.key]) + '%</span>'
             + '<span>' + window.TUNING.sensCible(t).logo + '</span>'
@@ -201,7 +205,6 @@
             + '<span class="jv-plage">[' + avecUnite(t, t.min) + ' → ' + avecUnite(t, t.max) + ']</span>'
             + '<span class="jv-eq">\\(' + t.equation + '\\)</span>'
             + '<a class="jv-lien" href="' + t.lien + '" target="_blank" rel="noopener" title="' + t.source.replace(/"/g, '&quot;') + '">📄</a>'
-            + repere('📡 CERES', window.ACP_JAUGES.JAUGES_CERES[t.key], t) + repere('📐 Équerre', window.ACP_JAUGES.JAUGES_PENTE[t.key], t)
             + '</div>';
     }
 
