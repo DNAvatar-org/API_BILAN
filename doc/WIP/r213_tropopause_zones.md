@@ -891,6 +891,43 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
 - **Prochaine étape** : l'origine des ≈ 0,5 K de l'étape 21 (pente à −1 K et +2 K, état de 1750) ; la pièce polaire en ciel clair.
 - **À comparer** : bilan à T mesurée −0,33 W/m² contre 0 (CERES).
 
+## Étape 29 — le 🎢 part de l'orange du réglage en cours (remarque de l'utilisateur, 21 déc.)
+
+- **Temps estimé** : 1 h (deux fins de chaîne depuis 🦣, M4 et M1 en parallèle ; deux magentas ; code).
+- **Objectif** : l'utilisateur voit le 🎢 de 📱 donner 14,1 °C sous 📐 alors que l'orange de 📐 arrive à 13,84, et son départ de 1975
+  sur la cyan au lieu du point orange de 1975 ; il demande si le 🎢 prend 📡.
+- **Essai** : lecture de `CO2/static/ui/orange_rejouer.js` et de `static/etats_orange/20.js`.
+- **Sens de recherche** : interface (aucune physique).
+- **Résultat de la lecture** : le 🎢 ne prend ni 📐 ni 📡. Il remet l'état de 1975 de la chaîne complète du 19 décembre
+  (`etats_orange/20.js`, arrivée à 13,61 °C en 1975 ; v80) et joue le clic d'arrivée sous les jauges de l'écran. 1975 vaut 13,19 °C
+  dans l'orange de 📐 et 13,59 dans celle de 📡 (`CO2/static/histoire/courbes_reglages.js`) : le départ tombe par hasard à 0,02 K
+  de 📡, d'où l'impression ; sous 📐 il part 0,42 K trop haut et l'océan profond porté en rend une partie (14,1 pour 13,84).
+- **Modif** : `CO2/scripts/bench_headless/etats_orange_reglages.py` (nouveau) écrit `static/etats_orange/equerre/NN.js`,
+  `ceres/NN.js` et `reglages.js` depuis les sorties de `fin_chaine.py` (états d'avant les arrivées dans 🛖, 🚂, 📱) ;
+  `static/ui/orange_rejouer.js` v1.4.0 : le 🎢 de ces époques part de l'orange du réglage le plus proche des jauges en cours ;
+  `static/ui/loader_panels.js` charge `reglages.js`. La fin de 📐 (`_sondes/r210_equaire_52/fin_pente.json`) était d'avant la
+  version 82 (sans les six gaz de l'EESC : l'état planterait à la lecture) : refaite depuis 🦣 (`g2000/fin_pente_v82.json`, M4).
+  Question suivante de l'utilisateur : « et les concentrations pour que le magenta tombe sur l'orange ? » : le clic frise de
+  l'interface partait lui aussi des états d'arrivée de la chaîne complète (`config/etats_chaine.js`), et les magentas de
+  `courbes_reglages.js` n'en remplaçaient que la graine (océan profond, calottes, intérieur restaient ceux de la chaîne complète).
+  `fin_chaine.js` v1.2.0 relève l'arrivée entière comme `etats_chaine.js` ; `reglages.js` porte ces arrivées ;
+  `static/ui/etats_reglage.js` (nouveau) les pose avant un clic frise (`main.js` v1.3.13) pour le réglage proche ;
+  `frise_reglage.py` / `.js` v1.1.0 posent l'arrivée entière ; 📡 refaite aussi (`g2000/fin_ceres_v2.json`, M1).
+  Les gaz (CO₂, CH₄…) d'un clic frise sont ceux de l'époque, mesurés, les mêmes pour les deux réglages.
+- **Épistémo** : choix déclaré : des jauges retouchées partent de l'orange du réglage le plus proche (somme des écarts en points).
+- **Crédence** : —
+- **Résultat** :
+  - fins refaites identiques aux oranges en place (`g2000/fin_pente_v82.out`, `fin_ceres_v2.out`) : 📐 2000 / 2025 = 13,84 / 14,72 ;
+    📡 14,27 / 15,10 °C ; océan profond porté à l'arrivée dans 📱 : 13,15 (📐) et 13,41 °C (📡) ;
+  - magenta depuis l'arrivée entière (`g2000/frise_pente_v2.out`, `frise_ceres_v2.out`, M4), avant → après, orange :
+    📐 🦣 13,34 → 13,34 (13,34), 🛖 12,45 → 12,44 (12,44), 🚂 12,99 → 12,94 (12,93), 📱 14,19 → **13,96** (13,84) ;
+    📡 🦣 13,46 → 13,46, 🛖 12,62 → 12,63, 🚂 13,08 → 13,08, 📱 14,44 → **14,38** (14,27).
+- **Verdict** : ✅ 🎢 et clic frise suivent le réglage ; la magenta tombe sur l'orange à 0,01 K près sur 🦣, 🛖, 🚂. Sur 📱 il reste
+  +0,12 (📐) et +0,11 K (📡) : le clic frise refait l'équilibre de 2000 depuis l'arrivée au lieu d'enchaîner 1975 → 2000
+  (supposition non vérifiée, METHODE § 3 le disait déjà pour 📱). Non vu dans l'interface.
+- **Prochaine étape** : celle de l'étape 28.
+- **À comparer** : 🎢 de 📱 sous chaque réglage contre l'arrivée de son orange en 2000 (📐 13,84, 📡 14,27).
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
