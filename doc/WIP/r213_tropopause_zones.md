@@ -699,6 +699,46 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
 - **À comparer** : la surface polaire en ciel clair reste le premier résidu dans le lot comme dans le dépôt (réfléchi clair
   +4 à +4,6 W/m², OLR clair −2,6 à −3,3).
 
+## Étape 21 — pourquoi la chaîne du nouveau 📡 sort 1,4 K trop chaude : chaleur stockée, état de chaîne, pente du bilan
+
+- **Temps estimé** : 45 min (fait).
+- **Objectif** : savoir où passe la compensation quand 📡 ferme le bilan sur CERES (étape 20 : 2000 à 15,66 °C pour 14,26 mesurés).
+- **Essai** : (1) flux vers l'océan de chaque chaîne (champ `ocean` des points de `fin_chaine.py`) ; (2) bilan par zone à T mesurée
+  dans l'ÉTAT DE LA CHAÎNE de 2000 (reprise de `departs` 📱 + clic d'arrivée, `zbd_chaine_<ancien|nouveau>.js`), contre l'état
+  de la frise ; (3) même chose à T mesurée + 1 K : pente du bilan λ (atmosphère, nuages, neige et banquise refaits ; calottes et
+  océan profond tenus).
+- **Sens de recherche** : —(diagnostic).
+- **Modif** : aucune ; sondes et sorties dans `_sondes/r213_tropopause_zones/`.
+- **Épistémo** : λ ainsi mesuré est la réponse rapide (sans calottes ni océan profond) ; la mesure de λ est un produit d'analyse
+  (CERES contre température, effet de motif) : référence ≤ 40 %, pas un juge.
+- **Crédence** : —
+- **Résultat** :
+  - **chaleur stockée** (W/m², vers l'océan, 2000 / 2025) : 📐 0,70 / 1,26 ; ancien 📡 0,73 / 1,34 ; nouveau 📡 **0,64 / 1,20** :
+    tous dans la bande mesurée 0,56–1,25 (critère de la page) → **ce n'est PAS le stockage** ;
+  - **état de chaîne contre état de frise**, à T mesurée (nouveau 📡) : bilan − CERES +0,04 (`zbd_chaine_nouveau.out`) contre +0,03
+    (`zbd_D.out`), mêmes zones à 0,02 près ; ancien 📡 −1,57 (`zbd_chaine_ancien.out`) → l'état de la chaîne n'y est pour rien ;
+  - **pente du bilan** (W/m² par K, `zbd_chaine_*_p1.out`) :
+
+    | 📡 | tropiques | 30–60° | 60–90° | globe | dont ciel clair polaire, solaire |
+    |---|---|---|---|---|---|
+    | ancien | 1,01 | 0,80 | 0,22 | **0,82** | −3,44 |
+    | nouveau | 0,94 | 0,72 | 0,25 | **0,77** | −3,19 |
+
+  - lecture : les deux 📡 diffèrent de 1,6 W/m² à T mesurée ; 1,6 / 0,8 ≈ 2,0 K pour +1,8 K entre leurs chaînes : **l'écart vient de
+    la jauge de bilan, passée à travers un λ inchangé**. Mais les deux chaînes sont ≈ 1,3 K plus chaudes que ce que donne λ seul
+    (nouveau : +0,86 à T mesurée → +0,64 stocké → 14,5 °C attendus, 15,66 obtenus ; ancien : −0,75 → +0,73 → 12,4 attendus, 13,85
+    obtenus).
+- **Verdict** : ✅ diagnostic. Le dépôt tient 2000 par DEUX erreurs opposées : un bilan au sommet trop froid de ≈ 1,6 W/m² (ancien 📡)
+  et une chaîne qui arrive ≈ 1,3 K plus chaude que sa propre pente ne le dit. Fermer le bilan sur CERES (nouveau 📡) laisse voir la
+  seconde. λ ≈ 0,8 (sensibilité rapide ≈ 3,7 / 0,8 ≈ 4,6 K pour un doublement) est faible ; aux pôles 0,22–0,25 : la neige et la
+  banquise au soleil y portent −3,2 à −3,4 W/m²/K, à juger sur NSIDC et l'albédo clair de CERES (même pièce que le réfléchi clair
+  polaire +4,6 W/m², étapes 19–20).
+- **Prochaine étape** : (1) d'où viennent les ≈ 1,3 K de la chaîne : la pente à +1 K tient calottes et océan profond ; refaire la
+  pente à −1 K et +2 K (non-linéarité) et sur l'état de 1750 (déjà +1,86 K entre les deux 📡 sans stockage) ; (2) la rétroaction
+  de la neige et de la banquise contre NSIDC (étendue par K de réchauffement, 1979–2024) et CERES ciel clair polaire.
+- **À comparer** : la pièce polaire (surface trop brillante en ciel clair) touche à la fois le niveau (+4,6 W/m²) et la pente
+  (−3,2 W/m²/K) : la corriger change les deux.
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
