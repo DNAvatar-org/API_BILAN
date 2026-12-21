@@ -1,7 +1,7 @@
 // File: API_BILAN/demo/js/calculs_vue.js
 // Desc: Vue des calculs des jauges (fenêtre Calculs de l'index) : la compensation face à CERES prévue pour le réglage courant
-//       (matrice de sensibilité, 📱 à T mesurée, par zone et globe), les positions des composantes, les réglages gardés (📌, avec
-//       la température notée).
+//       (matrice de sensibilité, 📱 à T mesurée, par zone et globe), les positions des composantes.
+// Version 1.6.0 — bouton « 📌 garder » et réglages gardés retirés (demande de l'utilisateur).
 // Version 1.5.0 — 🧮 compenser retiré (plus de résultat de bouton dans cette fenêtre).
 // Version 1.4.0 — bilan et température lus sur l'ancre du calcul réel (R.ancre).
 // Version 1.3.0 — 🧮 compenser à 14,2 °C : bilan imposé, jauges en butée avant / après.
@@ -15,7 +15,6 @@
 
 (function () {
     const f = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2); };
-    const CLE_GARDES = 'tuning_reglages_gardes';   // localStorage : [{ quand, note, bg }]
     /** Logo et nom de la composante de rang n. */
     function etiquette(n) { const N = window.ACP_JAUGES.nom(n); return N.logo + ' ' + N.nom; }
 
@@ -49,23 +48,6 @@
             + '</tbody></table>';
     }
 
-    function gardes() { const g = window.localStorage.getItem(CLE_GARDES); return g === null ? [] : JSON.parse(g); }
-    function ecrireGardes(g) { window.localStorage.setItem(CLE_GARDES, JSON.stringify(g)); }
-    function gardesHtml() {
-        const g = gardes(), bg = window.DATA['🎚️'].baryByGroup;
-        const courant = function (r) { return Object.keys(bg).every(function (k) { return k in r.bg && Math.abs(bg[k] - r.bg[k]) < 1e-6; }); };
-        return '<h3>📌 Réglages gardés</h3>'
-            + (g.length === 0 ? '<p class="jv-note">Aucun : « 📌 garder » note le réglage courant.</p>'
-                : '<table class="jv-table"><thead><tr><th>quand</th><th>note (T de 2000…)</th><th>🪩</th><th>🌑</th><th>🌑🔆</th><th></th></tr></thead><tbody>'
-                + g.map(function (r, n) {
-                    const P = prevoir(r.bg);
-                    return '<tr' + (courant(r) ? ' class="cv-actif" title="Ce réglage est celui des jauges"' : '') + '><td>' + r.quand + '</td><td><input class="cv-note" data-garde="' + n + '" value="' + r.note.replace(/"/g, '&quot;') + '"></td>'
-                        + '<td class="jv-num">' + f(P.globe.swTous) + '</td><td class="jv-num">' + f(P.globe.olrTous) + '</td><td class="jv-num">' + f(P.globe.olrClair) + '</td>'
-                        + '<td><button type="button" class="cv-rappeler" data-garde="' + n + '" title="Remettre les jauges à ce réglage">↩</button>'
-                        + '<button type="button" class="cv-oublier" data-garde="' + n + '" title="Oublier ce réglage">✕</button></td></tr>';
-                }).join('') + '</tbody></table>');
-    }
-
     function rafraichir(conteneur) {
         const bg = window.DATA['🎚️'].baryByGroup, P = prevoir(bg), M = window.MATRICE_SENSIBILITE;
         const cp = window.ACP_JAUGES.positions(window.ACP_JAUGES.principales(), bg);
@@ -74,37 +56,13 @@
             + '<p class="jv-note">Δnet ' + f(P.dnet) + ' W/m² face aux jauges de référence de la matrice, soit ≈ ' + f(P.dnet / 1.33) + ' K de plus une fois '
             + 'le moteur libre. Composantes : ' + cp.map(function (x, n) { return etiquette(n) + ' ' + Math.round(x) + ' %'; }).join(', ')
             + '. Matrice du ' + M.date + ' (moteur ' + M.moteur + ', 📱 à ' + M.T_C + ' °C, ' + M.points + ' points) ; vérifiée par '
-            + 'sonde à moins de 0,35 W/m² près.</p>'
-            + gardesHtml();
+            + 'sonde à moins de 0,35 W/m² près.</p>';
     }
 
-    /** Construit la vue ; poser({ clé: % }) applique un réglage (l'hôte). */
-    function monter(conteneur, poser) {
-        conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🩹 Compensation et calculs des jauges</span>'
-            + '<button type="button" class="cv-garder" title="Noter le réglage courant des 20 jauges (gardé dans ce navigateur)">📌 garder</button></div>'
+    /** Construit la vue. */
+    function monter(conteneur) {
+        conteneur.innerHTML = '<div class="jv-tete"><span class="jv-titre">🩹 Compensation et calculs des jauges</span></div>'
             + '<div class="cv-contenu"></div>';
-        conteneur.addEventListener('click', function (e) {
-            const el = e.target;
-            if (el.classList.contains('cv-garder')) {
-                const g = gardes();
-                g.unshift({ quand: new Date().toLocaleString('fr-FR'), note: '', bg: Object.assign({}, window.DATA['🎚️'].baryByGroup) });
-                ecrireGardes(g);
-                rafraichir(conteneur);
-            }
-            if (el.classList.contains('cv-rappeler')) { poser(gardes()[el.dataset.garde].bg); rafraichir(conteneur); }
-            if (el.classList.contains('cv-oublier')) {
-                const g = gardes();
-                g.splice(Number(el.dataset.garde), 1);
-                ecrireGardes(g);
-                rafraichir(conteneur);
-            }
-        });
-        conteneur.addEventListener('change', function (e) {
-            if (!e.target.classList.contains('cv-note')) return;
-            const g = gardes();
-            g[e.target.dataset.garde].note = e.target.value;
-            ecrireGardes(g);
-        });
         rafraichir(conteneur);
     }
 
