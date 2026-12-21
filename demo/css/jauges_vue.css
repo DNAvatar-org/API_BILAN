@@ -1,6 +1,6 @@
 /* File: API_BILAN/demo/css/jauges_vue.css
    Desc: Vue des jauges (js/jauges_vue.js) : une jauge par ligne, détail en fenêtre modale. Thème sombre.
-   Version 1.11.0 — 📡 et 📐 sur la piste des curseurs (.jv-piste, .jv-marque).
+   Version 1.11.0 — % de 📡 et de 📐 en colonnes 7 et 8, avant 🔺, sous leurs boutons ; chaque ligne commence en colonne 1.
    Version 1.10.0 — 📌 retiré, nom court à 6,6em.
    Version 1.8.0 — 📡 / 📐 allumés (jv-allume) quand leur réglage est en cours.
    Version 1.7.0 — en-tête dans la grille : 📡 et 📐 au-dessus de leurs colonnes de %.
@@ -16,21 +16,23 @@
 
 .jv-tete { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; color: #ccc; font-size: 13px; }
 .jv-titre { flex: 1 1 auto; }
-.jv-grille > .jv-tete { grid-column: 1 / 11; }
+.jv-grille > .jv-tete { grid-column: 1 / 7; }
+.jv-grille .jv-logo { grid-column: 1; }   /* chaque ligne repart en colonne 1 (après 📡 📐 de l'en-tête) */
 .jv-grille > .jv-tete .jv-titre { flex: 0 0 auto; }
 .jv-mesures.jv-allume, .jv-pente.jv-allume { color: #eaffef; border-color: #3cff7a; background: #1e3a1e;
   box-shadow: 0 0 10px 2px rgba(60, 255, 122, 0.75), inset 0 0 6px rgba(60, 255, 122, 0.35); text-shadow: 0 0 6px #3cff7a; }
-.jv-grille > .jv-mesures, .jv-grille > .jv-pente { justify-self: start; align-self: center; margin: 0 0 8px; }
+.jv-grille > .jv-mesures, .jv-grille > .jv-pente { justify-self: end; align-self: center; margin: 0 0 8px; }
 .jv-ouvrir-detail, .jv-fermer, .jv-mesures, .jv-pente, .jv-acp, .jv-compenser {
   background: none; color: #9fdf9f; border: 1px solid #2a5a2a; border-radius: 4px;
   padding: 1px 8px; font-size: 12px; cursor: pointer; font-family: inherit;
 }
 .jv-ouvrir-detail:hover, .jv-fermer:hover, .jv-mesures:hover, .jv-pente:hover, .jv-acp:hover, .jv-compenser:hover { background: #1e3a1e; }
 
-/* Une jauge par ligne, colonnes alignées : logo, nom, −, curseur, +, %, sens, valeur, fourchette, équation, lien. */
+/* Une jauge par ligne, colonnes alignées : logo, nom, −, curseur, +, %, % de 📡, % de 📐, sens, compensation, valeur, fourchette,
+   équation, lien. */
 .jv-grille {
   display: grid;
-  grid-template-columns: auto auto auto minmax(90px, 1fr) auto auto auto auto auto auto minmax(0, 2fr) auto;
+  grid-template-columns: auto auto auto minmax(90px, 1fr) auto auto auto auto auto auto auto auto minmax(0, 2fr) auto;
   column-gap: 6px;
   row-gap: 0;
   align-items: center;
@@ -53,12 +55,6 @@
 .jv-logo { width: 1.4em; text-align: center; }
 .jv-court { width: 6.6em; overflow: hidden; text-overflow: ellipsis; color: #aaa; }
 .jv-curseur { flex: 1 1 auto; min-width: 50px; accent-color: #66fcf1; }
-/* La piste porte le curseur et les logos 📡 / 📐 de leur réglage, sous la piste : le centre du pouce (≈ 14 px) va de 7 px à
-   100 % − 7 px. */
-.jv-piste { position: relative; display: flex; align-items: center; min-width: 50px; padding-bottom: 7px !important; }
-.jv-piste .jv-curseur { width: 100%; }
-.jv-marque { position: absolute; bottom: -2px; left: calc(7px + (100% - 14px) * var(--p) / 100); transform: translateX(-50%);
-  font-size: 10px; line-height: 1; opacity: 0.9; cursor: help; pointer-events: auto; }
 .jv-pas {
   background: none; color: #888; border: 1px solid #333; border-radius: 3px;
   width: 18px; height: 18px; padding: 0; font-size: 11px; line-height: 1; cursor: pointer;
@@ -87,9 +83,9 @@
 
 /* Jauges des composantes principales : la description des jauges portées occupe valeur → lien. */
 .jv-cp .jv-court { font-weight: 600; }
-.jv-cp-tete { grid-column: span 2; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jv-cp-tete { grid-column: span 4; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.jv-repere { font-size: 11px; color: #666; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: help; }
+.jv-repere { font-size: 11px; color: #777; text-align: right; padding-left: 4px !important; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: help; }
 
 .jv-ecart { font-size: 11px; color: #9aa3b5; cursor: help; }
 

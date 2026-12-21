@@ -3,7 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
-// Version 1.30.0 — 📡 et 📐 posés sur le curseur de chaque jauge et composante, à la position de leur réglage.
+// Version 1.30.0 — % de 📡 CERES et de 📐 Équerre avant le 🔺 de chaque jauge et composante, sous leurs boutons.
 // Version 1.29.0 — 📌 des jauges figées par CERES retiré (demande de l'utilisateur).
 // Version 1.27.0 — 📐 est le réglage par défaut (initDATA.js) ; 📡 CERES pose ses jauges (ACP_JAUGES.JAUGES_CERES).
 // Version 1.26.0 — 📐 pose ses jauges figées (ACP_JAUGES.JAUGES_PENTE).
@@ -153,12 +153,12 @@
         return etat;
     }
     function cpLues() { return etatCourant().cp; }
-    /** Le curseur et, sur sa piste, 📡 et 📐 à la position de leur réglage (ceres, pente : %) : visibles à toute largeur. */
-    function piste(curseur, ceres, pente, nom) {
-        const repere = function (logo, p, titre) {
-            return '<span class="jv-marque" style="--p:' + p + '" title="' + titre + ' : ' + nom + ' à ' + pct(p) + ' %">' + logo + '</span>';
+    /** % de 📡 CERES et de 📐 Équerre pour une jauge ou une composante (nom), juste avant le sens 🔺 : sous leurs boutons. */
+    function reglages(ceres, pente, nom) {
+        const repere = function (p, titre) {
+            return '<span class="jv-repere" title="' + titre + ' : ' + nom + ' à ' + pct(p) + ' %">' + Math.round(p) + '%</span>';
         };
-        return '<span class="jv-piste">' + curseur + repere('📡', ceres, '📡 CERES') + repere('📐', pente, '📐 Équerre') + '</span>';
+        return repere(ceres, '📡 CERES') + repere(pente, '📐 Équerre');
     }
     function ligneComposante(c, n) {
         const tete = window.FINE_TUNING_BOUNDS.targets.slice().sort(function (a, b) {
@@ -174,31 +174,27 @@
             + '<span class="jv-logo" title="' + titre + '">' + N.logo + '</span>'
             + '<span class="jv-court" title="' + titre + '">' + N.court + '</span>'
             + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="-1">−</button>'
-            + piste('<input class="jv-curseur" data-cp="' + n + '" type="range" min="0" max="100" step="1" value="50">',
-                window.ACP_JAUGES.CP_CERES[n], window.ACP_JAUGES.CP_PENTE[n], N.nom)
+            + '<input class="jv-curseur" data-cp="' + n + '" type="range" min="0" max="100" step="1" value="50">'
             + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="1">+</button>'
-            + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span><span>🔺</span>'
+            + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span>'
+            + reglages(window.ACP_JAUGES.CP_CERES[n], window.ACP_JAUGES.CP_PENTE[n], N.nom) + '<span>🔺</span>'
             + '<span class="jv-comp">' + compensation(c) + '</span>'
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
-            + '<span class="jv-repere" title="📡 CERES : ' + N.nom + ' à '
-            + window.ACP_JAUGES.CP_CERES[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_CERES[n]) + '%</span>'
-            + '<span class="jv-repere" title="📐 Le réglage par défaut : ' + N.nom + ' à '
-            + window.ACP_JAUGES.CP_PENTE[n] + ' %">' + Math.round(window.ACP_JAUGES.CP_PENTE[n]) + '%</span>'
             + '</div>';
     }
     let reglage = null;   // réglage en cours : '📡', '📐' ou null (rafraichir)
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';
     const SOUS_TITRE = function (texte) { return '<div class="jv-sous-titre">' + texte + '</div>'; };   // composantes au-dessus, paramètres un par un dessous
 
-    /** Une ligne : logo, nom court, −, curseur, +, %, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
+    /** Une ligne : logo, nom court, −, curseur, +, %, % de 📡 et de 📐, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
     function jauge(t, bg) {
         return '<div class="jv-jauge jv-param" data-jauge-bulle="' + t.key + '">'
             + '<span class="jv-logo">' + t.logo + '</span><span class="jv-court">' + t.court + '</span>'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="-1">−</button>'
-            + piste('<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="1" value="' + bg[t.key] + '">',
-                window.ACP_JAUGES.JAUGES_CERES[t.key], window.ACP_JAUGES.JAUGES_PENTE[t.key], t.court)
+            + '<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="1" value="' + bg[t.key] + '">'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="1">+</button>'
             + '<span class="jv-pct" data-jauge-pct="' + t.key + '">' + pct(bg[t.key]) + '%</span>'
+            + reglages(window.ACP_JAUGES.JAUGES_CERES[t.key], window.ACP_JAUGES.JAUGES_PENTE[t.key], t.court)
             + '<span>' + window.TUNING.sensCible(t).logo + '</span>'
             + '<span class="jv-comp" title="' + compensationTitre(t) + '">' + compensation(t) + '</span>'
             + '<span class="jv-val" data-jauge-val="' + t.key + '"></span>'
@@ -241,12 +237,12 @@
     function monter(conteneur, poser) {
         const F = window.FINE_TUNING_BOUNDS, bg = window.DATA['🎚️'].baryByGroup;
         composantes = window.ACP_JAUGES.principales();
-        // En-tête = première rangée de la grille : titre, écart et détail à gauche ; 📡 et 📐 au-dessus de leur colonne de %.
+        // En-tête = première rangée de la grille : titre, écart et détail à gauche ; 📡 et 📐 au-dessus de leur colonne de %, avant 🔺.
         conteneur.innerHTML = '<div class="jv-grille"><div class="jv-tete"><span class="jv-titre">🧩 ' + composantes.length + ' composantes principales</span>'
             + '<span class="jv-ecart" title="Écart du réglage aux composantes seules (RMS, en points de jauge) : ce que les jauges bougées une à une '
             + 'ajoutent hors des composantes. 0 : les composantes disent tout."></span>'
             + '<button type="button" class="jv-ouvrir-detail">détail…</button></div>'
-            + '<button type="button" class="jv-mesures" title="' + CERES_TITRE + '">📡 CERES</button>'
+            + '<button type="button" class="jv-mesures" title="' + CERES_TITRE + '">📡</button>'
             + '<button type="button" class="jv-pente" title="' + PENTE_TITRE + '">📐</button>'
             + composantes.map(ligneComposante).join('') + SEPARATEUR_CP + SOUS_TITRE('🧩 ' + F.targets.length + ' paramètres incertains') + ordre(F.targets).oui.map(function (t) { return jauge(t, bg); }).join('')
             + ordre(F.targets).non.map(function (t) { return jauge(t, bg); }).join('') + '</div>'
