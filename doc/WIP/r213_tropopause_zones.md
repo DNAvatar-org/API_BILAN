@@ -978,6 +978,24 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
   les deux. Logos avant 🔺 et critères dans l'alt2sec, vus dans le navigateur.
 - **À comparer** : la pente d'Équerre (0,756 K au clic frise) contre celle de la chaîne (0,88 K) : un écart à comprendre.
 
+## Étape 32 — 📐 retouché par l'utilisateur, par défaut, orange refaite (21 déc.)
+
+- **Temps estimé** : 1 h 15 (fin de chaîne depuis 🦣 sur le M4, puis magenta M4 et branches M1 en parallèle).
+- **Objectif** : l'utilisateur pose six jauges NEUTRES sur 📡 et 📐 (étape 31) — λ humide, σ interface, forêt neige 20 % ;
+  nuages pôles 90 % ; catabatique, vent Summit 60 % — et demande « mets ça sur équerre, et par défaut, et relance tout le
+  orange à partir de 1750 manège ».
+- **Modif** : `demo/js/acp_jauges.js` JAUGES_PENTE et `data/initDATA.js` baryByGroup ; jauges `g2000/jauges_pente_v2.json` ;
+  `fin_chaine.py 🦣` (`g2000/fin_pente_v3.json`, M4), `etats_orange_reglages.py` (🎢 de 🛖 🚂 📱), `frise_reglage.py`
+  (`g2000/frise_pente_v3.json`, M4), `branches_reglages.py 📐 --fin` (M1), `courbes_reglages.py`. Pas d'ETAT_VERSION : un état
+  gardé dans un navigateur garde ses jauges ; le bouton 📐 pose les nouvelles.
+- **Épistémo** : choix de l'utilisateur (jauges sans effet mesurable sur les deux critères) ; pas un calage.
+- **Résultat** (orange 1750 / 1875 / 1950 / 1975 / 2000 / 2025, `g2000/fin_pente_v3.out`) : 13,08 / 13,26 / 13,27 / 13,34 / 14,00 /
+  14,86 °C (avant 12,93 / 13,11 / 13,11 / 13,19 / 13,84 / 14,72) : +0,15 K partout, pente 2000 → 2025 0,86 K (0,88). Magenta
+  🦣 13,49, 🛖 12,56, 🚂 13,08, 📱 14,11. Branches 2300 : 🌐 15,59, 🌈 16,79, 🏡 18,12, ⛽ 21,73, 🛢 23,63 °C.
+- **Verdict** : ✅ installé. Les six jauges « neutres » au clic frise de 📱 (étape 31 : < 0,02 K chacune pour 10 points) réchauffent
+  ensemble la chaîne de 0,15 K : la chaîne porte l'océan profond et les calottes (règle 8 : le clic ne rend qu'une part de l'effet).
+- **À comparer** : 2000 à 14,00 contre 14,2 mesuré (cyan 14,16).
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
