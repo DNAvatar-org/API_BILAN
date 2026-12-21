@@ -1,5 +1,6 @@
 /* File: API_BILAN/demo/css/jauges_vue.css
    Desc: Vue des jauges (js/jauges_vue.js) : une jauge par ligne, détail en fenêtre modale. Thème sombre.
+   Version 1.12.0 — boutons 📡 📐 au-dessus de leurs colonnes (en-tête 1 / 12).
    Version 1.11.0 — curseurs de largeur fixe ; influence avant 🔺 ; % de 📡 et de 📐 après la fourchette, sous leurs boutons.
    Version 1.10.0 — 📌 retiré, nom court à 6,6em.
    Version 1.8.0 — 📡 / 📐 allumés (jv-allume) quand leur réglage est en cours.
@@ -16,7 +17,7 @@
 
 .jv-tete { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; color: #ccc; font-size: 13px; }
 .jv-titre { flex: 1 1 auto; }
-.jv-grille > .jv-tete { grid-column: 1 / 13; }
+.jv-grille > .jv-tete { grid-column: 1 / 12; }   /* 📡 et 📐 en colonnes 12 et 13, au-dessus de leurs % */
 .jv-grille .jv-logo { grid-column: 1; }   /* chaque ligne repart en colonne 1 (après 📡 📐 de l'en-tête) */
 .jv-grille > .jv-tete .jv-titre { flex: 0 0 auto; }
 .jv-mesures.jv-allume, .jv-pente.jv-allume { color: #eaffef; border-color: #3cff7a; background: #1e3a1e;
