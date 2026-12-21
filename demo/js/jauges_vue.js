@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.32.0 — logos d'influence 📡 📐 en tête de la liste des effets, à droite du 🔺.
 // Version 1.31.0 — influence de chaque jauge sur 📡 CERES et 📐 Équerre avant 🔺 (influence_jauges.js), critères dans l'alt2sec.
 // Version 1.30.0 — % de 📡 CERES et de 📐 Équerre après la fourchette de chaque jauge et composante, sous leurs boutons.
 // Version 1.29.0 — 📌 des jauges figées par CERES retiré (demande de l'utilisateur).
@@ -166,9 +167,10 @@
     }
     function influeCeres(t) { return Math.abs(effetCeres(t).dcout) >= SEUIL_INFLUENCE_PCT / 100 * window.INFLUENCE_JAUGES.COUT_CERES; }
     function influeEquerre(t) { return Math.abs(window.INFLUENCE_JAUGES.jauges[t.key].pente) >= SEUIL_INFLUENCE_PCT / 100 * window.INFLUENCE_JAUGES.PENTE_EQUERRE; }
-    /** Logos avant 🔺 : 📡 si la jauge pèse sur l'accord à CERES, 📐 si elle pèse sur la pente d'Équerre, rien si elle est neutre. */
+    /** En tête de la liste des effets, juste après 🔺 : 📡 si la jauge pèse sur l'accord à CERES, 📐 si elle pèse sur la pente
+     *  d'Équerre, rien si elle est neutre (le détail : alt2sec). */
     function influence(t) {
-        return '<span class="jv-influence">' + (influeCeres(t) ? '📡' : '') + (influeEquerre(t) ? '📐' : '') + '</span>';
+        return (influeCeres(t) ? '<span class="jv-comp-un">📡</span>' : '') + (influeEquerre(t) ? '<span class="jv-comp-un">📐</span>' : '');
     }
     /** Les deux critères, et ce que 10 points de t y font (bulle alt2sec). */
     function criteres(t) {
@@ -205,7 +207,7 @@
             + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="-1">−</button>'
             + '<input class="jv-curseur" data-cp="' + n + '" type="range" min="0" max="100" step="1" value="50">'
             + '<button type="button" class="jv-pas" data-cp="' + n + '" data-pas="1">+</button>'
-            + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span><span class="jv-influence"></span><span>🔺</span>'
+            + '<span class="jv-pct" data-cp-pct="' + n + '">50%</span><span>🔺</span>'
             + '<span class="jv-comp">' + compensation(c) + '</span>'
             + '<span class="jv-cp-tete">' + tete.map(function (t) { return t.logo + ' ' + f(c.direction[t.key]); }).join(' ') + '</span>'
             + reglages(window.ACP_JAUGES.CP_CERES[n], window.ACP_JAUGES.CP_PENTE[n], N.nom)
@@ -215,7 +217,7 @@
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';
     const SOUS_TITRE = function (texte) { return '<div class="jv-sous-titre">' + texte + '</div>'; };   // composantes au-dessus, paramètres un par un dessous
 
-    /** Une ligne : logo, nom court, −, curseur, +, %, influence, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
+    /** Une ligne : logo, nom court, −, curseur, +, %, sens, influence (📡 📐) et compensation, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
     function jauge(t, bg) {
         return '<div class="jv-jauge jv-param" data-jauge-bulle="' + t.key + '">'
             + '<span class="jv-logo">' + t.logo + '</span><span class="jv-court">' + t.court + '</span>'
@@ -223,9 +225,8 @@
             + '<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="1" value="' + bg[t.key] + '">'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="1">+</button>'
             + '<span class="jv-pct" data-jauge-pct="' + t.key + '">' + pct(bg[t.key]) + '%</span>'
-            + influence(t)
             + '<span>' + window.TUNING.sensCible(t).logo + '</span>'
-            + '<span class="jv-comp" title="' + compensationTitre(t) + '">' + compensation(t) + '</span>'
+            + '<span class="jv-comp" title="' + compensationTitre(t) + '">' + influence(t) + compensation(t) + '</span>'
             + '<span class="jv-val" data-jauge-val="' + t.key + '"></span>'
             + '<span class="jv-plage">[' + avecUnite(t, t.min) + ' → ' + avecUnite(t, t.max) + ']</span>'
             + reglages(window.ACP_JAUGES.JAUGES_CERES[t.key], window.ACP_JAUGES.JAUGES_PENTE[t.key], t.court)
