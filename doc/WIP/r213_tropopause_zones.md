@@ -942,6 +942,10 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
 - **Épistémo** : interface seule.
 - **Résultat** : vérifié dans le navigateur (localhost:8001) : jauges par défaut → 📐 allumé dans Histoire, logo 📐 ; clic 📡 dans
   Histoire → Tuning passe à 📡 (bouton allumé) ; un pas sur LWP_MER → ✋ allumé, orange de 📡 gardée ; clic 📐 → retour à 📐.
+- **Suite (même jour)** : l'utilisateur ne voyait pas, sur les 20 paramètres, ce que posent 📡 et 📐 : deux colonnes de plus au
+  bout de la grille (`jauges_vue.js` v1.30.0, `jauges_vue.css` v1.11.0), le % de JAUGES_CERES et de JAUGES_PENTE de chaque
+  paramètre sous son bouton, comme pour les composantes ; la colonne des équations en est rétrécie (tronquée à la largeur de la
+  fenêtre). Vu dans le navigateur.
 - **Verdict** : ✅.
 - **Remarque de l'utilisateur** : « Équerre est trop froid en orange, 13,8 °C en 2000 » ; le 🎢 de 2000 rend bien 13,8 depuis
   l'étape 29. C'est le réglage des pentes minimales, non calé sur 2000 (14,26 mesurés) ; pas de recalage sans décision.

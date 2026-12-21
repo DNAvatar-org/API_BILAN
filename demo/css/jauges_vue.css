@@ -1,5 +1,6 @@
 /* File: API_BILAN/demo/css/jauges_vue.css
    Desc: Vue des jauges (js/jauges_vue.js) : une jauge par ligne, détail en fenêtre modale. Thème sombre.
+   Version 1.11.0 — deux colonnes de plus à droite : % de 📡 CERES et de 📐 Équerre, sous leur bouton, aussi pour les 20 paramètres.
    Version 1.10.0 — 📌 retiré, nom court à 6,6em.
    Version 1.8.0 — 📡 / 📐 allumés (jv-allume) quand leur réglage est en cours.
    Version 1.7.0 — en-tête dans la grille : 📡 et 📐 au-dessus de leurs colonnes de %.
@@ -15,7 +16,7 @@
 
 .jv-tete { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; color: #ccc; font-size: 13px; }
 .jv-titre { flex: 1 1 auto; }
-.jv-grille > .jv-tete { grid-column: 1 / 11; }
+.jv-grille > .jv-tete { grid-column: 1 / 13; }
 .jv-grille > .jv-tete .jv-titre { flex: 0 0 auto; }
 .jv-mesures.jv-allume, .jv-pente.jv-allume { color: #eaffef; border-color: #3cff7a; background: #1e3a1e;
   box-shadow: 0 0 10px 2px rgba(60, 255, 122, 0.75), inset 0 0 6px rgba(60, 255, 122, 0.35); text-shadow: 0 0 6px #3cff7a; }
@@ -26,10 +27,11 @@
 }
 .jv-ouvrir-detail:hover, .jv-fermer:hover, .jv-mesures:hover, .jv-pente:hover, .jv-acp:hover, .jv-compenser:hover { background: #1e3a1e; }
 
-/* Une jauge par ligne, colonnes alignées : logo, nom, −, curseur, +, %, sens, valeur, fourchette, équation, lien. */
+/* Une jauge par ligne, colonnes alignées : logo, nom, −, curseur, +, %, sens, compensation, valeur, fourchette, équation, lien,
+   % de 📡 CERES, % de 📐 Équerre. */
 .jv-grille {
   display: grid;
-  grid-template-columns: auto auto auto minmax(90px, 1fr) auto auto auto auto auto auto minmax(0, 2fr) auto;
+  grid-template-columns: auto auto auto minmax(90px, 1fr) auto auto auto auto auto auto minmax(0, 2fr) auto auto auto;
   column-gap: 6px;
   row-gap: 0;
   align-items: center;
@@ -80,9 +82,9 @@
 
 /* Jauges des composantes principales : la description des jauges portées occupe valeur → lien. */
 .jv-cp .jv-court { font-weight: 600; }
-.jv-cp-tete { grid-column: span 2; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jv-cp-tete { grid-column: span 4; font-size: 11px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.jv-repere { font-size: 11px; color: #666; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: help; }
+.jv-repere { font-size: 11px; color: #666; text-align: right; padding-left: 8px !important; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: help; }
 
 .jv-ecart { font-size: 11px; color: #9aa3b5; cursor: help; }
 

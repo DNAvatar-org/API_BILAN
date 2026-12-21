@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.30.0 — % de 📡 CERES et de 📐 Équerre au bout de chacun des 20 paramètres, comme pour les composantes.
 // Version 1.29.0 — 📌 des jauges figées par CERES retiré (demande de l'utilisateur).
 // Version 1.27.0 — 📐 est le réglage par défaut (initDATA.js) ; 📡 CERES pose ses jauges (ACP_JAUGES.JAUGES_CERES).
 // Version 1.26.0 — 📐 pose ses jauges figées (ACP_JAUGES.JAUGES_PENTE).
@@ -181,6 +182,11 @@
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';
     const SOUS_TITRE = function (texte) { return '<div class="jv-sous-titre">' + texte + '</div>'; };   // composantes au-dessus, paramètres un par un dessous
 
+    /** % d'un réglage (📡 ou 📐) pour la jauge t, sous son bouton. */
+    function repere(nom, p, t) {
+        return '<span class="jv-repere" title="' + nom + ' : ' + t.court + ' à ' + pct(p) + ' %">' + Math.round(p) + '%</span>';
+    }
+
     /** Une ligne : logo, nom court, −, curseur, +, %, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
     function jauge(t, bg) {
         return '<div class="jv-jauge jv-param" data-jauge-bulle="' + t.key + '">'
@@ -195,6 +201,7 @@
             + '<span class="jv-plage">[' + avecUnite(t, t.min) + ' → ' + avecUnite(t, t.max) + ']</span>'
             + '<span class="jv-eq">\\(' + t.equation + '\\)</span>'
             + '<a class="jv-lien" href="' + t.lien + '" target="_blank" rel="noopener" title="' + t.source.replace(/"/g, '&quot;') + '">📄</a>'
+            + repere('📡 CERES', window.ACP_JAUGES.JAUGES_CERES[t.key], t) + repere('📐 Équerre', window.ACP_JAUGES.JAUGES_PENTE[t.key], t)
             + '</div>';
     }
 
