@@ -11,6 +11,11 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 ## 0. Moteur en vigueur (vérifiable dans le code)
 
+- **📐 Équerre par défaut (2026-12-21)** : jauges du 📐 retouchées par l'utilisateur (λ humide, σ interface, forêt neige 60 % ;
+  nuages pôles 100 % ; catabatique, vent Summit 85 %), posées par défaut (`data/initDATA.js`, ETAT_VERSION 83). Procédure complète
+  refaite : orange depuis ⚫ 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,44 / 13,62 / 13,62 / 13,70 / 14,33 / 15,15 °C, score 6,68
+  (13 hors bande sur 140) ; à T mesurée moteur − CERES : OLR −3,94, réfléchi +4,33, OLR clair −3,59 W/m² ; magenta 🦣 13,79,
+  🛖 12,89, 🚂 13,44, 📱 14,42 ; état de 2025 15,2 °C ; états d'époque, 🎢, branches refaits. `doc/WIP/r213_tropopause_zones.md` § Étape 33.
 - **📡 CERES (2026-12-21)** : jauges du meilleur accord CERES + MSU par zone, calées à la grille de la chaîne (2 000 points), puis
   2000 CALÉ sur la mesure sur décision de l'utilisateur (bilan tenu à CERES − 0,25 W/m², cinq jauges que CERES ne voit pas à 0 % :
   `ACP_JAUGES.LIBRES_CERES`, les autres marquées 📌 dans la vue) ; positions 100/55/43/69/75/65 (`demo/js/acp_jauges.js`) ; à T mesurée

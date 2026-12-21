@@ -996,6 +996,30 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
   ensemble la chaîne de 0,15 K : la chaîne porte l'océan profond et les calottes (règle 8 : le clic ne rend qu'une part de l'effet).
 - **À comparer** : 2000 à 14,00 contre 14,2 mesuré (cyan 14,16).
 
+## Étape 33 — 📐 v3 par défaut, procédure complète refaite (21 déc.)
+
+- **Temps estimé** : 2 h 30 (orange complète depuis ⚫ ≈ 1 h sur le M4, états d'époque ≈ 47 min, magenta, 2025, fin 📐, 🎢, branches).
+- **Objectif** : l'utilisateur retouche les six jauges neutres — λ humide, σ interface, forêt neige 60 % ; nuages pôles 100 % ;
+  catabatique, vent Summit 85 % — « voilà équerre, et par défaut », puis « lance la procédure pour recalculer toute la orange, et
+  toute la magenta et la suite pour l'équerre » (METHODE § 4.3).
+- **Modif** : `demo/js/acp_jauges.js` JAUGES_PENTE, `data/initDATA.js` baryByGroup, ETAT_VERSION 83 (`CO2/static/ui/embarque.js`) ;
+  `courbe_modele.py clics` (orange depuis ⚫, `g2000/orange_v83.out`), `run.py sondes/controles.js` (`g2000/controles_v83.out`),
+  `etats_chaine.py` (`config/etats_chaine.js`, `CO2/static/etats_orange/`), `etat_2025.py`, `courbe_modele.py frise`,
+  `fin_chaine.py 🦣` (`g2000/fin_pente_v4.json`), `frise_reglage.py`, `branches_reglages.py 📐`, `etats_orange_reglages.py`,
+  `courbes_reglages.py`.
+- **Épistémo** : choix de l'utilisateur sur des jauges sans effet mesurable aux deux critères ; pas un calage.
+- **Résultat** :
+  - orange depuis ⚫ (`_logs/courbe_clics.tsv`) 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,44 / 13,62 / 13,62 / 13,70 / 14,33 /
+    15,15 °C ; critère de page score 6,68, décalage −0,11 K, 13 clics hors bande sur 140 (`CO2/static/histoire/critere_modele.js`) ;
+  - la fin reprise depuis le nouveau 🦣 (`g2000/fin_pente_v4.out`) rend les mêmes valeurs que l'orange complète ; l'étape 32
+    (20 / 90 / 60, depuis le 🦣 des jauges d'avant) donnait 13,08 … 14,86 : +0,36 K entre les deux, part des jauges et part du 🦣
+    non séparées (l'essai depuis l'ancien 🦣 aux jauges v3 a été arrêté) ;
+  - contrôles à T mesurée, moteur − CERES (`g2000/controles_v83.out`) : OLR −3,94, réfléchi +4,33, OLR clair −3,59, réfléchi clair −0,21 W/m² ;
+  - magenta (`_logs/courbe_frise.tsv`) 🦣 13,79, 🛖 12,89, 🚂 13,44, 📱 14,42 ; état de 2025 15,2 °C.
+  - branches 📐 (`g2000/branches_pente_v4.out`), 2300 : 🌐 15,86, 🌈 17,03, 🏡 18,31, ⛽ 21,94, 🛢 23,83 °C ; 🎢 📱 14,33.
+- **Verdict** : ✅ installé. 2000 à 14,33 pour 14,2 mesuré (cyan 14,16).
+- **À comparer** : le 📡 CERES garde son orange de l'étape 30 (fichiers 🎢 remis à la version 83).
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;

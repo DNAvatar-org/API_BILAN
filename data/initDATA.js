@@ -4,6 +4,7 @@
 //       référence live lue par la physique (tuning.js/applyTuningPayload écrit dedans via FINE_TUNING_BOUNDS × baryByGroup).
 //       Les paramètres SOLVER (statiques, non interpolés) vivent dans window.CONFIG_COMPUTE (configTimeline.js),
 //       pas dans DATA/DEFAULT.
+// Version 1.30.0 — 📐 retouché (60 / 100 / 85), r213 § Étape 33.
 // Version 1.29.0 — 📐 retouché par l'utilisateur (six jauges neutres), r213 § Étape 32.
 // Version 1.28.0 — jauges par défaut : 📐, composantes 100/0/52/53/77/0 (décision de l'utilisateur, 19 décembre).
 // Version 1.27.0 — jauges par défaut : composantes 100/55/38,5/38,5/53,5/59,5 (orange ≈ 14,25 °C en 2000).
@@ -123,13 +124,13 @@
         // Décision de l'utilisateur (19 décembre) : le réglage par défaut est 📐 (acp_jauges.js JAUGES_PENTE), composantes
         // 100 / 0 / 52 / 53 / 77 / 0 % : clic d'époque 📱 14,19 °C, 🎢 de 📱 14,11 °C. 📡 CERES (98 / 55 / 36 / 36 / 54 / 58 %,
         // décision du même jour) est dans acp_jauges.js JAUGES_CERES, que le bouton 📡 pose.
-        // Retouché par l'utilisateur (21 décembre) : λ humide, σ interface, forêt neige 20 ; nuages pôles 90 ; catabatique, vent
-        // Summit 60 (jauges neutres sur 📡 et 📐, demo/js/influence_jauges.js) ; r213 § Étape 32.
-        baryByGroup: { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 85.14, LWP_MER: 34.33, H_CATABATIQUE_M: 60, VENT_FOND_N_M_S: 60,
+        // Retouché par l'utilisateur (21 décembre) : λ humide, σ interface, forêt neige 60 ; nuages pôles 100 ; catabatique, vent
+        // Summit 85 (jauges neutres sur 📡 et 📐, demo/js/influence_jauges.js) ; r213 § Étapes 32–33.
+        baryByGroup: { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 85.14, LWP_MER: 34.33, H_CATABATIQUE_M: 85, VENT_FOND_N_M_S: 85,
             H2O_SURFACE_RH_01: 4.44, SULFATE_CCN_EXPONENT: 51.1, F_ADIABATIQUE_CONTINENT: 77.2, R_EFF_GLACE: 75.39, T_ENCLUME: 2.48,
-            F_POLAIRE_MER: 90, K_MER: 48.68,
-            '🪩🍰🌳': 74.35, '🪩🍰🌍': 38.64, '🪩🍰❄️': 93.01, '🪩🍰🌳❄️': 20,
-            LAMBDA_HUMIDE: 20, SIGMA_INTERFACE: 20, LAT_BAROCLINE_DEG: 76.63, MW_P_RESIDU: 0 },
+            F_POLAIRE_MER: 100, K_MER: 48.68,
+            '🪩🍰🌳': 74.35, '🪩🍰🌍': 38.64, '🪩🍰❄️': 93.01, '🪩🍰🌳❄️': 60,
+            LAMBDA_HUMIDE: 60, SIGMA_INTERFACE: 60, LAT_BAROCLINE_DEG: 76.63, MW_P_RESIDU: 0 },
 
         // Nuages SW : nombre de gouttes, seuil de pluie, fractions, exposant sulfate (jauges mesurées).
         // Une constante par ligne, son UNITÉ entre crochets en tête du commentaire : la page

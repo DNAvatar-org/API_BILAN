@@ -151,6 +151,12 @@ d'hystérésis, ⚫ et 🔥 identiques ; pour une petite retouche des jauges, un
 la chaîne complète seulement si une frontière peut bouger (au réglage 35/35, l'entrée 1a → ⛄ était tombée sur l'autre
 équilibre gelé).
 
+**📐 Équerre par défaut (21 décembre)** : jauges du 📐 retouchées par l'utilisateur (six jauges neutres : 60 / 100 / 85), par
+défaut (ETAT_VERSION 83) ; orange depuis ⚫ 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,44 / 13,62 / 13,62 / 13,70 / 14,33 /
+15,15 °C, score 6,68 ; magenta 📱 14,42 ; états d'époque, état de 2025, 🎢 et branches refaits (`doc/WIP/r213_tropopause_zones.md`
+§ Étape 33). L'orange monte de 0,36 K sur l'étape 32 (jauges 20 / 90 / 60 reprises
+depuis l'ancien 🦣) : jauges « neutres » au clic, pas neutres dans la chaîne.
+
 ## 4. Lots faits, registre, suite
 
 **Lot r197a (corrections de la relecture) : APPLIQUÉ, sans Rayleigh** (API_BILAN 17853c9, CO2 4143629). Ozone à l'état naturel
