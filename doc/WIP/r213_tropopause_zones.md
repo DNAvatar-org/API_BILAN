@@ -739,6 +739,18 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
 - **À comparer** : la pièce polaire (surface trop brillante en ciel clair) touche à la fois le niveau (+4,6 W/m²) et la pente
   (−3,2 W/m²/K) : la corriger change les deux.
 
+## Étape 22 — les ≈ 1,3 K de la chaîne : la grille spectrale (DÉJÀ VU)
+
+- **Temps estimé** : 5 min (lecture ; les sondes lancées ont été arrêtées).
+- **Objectif** : l'origine des ≈ 1,3 K de l'étape 21.
+- **Résultat** : déjà établi (`ECHECS.md` l. 393 r196j, l. 78, l. 207 ; commit 42aa71e) : à 2 000 points spectraux, la grille de la
+  chaîne (`config/configTimeline.js` maxSpectralBinsConvergence), l'OLR est ≈ 1,3 W/m² plus bas qu'à ≥ 6 000 points ; 📱 −1,41 K
+  à 6 000 points. Les sondes, la matrice et l'ajustement de 📡 (étapes 18–21) tournaient à 10 000 points : 1,3 / λ 0,8 ≈ 1,6 K.
+- **Verdict** : les ≈ 1,3 K sont le biais de grille, pas une physique. Le calage de 📡 (étape 20) a été fait à 10 000 points et
+  joué à 2 000 : il doit être refait à la grille de la chaîne (matrice et vrai calcul à 2 000 points). La chaîne à 10 000 points
+  a été refusée le 12-05 (× 2,7).
+- **Prochaine étape** : refaire la matrice CERES + MSU et l'ajustement de 📡 à 2 000 points, puis sa chaîne depuis 🦣.
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;
