@@ -5,8 +5,9 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.17.0 — LIBRES_CERES retiré avec le 📌 de la vue.
 // Version 1.16.0 — 📡 recalé à la grille de la chaîne (2 000 points), 2000 calé sur la mesure par le bilan et les jauges libres
-//       (LIBRES_CERES) ; fiche : doc/WIP/r213_tropopause_zones.md § Étapes 26–28.
+//       (SULFATE, H_CATABATIQUE, VENT_FOND, K_MER, F_POLAIRE_MER) ; fiche : doc/WIP/r213_tropopause_zones.md § Étapes 26–28.
 // Version 1.15.0 — 📡 = ajustement CERES + MSU à bilan tenu (jauges seules) ; fiche : doc/WIP/r213_tropopause_zones.md § Étape 20.
 // Version 1.14.0 — 📡 CERES : composantes 98/55/36/36/54/58.
 // Version 1.13.0 — 📐 = composantes 100/0/52/53/77/0 et devient le réglage par défaut (initDATA.js) ; 📡 CERES a ses jauges ici (JAUGES_CERES, CP_CERES, etatCeres).
@@ -189,14 +190,10 @@
     const CP_COMPENSATION = [100, 54.8, 37.2, 36.5, 52.3, 57.6];   // projection du réglage de 🧮 compenser (⚖️ 100,9 en butée), colonne grise
     const CP_CERES = [100, 55, 43, 69, 75, 65];   // 📡 CERES : projection de ses jauges (avant : 100/55/40/31/51/55, calé à 10 000 points)
     // ses jauges : meilleur accord à CERES par zone ET MSU par zone à T mesurée, à la grille de la chaîne (2 000 points), le bilan global
-    // tenu à CERES − 0,25 W/m² et les cinq jauges que CERES ne voit pas (LIBRES_CERES) à leur côté froid : CALAGE DÉCLARÉ de 2000 sur
+    // tenu à CERES − 0,25 W/m² et les cinq jauges que CERES ne voit pas (SULFATE, H_CATABATIQUE, VENT_FOND, K_MER, F_POLAIRE_MER) à leur côté froid : CALAGE DÉCLARÉ de 2000 sur
     // 14,26 °C (décision de l'utilisateur, 21 décembre). Vrai calcul : bilan − CERES −0,33 W/m², écart quadratique par zone 7,0 W/m²,
     // MSU Σ12 46,3 K ; chaîne 2000 / 2025 = 14,27 / 15,10 °C ; fiche : doc/WIP/r213_tropopause_zones.md § Étapes 23–28
     const JAUGES_CERES = { CDNC_OCEAN_CM3: 0.0, R_EFF_PLUIE: 100.0, LWP_MER: 44.4, H_CATABATIQUE_M: 0.0, VENT_FOND_N_M_S: 0.0, H2O_SURFACE_RH_01: 0.0, SULFATE_CCN_EXPONENT: 0.0, F_ADIABATIQUE_CONTINENT: 100.0, R_EFF_GLACE: 100.0, T_ENCLUME: 0.0, F_POLAIRE_MER: 0.0, K_MER: 0.0, '🪩🍰🌳': 92.86, '🪩🍰🌍': 38.99, '🪩🍰❄️': 71.51, '🪩🍰🌳❄️': 0.0, LAMBDA_HUMIDE: 0.0, SIGMA_INTERFACE: 0.0, LAT_BAROCLINE_DEG: 0.0, MW_P_RESIDU: 0.0 };
-    // Jauges que CERES + MSU ne voient pas à T mesurée (matrice à 2 000 points) : ±10 points autour de 📡 changent le coût de
-    // l'ajustement de moins de 0,1 et le bilan de moins de 0,05 W/m² ; les 15 autres sont figées par CERES (📌 dans la vue).
-    // fiche : doc/WIP/r213_tropopause_zones.md § Étape 27 (_sondes/r213_tropopause_zones/g2000/figees.out)
-    const LIBRES_CERES = ['SULFATE_CCN_EXPONENT', 'H_CATABATIQUE_M', 'VENT_FOND_N_M_S', 'K_MER', 'F_POLAIRE_MER'];
     const CP_PENTE = [100, 0, 52, 53, 77, 0];   // 📐 le réglage par défaut (data/initDATA.js) : clic d'époque 📱 14,19 °C, 🎢 14,11 (décision de l'utilisateur, 19 décembre) ; parti de 📐 de r208 (_sondes/r208_pente)
     // ses jauges, posées depuis 📐 de r208 (100 / 0 / 62,3 / 62,3 / 77,3 / 0) en baissant 🌍 et 💧 (_sondes/r210_equaire_52/jauges.json)
     const JAUGES_PENTE = { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 85.14, LWP_MER: 34.33, H_CATABATIQUE_M: 40, VENT_FOND_N_M_S: 40, H2O_SURFACE_RH_01: 4.44, SULFATE_CCN_EXPONENT: 51.1, F_ADIABATIQUE_CONTINENT: 77.2, R_EFF_GLACE: 75.39, T_ENCLUME: 2.48, F_POLAIRE_MER: 55.45, K_MER: 48.68, '🪩🍰🌳': 74.35, '🪩🍰🌍': 38.64, '🪩🍰❄️': 93.01, '🪩🍰🌳❄️': 4.53, LAMBDA_HUMIDE: 3.58, SIGMA_INTERFACE: 3.84, LAT_BAROCLINE_DEG: 76.63, MW_P_RESIDU: 0 };
@@ -212,5 +209,5 @@
     }
 
     window.ACP_JAUGES = { analyser: analyser, principales: principales, positions: positions, etatDe: etatDe, etatCeres: etatCeres, etatPente: etatPente,
-        jaugesDe: jaugesDe, ecart: ecart, nom: nom, CP_CERES: CP_CERES, JAUGES_CERES: JAUGES_CERES, LIBRES_CERES: LIBRES_CERES, CP_COMPENSATION: CP_COMPENSATION, CP_PENTE: CP_PENTE, JAUGES_PENTE: JAUGES_PENTE };
+        jaugesDe: jaugesDe, ecart: ecart, nom: nom, CP_CERES: CP_CERES, JAUGES_CERES: JAUGES_CERES, CP_COMPENSATION: CP_COMPENSATION, CP_PENTE: CP_PENTE, JAUGES_PENTE: JAUGES_PENTE };
 })();

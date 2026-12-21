@@ -928,6 +928,24 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
 - **Prochaine étape** : celle de l'étape 28.
 - **À comparer** : 🎢 de 📱 sous chaque réglage contre l'arrivée de son orange en 2000 (📐 13,84, 📡 14,27).
 
+## Étape 30 — le réglage montré partout (demandes de l'utilisateur, 21 déc.)
+
+- **Temps estimé** : 30 min.
+- **Objectif** : dire dans Calculs et dans Histoire quel réglage portent les jauges (📐 Équerre, 📡 CERES, ou modifiées à la
+  main), et avoir les boutons 📡 📐 de Tuning aussi dans Histoire. Le 📌 de l'étape 27 est retiré à sa demande (« oublie les
+  épingles ») avec `LIBRES_CERES`, qui ne servait qu'à lui.
+- **Essai / modif** : `CO2/static/ui/etats_reglage.js` v1.1.0 (`exact()`, `logo()` : 📐, 📡 ou ✋ pour des jauges retouchées) ;
+  `journal_calcul.js` v1.3.0 (le logo devant chaque calcul) ; `tuning_fenetre.js` v1.4.0 (Histoire reçoit le réglage exact et le
+  proche ; ses boutons cliquent ceux de Tuning) ; `static/histoire/reglage_boutons.js` (nouveau : 📡 CERES, 📐 Équerre, ✋) ;
+  Histoire montre l'orange du réglage le plus proche (avant : 📡 pour des jauges retouchées), légende « en continu ✋ 📐 » ;
+  `API_BILAN/demo/js/jauges_vue.js` v1.29.0, `jauges_vue.css` v1.10.0, `acp_jauges.js` v1.17.0 (📌 retiré).
+- **Épistémo** : interface seule.
+- **Résultat** : vérifié dans le navigateur (localhost:8001) : jauges par défaut → 📐 allumé dans Histoire, logo 📐 ; clic 📡 dans
+  Histoire → Tuning passe à 📡 (bouton allumé) ; un pas sur LWP_MER → ✋ allumé, orange de 📡 gardée ; clic 📐 → retour à 📐.
+- **Verdict** : ✅.
+- **Remarque de l'utilisateur** : « Équerre est trop froid en orange, 13,8 °C en 2000 » ; le 🎢 de 2000 rend bien 13,8 depuis
+  l'étape 29. C'est le réglage des pentes minimales, non calé sur 2000 (14,26 mesurés) ; pas de recalage sans décision.
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;

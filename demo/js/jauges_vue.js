@@ -3,7 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
-// Version 1.28.0 — 📌 devant le nom des jauges figées par CERES + MSU (ACP_JAUGES.LIBRES_CERES : les autres).
+// Version 1.29.0 — 📌 des jauges figées par CERES retiré (demande de l'utilisateur).
 // Version 1.27.0 — 📐 est le réglage par défaut (initDATA.js) ; 📡 CERES pose ses jauges (ACP_JAUGES.JAUGES_CERES).
 // Version 1.26.0 — 📐 pose ses jauges figées (ACP_JAUGES.JAUGES_PENTE).
 // Version 1.25.0 — la colonne grise sous 📡 montre les % de 📡 CERES (le défaut), plus ceux de 🧮 compensation.
@@ -181,16 +181,10 @@
     const SEPARATEUR_CP = '<div class="jv-separateur"></div>';
     const SOUS_TITRE = function (texte) { return '<div class="jv-sous-titre">' + texte + '</div>'; };   // composantes au-dessus, paramètres un par un dessous
 
-    /** 📌 : jauge figée par CERES + MSU (elle change l'accord à T mesurée) ; rien : CERES ne la voit pas (ACP_JAUGES.LIBRES_CERES). */
-    function figeeCeres(t) {
-        return window.ACP_JAUGES.LIBRES_CERES.includes(t.key) ? '<span class="jv-ceres jv-ceres-libre" title="CERES et MSU ne la voient pas à T mesurée : libre"></span>'
-            : '<span class="jv-ceres" title="figée par CERES + MSU par zone (📡) : la bouger dégrade l\'accord à T mesurée">📌</span>';
-    }
-
     /** Une ligne : logo, nom court, −, curseur, +, %, sens, valeur lue par la physique, fourchette 0 % → 100 %, équation, lien. */
     function jauge(t, bg) {
         return '<div class="jv-jauge jv-param" data-jauge-bulle="' + t.key + '">'
-            + '<span class="jv-logo">' + t.logo + '</span><span class="jv-court">' + figeeCeres(t) + t.court + '</span>'
+            + '<span class="jv-logo">' + t.logo + '</span><span class="jv-court">' + t.court + '</span>'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="-1">−</button>'
             + '<input class="jv-curseur" data-jauge="' + t.key + '" type="range" min="0" max="100" step="1" value="' + bg[t.key] + '">'
             + '<button type="button" class="jv-pas" data-jauge="' + t.key + '" data-pas="1">+</button>'
