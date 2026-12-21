@@ -751,6 +751,146 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
   a été refusée le 12-05 (× 2,7).
 - **Prochaine étape** : refaire la matrice CERES + MSU et l'ajustement de 📡 à 2 000 points, puis sa chaîne depuis 🦣.
 
+## Étape 23 — matrice CERES + MSU du dépôt à la grille de la chaîne (2 000 points)
+
+- **Temps estimé** : 15 min (2 × 5 min en parallèle M1 / M4).
+- **Objectif** : l'étape 22 a montré que 📡 a été calé à 10 000 points et joué à 2 000 : refaire sa matrice à la grille de la chaîne.
+- **Essai** : `matrice_depot_msu.js` de l'étape 20, `window.__POINTS__ = 2000` (2 327 points de grille effectifs), cas pairs sur M1,
+  impairs sur M4 ; rien d'autre ne change (même moteur, même référence 📐).
+- **Sens de recherche** : — (mesure de la sensibilité à la grille de la chaîne).
+- **Modif** : aucune dans le moteur ; `_sondes/r213_tropopause_zones/g2000/matrice_depot_msu_0/1.js`.
+- **Épistémo** : la grille de 2 000 points est un CHOIX de coût (la chaîne à 10 000 a été refusée le 12-05, × 2,7) ; son biais
+  (OLR ≈ 1 W/m² plus bas) est connu et n'est pas resondé (`ECHECS.md` r196j) ; le calage doit se faire sur la grille où il est joué.
+- **Crédence** : 90 % que seule l'infrarouge bouge.
+- **Résultat** (`g2000/matrice_depot_msu_0.out` M1, `_1.out` M4 ; références M1 / M4 identiques au dernier chiffre) : à la référence
+  📐, 2 000 − 10 000 points : réfléchi 0,00 dans les trois zones ; OLR −0,78 (tropiques), −0,95 (30–60°), −1,01 (pôles), OLR clair
+  −0,69 / −0,98 / −1,15 W/m² ; colonne unique −0,88. Bilan − CERES de 📐 : −1,63 (10 000) → **−0,75 W/m² (2 000)**.
+- **Verdict** : ✅ la matrice tient ; seul l'infrarouge bouge, d'≈ 0,9 W/m² en moyenne, ce qui fait l'écart de chaîne de l'étape 21.
+- **Prochaine étape** : ajustement borné sur cette matrice, bilan tenu à CERES.
+- **À comparer** : l'écart de bilan de 📐 change de +0,88 W/m² entre les deux grilles ; 📡 doit rendre à peu près autant.
+
+## Étape 24 — ajustement borné CERES + MSU, bilan global tenu à CERES, à 2 000 points
+
+- **Temps estimé** : 10 min.
+- **Objectif** : les jauges de 📡 sur la matrice de l'étape 23, même critère qu'à l'étape 20.
+- **Essai** : `ajuste_ceres_msu.py` v1.3.0, `MATRICE=g2000/matrice_depot_msu`, `BILAN=1` (pénalité qui tient le bilan global à
+  CERES ; l'étape 20 l'avait fait hors fichier : refait à 10 000 points, il redonne 6,15 W/m² et les mêmes bornes que
+  `ajuste_depot_bilan.out`, à LWP_MER près, direction plate).
+- **Sens de recherche** : le bilan se referme par le côté froid (≈ 0,9 W/m² de moins qu'à 10 000 points).
+- **Modif** : aucune dans le moteur ; `g2000/ajuste_depot_bilan.out`, `ajuste_depot_msu.out` (sans tenir le bilan),
+  `ajuste_depot_msu_bilan.json`, `jauges_ceres_g2000.json`.
+- **Épistémo** : réglage, pas physique (règle 4) ; la cible est CERES et MSU à T mesurée, jamais une température.
+- **Crédence** : —
+- **Résultat** (prédiction de la matrice) : bilan − CERES 0,00, CERES quadratique par zone 6,90 W/m² (réf. 📐 8,92), MSU Σ12
+  45,8 K (réf. 55,9). Sans tenir le bilan : +2,12 W/m² (6,46 ; 46,1). **12 jauges en borne** (14 à 10 000 points) : LAT_BAROCLINE 0,
+  R_EFF_GLACE 100, F_ADIABATIQUE_CONTINENT 100, R_EFF_PLUIE 100, 🪩🍰🌳❄️ 0, H2O_SURFACE_RH 0, SIGMA_INTERFACE 0, LAMBDA_HUMIDE 0,
+  T_ENCLUME 0, MW_P_RESIDU 0 (+ CDNC_OCEAN 1,4) ; sortis des bornes : K_MER 100 → 51,8, F_POLAIRE_MER 100 → 56,4, 🪩🍰🌳 100 → 90,7 ;
+  LWP_MER 93,8 → 51,5 (jauge morte du lot, sans effet ici aussi : à ne pas lire).
+- **Verdict** : ✅ comme réglage de 📡 ; les deux grandes dérives de l'étape 20 (mer et banquise polaire au bout) venaient en partie
+  de ce qu'il fallait rendre le +0,9 W/m² de la grille.
+- **Prochaine étape** : vrai calcul de contrôle à 2 000 points.
+- **À comparer** : la prédiction ci-dessus.
+
+## Étape 25 — vrai calcul de contrôle à 2 000 points
+
+- **Temps estimé** : 10 min.
+- **Objectif** : vérifier la prédiction linéaire par morceaux.
+- **Essai** : `zones_ceres.js` (M4) et `msu_amsu.js` (M1) aux jauges de l'étape 24, à T mesurée, grille 2 000 (`g2000/controle.py`).
+- **Sens de recherche** : —
+- **Modif** : `g2000/zbd_E.js/.out`, `m_E.js/.out`, résumé `g2000/bilan_controle.py` → `controle_E.out`.
+- **Épistémo** : même sonde que l'étape 20 (refaite sur `zbd_D.out` / `m_D.out`, le résumé rend +0,02 / 6,10 / 46,4).
+- **Crédence** : 85 % que la prédiction tienne à 0,3 W/m².
+- **Résultat** (`g2000/controle_E.out`) : **bilan − CERES −0,06 W/m²** (prédit 0,00), CERES quadratique par zone 6,88 (6,90), MSU
+  Σ12 46,2 K (45,8). Moteur − mesure :
+
+  | zone | réfléchi | réfl. clair | OLR | OLR clair | LT | MT | TP | LS |
+  |---|---|---|---|---|---|---|---|---|
+  | tropiques | +6,89 | −0,90 | −3,29 | −3,28 | −1,37 | −0,25 | +1,78 | −2,18 |
+  | 30–60° | −2,97 | −0,89 | −0,05 | −1,81 | +1,25 | +0,98 | +0,28 | −11,20 |
+  | 60–90° | −3,63 | +5,06 | −1,12 | −4,22 | −3,32 | −4,26 | −6,13 | −13,24 |
+
+- **Verdict** : ✅ prédiction tenue à 0,06 W/m² ; c'est le meilleur accord à bilan fermé SUR LA GRILLE DE LA CHAÎNE. Les résidus
+  restent ceux de l'étape 20 (réfléchi tropical +6,9, réfléchi clair polaire +5,1, OLR clair −1,8 à −4,2, pas de stratosphère par
+  zone dans le dépôt : LS −11 et −13 K) ; écart quadratique 6,9 contre 6,1 à 10 000 points : la grille coûte 0,8 W/m² d'accord.
+- **Prochaine étape** : poser sur 📡 et refaire sa chaîne.
+- **À comparer** : 2000 de la chaîne de 📡 contre 14,26 °C mesurés.
+
+## Étape 26 — 📡 posé, sa chaîne depuis 🦣, magenta et branches
+
+- **Temps estimé** : 50 min (chaîne ≈ 25 min M4, puis magenta M1 et branches M4 en parallèle).
+- **Objectif** : la chaîne de 📡 recalé à 2 000 points ; attendu ≈ 14,3 °C en 2000 (15,66 − 0,88 / 0,8 ≈ 14,6, à ±0,3).
+- **Essai** : `JAUGES_CERES` et `CP_CERES` (projection 112,9/52,0/38,0/42,4/57,0/58,1, bornée à 100/52/38/42/57/58) dans
+  `demo/js/acp_jauges.js` ; `fin_chaine.py 🦣`, `frise_reglage.py`, `branches_reglages.py 📡 --fin`, `courbes_reglages.py`
+  (📐 : fichiers de `_sondes/r210_equaire_52/`).
+- **Sens de recherche** : froid (≈ −1 K partout).
+- **Modif** : `demo/js/acp_jauges.js` v1.16.0 ; CO2 `static/histoire/courbes_reglages.js`, `scenarios_reglages.js`.
+- **Épistémo** : aucun calage sur une température : les jauges viennent de l'étape 24 et ne sont pas retouchées après la chaîne.
+- **Crédence** : 70 % que 2000 tombe dans la bande cyan.
+- **Résultat** (`g2000/fin_ceres_e.json` M4, magenta `frise_ceres_e.json` M1) : 1750 / 1875 / 1950 / 1975 / 2000 / 2025 =
+  13,79 / 13,97 / 13,98 / 14,07 / **14,70 / 15,53 °C** (📡 de l'étape 20 : 14,82 / 14,99 / 14,99 / 15,06 / 15,66 / 16,51) : −0,96 K en
+  2000, conforme à 0,88 W/m² / λ 0,8 ≈ 1,1 K. Chaleur stockée 0,69 / 1,21 W/m² (bande 0,56–1,25). Magenta 🦣 14,06, 🛖 13,22,
+  🚂 13,78, 📱 14,61. Branches arrêtées par l'utilisateur avant la fin.
+- **Verdict** : ✅ la grille est rendue ; ❌ 2000 reste **0,44 K au-dessus de 14,26 °C** (bilan à T mesurée −0,06 W/m², chaleur stockée
+  0,69 : λ seul donnerait ≈ 14,2 ; il reste ≈ 0,5 K de « chaîne plus chaude que sa pente », hors grille, étape 21). Décision de
+  l'utilisateur (21 déc.) : « il va falloir 14,2 en 2000, donc changer les bary, à moins que tu trouves une dernière modif qui
+  refroidit » → étape 28, calage déclaré par les jauges que CERES ne voit pas (étape 27).
+- **Prochaine étape** : étape 28.
+- **À comparer** : 14,70 contre 14,26 °C.
+
+## Étape 27 — quelles jauges CERES fixe (demande de l'utilisateur : un logo sur les 20 paramètres)
+
+- **Temps estimé** : 15 min.
+- **Objectif** : séparer les jauges que CERES + MSU fixent à T mesurée de celles qu'ils ne voient pas ; ce sont ces dernières qui
+  peuvent bouger sans défaire l'accord de 📡 (l'utilisateur veut 2000 à 14,2 °C : « changer les bary, à moins que tu trouves une
+  dernière modif qui refroidit »).
+- **Essai** : au réglage de 📡 (étape 24), chaque jauge seule à ±10 points dans la matrice de l'étape 23 : variation du coût de
+  l'ajustement (CERES + MSU, pondéré, sans la pénalité de bilan) et du bilan global ; plus l'effet maximal de chaque colonne.
+- **Sens de recherche** : —
+- **Modif** : `g2000/figees.py` → `figees.out` ; `demo/js/acp_jauges.js` (LIBRES_CERES), `demo/js/jauges_vue.js` v1.28.0 et
+  `demo/css/jauges_vue.css` v1.9.0 (📌 devant le nom des jauges figées).
+- **Épistémo** : « libre » veut dire sans effet sur les flux au sommet et sur MSU À T MESURÉE ; ces jauges agissent par l'histoire
+  (sulfate de 1850 à 2000, calottes, océan profond, banquise) et changent donc la chaîne, pas le calage.
+- **Crédence** : 85 %.
+- **Résultat** (`g2000/figees.out`) : colonne nulle (0,00 W/m² et K partout) : SULFATE_CCN_EXPONENT, H_CATABATIQUE_M, VENT_FOND_N_M_S ;
+  quasi nulle : K_MER (0,04 au plus ; coût ±0,02), F_POLAIRE_MER (0,35 au plus ; coût ±0,05, bilan ±0,01 W/m²). Les 15 autres
+  changent le coût de 0,1 à 3,3 pour 10 points (ou sont tenues en borne par lui) : 📌.
+- **Verdict** : ✅ 5 libres, 15 figées. Si la chaîne de 📡 reste au-dessus de 14,26 °C en 2000, c'est par ces cinq qu'un réglage peut
+  la descendre sans toucher à l'accord CERES — ce serait un calage sur une température (règle 4), à faire seulement sur décision
+  déclarée de l'utilisateur, et à écrire comme tel.
+- **Prochaine étape** : chiffrer l'effet sur 2000 de la chaîne de chacune des cinq (clic repris 1975 → 2000), après la chaîne.
+- **À comparer** : l'écart de 2000 de la chaîne de 📡 (étape 26).
+
+## Étape 28 — 2000 de 📡 calé sur la mesure (CALAGE DÉCLARÉ, décision de l'utilisateur)
+
+- **Temps estimé** : 1 h 30 (deux chaînes de bornes en parallèle, ajustement, chaîne de vérification, contrôle).
+- **Objectif** : décision de l'utilisateur (21 déc.) : « il va falloir 14,2 en 2000, donc changer les bary, à moins que tu trouves
+  une dernière modif qui refroidit ». Aucune pièce froide prête au registre (METHODE § 4) : calage sur une température,
+  contraire à la règle 4, fait sur décision explicite et écrit comme tel.
+- **Essai** : (1) les cinq jauges que CERES ne voit pas (étape 27) à 0 % puis à 100 %, chaînes depuis 🦣 ; (2) ce qu'elles ne
+  donnent pas, par l'ajustement de l'étape 24 avec le bilan tenu à CERES − 0,25 W/m² (`DECALAGE=-0.25`, `ajuste_ceres_msu.py`
+  v1.4.0) : l'optimiseur choisit les jauges qui coûtent le moins à CERES ; −0,25 vient de la réponse mesurée de la chaîne entre
+  les étapes 20 et 26 (0,96 K pour 0,88 W/m²) ; (3) chaîne de vérification et contrôle à T mesurée.
+- **Sens de recherche** : froid.
+- **Modif** : `demo/js/acp_jauges.js` (JAUGES_CERES, CP_CERES 100/55/43/69/75/65) ; `g2000/jauges_ceres_cale.json`.
+- **Épistémo** : 🛠 réglage sur une température, pas de la physique ; ce que le calage cache : ≈ 0,5 K de « chaîne plus chaude que
+  sa pente » (étape 21, hors grille), dont l'origine reste à trouver. Le choix 0 % des cinq libres et le décalage de bilan sont
+  des choix déclarés.
+- **Crédence** : —
+- **Résultat** :
+  - cinq libres (SULFATE, H_CATABATIQUE, VENT_FOND, K_MER, F_POLAIRE_MER) : 2000 = 14,53 °C à 0 % (`fin_libres0.out`, M4), 14,89
+    à 100 % (`fin_libres100.out`, M1), 14,70 au réglage de l'étape 24 : 0,36 K de levier, 0 % côté froid ;
+  - ajustement à −0,25 W/m² (`g2000/ajuste_dec-0.25.out`) : CERES quadratique 6,90 → 7,00, MSU 45,8 inchangé ; bougent surtout
+    🪩🍰❄️ 73,5 → 71,5, LWP_MER 51,5 → 44,4, 🪩🍰🌍 42,9 → 39,0, CDNC_OCEAN 1,4 → 0 ;
+  - contrôle à T mesurée (`g2000/controle_F.out`) : bilan − CERES **−0,33 W/m²**, CERES quadratique 7,01, MSU Σ12 46,3 K ;
+  - **chaîne** (`g2000/fin_ceres_cale.json`, M4) : 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,08 / 13,27 / 13,43 / 13,59 /
+    **14,27 / 15,10 °C** ; chaleur stockée 0,84 / **1,31 W/m²** (bande 0,56–1,25 : 2025 au-dessus de 0,06) ; magenta et branches :
+    magenta (`frise_ceres_cale.json`, M1) 🦣 13,46, 🛖 12,62, 🚂 13,08, 📱 14,44 ; branches (`branches_ceres_cale.out`, M4)
+    2300 : 🌐 15,61, 🌈 16,81, 🏡 18,12, ⛽ 21,86, 🛢 23,81 °C.
+- **Verdict** : ✅ 2000 à 14,27 °C pour 14,26 mesurés, au prix de 0,33 W/m² de bilan à T mesurée et de 0,1 W/m² d'accord par zone ;
+  ❌ comme physique (règle 4) : la compensation est déclarée ici et dans `ECHECS.md`. Chaleur stockée de 2025 juste hors bande.
+- **Prochaine étape** : l'origine des ≈ 0,5 K de l'étape 21 (pente à −1 K et +2 K, état de 1750) ; la pièce polaire en ciel clair.
+- **À comparer** : bilan à T mesurée −0,33 W/m² contre 0 (CERES).
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;

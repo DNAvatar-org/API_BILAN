@@ -1,5 +1,6 @@
 /* File: API_BILAN/demo/css/jauges_vue.css
    Desc: Vue des jauges (js/jauges_vue.js) : une jauge par ligne, détail en fenêtre modale. Thème sombre.
+   Version 1.9.0 — 📌 (jauge figée par CERES) dans le nom court, place réservée aux libres.
    Version 1.8.0 — 📡 / 📐 allumés (jv-allume) quand leur réglage est en cours.
    Version 1.7.0 — en-tête dans la grille : 📡 et 📐 au-dessus de leurs colonnes de %.
    Version 1.6.0 — deux colonnes grises (🧮 compensation, 📐 pente) : direction sur 2 colonnes.
@@ -49,7 +50,7 @@
 .jv-eq { color: #bbb; overflow: hidden; text-overflow: ellipsis; padding-left: 10px !important; }
 .jv-lien { text-decoration: none; }
 .jv-logo { width: 1.4em; text-align: center; }
-.jv-court { width: 6.6em; overflow: hidden; text-overflow: ellipsis; color: #aaa; }
+.jv-court { width: 7.8em; overflow: hidden; text-overflow: ellipsis; color: #aaa; }
 .jv-curseur { flex: 1 1 auto; min-width: 50px; accent-color: #66fcf1; }
 .jv-pas {
   background: none; color: #888; border: 1px solid #333; border-radius: 3px;
@@ -91,3 +92,5 @@
   box-shadow: 0 0 9px 1px rgba(60, 255, 122, 0.6); position: relative; }
 .jv-table tr.cv-actif td:first-child { border-left: 1px solid #3cff7a; }
 .jv-table tr.cv-actif td:last-child { border-right: 1px solid #3cff7a; }
+
+.jv-ceres { display: inline-block; width: 1.2em; font-size: 9px; }

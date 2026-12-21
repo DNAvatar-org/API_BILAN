@@ -11,10 +11,11 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 ## 0. Moteur en vigueur (vérifiable dans le code)
 
-- **📡 CERES (2026-12-21)** : jauges du meilleur accord CERES + MSU par zone à bilan fermé (`demo/js/acp_jauges.js`, positions
-  100/55/40/31/51/55, 14 jauges en borne) ; à T mesurée bilan − CERES +0,03 W/m² ; sa chaîne depuis 🦣 : 2000 / 2025 = 15,66 / 16,51 °C
-  (+1,4 K sur la mesure). 📐 inchangé. Le lot r212 + r213 est dans `_api_r214/`, PAS dans le dépôt (🔥 ⛄ 🏂 plantent) :
-  `doc/WIP/r213_tropopause_zones.md` § Étape 20.
+- **📡 CERES (2026-12-21)** : jauges du meilleur accord CERES + MSU par zone, calées à la grille de la chaîne (2 000 points), puis
+  2000 CALÉ sur la mesure sur décision de l'utilisateur (bilan tenu à CERES − 0,25 W/m², cinq jauges que CERES ne voit pas à 0 % :
+  `ACP_JAUGES.LIBRES_CERES`, les autres marquées 📌 dans la vue) ; positions 100/55/43/69/75/65 (`demo/js/acp_jauges.js`) ; à T mesurée
+  bilan − CERES −0,33 W/m² ; chaîne depuis 🦣 : 2000 / 2025 = 14,27 / 15,10 °C. 📐 inchangé. Le lot r212 + r213 est dans `_api_r214/`,
+  PAS dans le dépôt (🔥 ⛄ 🏂 plantent) : `doc/WIP/r213_tropopause_zones.md` § Étapes 20–28.
 - **Lot r211 (2026-12-20) : ozone stratosphérique des scénarios** : après 2025 la stratosphère remonte avec la baisse du chlore
   stratosphérique équivalent CALCULÉ par le moteur (Newman et al. 2007, treize espèces, âge 3 ans) : D (1 − x), D = 6,84 DU
   (WOUDC 1964–1980 moins 2021–2025), x normalisé à 2025. Cinq gaz de l'EESC ajoutés aux bilans de masse (CH₃CCl₃, halons 1211,
