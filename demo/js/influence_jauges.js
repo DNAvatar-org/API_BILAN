@@ -3,7 +3,7 @@
 //       10 points, sur les deux critères des réglages :
 //       📡 CERES — accord aux flux CERES et aux températures MSU, par zone, à T mesurée (coût de l'ajustement, matrice à
 //       2 000 points, au réglage 📡) : ceres[±10] = { dcout, dbilan [W/m²] } ; coût au réglage : COUT_CERES ;
-//       📐 Équerre — pente 2000 → 2025 la plus douce (clic frise 📱 puis ⛽, au réglage 📐) : pente [K] et T2000 [K] pour
+//       📐 min∂ — pente 2000 → 2025 la plus douce (clic frise 📱 puis ⛽, au réglage 📐) : pente [K] et T2000 [K] pour
 //       +10 points ; pente au réglage : PENTE_EQUERRE. fiche : API_BILAN/doc/WIP/r213_tropopause_zones.md § Étape 31.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.INFLUENCE_JAUGES = {

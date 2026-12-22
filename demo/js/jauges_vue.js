@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.33.0 — « Équerre » renommé « min∂ » (logo 📐 gardé). fiche : API_BILAN/doc/WIP/r213_tropopause_zones.md § Étape 34.
 // Version 1.32.0 — logos d'influence 📡 📐 en tête de la liste des effets, à droite du 🔺.
 // Version 1.31.0 — influence de chaque jauge sur 📡 CERES et 📐 Équerre avant 🔺 (influence_jauges.js), critères dans l'alt2sec.
 // Version 1.30.0 — % de 📡 CERES et de 📐 Équerre après la fourchette de chaque jauge et composante, sous leurs boutons.
@@ -91,7 +92,7 @@
     }
 
     /** 📐 Impact minimal : le réglage par défaut (data/initDATA.js) ; 📡 CERES : le réglage du calage sur CERES (acp_jauges.js). */
-    const PENTE_TITRE = '📐 Le réglage par défaut : composantes 100 / 0 / 52 / 53 / 77 / 0 %, pente 2000 → 2025 réduite ; clic d\'époque 📱 à 14,19 °C, 🎢 à 14,11 °C.';
+    const PENTE_TITRE = '📐 min∂ — le réglage par défaut : pente 2000 → 2025 la plus douce ; orange de 2000 à 14,33 °C.';
     const CERES_TITRE = '📡 CERES : composantes 98 / 55 / 36 / 36 / 54 / 58 %.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */
@@ -168,7 +169,7 @@
     function influeCeres(t) { return Math.abs(effetCeres(t).dcout) >= SEUIL_INFLUENCE_PCT / 100 * window.INFLUENCE_JAUGES.COUT_CERES; }
     function influeEquerre(t) { return Math.abs(window.INFLUENCE_JAUGES.jauges[t.key].pente) >= SEUIL_INFLUENCE_PCT / 100 * window.INFLUENCE_JAUGES.PENTE_EQUERRE; }
     /** En tête de la liste des effets, juste après 🔺 : 📡 si la jauge pèse sur l'accord à CERES, 📐 si elle pèse sur la pente
-     *  d'Équerre, rien si elle est neutre (le détail : alt2sec). */
+     *  de min∂, rien si elle est neutre (le détail : alt2sec). */
     function influence(t) {
         return (influeCeres(t) ? '<span class="jv-comp-un">📡</span>' : '') + (influeEquerre(t) ? '<span class="jv-comp-un">📐</span>' : '');
     }
@@ -176,20 +177,20 @@
     function criteres(t) {
         const I = window.INFLUENCE_JAUGES, e = effetCeres(t), j = I.jauges[t.key], f = function (x, n) { return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(n); };
         const sensCeres = e.dcout > 0 ? 'l\'éloigne de CERES' : 'le rapproche de CERES par zone mais déplace le bilan global, tenu par 📡';
-        const sensPente = j.pente > 0 ? 'raidit la pente, contre Équerre' : 'adoucit la pente, pour Équerre';
+        const sensPente = j.pente > 0 ? 'raidit la pente, contre min∂' : 'adoucit la pente, pour min∂';
         return '\n<b>Critères</b> (seuil d\'influence : ' + SEUIL_INFLUENCE_PCT + ' % du critère pour 10 points)'
             + '\n' + (influeCeres(t) ? '📡' : '·') + ' CERES : accord aux flux CERES et aux températures MSU par zone, à T mesurée (coût '
             + I.COUT_CERES.toFixed(1) + ' au réglage 📡) ; ' + e.pas.replace('-', '−') + ' points : coût ' + f(e.dcout, 2) + ' (' + sensCeres + '), bilan ' + f(e.dbilan, 2) + ' W/m²'
-            + '\n' + (influeEquerre(t) ? '📐' : '·') + ' Équerre : pente 2000 → 2025 la plus douce (' + I.PENTE_EQUERRE.toFixed(3) + ' K au réglage 📐) ; +10 points : pente '
+            + '\n' + (influeEquerre(t) ? '📐' : '·') + ' min∂ : pente 2000 → 2025 la plus douce (' + I.PENTE_EQUERRE.toFixed(3) + ' K au réglage 📐) ; +10 points : pente '
             + f(j.pente, 4) + ' K (' + sensPente + '), 2000 ' + f(j.T2000, 3) + ' K';
     }
 
-    /** % de 📡 CERES et de 📐 Équerre pour une jauge ou une composante (nom), après la fourchette : sous leurs boutons. */
+    /** % de 📡 CERES et de 📐 min∂ pour une jauge ou une composante (nom), après la fourchette : sous leurs boutons. */
     function reglages(ceres, pente, nom) {
         const repere = function (p, titre) {
             return '<span class="jv-repere" title="' + titre + ' : ' + nom + ' à ' + pct(p) + ' %">' + Math.round(p) + '%</span>';
         };
-        return repere(ceres, '📡 CERES') + repere(pente, '📐 Équerre');
+        return repere(ceres, '📡 CERES') + repere(pente, '📐 min∂');
     }
     function ligneComposante(c, n) {
         const tete = window.FINE_TUNING_BOUNDS.targets.slice().sort(function (a, b) {
