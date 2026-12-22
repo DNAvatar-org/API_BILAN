@@ -133,6 +133,10 @@
       "dest": "pages/bilan_radiatif/API_BILAN/data/k_melange.js"
     },
     {
+      "src": "data/k_melange.zip",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/k_melange.zip"
+    },
+    {
       "src": "data/hitran_tips.js",
       "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_tips.js"
     },

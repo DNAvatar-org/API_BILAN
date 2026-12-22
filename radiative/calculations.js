@@ -1,5 +1,6 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
+// Version 1.33.1 — kMelange : la table ln k déjà en Int16 (data/k_melange.zip, lue au chargement) au lieu du base64.
 // Version 1.33.0 — nuages hauts : leur part de glace à tHaut (1 − fLiquide) au lieu de la porte « tout glace » à −40 °C.
 // Version 1.32.0 — stabilité barocline : λ·Δ_ma (O'Gorman 2011), σ_I et latitude de EARTH.PROFIL (jauges).
 // Version 1.31.0 — gaz halogénés (CFC, HCFC, HFC, CCl₄, SF₆) : κ_halo du mélange de la date par couche (chimie/halogenes.js), retrait 🧯.
@@ -161,9 +162,7 @@ function kMelange() {
     if (_kMelange) return _kMelange;
     const K = window.K_MELANGE;
     if (K.T.join() !== T_GRILLE_SIGMA.join() || K.nP !== P_GRILLE_SIGMA.length) throw new Error('[k_melange] table engendrée sur une autre grille (T, P) que T_GRILLE_SIGMA × P_GRILLE_SIGMA');
-    const b = atob(K.lnk.b64), u8 = new Uint8Array(b.length);
-    for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
-    const q = new Int16Array(u8.buffer), k = new Float32Array(q.length);
+    const q = K.lnk.q, k = new Float32Array(q.length);   // lue dans data/k_melange.zip au chargement
     for (let i = 0; i < q.length; i++) k[i] = q[i] === -32768 ? 0 : Math.exp(K.lnk.lmin + (q[i] + 32767) * K.lnk.pas);
     _kMelange = { K: K, k: k, nI: Math.round((K.nu1 - K.nu0) / K.dI), nE: K.ETA.length, nZ: K.ZETA.length, nG: K.F.length - 1 };
     return _kMelange;
