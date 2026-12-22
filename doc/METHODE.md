@@ -151,6 +151,10 @@ d'hystérésis, ⚫ et 🔥 identiques ; pour une petite retouche des jauges, un
 la chaîne complète seulement si une frontière peut bouger (au réglage 35/35, l'entrée 1a → ⛄ était tombée sur l'autre
 équilibre gelé).
 
+**📐 min∂ par défaut (22 décembre)** : « Équerre » renommé « min∂ » ; six jauges neutres posées pour 2000 à 14,2 °C depuis 🚂
+(demande de l'utilisateur, calage déclaré) : 39,5 / 53,2 / 86,3 / 61,1 ; ETAT_VERSION 84 ; orange depuis ⚫ 1750 / 2000 / 2025 =
+13,29 / 14,19 / 15,03 °C ; magenta 📱 14,29 (§ Étape 34). Une chaîne courte depuis 🚂 rend l'orange complète au centième.
+
 **📐 Équerre par défaut (21 décembre)** : jauges du 📐 retouchées par l'utilisateur (six jauges neutres : 60 / 100 / 85), par
 défaut (ETAT_VERSION 83) ; orange depuis ⚫ 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,44 / 13,62 / 13,62 / 13,70 / 14,33 /
 15,15 °C, score 6,68 ; magenta 📱 14,42 ; états d'époque, état de 2025, 🎢 et branches refaits (`doc/WIP/r213_tropopause_zones.md`

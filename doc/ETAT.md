@@ -11,6 +11,10 @@ ne fait pas autorité). Un document d'après cette date peut porter des chiffres
 
 ## 0. Moteur en vigueur (vérifiable dans le code)
 
+- **📐 min∂ par défaut (2026-12-22)** : « Équerre » renommé « min∂ » ; six jauges neutres (λ humide, σ interface 39,5 ; forêt neige
+  53,2 ; nuages pôles 86,3 ; catabatique, vent Summit 61,1) posées pour 2000 à 14,2 °C depuis 🚂, à la demande de l'utilisateur
+  (ETAT_VERSION 84). Orange depuis ⚫ 13,29 / 13,47 / 13,46 / 13,54 / 14,19 / 15,03 °C ; magenta 📱 14,29 ; état de 2025 15,0 °C ;
+  états, 🎢, branches refaits. `doc/WIP/r213_tropopause_zones.md` § Étape 34.
 - **📐 Équerre par défaut (2026-12-21)** : jauges du 📐 retouchées par l'utilisateur (λ humide, σ interface, forêt neige 60 % ;
   nuages pôles 100 % ; catabatique, vent Summit 85 %), posées par défaut (`data/initDATA.js`, ETAT_VERSION 83). Procédure complète
   refaite : orange depuis ⚫ 1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,44 / 13,62 / 13,62 / 13,70 / 14,33 / 15,15 °C, score 6,68

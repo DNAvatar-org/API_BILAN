@@ -3,6 +3,7 @@
 //       équation qui la lit, lien vers la publication), et le détail par
 //       famille dans une fenêtre modale. La vue n'écrit rien elle-même : un glissé appelle poser({ clé: % }), que l'hôte
 //       applique (TUNING.applyTuningPayload, puis sa diffusion) ; rafraichir() relit DATA['🎚️'] et les valeurs.
+// Version 1.33.1 — titre de 📐 : orange de 2000 à 14,19 °C (§ Étape 34).
 // Version 1.33.0 — « Équerre » renommé « min∂ » (logo 📐 gardé). fiche : API_BILAN/doc/WIP/r213_tropopause_zones.md § Étape 34.
 // Version 1.32.0 — logos d'influence 📡 📐 en tête de la liste des effets, à droite du 🔺.
 // Version 1.31.0 — influence de chaque jauge sur 📡 CERES et 📐 Équerre avant 🔺 (influence_jauges.js), critères dans l'alt2sec.
@@ -92,7 +93,7 @@
     }
 
     /** 📐 Impact minimal : le réglage par défaut (data/initDATA.js) ; 📡 CERES : le réglage du calage sur CERES (acp_jauges.js). */
-    const PENTE_TITRE = '📐 min∂ — le réglage par défaut : pente 2000 → 2025 la plus douce ; orange de 2000 à 14,33 °C.';
+    const PENTE_TITRE = '📐 min∂ — le réglage par défaut : pente 2000 → 2025 la plus douce ; orange de 2000 à 14,19 °C.';
     const CERES_TITRE = '📡 CERES : composantes 98 / 55 / 36 / 36 / 54 / 58 %.';
 
     /** % affiché : entier tel quel, sinon un chiffre après la virgule. */

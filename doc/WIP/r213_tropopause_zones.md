@@ -1020,6 +1020,32 @@ Bilan au sommet de départ : +2,38 W/m² (étape 8, CERES +0,8).
 - **Verdict** : ✅ installé. 2000 à 14,33 pour 14,2 mesuré (cyan 14,16).
 - **À comparer** : le 📡 CERES garde son orange de l'étape 30 (fichiers 🎢 remis à la version 83).
 
+## Étape 34 — 📐 renommé min∂, six jauges neutres posées pour 2000 à 14,2 °C, procédure refaite (22 déc.)
+
+- **Temps estimé** : 3 h (chaînes courtes depuis 🚂, orange depuis ⚫ ≈ 1 h, états d'époque ≈ 47 min, magenta, 2025, fin 📐, 🎢, branches).
+- **Objectif** : l'utilisateur renomme « Équerre » en « min∂ » (logo 📐 gardé), essaie λ humide, σ interface 30 ; forêt neige 50 ;
+  nuages pôles 80 ; catabatique, vent Summit 50 (réglés sur le clic de 2000), puis demande « trouve les bons params sur ces 6
+  qui font 14.2 °C en 2000 à partir de manège 1750 ». Réglage de 60 / 100 / 85 gardé en sauvegarde (`g2000/jauges_pente_v3.json`,
+  commit c485eee).
+- **Essai** : les six jauges bougées ensemble sur la droite qui relie les deux réglages de l'utilisateur (60/100/85 → 30/80/50),
+  chaîne courte depuis l'état 🚂 jusqu'à 2025 (`fin_chaine.py 🚂`) ; point pris par interpolation linéaire sur T(2000).
+- **Épistémo** : CALAGE sur une température, à la demande de l'utilisateur (comme 📡 calé sur 2000 à l'étape 30) ; les six jauges
+  sont sans effet mesurable sur les critères satellites (étape 31) ; une seule direction (celle de l'utilisateur), pas un
+  ajustement à six degrés de liberté.
+- **Résultat** :
+  - chaînes courtes depuis 🚂, T(2000) / T(2025) : 60/100/85 14,33 / 15,15 (`g2000/fin_pente_v3_depuis1750.out`) ; 30/80/50
+    14,14 / 14,97 (`fin_pente_v5.out`) ; interpolé (t = 0,684) λ humide, σ interface 39,5 ; forêt neige 53,2 ; nuages pôles 86,3 ;
+    catabatique, vent Summit 61,1 (`jauges_pente_v5.json`) → 14,19 / 15,03 (`fin_pente_v6.out`) ;
+  - posé dans 📐 et par défaut (ETAT_VERSION 84) ; orange depuis ⚫ (`g2000/orange_v84.out`, `_logs/courbe_clics.tsv`)
+    1750 / 1875 / 1950 / 1975 / 2000 / 2025 = 13,29 / 13,47 / 13,46 / 13,54 / 14,19 / 15,03 °C, identique à la chaîne courte ;
+  - magenta 🦣 13,65, 🛖 12,77, 🚂 13,30, 📱 14,29 ; état de 2025 15,0 °C ; 🎢 📱 14,19 ;
+  - critère de page score 6,83, décalage +0,02 K, 14 clics hors bande sur 140 (6,68 et 13 à 60/100/85) ; à T mesurée moteur − CERES
+    (`g2000/controles_v84.out`) : OLR −3,81, réfléchi +4,38, OLR clair −3,51 W/m² ;
+  - la pente 2000 → 2025 ne bouge pas (0,84 K ; 0,82 à 60/100/85).
+  - branches 📐 (`g2000/branches_pente_v7.out`) : 📐 départ 15.03 °C ; 🌐 15.73, 🌈 16.91, 🏡 18.22, ⛽ 21.83, 🛢 23.72 °C en 2300 ;
+- **Verdict** : ✅ installé.
+- **À comparer** : 📡 CERES 2000 / 2025 = 14,27 / 15,10 (étape 30) ; les deux réglages à 0,1 K l'un de l'autre.
+
 ### En parallèle de l'étape 9 (20 décembre)
 
 - **Inversion polaire, données (FAIT)** : radiosondages SHEBA téléchargés (NOAA PSL, sans compte, version 2000 non éditée ;

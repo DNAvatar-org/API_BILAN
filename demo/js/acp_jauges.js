@@ -5,6 +5,7 @@
 //       corrélations entre grandeurs, symétrique : ses valeurs propres (Jacobi) donnent l'importance de chaque composante (part de
 //       variance), ses vecteurs propres les grandeurs qui bougent ensemble, et X·v la part de chaque jauge sur la composante.
 //       Aucune mesure n'y entre, seulement ce que les jauges savent faire bouger.
+// Version 1.20.0 — JAUGES_PENTE : λ humide, σ interface 39,5 ; forêt neige 53,2 ; nuages pôles 86,3 ; catabatique, vent Summit 61,1 (2000 à 14,2 °C depuis 🚂, demande de l'utilisateur ; v3 sauvée dans _sondes/r213_tropopause_zones/g2000/jauges_pente_v3.json). fiche : API_BILAN/doc/WIP/r213_tropopause_zones.md § Étape 34.
 // Version 1.19.0 — JAUGES_PENTE : λ humide, σ interface, forêt neige 60 ; nuages pôles 100 ; catabatique, vent Summit 85 (utilisateur). fiche : API_BILAN/doc/WIP/r213_tropopause_zones.md § Étape 33.
 // Version 1.18.0 — JAUGES_PENTE : six jauges neutres retouchées par l'utilisateur (λ humide, σ interface, forêt neige 20 ; nuages pôles 90 ; catabatique, vent Summit 60). fiche : API_BILAN/doc/WIP/r213_tropopause_zones.md § Étape 32.
 // Version 1.17.0 — LIBRES_CERES retiré avec le 📌 de la vue.
@@ -198,7 +199,7 @@
     const JAUGES_CERES = { CDNC_OCEAN_CM3: 0.0, R_EFF_PLUIE: 100.0, LWP_MER: 44.4, H_CATABATIQUE_M: 0.0, VENT_FOND_N_M_S: 0.0, H2O_SURFACE_RH_01: 0.0, SULFATE_CCN_EXPONENT: 0.0, F_ADIABATIQUE_CONTINENT: 100.0, R_EFF_GLACE: 100.0, T_ENCLUME: 0.0, F_POLAIRE_MER: 0.0, K_MER: 0.0, '🪩🍰🌳': 92.86, '🪩🍰🌍': 38.99, '🪩🍰❄️': 71.51, '🪩🍰🌳❄️': 0.0, LAMBDA_HUMIDE: 0.0, SIGMA_INTERFACE: 0.0, LAT_BAROCLINE_DEG: 0.0, MW_P_RESIDU: 0.0 };
     const CP_PENTE = [100, 0, 52, 53, 77, 0];   // 📐 le réglage par défaut (data/initDATA.js) : clic d'époque 📱 14,19 °C, 🎢 14,11 (décision de l'utilisateur, 19 décembre) ; parti de 📐 de r208 (_sondes/r208_pente)
     // ses jauges, posées depuis 📐 de r208 (100 / 0 / 62,3 / 62,3 / 77,3 / 0) en baissant 🌍 et 💧 (_sondes/r210_equaire_52/jauges.json)
-    const JAUGES_PENTE = { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 85.14, LWP_MER: 34.33, H_CATABATIQUE_M: 85, VENT_FOND_N_M_S: 85, H2O_SURFACE_RH_01: 4.44, SULFATE_CCN_EXPONENT: 51.1, F_ADIABATIQUE_CONTINENT: 77.2, R_EFF_GLACE: 75.39, T_ENCLUME: 2.48, F_POLAIRE_MER: 100, K_MER: 48.68, '🪩🍰🌳': 74.35, '🪩🍰🌍': 38.64, '🪩🍰❄️': 93.01, '🪩🍰🌳❄️': 60, LAMBDA_HUMIDE: 60, SIGMA_INTERFACE: 60, LAT_BAROCLINE_DEG: 76.63, MW_P_RESIDU: 0 };
+    const JAUGES_PENTE = { CDNC_OCEAN_CM3: 0, R_EFF_PLUIE: 85.14, LWP_MER: 34.33, H_CATABATIQUE_M: 61.1, VENT_FOND_N_M_S: 61.1, H2O_SURFACE_RH_01: 4.44, SULFATE_CCN_EXPONENT: 51.1, F_ADIABATIQUE_CONTINENT: 77.2, R_EFF_GLACE: 75.39, T_ENCLUME: 2.48, F_POLAIRE_MER: 86.3, K_MER: 48.68, '🪩🍰🌳': 74.35, '🪩🍰🌍': 38.64, '🪩🍰❄️': 93.01, '🪩🍰🌳❄️': 53.2, LAMBDA_HUMIDE: 39.5, SIGMA_INTERFACE: 39.5, LAT_BAROCLINE_DEG: 76.63, MW_P_RESIDU: 0 };
     /** L'état des jauges de 📡 CERES : les positions CP_CERES, et r ce qu'elles ne disent pas. */
     function etatCeres(comp) { return etatPose(comp, CP_CERES, JAUGES_CERES); }
     /** L'état des jauges figées de 📐 : les positions CP_PENTE, et r ce qu'elles ne disent pas. */
