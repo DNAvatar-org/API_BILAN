@@ -1,5 +1,6 @@
 // File: API_BILAN/radiative/calculations.js - Calculs de transfert radiatif
 // Desc: Module de calculs radiatifs
+// Version 1.34.0 — attribution EDS par retrait : 🧯 (les treize gaz halogénés du transfert) a sa part ; huit passes.
 // Version 1.33.1 — kMelange : la table ln k déjà en Int16 (data/k_melange.zip, lue au chargement) au lieu du base64.
 // Version 1.33.0 — nuages hauts : leur part de glace à tHaut (1 − fLiquide) au lieu de la porte « tout glace » à −40 °C.
 // Version 1.32.0 — stabilité barocline : λ·Δ_ma (O'Gorman 2011), σ_I et latitude de EARTH.PROFIL (jauges).
@@ -1172,7 +1173,7 @@ const RETRAIT_COUCHE = {
     '🐄': (c) => { c.n_CH4 = 0; },
     '🍳': (c) => { c.n_N2O = 0; },
     '🛡': (c) => { c.n_O3 = 0; },                      // IR seulement (9,6 µm) : le chauffage solaire de la stratosphère reste
-    '🧯': (c) => { c.n_halo = 0; },                    // gaz halogénés (chimie/halogenes.js) : sonde de forçage, hors de l'attribution EDS
+    '🧯': (c) => { c.n_halo = 0; },                    // gaz halogénés (chimie/halogenes.js) : les treize du transfert ; dans l'attribution EDS
     '⛅': (c) => { c.tauNuage = 0; }                    // nuages bas, moyens et hauts
 };
 // Réf : Schmidt et al. 2010, J. Geophys. Res. 115:D20106 ; Lacis et al. 2010, Science 330:356 — doc/equation.html#eq-olr-effet-serre-repartition
@@ -1912,8 +1913,8 @@ var RADIATIVE = window.RADIATIVE;   // créé plus haut (computePWV / computeMtC
  * ferment à 100 %. Les effets bruts restent exposés dans window.EDS_ATTRIBUTION, non normalisés.
  *
  * ─── COÛT ─────────────────────────────────────────────────────────────────────────────────
- * SEPT passes spectrales de plus, UNE FOIS par époque à la convergence — pas à chaque itération
- * du solveur. Six retraits, plus une passe de remise en état (les retraits laissent DATA['📊']
+ * HUIT passes spectrales de plus, UNE FOIS par époque à la convergence — pas à chaque itération
+ * du solveur. Sept retraits, plus une passe de remise en état (les retraits laissent DATA['📊']
  * et window.EDS_SPECTRAL dans l'état du dernier absorbeur enlevé). Désactivable par CONFIG_COMPUTE.edsAttributionByRemoval = false.
  *
  * @returns {Promise<object|null>} { pct, effects_Wm2, sum_effects_Wm2, olr_ref_Wm2, T_K }
@@ -1928,7 +1929,7 @@ async function computeEdsRemovalShares() {
         // restent ceux de l'état convergé, comme chez Schmidt. Poser la vapeur à 0 dans DATA retirerait aussi les nuages
         // (sans eau, pas de condensat) et remplacerait l'adiabatique humide par la sèche ; poser ☁️ à 0 ne retirerait rien
         // (l'IR lit les fractions de nuages par zone, CALIPSO-GOCCP).
-        for (const k of ['⛅', '🏭', '💧', '🍳', '🛡', '🐄']) {
+        for (const k of ['⛅', '🏭', '💧', '🍳', '🛡', '🧯', '🐄']) {
             await calculateFluxForT0(k);
             eff[k] = DATA['📊'].total_flux - olrRef;
         }
@@ -1939,7 +1940,7 @@ async function computeEdsRemovalShares() {
         // retrait, dont le seul rôle est de rendre l'état de référence. C'est le prix de la méthode.
         await calculateFluxForT0();
     }
-    const keys = ['🏭', '💧', '🐄', '🍳', '🛡', '⛅'];
+    const keys = ['🏭', '💧', '🐄', '🍳', '🛡', '🧯', '⛅'];
     let sum = 0;
     for (let i = 0; i < keys.length; i++) {
         // Un effet négatif n'a pas de sens physique ici (retirer un absorbeur ne peut pas faire

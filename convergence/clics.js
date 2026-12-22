@@ -12,6 +12,7 @@
 //       📜⏳🌊 = Ma joués depuis la fin du dernier calcul abouti (l'océan ne les a pas encore intégrés) ; 📜🔺⏳ en est la
 //       valeur au dernier clic, le temps que le calcul intègre : la durée du clic, ou la somme de celles des clics joués sans
 //       calcul entre eux.
+// Version 1.15.0 — 📜🔺⚖️🏭🕰 : le CO₂ du dernier clic, lu par EMISSIONS.co2Clic (science de ⚗ SSP0 qui double).
 // Version 1.14.0 — gaz halogénés : écart par gaz porté par les clics de scénario (📜🔺🍰🧯, chimie/halogenes.js).
 // Version 1.13.0 — 📱 après 2025 : une tranche de scénario ne porte que des émissions, ses écarts d'état sont calculés au clic (chimie/).
 // Date: [December 16, 2026]
@@ -44,6 +45,7 @@ window.CLICS = (function () {
         COMPTEURS_EPOQUE.forEach(function (k) { H[k] = 0; });
         H['🔺🍰🧯'] = window.HALOGENES.ecartNul();
         H['🔘🕰'] = '';
+        H['🔺⚖️🏭🕰'] = 0;   // [kg] CO₂ du dernier clic de 📱 (EMISSIONS.co2Clic : la science de ⚗ le double)
         H['🔺⏳'] = 0;
     }
 
@@ -90,7 +92,7 @@ window.CLICS = (function () {
             const ch4 = EP['⚖️🐄'] + P['🔺⚖️🐄'], n2o = EP['🍰🧪🍳'] + P['🔺🍰🧪🍳'], sulfate = EP['⚖️✈'] + P['🔺⚖️✈'];
             const halo = window.HALOGENES.fractions(an, P['🔺🍰🧯']);
             tranche[key] = { '🔺⏳': W['🔺⏳'], '📝': a['📝'],
-                '🔺⚖️🏭': window.EMISSIONS.co2Tranche(key, an, fin) * 1e12,                                                       // [GtCO₂] → [kg]
+                '🔺⚖️🏭': window.EMISSIONS.co2Clic(key, an, fin, P['🔘🕰'], P['🔺⚖️🏭🕰'] / 1e12) * 1e12,                          // [GtCO₂] → [kg] ; selon le clic d'avant (⚗)
                 '🔺⚖️🐄': window.CH4_PUITS.arrivee(ch4 / M.CH4_KG_PAR_PPB, an, fin, key) * M.CH4_KG_PAR_PPB - ch4,               // [ppb] → [kg]
                 '🔺🍰🧪🍳': window.N2O_PUITS.arrivee(n2o * 1e9, an, fin, key) * 1e-9 - n2o,                                         // [ppb] → [mol/mol]
                 '🔺⚖️✈': window.chargeSulfate(window.EMISSIONS.posee(key, 'SO2_MT', fin) * 1000) - sulfate,                    // [Mt] → [kt SO₂] → [kg SO₄]
@@ -328,6 +330,7 @@ window.CLICS = (function () {
             }
             if (tranche === null) DELTAS_CLIC.forEach(function (k) { if (k in entree) H[k] += entree[k]; });
             H['🔘🕰'] = key;
+            H['🔺⚖️🏭🕰'] = tranche !== null ? cfg['🔺⚖️🏭'] : 0;
             H['⏳🌊'] += entree['🔺⏳'];
             H['🔺⏳'] = H['⏳🌊'];        // temps que le calcul intègre (Ma) : la durée de ce clic, plus celle des clics joués sans calcul avant lui
             H['📿🕰'] += 1;               // clics joués dans l'époque (curseur de la séquence ; compte aussi ceux de 📱)

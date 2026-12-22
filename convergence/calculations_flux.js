@@ -1,6 +1,7 @@
 // ============================================================================
 // File: API_BILAN/convergence/calculations_flux.js - Calculs de flux radiatif
 // Desc: En français, dans l'architecture, je suis le module de calculs de flux radiatif
+// Version 1.25.0 — part d'EDS des gaz halogénés (🍰📛🧯, 🧲📛🧯) par retrait ; leurs fractions lues dans DATA (🫧🍰🫧🧯).
 // Version 1.24.0 — journal du calcul : chaque étape du solveur nommée, avec son résultat (window.JOURNAL ; aucun calcul n'en dépend).
 // Version 1.23.1 — l'océan avancé remet à zéro le temps joué sans calcul (📜⏳🌊).
 // Version 1.23.0 — couche de mélange en montée : C dT/dt, la surface linéaire en temps sur le clic (comme l'océan profond).
@@ -112,7 +113,7 @@ function buildEdsBreakdown(b) {
         '🧲📛⛅': E * pCloud,
         // O₃ et N₂O : la somme par couches du worker ne les sépare pas (aucune des quatre interceptions) ; leur part
         // n'existe que par retrait (computeEdsRemovalShares), qui écrase ces zéros à la convergence.
-        '🍰📛🍳': 0, '🍰📛🛡': 0, '🧲📛🍳': 0, '🧲📛🛡': 0
+        '🍰📛🍳': 0, '🍰📛🛡': 0, '🍰📛🧯': 0, '🧲📛🍳': 0, '🧲📛🛡': 0, '🧲📛🧯': 0
     };
 }
 
@@ -284,7 +285,7 @@ function initForConfig() {
         + Math.round(DATA['🫧']['🍰🫧🏭'] / window.CONST.M_CO2 / (1 / DATA['🫧']['🧪'] - DATA['💧']['🍰🫧💧'] / window.CONST.M_H2O) * 1e6).toLocaleString('fr-FR') + ' ppm · CH₄ '
         + J.nb(ATM.ch4KgToFraction(DATA['⚖️']['⚖️🐄'], DATA['⚖️']['⚖️🫧'], DATA['🫧']['🧪']) * 1e6, 3) + ' ppm · N₂O ' + Math.round(DATA['🫧']['🍰🧪🍳'] * 1e9)
         + ' ppb · O₃ ' + Math.round(DATA['🫧']['🛡'] * 1000) + ' DU · gaz halogénés '
-        + Math.round(Object.values(window.HALOGENES.fractionsDeLaDate()).reduce((s, x) => s + x, 0) * 1e12).toLocaleString('fr-FR') + ' ppt');
+        + Math.round(Object.values(DATA['🫧']['🍰🫧🧯']).reduce((s, x) => s + x, 0) * 1e12).toLocaleString('fr-FR') + ' ppt');
     // CO₂ de l'océan : équilibre de Henry (Van 't Hoff) avec le CO₂ de l'air à la T de départ T₀ (calculateT0 vient de la
     // poser), par la loi du partage (co2/calculations_co2.js) : r = co2OceanRatioRef mesuré à T_ref = INTERIEUR.CONST.T_S0,
     // pente 2 400 K, eau liquide au plus froid au gel de l'eau de mer. Le premier partage trouve l'océan à l'équilibre : il ne
@@ -1150,7 +1151,7 @@ async function computeRadiativeTransfer(callback) {
             J.fermer('diagnostic, hors bilan');
             // ── ATTRIBUTION EDS PAR RETRAIT ──────────────────────────────────────────────
             // Ici et nulle part ailleurs : l'époque est convergée, à sa température finale et à sa
-            // résolution spectrale finale. Sept passes de plus, pas quarante.
+            // résolution spectrale finale. Huit passes de plus, pas quarante.
             // Écrase les 🍰📛❀ / 🧲📛❀ que buildEdsBreakdown vient de poser depuis `sum_blocked`,
             // qui compte les traversées de couches et pas l'effet de serre : il donnait les nuages
             // à 3 % de l'EDS quand le retrait en mesure 37 %. Voir doc/DIAGNOSTIC_ATTRIBUTION_EDS.md.
@@ -1169,12 +1170,14 @@ async function computeRadiativeTransfer(callback) {
                     DATA['📛']['🍰📛⛅'] = shares.pct['⛅'];
                     DATA['📛']['🍰📛🍳'] = shares.pct['🍳'];
                     DATA['📛']['🍰📛🛡'] = shares.pct['🛡'];
+                    DATA['📛']['🍰📛🧯'] = shares.pct['🧯'];
                     DATA['📛']['🧲📛🏭'] = E * shares.pct['🏭'];
                     DATA['📛']['🧲📛💧'] = E * shares.pct['💧'];
                     DATA['📛']['🧲📛🐄'] = E * shares.pct['🐄'];
                     DATA['📛']['🧲📛⛅'] = E * shares.pct['⛅'];
                     DATA['📛']['🧲📛🍳'] = E * shares.pct['🍳'];
                     DATA['📛']['🧲📛🛡'] = E * shares.pct['🛡'];
+                    DATA['📛']['🧲📛🧯'] = E * shares.pct['🧯'];
                     // 🔺📛💧 (ΔF H₂O) se dérive de 🧲📛💧 : à refaire après l'écrasement.
                     window.H2O.calculateH2OGreenhouseForcing();
                 }

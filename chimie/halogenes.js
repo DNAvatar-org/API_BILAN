@@ -9,6 +9,7 @@
 //       (τ < 0,1 au sommet de bande pour la colonne entière) et ses bandes sont des quasi-continus larges de 30 à 100 cm⁻¹ :
 //       la section efficace MOYENNE sur la cellule de chaque point de grille rend l'absorption de bande exactement au premier
 //       ordre, sans échantillonner les branches Q étroites.
+// Version 1.3.0 — eescParGaz (part de chaque gaz dans l'EESC) ; tableMelange lit les fractions de DATA (🫧🍰🫧🧯).
 // Version 1.2.0 — gaz de l'EESC absents du transfert (data/eesc.js) dans les mêmes bilans de masse ; eesc : chlore
 //                 stratosphérique équivalent de la date, dont l'ozone stratosphérique des scénarios remonte.
 // Version 1.1.0 — bilan de masse après 2025 sous les émissions des boutons de 📱.
@@ -116,7 +117,14 @@ window.HALOGENES = (function () {
      *  boîte à la date, pas son histoire, que l'état ne garde pas (❔ linéaire sur AGE ans) ; nulle hors d'un bouton de scénario. */
     // Réf : Newman et al. 2007, Atmos. Chem. Phys. 7:4537, éq. 1 et table 1 — doc/equation.html#eq-ozone-date
     function eesc(an, ecart, bouton) {
+        const parts = eescParGaz(an, ecart, bouton);
         let somme = 0;
+        for (const nom in parts) somme += parts[nom];
+        return somme;
+    }
+    /** Part de chaque gaz dans l'EESC de l'année `an` [ppt de chlore équivalent] : { gaz: (nCl + ALPHA_BR nBr) f ρ } (eesc). */
+    function eescParGaz(an, ecart, bouton) {
+        const parts = {};
         for (const nom in E.FACTEURS) {
             const F = E.FACTEURS[nom], g = T[nom];
             let rho;
@@ -126,9 +134,9 @@ window.HALOGENES = (function () {
                 // Après une émission libre de CO₂ (🔘🕰 = 🏭, CLICS.emettre) les gaz halogénés restent ceux du départ : pente nulle.
                 rho = bouton in S.BOUTONS ? r - E.AGE * (window.EMISSIONS.posee(bouton, nom, an) / ktParPpt(g) - r / g.tau) : r;
             }
-            somme += (F.nCl + E.ALPHA_BR * F.nBr) * F.f * rho;
+            parts[nom] = (F.nCl + E.ALPHA_BR * F.nBr) * F.f * rho;
         }
-        return somme;
+        return parts;
     }
 
     /** Moyenne de la table s (pas de 1 cm⁻¹ depuis nu0) sur [a, b] cm⁻¹ ; hors de la table : 0. */
@@ -172,7 +180,7 @@ window.HALOGENES = (function () {
     // Réf : Massie et al. 1991, NCAR/TN-358+STR ; HITRAN 2012 (Rothman et al. 2013, J. Quant. Spectrosc. Radiat. Transfer 130:4) ;
     //       Hodnebrog et al. 2020, Rev. Geophys. 58:e2019RG000691 — doc/equation.html#eq-gaz-halogenes
     function tableMelange(lambda_range, bornes, T_grille) {
-        const t = tablesParGaz(lambda_range, bornes, T_grille), x = fractionsDeLaDate();
+        const t = tablesParGaz(lambda_range, bornes, T_grille), x = window.DATA['🫧']['🍰🫧🧯'];   // posées par la composition de l'air (fractionsDeLaDate)
         return T_grille.map((_, iT) => {
             const ligne = new Float64Array(lambda_range.length);
             for (const nom in t) {
@@ -183,6 +191,6 @@ window.HALOGENES = (function () {
         });
     }
 
-    return { noms: Object.keys(T), eesc: eesc, fractionsDeLaDate: fractionsDeLaDate, fractionsEn: fractionsEn, fractions: fractions, ecartNul: ecartNul, somme: somme,
+    return { noms: Object.keys(T), nomsTransfert: Object.keys(G), nomsEesc: Object.keys(E.GAZ), eesc: eesc, eescParGaz: eescParGaz, fractionsDeLaDate: fractionsDeLaDate, fractionsEn: fractionsEn, fractions: fractions, ecartNul: ecartNul, somme: somme,
         ktParPpt: ktParPpt, emissionMesuree: emissionMesuree, ecartDeLaTranche: ecartDeLaTranche, tableMelange: tableMelange, tablesParGaz: tablesParGaz };
 })();

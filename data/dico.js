@@ -3,6 +3,8 @@
 //       quelles clés dedans (KEYS, lu par initDATA.js pour construire DATA), ce que chacune veut dire (DESC)
 //       et par quelle formule elle est obtenue (FORM). Que des définitions : je documente le calcul, donc je
 //       pars avec lui — au même titre que la bibliographie. Le lexique HTML vit dans CO2/static/compute/dico_render.js.
+// Version 2.20.0 — 🫧.🍰🫧🧯, 🫧.🍰🫧💥, 🫧.🍰🧯💥 (gaz halogénés de la date), 📛.🍰📛🧯 / 🧲📛🧯 (leur part d'EDS).
+// Version 2.19.0 — 📜.🔺⚖️🏭🕰 (CO₂ du dernier clic de 📱, lu par la science de ⚗).
 // Version 2.18.0 — 🔺🛡🫧🛩 remonte après 2025 avec l'EESC ; 🔺🍰🧯 porte aussi les gaz de l'EESC seul.
 // Version 2.17.0 — 📜.🔺🍰🧯 (écart des gaz halogénés à leur mesure, porté par les clics de scénario).
 // Version 2.16.0 — 📱 après 2025 : écarts de CO₂, CH₄, N₂O et sulfate calculés des émissions du bouton ; 📜.🔺⚖️🏭⏮ supprimé.
@@ -18,12 +20,12 @@
 // ============================================================================
 const KEYS = {
     // Configuration de date / Événements
-    '📜': ['⏳', '⏳🌊', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺🌡️💫', '🔺🍰⚽', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺🍰🧯', '🔺⚖️✈', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '⚾', '🖼', '🌙', '🔘🕰', '🔺⏳', '🔘🔬', '🧲🔬', '🌡️🧮', '🧫'],
+    '📜': ['⏳', '⏳🌊', '📿💫', '📿☄️', '📿🕰', '🔺⚖️💧', '🔺🌡️💫', '🔺🍰⚽', '🔺⚖️🏭', '🔺⚖️🐄', '🔺⚖️🫁', '🔺🧫', '🔺🍰🧪🍳', '🔺🍰🧯', '🔺⚖️✈', '🔺⚖️🌊🏭', '🔺⚖️🌳🏭', '⚾', '🖼', '🌙', '🔘🕰', '🔺⚖️🏭🕰', '🔺⏳', '🔘🔬', '🧲🔬', '🌡️🧮', '🧫'],
     // '📅' : pas un groupe de clés — DATA['📅'] est l'époque courante, TIMELINE[📜👉] (accesseur, data/initDATA.js).
     // Masses
     '⚖️': ['⚖️💧', '⚖️🫧', '⚖️🏭', '⚖️🐄', '⚖️🫁', '⚖️✈', '⚖️💨'],
     // Composition atmosphérique
-    '🫧': ['🎈', '🧪', '📏🫧🧿', '📏🫧🛩', '🌡️🫧🛩', '🍰☀️🫧🛩', '📐☀️🫧🛩', '🍰🧪🍳', '🍰🫧🏭', '🍰🫧🐄', '🍰🫧🫁', '🍰🫧✈', '🍰🫧💨', '🍰🫧📿🌈', '🍰🫧🏭🌈', '🍰🫧💧🌈', '🍰🫧🐄🌈', '🛡', '🔺🛡🫧', '🔺🛡🫧🛩'],   // 🍰💭 retirée le 2026-09-23 avec sa formule (pas de physique CCN dans la couverture nuageuse)
+    '🫧': ['🎈', '🧪', '📏🫧🧿', '📏🫧🛩', '🌡️🫧🛩', '🍰☀️🫧🛩', '📐☀️🫧🛩', '🍰🧪🍳', '🍰🫧🏭', '🍰🫧🐄', '🍰🫧🫁', '🍰🫧✈', '🍰🫧💨', '🍰🫧📿🌈', '🍰🫧🏭🌈', '🍰🫧💧🌈', '🍰🫧🐄🌈', '🛡', '🔺🛡🫧', '🔺🛡🫧🛩', '🍰🫧🧯', '🍰🫧💥', '🍰🧯💥'],   // 🍰💭 retirée le 2026-09-23 avec sa formule (pas de physique CCN dans la couverture nuageuse)
     // Cycle de l'eau
     '💧': ['🍰💧🧊', '🍰💧🌊', '🍰🧪🌧', '🍰🫧💧', '🍰🌧💧'],
     // Albédo
@@ -38,7 +40,7 @@ const KEYS = {
     '🌕': ['🧲🌕', '🔋🌕', '🌡️🌕', '📅🌕', '📅🧊🌕'],
     // EDS breakdown (🧲📛, 🍰📛❀, 🧲📛❀) ; 🔺📛❀ = diagnostic ΔF (convention affichage, pas calcul T)
     // 🔺📛🏭, 🔺📛🐄 et 🔺📿📛 retirées le 2026-09-23 : jamais écrites ni lues (page 🔎 Paramètres).
-    '📛': ['🧲📛', '🧲📛🏭', '🧲📛💧', '🧲📛🐄', '🧲📛⛅', '🍰📛🏭', '🍰📛💧', '🍰📛🐄', '🍰📛⛅', '🧲📛🍳', '🧲📛🛡', '🍰📛🍳', '🍰📛🛡', '🔺📛💧'],
+    '📛': ['🧲📛', '🧲📛🏭', '🧲📛💧', '🧲📛🐄', '🧲📛⛅', '🍰📛🏭', '🍰📛💧', '🍰📛🐄', '🍰📛⛅', '🧲📛🍳', '🧲📛🛡', '🧲📛🧯', '🍰📛🍳', '🍰📛🛡', '🍰📛🧯', '🔺📛💧'],
     // Géologie (Surfaces géologiques - Couche A)
     '🗻': ['🍰🗻🌊', '🍰🗻🏔', '🍰🗻🌍', '🍰🗻🧊', '📅🗻🧊', '🌡️🗻🧊', '🧮🍰🗻🧊', '🔺📏🗻🧊', '🧮🔺📏🗻🧊', '📿🗻🧊', '🧮📿🗻🧊', '⚖️🗻🧊', '🧮⚖️🗻🧊', '🧮🪩🗻🧊', '🍰🗻🌳'],
     // Constantes physiques
@@ -59,6 +61,7 @@ const DESC = {
         '🔺⚖️💧': 'Eau apportée par les météores de l’époque, cumulée [kg] (chaque entrée ☄️ de 🕰.order porte sa masse 🔺⚖️💧☄️)',
         '🔺🌡️💫': 'Delta t° / ticTime',
         '📿🕰': 'Clics joués dans l’époque courante (curseur de 🕰.order, dont chaque entrée porte sa durée 🔺⏳ ; compte aussi les clics de 📱)',
+        '🔺⚖️🏭🕰': 'CO₂ émis par le dernier clic de 📱 [kg] (négatif s\'il en retire) : la science de ⚗ SSP0 double celui du clic de science d\'avant (EMISSIONS.co2Clic)',
         '🔘🕰': 'Bouton du dernier clic (💫, ☄️… ; sur 📱 le bouton de la tranche, ou 🏭 pour une émission libre de CO₂, CLICS.emettre)',
         '⏳🌊': 'Temps joué depuis la fin du dernier calcul abouti (Ma) : ce que l’océan n’a pas encore intégré — CLICS.jouer et CLICS.emettre y ajoutent la durée de chaque clic, la fin du calcul le remet à 0 (avancerOceanProfond)',
         '🔺⏳': 'Temps que le calcul du dernier clic joué intègre (Ma) : 📜⏳🌊 à ce clic — la durée du clic (le 🔺⏳ de son entrée de 🕰.order, ou de l’action de la tranche sur 📱), plus celle des clics joués sans calcul avant lui ; 0 avant le premier',
@@ -113,6 +116,9 @@ const DESC = {
         '🌡️🫧🛩': 'Stratosphère : température de chacune de ses couches [K] (équilibre radiatif)',
         '🍰🧪🍳': 'N₂O : rapport MOLAIRE d\'air sec (mol/mol)',
         '🛡': 'Colonne d\'ozone (cm STP ; × 1000 = unités Dobson, DU)',
+        '🍰🫧🧯': 'Gaz halogénés du transfert infrarouge (❄ : CFC, HCFC, HFC, CCl₄, SF₆), fraction molaire de la date par gaz [mol/mol d\'air sec] ({ gaz: x }), lue par le transfert',
+        '🍰🫧💥': 'Gaz halogénés de l\'EESC seul (💥 : CH₃CCl₃, halons, CH₃Br, CH₃Cl), fraction molaire de la date par gaz [mol/mol d\'air sec] ({ gaz: x }) ; null avant leur première mesure (2018)',
+        '🍰🧯💥': 'Part des six gaz halogénés de l\'EESC seul (💥 : CH₃CCl₃, halons, CH₃Br, CH₃Cl) dans le chlore stratosphérique équivalent [0,1] ; null hors du domaine de leur mesure (avant 2018 + âge de l\'air)',
         '🔺🛡🫧': 'Ozone troposphérique de la date moins celui de l\'état naturel, la forme [cm STP] : écart anthropique mesuré, nul avant 1950 ; après 2025, sa dernière mesure plus ce qu\'y ajoute le CH₄ calculé',
         '🔺🛡🫧🛩': 'Ozone stratosphérique de la date moins celui de l\'état naturel, la forme [cm STP] : écart anthropique mesuré, nul avant 1980 ; après 2025, remonte avec la baisse du chlore stratosphérique équivalent du moteur',
         '🍰☀️🫧🛩': 'Stratosphère : part du flux solaire absorbée (ozone)',
@@ -191,6 +197,8 @@ const DESC = {
         '🧲📛🛡': 'EDS O₃ W/m² — part mesurée PAR RETRAIT (Schmidt 2010) ; l\'ozone chauffe aussi la stratosphère par le solaire (🍰☀️🫧🛩), hors EDS',
         '🍰📛🍳': 'Part EDS N₂O [0,1]',
         '🍰📛🛡': 'Part EDS O₃ [0,1]',
+        '🍰📛🧯': 'Part EDS des gaz halogénés du transfert [0,1] (par retrait)',
+        '🧲📛🧯': 'EDS des gaz halogénés du transfert W/m² — part PAR RETRAIT (Schmidt 2010)',
         '🔺📛💧': 'ΔF H₂O affichage (W/m², convention)',
     },
     '🗻': {

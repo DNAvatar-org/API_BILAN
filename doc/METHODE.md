@@ -69,6 +69,15 @@ cyan sans décision de l'utilisateur ; tuer `serve_site.py` (port 8001).
   Les concentrations sortent des équations du moteur (puits, durées de vie), validées sur l'histoire mesurée 1750 → 2025.
   Aucune concentration de scénario n'est imposée. `_sondes/r197_futur_proposition/PROPOSITION.md` est périmée sur ce point ;
   la spécification en vigueur est `_sondes/r197b_boutons/SPEC_EMISSIONS.md` (lot r197b, appliqué : § 4).
+  **22 décembre** : sixième bouton ⚗ SSP0, NON publié (choix de l'utilisateur, « pour voir ») : un chemin ⛽ (2025–2050) →
+  🏡 → 🌈 → 🌐 (2100–2125), puis la science en boucle : son premier clic retire 100 GtCO₂ de plus que 🌐 (−75 Gt nets), chaque
+  clic de science qui SUIT un clic de science retire le double du précédent (−150, −300… : selon l'ÉTAT, `📜🔺⚖️🏭🕰`, pas la date),
+  après tout autre clic il repart de −75 Gt (`config/scenarios_futur.js` CHEMIN / BASE / RETRAIT_CO2_GT_AN / FACTEUR_SCIENCE,
+  `chimie/emissions.js` co2Clic). Joué jusqu'en 2300 : 52 ppm et 10,0–10,1 °C (`CO2/static/histoire/scenarios_reglages.js`). 🌐 ne descend plus sous 1 GtCO₂/an, avant 2100 aussi : son retrait publié de 2075–2100 (−150 Gt)
+  devient +25 Gt ; le retrait est le rôle de ⚗.
+  **22 décembre, 🧯 dans DATA et l'organigramme** : `🫧.🍰🫧🧯` (fractions des treize gaz halogénés du transfert, lues par le
+  transfert), `🫧.🍰🧯💥` (part des six de l'EESC seul dans l'EESC, null avant 2021), `📛.🍰📛🧯` / `🧲📛🧯` (part d'EDS par retrait,
+  une passe spectrale de plus à la convergence ; 📱 2000 : 0,46 W/m², 0,3 %). ETAT_VERSION 86 : états regénérés.
 - **Cyan** : figée. Magenta : règle 9.
 - **Lots (précision du 16 décembre)** : une pièce chaude peut être contrebalancée par PLUSIEURS pièces froides cumulées, chacune
   dans sa fourchette mesurée ; on se promène dans les W/m² à rééquilibrer. Si même la somme des froids ne compense pas, on

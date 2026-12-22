@@ -1,5 +1,6 @@
 // File: API_BILAN/atmosphere/calculations_atm.js - Calculs composition atmosphérique
 // Desc: En français, dans l'architecture, je suis le module de calculs atmosphériques
+// Version 1.6.0 — gaz halogénés de la date dans DATA : 🍰🫧🧯 (treize du transfert), 🍰🫧💥 et 🍰🧯💥 (fractions et part d'EESC des six de l'EESC seul).
 // Version 1.5.1
 // - v1.5.1 (2026-12-15): 🛡 = forme (état naturel) + écarts anthropiques de la date, à toute époque.
 // - v1.5.0 (2026-12-14): 🛡 = forme + écarts mesurés de la date (🔺🛡🫧, 🔺🛡🫧🛩) sur 🚂 et 📱.
@@ -201,6 +202,20 @@ function calculateAtmosphereComposition() {
     // N₂O : une trace (10⁻⁷), déclarée par l'époque en rapport MOLAIRE d'air sec, hors des sommes de masse et de moles (comme ✈).
     // 📜🔺🍰🧪🍳 : l'écart mesuré porté par les clics (carottes sur 🦣 et 🛖, Law Dome sur 🚂, NOAA GML sur 📱), nul ailleurs.
     DATA['🫧']['🍰🧪🍳'] = DATA['📅']['🍰🧪🍳'] + DATA['📜']['🔺🍰🧪🍳'];
+    // Gaz halogénés de la date (chimie/halogenes.js) : fractions des treize du transfert (🍰🫧🧯, que lit le transfert) ; part des
+    // six de l'EESC seul (halons, halogénures de méthyle, CH₃CCl₃) dans le chlore stratosphérique équivalent (🍰🧯💥), dans le
+    // domaine de leur mesure seulement (dès 2018 + l'âge de l'air de l'EESC) : null avant.
+    const H = window.HALOGENES, E = window.EESC_DATA, an = window.AN_PRESENT - window.INTERIEUR.ageCourant();
+    DATA['🫧']['🍰🫧🧯'] = H.fractionsDeLaDate();
+    const tous = H.fractions(an, DATA['📜']['🔺🍰🧯']), x = {};
+    for (const nom of H.nomsEesc) x[nom] = tous[nom];
+    DATA['🫧']['🍰🫧💥'] = an >= Math.min(...H.nomsEesc.map((nom) => E.GAZ[nom].an[0])) ? x : null;   // [mol/mol] mesurés depuis 2018
+    if (an - E.AGE >= Math.min(...H.nomsEesc.map((nom) => E.GAZ[nom].an[0]))) {
+        const parts = H.eescParGaz(an, DATA['📜']['🔺🍰🧯'], DATA['📜']['🔘🕰']);
+        let tout = 0, six = 0;
+        for (const nom in parts) { tout += parts[nom]; if (H.nomsEesc.includes(nom)) six += parts[nom]; }
+        DATA['🫧']['🍰🧯💥'] = six / tout;
+    } else DATA['🫧']['🍰🧯💥'] = null;
     const mass_O2 = DATA['⚖️']['⚖️🫁'];
     const mass_N2 = DATA['⚖️']['⚖️💨'];
     const mass_SULFATE = DATA['⚖️']['⚖️✈'];

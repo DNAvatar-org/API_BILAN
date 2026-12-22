@@ -3,6 +3,8 @@
 //       grandeur, et comment il se dit en clair. Rien que des définitions — aucun DOM, aucune image, aucun
 //       chemin de fichier. C'est ce qui me rend chargeable par n'importe quel hôte de l'API, y compris un
 //       banc sans interface. Le rendu (lexique HTML, pictos PNG, logos) vit dans CO2/static/compute/alphabet_render.js.
+// Version 2.11.0 — ❄ et 💥 : les deux familles de gaz halogénés.
+// Version 2.10.0 — ⚗ : le scénario SSP0 (le bouton ⚗ DETAILS, invisible, a sa propre bulle).
 // Version 2.9.0
 // - v2.9.0 (2026-12-17): 🩹 compensation (réfléchi 🪩 trop fort, OLR 🌑 trop faible), 🔆 ciel clair, ⏫ ⏬ côté de la jauge qui la réduit : jauges de la fenêtre Tuning.
 // - v2.8.3 (2026-12-15): 🛢 ⛽ 🪾 nomment les scénarios d'émissions de 📱 ; × (facteur de tranche) retiré.
@@ -200,7 +202,9 @@ const CHARS_DESC = {
     '🏭': 'CO₂',
     '🍳': 'N₂O',
     '🛡': 'O₃ (ozone)',
-    '🧯': 'Gaz halogénés (CFC, HCFC, HFC, CCl₄, SF₆)',
+    '🧯': 'Gaz halogénés (chlore, fluor, brome)',
+    '❄': 'Gaz halogénés du transfert infrarouge (CFC, HCFC, HFC, CCl₄, SF₆ : réfrigérants, isolants)',
+    '💥': 'Gaz halogénés qui ne servent qu\'à la couche d\'ozone (CH₃CCl₃, halons, CH₃Br, CH₃Cl : ils détruisent l\'ozone)',
     '🫁': 'O₂',
     '✈': 'SO₄²⁻ (aérosols sulfate)',
     '🧊': 'Glace',
@@ -235,10 +239,10 @@ const CHARS_DESC = {
     '☁️': 'Nuages bas (logo des jauges et des fractions de nuages bas)',
     '👁': 'Vu d\'en haut (satellite passif, simulateur ISCCP)',
     // Événements
-    '⚗': 'Affiche les concentrations (action d\'interface — ce n\'est PAS une unité)',
     '💫': 'TicTime',
     '🐾': 'Pas à pas — suivre les carottes de glace, d\'un extremum de la courbe cyan au suivant',
     '🦘': 'Le saut — jusqu\'au dernier maximum glaciaire, puis l\'Holocène',
+    '⚗': 'Scénario d’émissions SSP0 (⛽ → 🏡 → 🌈 → 🌐, puis 100 GtCO₂ retirées de l’air tous les 25 ans ; non publié)',
     '🌐': 'Scénario d’émissions SSP1-2.6 (voie durable)',
     '🏡': 'Scénario d’émissions SSP4-6.0 (inégalités)',
     '⛽': 'Émissions mesurées de 2000 à 2025 ; après 2025, scénario d’émissions SSP3-7.0 (rivalités régionales)',

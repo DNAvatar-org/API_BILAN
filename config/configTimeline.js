@@ -1,5 +1,6 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
+// Version 1.20.0 — ⚗ SSP0 : son récit et son bouton dans les tranches de 📱.
 // Version 1.19.2 — scénarios de 📱 : « Une hypothèse…, pas une prévision. » sorti des récits (écrit une fois, à l'affichage).
 // Version 1.19.0 — 📱 après 2025 : chaque bouton est un scénario publié d'ÉMISSIONS (config/scenarios_futur.js) ; plus de facteurs ×.
 // Version 1.18.0 — 🚂 : quatre clics (1875, 1950, 1975, 2000), sulfate de 1875, 1950 et 1975 par la règle de SULFATE_2025_KG
@@ -228,8 +229,10 @@ const RECITS_TRANCHES = {
     '📡': 'Les émissions mesurées, de 2000 à 2025\n\n' +
         'Ce clic rejoue ce qui est mesuré : le CO₂ émis en vingt-cinq ans (Global Carbon Budget), le méthane, le protoxyde d\'azote et les gaz halogénés (CFC, HFC) de l\'air de 2025 (NOAA), les émissions de soufre de l\'industrie (inventaire CEDS).\n\n' +
         'L\'océan et les forêts reprennent une part du CO₂ émis ; ce qui reste dans l\'air sort des équations.',
+    '⚗': 'Le détour par la science — SSP0, scénario imaginé (non publié)\n\n' +
+        'Un monde qui garde d\'abord ses habitudes fossiles (comme ⛽ jusqu\'en 2050), puis change par étapes : les inégalités de 🏡 jusqu\'en 2075, le milieu de route de 🌈 jusqu\'en 2100, la voie durable de 🌐 jusqu\'en 2125. Ensuite la science prend le relais : une technique retire de l\'air 100 milliards de tonnes de CO₂ tous les 25 ans, en plus de ce que fait 🌐.',
     '🌐': 'Voie durable — scénario SSP1-2.6\n\n' +
-        'Un monde qui sort vite des énergies fossiles. Les émissions de CO₂ baissent dès maintenant, puis l\'humanité retire de l\'air plus de CO₂ qu\'elle n\'en émet ; le méthane et le soufre de l\'industrie reculent vite, le protoxyde d\'azote lentement.',
+        'Un monde qui sort vite des énergies fossiles. Les émissions de CO₂ baissent dès maintenant jusqu\'à presque rien, sans retirer de CO₂ de l\'air (le retrait est le scénario ⚗) ; le méthane et le soufre de l\'industrie reculent vite, le protoxyde d\'azote lentement.',
     '🌈': 'Milieu de route — scénario SSP2-4.5\n\n' +
         'Un monde qui prolonge ses habitudes puis réduit lentement. Les émissions de CO₂ restent proches de celles d\'aujourd\'hui jusqu\'en 2050, puis baissent jusqu\'en 2100 et restent ensuite à ce niveau ; le méthane et le soufre de l\'industrie reculent peu à peu.',
     '🏡': 'Inégalités — scénario SSP4-6.0\n\n' +
@@ -1591,14 +1594,15 @@ window.TIMELINE = timeline;
 // continuent jusqu'à sa borne ◀ : ses tranches vont jusque-là.
 window.TIMELINE_FUTUR = { '📅': '🔮', '▶': 2100, '◀': 2300 };
 // TRANCHES DE SCÉNARIO de 📱 : de l'arrivée de la tranche mesurée (2025) à la borne de la frise, un bloc par pas de 🔺⏳ ; chaque
-// bouton y est un scénario publié d'ÉMISSIONS (🌐 SSP1-2.6, 🌈 SSP2-4.5, 🏡 SSP4-6.0, ⛽ SSP3-7.0, 🛢 SSP5-8.5 : config/scenarios_futur.js). Un
+// bouton y est un scénario d'ÉMISSIONS (⚗ SSP0, non publié : 🌐 et un retrait de CO₂ ; 🌐 SSP1-2.6, 🌈 SSP2-4.5, 🏡 SSP4-6.0, ⛽ SSP3-7.0, 🛢 SSP5-8.5 : config/scenarios_futur.js). Un
 // bloc ne porte que le récit : les émissions se lisent dans EMISSIONS (chimie/emissions.js, référence unique), et ce qu'elles
 // font à l'air est calculé au clic (CLICS.trancheActive) — CO₂ par ses puits, CH₄, N₂O et gaz halogénés par leur bilan de masse (chimie/),
 // sulfate par chargeSulfate. Aucune concentration n'est posée. Des hypothèses d'entrée, pas des prévisions.
 (function () {
     const W = timeline[timeline.length - 1]['🕰'], pas = Math.round(W['🔺⏳'] * 1e6);
     for (let an = timeline[timeline.length - 1]['▶'] + pas; an < window.TIMELINE_FUTUR['◀']; an += pas) {
-        W[an] = Object.fromEntries(['🌐', '🌈', '🏡', '⛽', '🛢'].map((b) => [b, { '📝': RECITS_TRANCHES[b] }]));
+        // les boutons de config/scenarios_futur.js, dans son ordre (ce fichier se lit aussi sans lui : pages de doc, scripts de la cyan)
+        W[an] = Object.fromEntries(['⚗', '🌐', '🌈', '🏡', '⛽', '🛢'].map((b) => [b, { '📝': RECITS_TRANCHES[b] }]));
     }
 })();
 
