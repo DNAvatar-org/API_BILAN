@@ -27,7 +27,7 @@ window.K_MELANGE = {
 // La table ln k (k_melange.zip), décompressée et remise en Int16 ; le chargeur attend la fin avant le script suivant.
 (function () {
     const K = window.K_MELANGE;
-    window.BILAN_LOADER.attendre(fetch(new URL('k_melange.zip', document.currentScript.src))
+    window.BILAN_LOADER.attendre(fetch(new URL('k_melange.zip' + new URL(document.currentScript.src).search, document.currentScript.src))
         .then(function (r) {
             if (!r.ok) throw new Error('[k_melange] k_melange.zip : HTTP ' + r.status);
             return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();

@@ -5,6 +5,7 @@
 //       la présence d'un module ou d'une fonction. Le premier script qui échoue arrête tout, avec son chemin.
 //       Scripts classiques (pas de modules ES) : les pages s'ouvrent aussi en file://.
 //       Un script qui lit une donnée à part (fetch) la confie à attendre(promesse) : le script suivant ne part qu'à sa fin.
+// Version 1.1.1 — le worker spectral sous le même cacheBust que les scripts.
 // Version 1.1.0 — attendre() : data/k_melange.js lit sa table dans k_melange.zip.
 // Date: 2026-12-22
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -29,7 +30,7 @@ window.BILAN_LOADER = {
      */
     load: function (opts) {
         // Chemin du worker spectral : dérivé de apiBase, une seule fois, ici (worker_pool.js n'a pas de défaut).
-        window.__SPECTRAL_WORKER_SCRIPT__ = opts.apiBase + 'workers/spectral_slice_worker.js';
+        window.__SPECTRAL_WORKER_SCRIPT__ = opts.apiBase + 'workers/spectral_slice_worker.js' + opts.cacheBust;
         const list = window.BILAN_LOADER.list(opts);
         let chain = Promise.resolve();
         list.forEach(function (src, i) {
