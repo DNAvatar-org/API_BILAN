@@ -109,24 +109,28 @@
       "dest": "pages/bilan_radiatif/API_BILAN/data/dico.js"
     },
     {
-      "src": "data/hitran_lines_CH4.js",
-      "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_CH4.js"
+      "src": "data/hitran_lines.js",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines.js"
     },
     {
-      "src": "data/hitran_lines_CO2.js",
-      "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_CO2.js"
+      "src": "data/hitran_lines_CH4.zip",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_CH4.zip"
     },
     {
-      "src": "data/hitran_lines_H2O.js",
-      "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_H2O.js"
+      "src": "data/hitran_lines_CO2.zip",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_CO2.zip"
     },
     {
-      "src": "data/hitran_lines_O3.js",
-      "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_O3.js"
+      "src": "data/hitran_lines_H2O.zip",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_H2O.zip"
     },
     {
-      "src": "data/hitran_lines_N2O.js",
-      "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_N2O.js"
+      "src": "data/hitran_lines_O3.zip",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_O3.zip"
+    },
+    {
+      "src": "data/hitran_lines_N2O.zip",
+      "dest": "pages/bilan_radiatif/API_BILAN/data/hitran_lines_N2O.zip"
     },
     {
       "src": "data/k_melange.js",

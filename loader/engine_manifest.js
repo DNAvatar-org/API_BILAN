@@ -4,7 +4,8 @@
 //       le charge par API_BILAN/loader/loader.js, qui lit cette liste. Avant, chaque page recopiait sa propre
 //       liste (7 copies divergentes : event_bus.js manquait au banc, model_tuning.js vide traînait dans CO2…).
 //       Chemins relatifs à API_BILAN/.
-// Version 1.0.15
+// Version 1.0.16
+// - v1.0.16 (2026-12-23): data/hitran_lines.js (raies des cinq gaz lues dans hitran_lines_<gaz>.zip) au lieu des cinq .js.
 // - v1.0.15 (2026-12-20): data/eesc.js (remontée de l'ozone stratosphérique avec la baisse du chlore et du brome).
 // - v1.0.14 (2026-12-16): chimie/halogenes.js avant chimie/emissions.js (l'émission mesurée de 2025 des gaz halogénés en sort).
 // - v1.0.13 (2026-12-16): data/halogenes.js et chimie/halogenes.js (gaz halogénés dans le transfert infrarouge).
@@ -40,11 +41,7 @@ window.ENGINE_SCRIPTS = [
     'convergence/journal.js',
     'convergence/compute.js',
     'convergence/clics.js',
-    'data/hitran_lines_CO2.js',
-    'data/hitran_lines_H2O.js',
-    'data/hitran_lines_CH4.js',
-    'data/hitran_lines_O3.js',
-    'data/hitran_lines_N2O.js',
+    'data/hitran_lines.js',     // raies HITRAN des cinq gaz, lues dans data/hitran_lines_<gaz>.zip (binaire compressé)
     'data/k_melange.js',        // k-distribution du mélange CH₄ + H₂O + N₂O de la bande 1150–1450 cm⁻¹ (raies HITRAN locales, r135)
     'data/hitran_tips.js',      // fonctions de partition TIPS 2021, lues par hitran.js
     'data/cia_CO2_CO2.js',
