@@ -2,6 +2,7 @@
 // File: API_BILAN/co2/calculations_co2.js - Cycle CO2 océan-atmosphère
 // Desc: Partition CO₂ de fond (atmosphère ↔ océan, Henry) + orchestration des puits du CO₂ injecté.
 //       Physique des puits : ocean/sinks_ocean.js (3 réservoirs) et land/sinks_land.js (biosphère).
+// Version 1.4.5 — ppm par kg sans diviser par ⚖️🏭 (0/0 à 0 ppm de CO₂, ⚗ SSP0 après 2325).
 // Version 1.4.4
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -158,8 +159,9 @@ function advanceCarbonSinksStep(dtYears, E_cum, emitStep) {
     const C0 = EPOCH['⚖️🏭'];                        // équilibre de l'époque (kg)
     // CO₂ atmosphérique au MILIEU du pas (émission étalée sur dt)
     const C_mid = C0 + E_cum - emitStep / 2 - P['🔺⚖️🌊🏭'] - P['🔺⚖️🌳🏭'];
-    // ppm via composition du dernier calcul (fraction massique × M_air / M_CO2)
-    const ppmPerKg = (DATA['🫧']['🍰🫧🏭'] * 1e6 * DATA['🫧']['🧪'] / CONST.M_CO2) / DATA['⚖️']['⚖️🏭'];
+    // ppm via composition du dernier calcul : 🍰🫧🏭 = ⚖️🏭 / ⚖️🫧 × (1 − 🍰🫧💧) (h2o/calculations_h2o.js), donc un kg de CO₂ vaut
+    // (1 − 🍰🫧💧) / ⚖️🫧 en fraction massique, × M_air / M_CO2 en fraction molaire. Sans diviser par ⚖️🏭, nul à 0 ppm (⚗ SSP0).
+    const ppmPerKg = 1e6 * (1 - DATA['💧']['🍰🫧💧']) / DATA['⚖️']['⚖️🫧'] * DATA['🫧']['🧪'] / CONST.M_CO2;
     const ppm_mid = C_mid * ppmPerKg;
 
     window.LAND_SINK.advanceLandSinkStep(dtYears, C_mid, C0, emitStep);

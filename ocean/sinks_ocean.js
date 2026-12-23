@@ -3,6 +3,7 @@
 // Desc: Les trois réservoirs océaniques (couche de mélange, thermocline, profond) et leur relaxation.
 //       Rien d'autre : la partition Henry de fond vit dans co2/calculations_co2.js, le puits
 //       terrestre dans land/sinks_land.js. Un fichier par puits, ils n'ont pas la même physique.
+// Version 1.2.6 — syncOceanBoxes : remise à zéro pour un total NUL seulement (un océan qui rend du CO₂ a un total négatif ; il était effacé à chaque clic).
 // Version 1.2.5
 // - v1.2.5 (2026-11-04): OCEAN_SINK.poserBoxesKg — les réservoirs d'un calcul gardé remis tels quels (progression au F5).
 // - v1.2.4 (2026-10-29): T_réf de Van 't Hoff = T̄ de la Terre actuelle, où les ratio_i sont mesurés (INTERIEUR.CONST.T_S0).
@@ -25,10 +26,11 @@ var oceanBoxKg = window.CONFIG_COMPUTE.CARBON_SINKS.oceanBoxes.map(function () {
 
 /** Réaligne les réservoirs sur 📜🔺⚖️🌊🏭 (seule source de vérité du total absorbé). */
 function syncOceanBoxes(totalKg, boxes) {
-    if (!(totalKg > 0)) { oceanBoxKg = boxes.map(function () { return 0; }); return; }
+    // Total NUL seulement (époque purgée) : un total négatif est un océan qui a rendu du CO₂ (⚗ SSP0 qui en retire de l'air).
+    if (totalKg === 0) { oceanBoxKg = boxes.map(function () { return 0; }); return; }
     var sum = 0;
     for (var i = 0; i < oceanBoxKg.length; i++) sum += oceanBoxKg[i];
-    if (sum <= 0) {
+    if (sum === 0) {
         // Total non nul mais réservoirs vides (reprise d'un état posé hors d'ici) : répartir aux capacités.
         var cap = 0;
         for (var c = 0; c < boxes.length; c++) cap += boxes[c].ratio;

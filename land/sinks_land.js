@@ -3,6 +3,7 @@
 // Desc: Trois mécanismes distincts, chacun chiffré par une publication différente :
 //       fertilisation CO₂ pondérée par l'âge des peuplements, dépôt d'azote, repousse forestière.
 //       Séparé du puits océan (ocean/sinks_ocean.js) : deux physiques sans rapport.
+// Version 1.5.0 — syncLandStocks : remise à zéro pour un total NUL seulement ; fertilisation : ΔNPP ≥ −NPP0 (la loi en ln tend vers −∞ à 0 ppm de CO₂ ; ⚗ SSP0 en 2325).
 // Version 1.4.0 — dépôt d'azote : sur la part positive de l'émission (un captage de CO₂ ne retire pas d'azote des sols).
 // - v1.3.0 (2026-11-04): LAND_SINK.etat / poser — l'état d'un calcul gardé remis tel quel (progression au F5).
 // Date: 2026-12-15
@@ -24,13 +25,13 @@ var landElapsedYears = 0;
 
 /** Réaligne les stocks sur 📜🔺⚖️🌳🏭 (seule source de vérité du total stocké). */
 function syncLandStocks(totalKg) {
-    if (!(totalKg > 0)) {
+    if (totalKg === 0) {   // total NUL seulement : un total négatif est une biosphère qui a rendu du CO₂
         landStocksKg = { fert: 0, ndep: 0, regrow: 0 };
         landElapsedYears = 0;          // nouvelle époque : la repousse héritée repart de son flux initial
         return;
     }
     var sum = landStocksKg.fert + landStocksKg.ndep + landStocksKg.regrow;
-    if (sum <= 0) { landStocksKg.fert = totalKg; return; }
+    if (sum === 0) { landStocksKg.fert = totalKg; return; }
     if (Math.abs(sum - totalKg) > 1e-9 * Math.abs(totalKg)) {
         var f = totalKg / sum;
         landStocksKg.fert *= f; landStocksKg.ndep *= f; landStocksKg.regrow *= f;
@@ -70,8 +71,10 @@ function advanceLandSinkStep(dtYears, C_mid, C0, emitStepKg) {
     var GTC_TO_KG_CO2 = 1e12 * window.CONST.M_CO2 / 0.012011;
 
     // 1. FERTILISATION CO₂ — ΔNPP = NPP0·β_eff·ln(C/C0), stock relaxant vers ΔNPP·τ.
-    //    Seul des trois à dépendre du CO₂.
-    var dNppKgPerYear = CS.landNpp0GtC * GTC_TO_KG_CO2 * effectiveBeta() * Math.log(C_mid / C0);
+    //    Seul des trois à dépendre du CO₂. ⚠️ DOMAINE : la loi en ln est mesurée autour du CO₂ d'aujourd'hui (FACE, 280–600 ppm) ;
+    //    vers 0 ppm elle tend vers −∞. Une production nette ne descend pas sous zéro : ΔNPP ≥ −NPP0 (sans CO₂, plus de
+    //    photosynthèse — sous le point de compensation des plantes en C₃, ≈ 40–50 ppm, Gerhart & Ward 2010, New Phytol. 188:674).
+    var dNppKgPerYear = CS.landNpp0GtC * GTC_TO_KG_CO2 * Math.max(-1, effectiveBeta() * Math.log(C_mid / C0));
     var fertEq = dNppKgPerYear * CS.landTauYears;
     landStocksKg.fert = fertEq + (landStocksKg.fert - fertEq) * Math.exp(-dtYears / CS.landTauYears);
 

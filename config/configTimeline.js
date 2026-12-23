@@ -1,5 +1,6 @@
 // File: API_BILAN/config/configTimeline.js - Configuration de la timeline (chronologie des époques)
 // Desc: Données de configuration pour la timeline et les événements interactifs
+// Version 1.21.0 — TIMELINE_FUTUR ◀⚗ (2325) : la science ⚗ seule joue un clic de plus, qui laisse l'air à 0 ppm de CO₂.
 // Version 1.20.0 — ⚗ SSP0 : son récit et son bouton dans les tranches de 📱.
 // Version 1.19.2 — scénarios de 📱 : « Une hypothèse…, pas une prévision. » sorti des récits (écrit une fois, à l'affichage).
 // Version 1.19.0 — 📱 après 2025 : chaque bouton est un scénario publié d'ÉMISSIONS (config/scenarios_futur.js) ; plus de facteurs ×.
@@ -1591,8 +1592,9 @@ const timeline = [
 
 window.TIMELINE = timeline;
 // FUTUR (2100 → 2300) : un repère de la frise (logo non cliquable) et de l'Histoire, HORS du TIMELINE. Les clics de 📱
-// continuent jusqu'à sa borne ◀ : ses tranches vont jusque-là.
-window.TIMELINE_FUTUR = { '📅': '🔮', '▶': 2100, '◀': 2300 };
+// continuent jusqu'à sa borne ◀ : ses tranches vont jusque-là. ❔ ◀⚗ : la science ⚗ SSP0 seule joue un clic de plus, jusqu'en 2325, qui
+// laisse l'air à 0 ppm de CO₂ (choix de l'utilisateur, 23 décembre : voir la boule de neige) ; sa tranche après ◀ ne porte qu'elle.
+window.TIMELINE_FUTUR = { '📅': '🔮', '▶': 2100, '◀': 2300, '◀⚗': 2325 };
 // TRANCHES DE SCÉNARIO de 📱 : de l'arrivée de la tranche mesurée (2025) à la borne de la frise, un bloc par pas de 🔺⏳ ; chaque
 // bouton y est un scénario d'ÉMISSIONS (⚗ SSP0, non publié : 🌐 et un retrait de CO₂ ; 🌐 SSP1-2.6, 🌈 SSP2-4.5, 🏡 SSP4-6.0, ⛽ SSP3-7.0, 🛢 SSP5-8.5 : config/scenarios_futur.js). Un
 // bloc ne porte que le récit : les émissions se lisent dans EMISSIONS (chimie/emissions.js, référence unique), et ce qu'elles
@@ -1600,9 +1602,10 @@ window.TIMELINE_FUTUR = { '📅': '🔮', '▶': 2100, '◀': 2300 };
 // sulfate par chargeSulfate. Aucune concentration n'est posée. Des hypothèses d'entrée, pas des prévisions.
 (function () {
     const W = timeline[timeline.length - 1]['🕰'], pas = Math.round(W['🔺⏳'] * 1e6);
-    for (let an = timeline[timeline.length - 1]['▶'] + pas; an < window.TIMELINE_FUTUR['◀']; an += pas) {
+    for (let an = timeline[timeline.length - 1]['▶'] + pas; an < window.TIMELINE_FUTUR['◀⚗']; an += pas) {
         // les boutons de config/scenarios_futur.js, dans son ordre (ce fichier se lit aussi sans lui : pages de doc, scripts de la cyan)
-        W[an] = Object.fromEntries(['⚗', '🌐', '🌈', '🏡', '⛽', '🛢'].map((b) => [b, { '📝': RECITS_TRANCHES[b] }]));
+        const boutons = an < window.TIMELINE_FUTUR['◀'] ? ['⚗', '🌐', '🌈', '🏡', '⛽', '🛢'] : ['⚗'];
+        W[an] = Object.fromEntries(boutons.map((b) => [b, { '📝': RECITS_TRANCHES[b] }]));
     }
 })();
 

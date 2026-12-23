@@ -12,6 +12,7 @@
 //       📜⏳🌊 = Ma joués depuis la fin du dernier calcul abouti (l'océan ne les a pas encore intégrés) ; 📜🔺⏳ en est la
 //       valeur au dernier clic, le temps que le calcul intègre : la durée du clic, ou la somme de celles des clics joués sans
 //       calcul entre eux.
+// Version 1.16.0 — ⚗ seul de 2300 à 2325 (TIMELINE_FUTUR ◀⚗), qui laisse l'air à 0 ppm de CO₂ (EMISSIONS.airAZero) ; dernierClic par bouton.
 // Version 1.15.0 — 📜🔺⚖️🏭🕰 : le CO₂ du dernier clic, lu par EMISSIONS.co2Clic (science de ⚗ SSP0 qui double).
 // Version 1.14.0 — gaz halogénés : écart par gaz porté par les clics de scénario (📜🔺🍰🧯, chimie/halogenes.js).
 // Version 1.13.0 — 📱 après 2025 : une tranche de scénario ne porte que des émissions, ses écarts d'état sont calculés au clic (chimie/).
@@ -66,7 +67,7 @@ window.CLICS = (function () {
     }
 
     /** 📱 : 🕰 indexé par année. Tranche active = celle du dernier bloc dont l'année est atteinte ; null à la borne de la frise
-     *  (window.TIMELINE_FUTUR ◀, 2300) : les clics continuent après ◀ de 📱 (2100).
+     *  (window.TIMELINE_FUTUR ◀⚗, 2325 ; ⚗ seul après ◀, 2300) : les clics continuent après ◀ de 📱 (2100).
      *  Une action par bouton : { 🔺⏳ durée (Ma), 📝 récit, et les écarts d'état du clic : 🔺⚖️🏭 CO₂ ÉMIS (kg, signé), 🔺⚖️🐄 CH₄
      *  (kg), 🔺🍰🧪🍳 N₂O (mol/mol), 🔺⚖️✈ sulfate (kg de SO₄), 🔺🍰🧯 gaz halogénés (mol/mol, par gaz) }.
      *  · Tranche MESURÉE (son action porte ses écarts : 2000 → 2025) : ils sont lus tels quels.
@@ -78,7 +79,7 @@ window.CLICS = (function () {
     function trancheActive(EP) {
         const W = EP['🕰'], P = window.DATA['📜'];
         const an = Math.round(EP['▶'] + P['⏳'] * 1e6);
-        if (an >= window.TIMELINE_FUTUR['◀']) return null;
+        if (an >= window.TIMELINE_FUTUR['◀⚗']) return null;
         let active;
         anneesDesTranches(W).forEach(function (a) { if (an >= a) active = a; });
         const tranche = {};
@@ -92,7 +93,7 @@ window.CLICS = (function () {
             const ch4 = EP['⚖️🐄'] + P['🔺⚖️🐄'], n2o = EP['🍰🧪🍳'] + P['🔺🍰🧪🍳'], sulfate = EP['⚖️✈'] + P['🔺⚖️✈'];
             const halo = window.HALOGENES.fractions(an, P['🔺🍰🧯']);
             tranche[key] = { '🔺⏳': W['🔺⏳'], '📝': a['📝'],
-                '🔺⚖️🏭': window.EMISSIONS.co2Clic(key, an, fin, P['🔘🕰'], P['🔺⚖️🏭🕰'] / 1e12) * 1e12,                          // [GtCO₂] → [kg] ; selon le clic d'avant (⚗)
+                '🔺⚖️🏭': window.EMISSIONS.co2Clic(key, an, fin, P['🔘🕰'], P['🔺⚖️🏭🕰'] / 1e12, window.DATA['⚖️']['⚖️🏭'] / 1e12) * 1e12,   // [GtCO₂] → [kg] ; selon le clic d'avant et l'air (⚗)
                 '🔺⚖️🐄': window.CH4_PUITS.arrivee(ch4 / M.CH4_KG_PAR_PPB, an, fin, key) * M.CH4_KG_PAR_PPB - ch4,               // [ppb] → [kg]
                 '🔺🍰🧪🍳': window.N2O_PUITS.arrivee(n2o * 1e9, an, fin, key) * 1e-9 - n2o,                                         // [ppb] → [mol/mol]
                 '🔺⚖️✈': window.chargeSulfate(window.EMISSIONS.posee(key, 'SO2_MT', fin) * 1000) - sulfate,                    // [Mt] → [kt SO₂] → [kg SO₄]
@@ -110,7 +111,7 @@ window.CLICS = (function () {
     function controlerTranches(EP) {
         const W = EP['🕰'], S = window.SCENARIOS_FUTUR, pas = Math.round(W['🔺⏳'] * 1e6);
         const attendues = [];
-        for (let a = EP['▶']; a < window.TIMELINE_FUTUR['◀']; a += pas) attendues.push(a);
+        for (let a = EP['▶']; a < window.TIMELINE_FUTUR['◀⚗']; a += pas) attendues.push(a);
         if (anneesDesTranches(W).join() !== attendues.join()) throw new Error('[CLICS] ' + EP['📅'] + ' : tranches ' + anneesDesTranches(W).join() + ', attendues ' + attendues.join());
         const boutons = Object.keys(S.BOUTONS).join();
         let scenario = false;   // les tranches mesurées d'abord, puis les scénarios : pas de retour
@@ -121,8 +122,9 @@ window.CLICS = (function () {
                 if (mesuree && (scenario || !['🔺⚖️🏭', '🔺⚖️🐄', '🔺🍰🧪🍳', '🔺⚖️✈'].every(function (k) { return Number.isFinite(act[k]); }))) {
                     throw new Error('[CLICS] ' + EP['📅'] + ' tranche ' + a + ' ' + key + ' : tranche mesurée après un scénario, ou écart non fini');
                 }
-                if (!mesuree && (Object.keys(act).join() !== '📝' || Object.keys(W[a]).join() !== boutons)) {
-                    throw new Error('[CLICS] ' + EP['📅'] + ' tranche ' + a + ' ' + key + ' : une tranche de scénario porte les boutons ' + boutons + ' et leur seul récit');
+                const ici = a < window.TIMELINE_FUTUR['◀'] ? boutons : '⚗';   // après ◀, la science ⚗ seule (jusqu'à ◀⚗)
+                if (!mesuree && (Object.keys(act).join() !== '📝' || Object.keys(W[a]).join() !== ici)) {
+                    throw new Error('[CLICS] ' + EP['📅'] + ' tranche ' + a + ' ' + key + ' : une tranche de scénario porte les boutons ' + ici + ' et leur seul récit');
                 }
                 if (!mesuree && !scenario) {
                     scenario = true;
@@ -195,7 +197,10 @@ window.CLICS = (function () {
          *  de la frise (window.TIMELINE_FUTUR ◀). Pour les infobulles. */
         dernierClic: function (key) {
             const EP = epoque(), P = window.DATA['📜'];
-            if (parTranche(EP['🕰'])) return Math.round(EP['▶'] + (P['⏳'] + this.pas(key)) * 1e6) >= window.TIMELINE_FUTUR['◀'];
+            if (parTranche(EP['🕰'])) {
+                const W = EP['🕰'], an = Math.round(EP['▶'] + (P['⏳'] + this.pas(key)) * 1e6);
+                return !anneesDesTranches(W).some(function (a) { return a >= an && key in W[a]; });
+            }
             return P['⏳'] + this.pas(key) >= this.duree() - 1e-9;
         },
 
@@ -310,6 +315,10 @@ window.CLICS = (function () {
                 H['🔺⚖️✈'] += cfg['🔺⚖️✈'];
                 H['🔺🍰🧯'] = window.HALOGENES.somme(H['🔺🍰🧯'], cfg['🔺🍰🧯']);
                 window.CO2.advanceCarbonSinks(cfg['🔺⏳'] * 1e6, cfg['🔺⚖️🏭']);
+                // ⚗ après 2300 : ce que l'océan a rendu pendant le clic est retiré aussi — air = ⚖️🏭 de l'époque + E − O − L = 0
+                if (window.EMISSIONS.airAZero(key, Math.round(EP['▶'] + H['⏳'] * 1e6))) {
+                    H['🔺⚖️🏭'] -= EP['⚖️🏭'] + H['🔺⚖️🏭'] - H['🔺⚖️🌊🏭'] - H['🔺⚖️🌳🏭'];
+                }
                 H['📿💫'] += 1;
             } else if (key === '☄️') {
                 H['📿☄️'] += 1;

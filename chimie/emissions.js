@@ -10,6 +10,7 @@
 //       En 2025 le bouton émet ce qui est mesuré ; à partir de AN_RETOUR il EST le scénario publié. ❔ AN_RETOUR = 2050 (la fin du
 //       premier clic) : un choix, pas une valeur publiée.
 // Réf : Gidden et al. 2019, Geosci. Model Dev. 12:1443 ; Meinshausen et al. 2020, Geosci. Model Dev. 13:3571 — doc/equation.html#eq-scenarios-emissions
+// Version 1.8.0 — ⚗ de 2300 à 2325 : l'air à 0 ppm de CO₂ (co2Clic airGt, airAZero), plus d'émission humaine de CH₄, N₂O ni gaz halogénés ; soufre tenu à 2300.
 // Version 1.7.0 — co2Clic : la science de ⚗ double son retrait à chaque clic de science qui en suit un (état, pas date).
 // Version 1.6.0 — 🌐 : CO₂ jamais sous 1 GtCO₂/an (le retrait de 2075–2100 de SSP1-2.6 passe à ⚗ SSP0 ; choix de l'utilisateur).
 // Version 1.5.0 — ⚗ SSP0 : son CHEMIN (⛽ → 🏡 → 🌈 → 🌐), puis sa BASE (🌐) moins RETRAIT_CO2_GT_AN de CO₂ (choix de l'utilisateur).
@@ -76,7 +77,11 @@ window.EMISSIONS = (function () {
         if ('CHEMIN' in S.BOUTONS[bouton]) {
             const pas = pasDuChemin(bouton, an), B = S.BOUTONS[bouton];
             if (pas !== bouton) return posee(pas, grandeur, an);
-            return posee(B.BASE, grandeur, an) - (grandeur === 'CO2_GT' ? B.RETRAIT_CO2_GT_AN : 0);
+            // ❔ après AN_AIR (2300, dernière année publiée ; ⚗ seul va jusqu'en 2325) : plus aucune émission humaine de CH₄, de N₂O
+            // ni de gaz halogénés (choix de l'utilisateur : forcer la boule de neige) ; le soufre, qui refroidit, tenu à 2300.
+            const N = S.NOEUDS[S.NOEUDS.length - 1];
+            if (an > B.AN_AIR && grandeur !== 'CO2_GT' && grandeur !== 'SO2_MT') return 0;
+            return posee(B.BASE, grandeur, Math.min(an, N)) - (grandeur === 'CO2_GT' ? B.RETRAIT_CO2_GT_AN : 0);
         }
         return publiee(bouton, grandeur, an) * (1 + (rapport(bouton, grandeur) - 1) * Math.max(0, 1 - (an - S.AN) / (AN_RETOUR - S.AN)));
     }
@@ -85,12 +90,21 @@ window.EMISSIONS = (function () {
      *  Seule différence avec co2Tranche : la science en boucle de ⚗ SSP0 (dernier pas de son CHEMIN). Son premier clic retire
      *  ce que dit co2Tranche (🌐 moins 100 Gt : −75 Gt) ; chaque clic de science qui suit un clic de science seul retire
      *  FACTEUR_SCIENCE fois le précédent (× 2 : −75, −150, −300 Gt…). Choix de l'utilisateur, déclaré : la technique se
-     *  développe tant qu'on la joue, et repart de −75 Gt après tout autre clic. */
-    function co2Clic(bouton, an0, an1, cleAvant, gtAvant) {
+     *  développe tant qu'on la joue, et repart de −75 Gt après tout autre clic.
+     *  À partir de AN_AIR (2300) le doublement retirerait plus que tout le CO₂ de l'air (airGt [GtCO₂], au début du clic) : le
+     *  clic retire ce que l'air porte, étalé sur sa durée, et ce que l'océan rend pendant ce temps est retiré à la fin
+     *  (airAZero, convergence/clics.js) : l'air finit à 0 ppm. */
+    function co2Clic(bouton, an0, an1, cleAvant, gtAvant, airGt) {
         const B = S.BOUTONS[bouton];
         if (!('CHEMIN' in B) || pasDuChemin(bouton, an0) !== bouton) return co2Tranche(bouton, an0, an1);
+        if (airAZero(bouton, an0)) return -airGt;
         const scienceAvant = cleAvant === bouton && pasDuChemin(bouton, an0 - (an1 - an0)) === bouton;
         return scienceAvant ? B.FACTEUR_SCIENCE * gtAvant : co2Tranche(bouton, an0, an1);
+    }
+
+    /** Le clic de `bouton` qui part de an0 laisse-t-il l'air à 0 ppm de CO₂ ? ⚗ SSP0 après AN_AIR (choix de l'utilisateur). */
+    function airAZero(bouton, an0) {
+        return 'AN_AIR' in S.BOUTONS[bouton] && an0 >= S.BOUTONS[bouton].AN_AIR;
     }
 
     /** CO₂ émis [GtCO₂] de l'année an0 à l'année an1 (entières) : un trapèze par année civile de l'émission posée. Signé : un
@@ -111,5 +125,5 @@ window.EMISSIONS = (function () {
         });
     });
 
-    return { AN_RETOUR: AN_RETOUR, MESUREE: MESUREE, publiee: publiee, rapport: rapport, posee: posee, co2Tranche: co2Tranche, co2Clic: co2Clic };
+    return { AN_RETOUR: AN_RETOUR, MESUREE: MESUREE, publiee: publiee, rapport: rapport, posee: posee, co2Tranche: co2Tranche, co2Clic: co2Clic, airAZero: airAZero };
 })();
